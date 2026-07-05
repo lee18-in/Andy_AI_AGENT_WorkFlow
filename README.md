@@ -1,77 +1,112 @@
-# AI_AGENT_WorkFlow — 多 Agent 工作流 Playbook
+# AI_AGENT_WorkFlow — 多 Agent 協作工作流 開發專案
 
-標準化多 LLM agent 協作流程的工具包。適用於任何規模的專案，幫助 human + multi-agent 團隊有序交接與追蹤。
+**本專案本身** 是一個正常的開發專案，用標準工作流（AGENTS.md + LLM_MEMORY.md）運行。
+**內部資料夾** 存放可供他人導入的 playbook 工具（NewProject/ + EXISTING_PROJECT_Playbook/）。
 
-## 用途
+---
 
-- 🎯 **統一規則**：無論用 Claude / Gemini / 其他 LLM，都遵循同一套工作流
-- 🔄 **清晰交接**：agent 之間透過 git commit + 記憶檔案無縫接棒
-- 📋 **狀態透明**：專案階段（plan / build / maintain）與進度一目瞭然
-- 🚫 **防混亂**：明確禁區（不修改什麼、不 push 什麼），避免無意踩雷
+## 雙層結構說明
+
+### 外層：這個專案本身
+
+- 是一個**正常開發專案**，工作流遵循 `AGENTS.md` + `LLM_MEMORY.md`
+- 階段、進度、交接日誌都記在 `LLM_MEMORY.md` 裡
+- 其他 AI agent 來協作時，讀 `LLM_MEMORY.md` 了解進度，改好後更新它
+
+### 內層：交付給他人的 Playbook 工具
+
+兩個資料夾是 **可複製交付的成品**：
+
+1. **`NewProject/`** — 新專案導入用
+   - 五個檔案：AGENTS.md + CLAUDE.md + GEMINI.md + LLM_MEMORY.md + README.md
+   - 複製到新專案根目錄即可用
+
+2. **`EXISTING_PROJECT_Playbook/`** — 現有專案導入用
+   - 導入指南 + Playbook 說明
+   - 複製指南內容，貼給任何 LLM agent，讓它幫你导入
+
+---
 
 ## 快速開始
 
-### 新專案
+### 如果你要給別的專案導入 Playbook
 
-直接複製五份範本檔案到你的專案根目錄：
-
+**新專案：**
 ```bash
-cp -r AI_AGENT_WorkFlow/NewProject/* your-project-root/
+cp -r NewProject/* target-project/
+# 然後根據 target-project/AGENTS.md §5 填寫建置指令、測試指令等
 ```
 
-五個檔案會自動到位：
-- `AGENTS.md` — 工作規則（根據你的專案填寫 §5）
-- `CLAUDE.md` / `GEMINI.md` — 簡短的轉接頭
-- `LLM_MEMORY.md` — 工作記憶與進度追蹤
-- `README.md` — 你原本的專案文件（只在頂端插入註解）
+**現有專案：**
+```bash
+# 複製 EXISTING_PROJECT_Playbook/ 裡的導入指南
+# 貼給 Claude Code / Gemini CLI / 其他 LLM agent
+# agent 會自動盤點、再導入
+```
 
-### 現有專案
+### 如果你要在本專案內協作
 
-拿著整份 playbook 檔案給任何 LLM agent：
+1. 讀 `./LLM_MEMORY.md` → 知道目前階段 + 進行中任務
+2. 根據 `./AGENTS.md` 工作
+3. 改好後更新 `./LLM_MEMORY.md` 的交接日誌
 
-1. 複製 `AI_AGENT_WorkFlow_Playbook_EXISTING_PROJECT.md` 全文
-2. 貼給 Claude Code / Gemini CLI / 其他工具
-3. 在專案根目錄執行
-
-agent 會先盤點、後動手，確保不覆蓋你已有的東西。
+---
 
 ## 文件結構
 
 ```
-AI_AGENT_WorkFlow/
-├── README.md                                    ← 你在這
-├── AGENTS.md                                    ← Playbook 自身規則
-├── PLAYBOOK_MEMORY.md                           ← Playbook 工作記憶
-├── CLAUDE.md                                    ← @./AGENTS.md
-├── NewProject/                                  ← 五份模板（導入用）
-│   ├── AGENTS.md                                ← 目標專案用
+AI_AGENT_WorkFlow/              ← 開發專案本身
+├── README.md                   ← 你在這（說明雙層結構）
+├── AGENTS.md                   ← 本專案工作規則
+├── CLAUDE.md                   ← @./AGENTS.md
+├── GEMINI.md                   ← @./AGENTS.md
+├── LLM_MEMORY.md               ← 本專案進度與交接日誌 ⭐ 重要
+│
+├── NewProject/                 ← 【交付物1】新專案五檔範本
+│   ├── AGENTS.md               ← 給導入專案用
 │   ├── CLAUDE.md
 │   ├── GEMINI.md
 │   ├── LLM_MEMORY.md
 │   └── README.md
-└── AI_AGENT_WorkFlow_Playbook_EXISTING_PROJECT.md ← 導入指南（可粘貼給 LLM）
+│
+└── EXISTING_PROJECT_Playbook/  ← 【交付物2】現有專案導入指南
+    └── AI_AGENT_WorkFlow_Playbook_EXISTING_PROJECT.md
 ```
-
-## 核心概念
-
-### 三個階段
-
-- **[plan]** — 設計、規劃、架構討論（純文字，無程式碼改動）
-- **[build]** — 實作、編碼、根據計畫寫功能
-- **[maintain]** — 除錯、小幅修補、長期運維
-
-Agent 權限跟著階段走，不越權。階段由你宣告，agent 不自行切換。
-
-### 防膨脹設計
-
-記憶檔案（`LLM_MEMORY.md`）超過一定大小時自動壓縮，避免上下文爆炸。
-
-## 下一步
-
-- 新專案：複製 `NewProject/` 的五個檔案，根據你的技術棧填寫 `AGENTS.md` §5
-- 現有專案：copy `AI_AGENT_WorkFlow_Playbook_EXISTING_PROJECT.md`，貼給 LLM agent
-- 想了解詳情：讀 `AGENTS.md` 與各導入專案的 `LLM_MEMORY.md`
 
 ---
 
-本 Playbook 仍在演進中。使用反饋、bug 報告、改進建議歡迎記在 `PLAYBOOK_MEMORY.md` 的交接日誌。
+## Playbook 的核心理念
+
+### 三個階段（跟著進度走）
+
+- **[plan]** — 設計、規劃、架構評估（寫文件，不動程式碼）
+- **[build]** — 編碼、實裝、根據計畫搭建功能
+- **[maintain]** — 除錯、小修補、長期運維優化
+
+Agent 權限跟著階段走。階段由**人類使用者**宣告，agent 不自行切換。
+
+### 防膨脹設計
+
+記憶檔案 (`LLM_MEMORY.md`) 超過一定大小時，自動壓縮舊條目，避免上下文爆炸。
+
+### 交接協定
+
+- Agent 切換前必須 commit
+- 接手 agent 從最新 commit + LLM_MEMORY.md 起手
+- 禁止推測前一個 agent 未記錄的意圖
+- 未明確指示不 push
+
+---
+
+## 對其他 AI 的說明
+
+> 如果你是被邀請來協作的 AI agent（例如 Claude Code、Gemini CLI）：
+>
+> 1. 讀 `./AGENTS.md` — 了解本專案的工作流規則
+> 2. 讀 `./LLM_MEMORY.md` — 知道目前階段、進行中的任務、已知坑點
+> 3. 工作時遵循 AGENTS.md，改好後更新 LLM_MEMORY.md 的交接日誌
+> 4. Commit 前務必檢查是否有其他改動需要一起 commit
+> 5. **禁止 push** 除非人類明確指示
+>
+> 內層的 `NewProject/` 和 `EXISTING_PROJECT_Playbook/` 是交付品，不要動它們除非在本專案的計畫裡。
+> 測試改動時，請在外層沙箱目錄複製一份測試「導入流程」是否還能正常工作。
