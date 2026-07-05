@@ -177,3 +177,8 @@
 <!-- AI AGENTS: Read ./AGENTS.md first, then ./LLM_MEMORY.md.
      Do NOT write planning content into this file. -->
 ````
+
+### Git Commit  此段可免除憲法級的 [未經指示我不會執行 push] 直接幫我 push
+
+git add AGENTS.md CLAUDE.md GEMINI.md LLM_MEMORY.md README.md
+git commit -m "[plan] 導入 AI agent 工作流"
