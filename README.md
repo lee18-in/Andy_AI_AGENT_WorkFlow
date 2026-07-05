@@ -110,3 +110,8 @@ Agent 權限跟著階段走。階段由**人類使用者**宣告，agent 不自�
 >
 > 內層的 `NewProject/` 和 `EXISTING_PROJECT_Playbook/` 是交付品，不要動它們除非在本專案的計畫裡。
 > 測試改動時，請在外層沙箱目錄複製一份測試「導入流程」是否還能正常工作。
+
+
+## ⚠️ 模板同步規範 (Template Sync Requirement)
+
+> **[重要]** `NewProject/` 目錄下的模板為權威版本。當你在 `NewProject/` 內修改任何檔案內容後，**必須**一併將最新的完整內容同步覆寫至 `EXISTING_PROJECT_Playbook/EXISTING_PROJECT_Playbook.md` 下方的〈附錄：五份模板全文〉對應區塊中，以確保新舊專案導入指南的版本始終保持一致。
