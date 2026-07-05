@@ -1,4 +1,6 @@
 
+幫我執行這份 Playbook 升級
+
 # 導入指南：將多 agent 工作流套用到「現有專案」
 
 > 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），
