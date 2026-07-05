@@ -1,11 +1,6 @@
-
-幫我執行這份 Playbook 升級
-
 # 導入指南：將多 agent 工作流套用到「現有專案」
 
-> 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），
-> 或讓 agent 直接讀本檔，並在目標專案的根目錄下執行。
-> 新專案不需要本檔：直接整包複製 `NewProject/` 五個檔案即可。
+> 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），並將目前現有的專案的根目錄交給 agent，讓llm 幫我執行這份 Playbook 升級
 
 ## 給 agent 的任務說明
 
