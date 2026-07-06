@@ -73,6 +73,7 @@
   - 刪除開頭「⚠️ 本檔為模板」那一行（導入後即為正式生效版），但**保留** `<!-- Playbook-Version: N -->` 那一行，未來版本升級判定要靠它。
   - 掃描專案實況（如 `package.json` / `Makefile` / `pyproject.toml` / CI 設定等），填寫 §5 的建置指令、測試指令、程式碼慣例。
 - 已存在 → 逐條比對：既有規則與模板不衝突的併入，衝突的列表讓使用者裁決，不要自行取捨。
+- 合併完成後，在既有 `AGENTS.md` 的第一行補上 `<!-- Playbook-Version: N -->`（N 填本檔目前版本號），讓此專案之後再跑本 Playbook 時能被 Step 1 判入分支C走版本升級，而不是每次都重走防禦合併。
 
 #### B-Step 3. CLAUDE.md 與 GEMINI.md（轉接頭）
 - 不存在 → 建立，內容僅一行：`@./AGENTS.md`
@@ -113,6 +114,7 @@
 - 全部套用完後，把目標 `AGENTS.md` 的 `Playbook-Version` 標記更新為本檔目前版本號。
 
 #### C-Step 4. 驗收回報
+- 若使用者在 C-Step 2 有跳過未套用的項目，將跳過清單記錄到目標專案 `LLM_MEMORY.md` 的〈交接日誌〉——因為 C-Step 3 已把版本標記更新為最新，下次升級時 C-Step 1 會判「已是最新」，不會再列出這些被跳過的項目，此紀錄是唯一線索。
 - 列出本次修改的檔案清單與具體變更內容，提醒使用者以 `[maintain] 升級 AI agent 工作流至 Playbook vX` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push）。
 
 ---
