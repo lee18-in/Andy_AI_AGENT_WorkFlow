@@ -4,7 +4,7 @@
 
 ## 給 agent 的任務說明
 
-你要把下方〈附錄〉的五份模板導入使用者的專案。核心原則：
+你要把下方〈附錄〉的六份模板導入使用者的專案。核心原則：
 
 1. **先偵測，後動手**。動任何檔案前，先列出專案根目錄已存在哪些檔案，以此判定目前是「全新專案」還是「現有專案」。
 2. **全新專案直接初始化，現有專案防禦性合併**。全新專案可直接寫入模板；現有專案的既有同名檔案只能「合併」，且合併前先展示變更內容取得同意。
@@ -50,8 +50,13 @@
 - 若專案完全沒有 `README.md`，依模板 5 與專案名稱建立一個基礎的 `README.md`，並在頂部加入 HTML 註解引導。
 - 若已有基礎的 `README.md`，僅在檔案最頂端插入模板 5 的 HTML 註解，其餘既有內容一律不動。
 
-#### A-Step 5. 驗收回報
-- 列出本次建立的檔案清單，提醒使用者以 `[plan] 初始化 AI agent 工作流` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push）。
+#### A-Step 5. 安裝 Git Hook（強制約束層）
+- 若專案尚未 `git init`，先初始化。
+- 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
+- 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
+
+#### A-Step 6. 驗收回報
+- 列出本次建立的檔案清單，提醒使用者以 `[plan] 初始化 AI agent 工作流` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push；commit 會被 A-Step 5 安裝的 Git Hook 檢查訊息格式與 LLM_MEMORY.md 是否已包含在內）。
 
 ---
 
@@ -80,14 +85,19 @@
 - 只在檔案最頂端插入下方模板 5 的 HTML 註解引導，其餘既有內容一律不動。
 - 若發現 README 裡混有規劃過程、狀態、待辦事項，將其搬到 LLM_MEMORY.md 對應區塊，並回報搬了哪些。
 
-#### B-Step 6. 驗收回報
-- 列出本次建立與修改的檔案清單、各檔變更內容，提醒使用者以 `[plan] 導入 AI agent 工作流` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push）。
+#### B-Step 6. 安裝 Git Hook（強制約束層）
+- 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
+- 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
+- 若專案已有自訂的 `core.hooksPath` 或既有 `.git/hooks/` 腳本，先回報衝突內容讓使用者裁決，不要自行覆蓋。
+
+#### B-Step 7. 驗收回報
+- 列出本次建立與修改的檔案清單、各檔變更內容，提醒使用者以 `[plan] 導入 AI agent 工作流` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push；commit 會被 B-Step 6 安裝的 Git Hook 檢查訊息格式與 LLM_MEMORY.md 是否已包含在內）。
 
 ---
 
-## 附錄：五份模板全文
+## 附錄：六份模板全文
 
-> 本附錄包含五份核心文件的模板全文，旨在讓本檔可作為單一入口單獨貼給任何 LLM Agent 進行導入。
+> 本附錄包含六份核心文件的模板全文，旨在讓本檔可作為單一入口單獨貼給任何 LLM Agent 進行導入。
 
 ### 模板 1：AGENTS.md
 
@@ -134,6 +144,16 @@
   並在〈交接日誌〉記一筆地雷警告,再開工。
 - 未經使用者明確指示:禁止 push、禁止 force-push、禁止改動遠端分支。
 
+### 2.1 Review Loop(WIP: 待審閱)
+
+- 若本次 commit 異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案(也就是實際程式碼/功能性內容的變更),commit 訊息要在動作簡述後加註 `WIP:待審閱`(例:`[build] WIP:待審閱 新增登入驗證邏輯`),並在 LLM_MEMORY.md〈目前狀態〉的「審閱狀態」改為「待審閱」。
+- 純粹更新 `LLM_MEMORY.md` / `README.md` 不必標記,「審閱狀態」維持預設值「不需審閱」。
+- 接手的 agent 看到「審閱狀態: 待審閱」時,交接後第一件事是先扮演 Code Reviewer,用 `git show` / `git diff` 檢視上一手的異動,確認:
+  1. 是否符合既有架構與規則,沒有破壞既有邏輯。
+  2. 若上一手聲稱做過測試/驗證,〈交接日誌〉是否有留下驗證紀錄。
+  - 通過:把「審閱狀態」改「已審閱」,〈交接日誌〉記一筆審閱結論,才能繼續原定工作。
+  - 不通過:不得自行修正上一手的東西,只在〈交接日誌〉具體記錄問題、「審閱狀態」改「待修正」,停止推進新工作,等待使用者裁示。
+
 ## 3. Commit 格式
 
 `[階段] 動作簡述` 例:`[build] WIP: ADC 濾波參數化,尚缺單元測試`
@@ -143,6 +163,7 @@
 
 - README.md 是人類向文件,禁止把規劃過程、狀態、待辦寫進去。
 - 禁止修改本檔(AGENTS.md)除非使用者明確指示。
+- 本專案的 commit 會被 `scripts/hooks/` 內的 Git Hook 檢查(commit 訊息格式是否符合 §3、是否已包含 `LLM_MEMORY.md` 的變更),未通過會被直接擋下;不得用 `--no-verify` 等方式略過檢查。
 
 ## 5. 專案技術脈絡(依專案填寫,保持精簡)
 
@@ -163,6 +184,7 @@
 - 最新 commit: <hash 前 7 碼> <訊息>
 - 進行中任務: <一句話>
 - 阻塞點: <無 / 描述>
+- 審閱狀態: <待審閱 / 已審閱 / 不需審閱(預設);規則見 AGENTS.md §2.1 Review Loop>
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -217,4 +239,35 @@
 ```markdown
 <!-- AI AGENTS: Read ./AGENTS.md first, then ./LLM_MEMORY.md.
      Do NOT write planning content into this file. -->
+```
+
+### 模板 6：Git Hook（`scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`）
+
+> 安裝方式：把下方兩段內容分別存成 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，執行 `git config core.hooksPath scripts/hooks` 啟用，並在類 Unix 環境下對兩檔案執行 `chmod +x`。
+
+`scripts/hooks/pre-commit`：
+
+```sh
+#!/bin/sh
+# 強制要求每次 commit 都要更新 LLM_MEMORY.md（見 AGENTS.md §0）；不留例外通道。
+if ! git diff --cached --name-only | grep -q '^LLM_MEMORY\.md$'; then
+  echo "錯誤：本次 commit 未包含 LLM_MEMORY.md 的變更。" >&2
+  echo "請先依 AGENTS.md §0 更新〈交接日誌〉與〈目前狀態〉再 commit。" >&2
+  exit 1
+fi
+```
+
+`scripts/hooks/commit-msg`：
+
+```sh
+#!/bin/sh
+# 驗證 commit 訊息是否符合 AGENTS.md §3 格式：[plan/build/maintain/takeover] 動作簡述
+commit_msg_file="$1"
+first_line=$(head -n 1 "$commit_msg_file")
+
+if ! printf '%s' "$first_line" | grep -qE '^\[(plan|build|maintain|takeover)\]'; then
+  echo "錯誤：commit 訊息必須以 [plan] / [build] / [maintain] / [takeover] 其中一種標籤開頭（見 AGENTS.md §3）。" >&2
+  echo "目前訊息：$first_line" >&2
+  exit 1
+fi
 ```

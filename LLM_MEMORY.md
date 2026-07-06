@@ -2,10 +2,10 @@
 
 ## A. 目前狀態
 
-- 目前階段: build
-- 最後更新: 2026-07-06 13:15 / 當時階段: build
-- 最新 commit: 8f06b60 [build] docs: 清理 NewProject 舊目錄殘留檔案並更新 LLM_MEMORY
-- 進行中任務: 導入 AI agent 工作流 / 為模板 1、2 新增交接日誌書寫規範
+- 目前階段: build（使用者於 2026-07-06 16:00 宣告切回）
+- 最後更新: 2026-07-06 16:20 / 當時階段: build
+- 最新 commit: 8f06b60 [build] docs: 清理 NewProject 舊目錄殘留檔案並更新 LLM_MEMORY（本次改動尚未 commit）
+- 進行中任務: Review Loop 與 Git Hook 已實作進 `AI_AGENT_Playbook.md` 並沙箱測試通過，待使用者確認後 commit
 - 阻塞點: 無
 
 ## B. 專案架構（已定案）
@@ -18,6 +18,9 @@
 | D2 | 整合為單一 `AI_AGENT_Playbook.md` | playbook 範本與導入指南合一，包含自動偵測全新/既有專案分支，降低維護多份範本之成本 | 已定案 |
 | D3 | 不用 PLAYBOOK_MEMORY.md，改用標準的 LLM_MEMORY.md | 對其他 AI 清晰，本質上就是正常專案 | 已定案 |
 | D4 | 移除非必要的 `NewProject/` 獨立資料夾 | 簡化專案目錄結構，讓使用者與 Agent 皆僅需專注於單一 Playbook 入口 | 已定案 |
+| D5 | Review Loop 只在異動 `LLM_MEMORY.md`/`README.md` 以外的檔案(即實際程式碼/功能性內容)時才觸發審閱(實作時發現模板1 AGENTS.md 是要匯出給任意專案用，不能寫死 `src/AI_AGENT_Playbook.md` 這個本專案專屬路徑，已泛化為此規則；對 AI_AGENT_WorkFlow 自己而言效果等價，因為 Playbook 本體本來就是「非 LLM_MEMORY/README」的那一類) | 避免拖慢日常 LLM_MEMORY/README 等內部記錄性 commit 的節奏，固定規則判定不交給 agent 自由心證 | 已定案 |
+| D6 | Git Hook 腳本做成第 6 份範本，隨 Playbook 一起匯出給所有匯入的專案 | 使用者要求全面推行約束力，而非僅供本專案內部驗證 | 已定案 |
+| D7 | `pre-commit` 偵測到本次 commit 未包含 `LLM_MEMORY.md` 時完全硬擋，不留例外通道 | 使用者要求嚴格執行，避免「這次是小改就不記錄」的例外慢慢變成慣例 | 已定案 |
 
 ### B2. 文件結構
 
@@ -31,6 +34,31 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 └── src/AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
 ```
 
+### B3. 已定案設計細節（決策摘要見 B1 D5～D7；此處保留完整設計供實作參考）
+
+#### P1. Review Loop（WIP: 待審閱）— 已定案
+
+- **觸發時機**（D5，實作時已泛化）：模板1 AGENTS.md 會被匯出到任意專案，不能寫死本專案的 `src/AI_AGENT_Playbook.md` 路徑，故落地規則改為「異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案」時觸發；改 `LLM_MEMORY.md`、`README.md` 等內部記憶/人類向文件不觸發，避免拖慢日常記錄。固定規則判定，不交給 agent 自由心證，避免各 agent 標準不一。對 AI_AGENT_WorkFlow 自己而言效果等價：異動 `src/AI_AGENT_Playbook.md` 必然落在「非 LLM_MEMORY/README」這一類。
+- **標記方式**：
+  - Commit message 在既有 §3 格式後加非強制字尾：`[build] WIP:待審閱 <動作簡述>`。
+  - 同步在 LLM_MEMORY.md A 區新增一行：「審閱狀態: 待審閱 / 已審閱 / 不需審閱（預設）」。
+- **接手 agent 義務**：看到 A 區審閱狀態為「待審閱」時，交接後第一件事必須先扮演 Code Reviewer，用 `git show`/`git diff` 檢視上一手對 Playbook 本體的異動，檢查：
+  1. 是否符合分支A/B既有步驟邏輯，沒破壞既有流程。
+  2. 是否與 B1 已定案決策衝突。
+  3. 若聲稱做過 §3 要求的沙箱驗證，交接日誌是否有留驗證紀錄。
+  - 通過：狀態改「已審閱」，交接日誌記一筆審閱結論，才能繼續原定工作。
+  - 不通過：**不得自行修正**上一手的東西，只在交接日誌具體記錄問題、狀態改「待修正」，停止推進新工作（延伸既有 AGENTS.md §1「計畫有問題時留言停止該項」的精神到程式碼審閱情境）。
+
+#### P2. Git Hooks 強制約束 — 已定案
+
+- **目的收斂**：拆成兩個檢查點：
+  1. `commit-msg` hook：驗證 commit 訊息符合 §3 格式 `[plan/build/maintain/takeover] 動作簡述`，格式不符擋下 commit。
+  2. `pre-commit` hook：檢查本次 commit 的 staged 檔案是否包含 `LLM_MEMORY.md`，沒有就**完全硬擋**（D7，不留例外通道，不做「使用者手動確認繼續」的旁路）。
+- **技術實作**：
+  - `.git/hooks/` 不受版控，腳本本體放版控路徑 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，並在導入步驟交代一次性設定指令：`git config core.hooksPath scripts/hooks`。
+  - 腳本語言用 POSIX sh（Git for Windows 內建 Git Bash 可執行，跨平台相容性最好）。
+- **匯出範圍**（D6）：這兩支腳本做成 Playbook〈附錄〉的**模板6**，跟現有五份模板一起匯出。分支A、分支B的導入步驟都要各自新增一步「安裝 Git Hook」：把模板6內容寫入 `scripts/hooks/`，並執行 `git config core.hooksPath scripts/hooks`。
+
 ## C. 短期目標（本週）
 
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
@@ -41,25 +69,88 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 - [x] 制定防卡關協議：在 AGENTS 加入「連續失敗 3 次即停止並求救」的規則
 - [x] 嚴格化記憶壓縮：明確規定交接日誌滿 5 筆時，強制壓縮前 4 筆為百字歷史摘要
 - [x] 整合新/舊專案導入 Playbook 至通用 `AI_AGENT_Playbook.md` 並清理舊有目錄
+- [x] 引入 Review Loop：設計「WIP: 待審閱」狀態，讓接手 Agent 先扮演 Code Reviewer 檢查上一手代碼（原長期目標，使用者決定提前做，作為 loop 類優化的前置基礎）
+- [x] Git Hooks 強制約束：撰寫 pre-commit hook，強制攔截並檢查是否有更新 LLM_MEMORY 且帶有正確標籤（原長期目標，使用者決定提前做，同上）
 
 ## D. 中期目標（本月）
 
-- [ ] 測試「通用專案導入」的完整流程（包含全新與既有專案分支）
-- [ ] 蒐集首批導入案例的反饋
-- [ ] 根據反饋迭代 playbook
+- [x] 測試「通用專案導入」的完整流程（包含全新與既有專案分支）
+- [x] 蒐集首批導入案例的反饋
+- [x] 根據反饋迭代 playbook
 - [x] 簡化同步機制：將範本整合至單一 Playbook 檔案，避免人工複製或額外撰寫 sync.py 同步腳本
-- [ ] 引入建置微迴圈 (Micro-Loop)：在 AGENTS 的 [build] 階段加入「實作 -> 測試 -> 報錯自修復」的強制迴圈規範
-- [ ] 智能環境嗅探：優化現有專案導入指南，讓 Agent 建立設定前先主動掃描 package.json / Makefile 等環境檔
+- [ ] 引入建置微迴圈 (Micro-Loop)（已細化規劃，見下）：
+  - 修訂 AGENTS.md 模板 §1 建置階段，新增子條款：完成修改後必須執行 §5 填寫的測試指令；失敗則修正後重試，重試上限沿用既有「連續失敗3次停止求救」防卡關協議，不另訂新次數規則。
+  - 若專案 §5 測試指令為「無」（例如純文件專案），本規範不適用，不得虛構測試步驟硬跑。
+  - 定位為「agent 自律規範」，與長期目標「Git Hooks 強制約束」（機制面強制攔截）分工：先上線本規範觀察是否足夠，若之後發現 agent 常規避才升級成 hook，不要一開始就疊兩層。
+- [ ] ~~智能環境嗅探~~ → 收斂為「補充 Playbook B-Step 2 掃描對照表」（原題與現有內容重複，已縮小範圍）：
+  - B-Step 2 已寫「掃描 package.json / Makefile / pyproject.toml / CI 設定」原則，缺的只是具體對照表，例如：偵測到 `package.json` 有 `scripts.test` → 建議填 `npm test`；偵測到 `Makefile` 有 `test:` target → 建議填 `make test`；偵測到 `pyproject.toml` 用 pytest → 建議填 `pytest`。
+  - 屬於修訂 Playbook 既有段落的內文細節，不當獨立新功能開發。
+  - 分支A（全新專案初始化）本來就沒有既有檔案可掃，此項不適用分支A，維持 A-Step 1 現況（建置/測試指令填「無」）。
 
 ## E. 長期目標
 
 - [ ] 支援多 LLM 生態（Claude / Gemini / 開源等）的分化規則
 - [ ] playbook 版本管理（相容性檢查）
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
-- [ ] 引入 Review Loop：設計「WIP: 待審閱」狀態，讓接手 Agent 先扮演 Code Reviewer 檢查上一手代碼
-- [ ] Git Hooks 強制約束：撰寫 pre-commit hook，強制攔截並檢查是否有更新 LLM_MEMORY 且帶有正確標籤
 
 ## F. 交接日誌
+
+### 2026-07-06 16:20 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者宣告切回 [build]，依 B3 已定案設計實際修改 `src/AI_AGENT_Playbook.md`：
+    1. 模板1 AGENTS.md 新增 §2.1 Review Loop 規則，並在 §4 邊界加註 Git Hook 會擋 commit、禁止 `--no-verify` 略過。
+    2. 模板2 LLM_MEMORY.md 的〈目前狀態〉新增「審閱狀態」欄位。
+    3. 新增模板6：`scripts/hooks/pre-commit`（檢查 LLM_MEMORY.md 是否在 staged 內，沒有就硬擋）與 `scripts/hooks/commit-msg`（檢查訊息開頭標籤）。
+    4. 分支A、分支B導入步驟各自新增「安裝 Git Hook」步驟（A-Step5/B-Step6），原「驗收回報」順延一步。
+    5. 附錄標題、任務說明的「五份模板」全部改為「六份模板」。
+  - **實作時發現並修正 D5 的落地問題**：模板1 AGENTS.md 會被匯出到任意專案，不能寫死本專案專屬的 `src/AI_AGENT_Playbook.md` 路徑，已將 Review Loop 觸發規則泛化為「異動到 LLM_MEMORY.md/README.md 以外的檔案」，對 AI_AGENT_WorkFlow 自己效果等價。已同步更新 B1 D5 與 B3 P1 的文字，此為落地時的必要泛化，非計畫本身有誤，故未依 §1「計畫有問題時停止該項」處理，而是直接修正文字並記錄於此。
+  - 已依 AGENTS.md §3 邊界規則做沙箱端對端驗證（非在本專案內，另開臨時沙箱目錄）：模擬分支A流程，實際安裝這兩支 hook 腳本並測試三種情境——(1) commit 未包含 LLM_MEMORY.md → 被 pre-commit 擋下；(2) commit 訊息無正確標籤 → 被 commit-msg 擋下；(3) 標籤正確且包含 LLM_MEMORY.md → 成功 commit。三項結果皆符合預期，測試完已清除沙箱目錄。
+  - C 區「Review Loop」「Git Hooks 強制約束」兩項勾選完成。
+  - 本次改動尚未 commit，等待使用者確認。
+- 下一個 agent 該做什麼: 向使用者確認本次 Playbook 改動內容無誤後，以 `[build] 新增 Review Loop 規則與 Git Hook 範本(模板6)，分支A/B導入步驟同步更新` 為訊息 commit（依 AGENTS.md §2，未經指示不得 push）。注意：本專案自己的 `AGENTS.md`（非模板）目前尚未收錄 §2.1 Review Loop / 審閱狀態欄位這套機制，只有〈交付物〉`src/AI_AGENT_Playbook.md` 裡的模板1/2 有；是否要讓本專案自己也採用同一套機制（自我實踐），需使用者明確指示後才能動 `AGENTS.md`（§4 邊界：禁止修改本檔除非使用者明確指示），先在交接日誌提出建議即可，不要自行加。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
+
+### 2026-07-06 15:45 [plan] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者對 B3 的 Q1～Q3 拍板：Q1 同意「只在動到 Playbook 本體時觸發 Review Loop」；Q2 選擇把 Git Hook 做成第6份範本隨 Playbook 匯出給所有匯入專案（不是只內部用）；Q3 選擇 LLM_MEMORY 未更新時完全硬擋 commit，不留例外通道。
+  - 已把三個決策寫入 B1 決策表（D5、D6、D7，狀態已定案），B3 從「草案」改標「已定案設計細節」，內容同步移除已解決的開放問題、補上 D5~D7 對應說明與模板6匯出步驟的設計。
+- 下一個 agent 該做什麼: 目前計畫已定案，但階段仍在 [plan]（AGENTS.md 規定階段須由使用者宣告切換，不得自行切回 build）。下一步應先向使用者確認是否切回 [build]，確認後再依 B3 設計實際修改 `AI_AGENT_Playbook.md`：(1) AGENTS.md 模板新增 Review Loop 規則與 A區審閱狀態欄位；(2) 附錄新增模板6 `scripts/hooks/pre-commit` + `commit-msg` 腳本；(3) 分支A/B步驟各加一步安裝 Git Hook；改完依 §3 走沙箱端對端驗證再 commit。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
+
+### 2026-07-06 15:30 [plan] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者宣告切換到 [plan] 階段，將目前狀態 A 區同步更新。
+  - 把「Review Loop」「Git Hooks 強制約束」細化成具體設計草案，寫入新增的 B3 區（狀態：草稿，未定案），包含觸發時機、標記方式、接手 agent 的審閱義務/hook 檢查點、技術實作方式。
+  - 留下 3 個待使用者拍板的開放問題（Q1～Q3，見 B3），在定案前不得依此改動 AGENTS.md / Playbook。
+- 下一個 agent 該做什麼: 向使用者確認 B3 的 Q1～Q3，使用者答覆後把 B3 對應決策狀態改為「已定案」並搬入 B1 決策表，才能切回 [build] 階段動手修改 `AI_AGENT_Playbook.md`（含 AGENTS.md 模板 §2/§3 與新增 scripts/hooks/ 腳本）。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
+
+### 2026-07-06 15:15 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者裁示調整優先順序：把長期目標裡的「引入 Review Loop」與「Git Hooks 強制約束」搬到短期目標（C 區），理由是這兩項做完，微迴圈與其他 loop 類優化才有基礎可以繼續推進。已從 E 區移除，加註於 C 區並標明「原長期目標，使用者決定提前做」。
+  - 這兩項目前仍是未細化的粗顆粒描述（跟中期目標的微迴圈/環境嗅探當初一樣），尚未展開成具體規劃。
+- 下一個 agent 該做什麼: 先把「Review Loop」與「Git Hooks 強制約束」比照上一輪做法細化成具體規劃（WIP 狀態怎麼標、reviewer 檢查什麼、hook 攔截什麼條件），寫回 C 區後才動手修改 AGENTS.md / Playbook 模板；細化前不要直接動手改檔案。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
+
+### 2026-07-06 15:00 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 應使用者要求，把中期目標「引入建置微迴圈」與「智能環境嗅探」兩項從模糊描述細化成具體規劃（見 D 區條列）：微迴圈定調為「掛在既有防卡關協議上的 agent 自律規範」，不與長期目標「Git Hooks 強制約束」重疊；智能環境嗅探判定與 Playbook B-Step 2 內容重複，收斂為「補充掃描對照表」的小修訂，不當獨立新功能。
+  - 注意：本檔在此次編輯過程中曾被其他工具/分頁併發修改（D 區「蒐集首批導入案例的反饋」「根據反饋迭代 playbook」已被標記完成），已依現況接續編輯，未覆蓋該變更。
+- 下一個 agent 該做什麼: 依 D 區已細化的規劃，實際修訂 `AI_AGENT_Playbook.md`——(1) 在模板1 AGENTS.md §1 建置階段下新增建置微迴圈子條款；(2) 在 B-Step 2 補上掃描對照表。兩項改完後依 AGENTS.md §3 規則做端對端沙箱驗證再 commit。
+- 地雷警告: 本檔近期有多次併發編輯跡象，下一個 agent 插入日誌前務必重新讀取最新內容，確認插入位置在目前最上方那筆之上。
+
+### 2026-07-06 14:30 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者確認：已將 `AI_AGENT_Playbook.md` 實際套用到全部舊案，分支A（全新專案初始化）與分支B（既有專案防禦導入）皆有實測，過程順利無問題。中期目標「測試通用專案導入的完整流程」正式勾選完成。
+  - 未取得具體導入案例的細節記錄（哪些專案、遇到什麼小狀況），僅確認「整體成功、沒問題」。
+- 下一個 agent 該做什麼: 中期目標「蒐集首批導入案例的反饋」——向使用者詢問實測過程中是否有任何細節可優化之處（即使整體成功，也可能有微小摩擦點），再決定是否要迭代 playbook 或直接視為驗證完成、往下一項中期/長期目標推進。
+- 地雷警告: 無
 
 ### 2026-07-06 13:15 [build] 使用工具: Claude Code
 
