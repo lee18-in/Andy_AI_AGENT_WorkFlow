@@ -4,7 +4,7 @@
 
 - 目前階段: build（使用者於 2026-07-06 16:00 宣告切回）
 - 最後更新: 2026-07-06 17:08 / 當時階段: build
-- 最新 commit: a25551f [build] 修正 Playbook 審閱漏洞：分支B合併路徑補版本標記、分支C驗收記錄跳過項目
+- 最新 commit: 2372a39 [build] 分支B/C改AGENTS.md覆蓋制(D12)：LLM_MEMORY只追加保護進行中任務、AGENTS.md以模板原文整份覆蓋
 - 進行中任務: D12（分支B/C 改 AGENTS.md 覆蓋制 + LLM_MEMORY 只追加保護）已實作並沙箱驗證；本次改動待新 session 審閱
 - 阻塞點: 無
 
