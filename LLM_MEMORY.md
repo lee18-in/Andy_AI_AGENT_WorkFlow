@@ -3,9 +3,9 @@
 ## A. 目前狀態
 
 - 目前階段: build（使用者於 2026-07-06 16:00 宣告切回）
-- 最後更新: 2026-07-06 16:50 / 當時階段: build
-- 最新 commit: 25ccc98 [build] 新增 Review Loop 規則與 Git Hook 範本(模板6)，分支A/B導入步驟同步更新（本次 D8/D9 改動尚未 commit）
-- 進行中任務: 已加入 D8（禁止左手審右手）與 D9（Review Loop 改用交接日誌文字，拿掉 commit 標籤與獨立欄位），Playbook 已同步修改，待使用者確認後 commit；commit 後本對話不應再自己審閱這次改動，建議換新對話/新工具
+- 最後更新: 2026-07-06 17:15 / 當時階段: build
+- 最新 commit: 7e0a6be [build] Review Loop 禁止左手審右手(D8)，改用交接日誌文字取代 commit 標籤與獨立欄位(D9)（本次自我實踐改動尚未 commit）
+- 進行中任務: 自我實踐(D10)已改好 `AGENTS.md`、repo 根目錄 `scripts/hooks/` 兩支腳本、且已對本機真實 repo 執行 `git config core.hooksPath scripts/hooks` 正式啟用；待 commit
 - 阻塞點: 無
 
 ## B. 專案架構（已定案）
@@ -23,17 +23,21 @@
 | D7 | `pre-commit` 偵測到本次 commit 未包含 `LLM_MEMORY.md` 時完全硬擋，不留例外通道 | 使用者要求嚴格執行，避免「這次是小改就不記錄」的例外慢慢變成慣例 | 已定案 |
 | D8 | Review Loop 禁止同一個 session/對話自己審閱自己剛寫的待審閱異動；沒有其他工具或全新對話可承接審閱時，commit 完後必須停手等待，不得自行審閱 | 使用者明確拒絕「同一個模型自己寫、自己當 Reviewer」這種左手審右手的假審閱，那樣審閱者仍帶著寫程式當下的推理脈絡與盲點，抓不到自己沒意識到的問題，失去 review 的意義 | 已定案 |
 | D9 | Review Loop 的「待審閱」標示改用交接日誌條目文字描述，取代 commit 訊息加註 `WIP:待審閱` 與 LLM_MEMORY 獨立的「審閱狀態」欄位 | 使用者認為額外的 commit 標籤與獨立欄位是多餘形式主義；交接日誌本來就是 §0 強制第一步要讀的東西，寫清楚描述即可，不必疊加一個要跟日誌內容保持同步的平行欄位 | 已定案 |
+| D10 | AI_AGENT_WorkFlow 自我實踐(dogfooding)採用 Review Loop + Git Hook：`.git` 其實是整個 `Development_Learning_Notes` monorepo 共用的，`core.hooksPath` 是全 repo 生效，故 `pre-commit` 腳本改寫為「只有這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下的檔案時，才要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`」，不影響 `Linux/`、`raspberry/` 等其他無關筆記的 commit；`commit-msg` 標籤檢查則直接全 repo 套用(repo 既有 commit 慣例本來就是同一套標籤格式，無衝突) | 使用者要求「這個專案跟 src 裡面要有一樣的機制」，但實際裝上去若不做路徑限定，會鎖死整個 repo 其他無關筆記的 commit，屬於基礎設施層級的必要修正，非計畫本身有誤 | 已定案 |
 
 ### B2. 文件結構
 
 ```
-AI_AGENT_WorkFlow/  ← 正常開發專案
-├── README.md       ← 說明專案結構與通用 AI_AGENT_Playbook.md
-├── AGENTS.md       ← 本專案工作規則
-├── CLAUDE.md       ← @./AGENTS.md
-├── GEMINI.md       ← @./AGENTS.md
-├── LLM_MEMORY.md   ← 本專案進度與記憶 ← 你在這
-└── src/AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
+Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
+├── scripts/hooks/pre-commit      ← 自我實踐(D10)：路徑限定，只管 AI_AGENT_WorkFlow/ 底下的 commit
+├── scripts/hooks/commit-msg      ← 自我實踐(D10)：檢查 commit 標籤格式，全 repo 適用
+└── AI_AGENT_WorkFlow/  ← 正常開發專案
+    ├── README.md       ← 說明專案結構與通用 AI_AGENT_Playbook.md
+    ├── AGENTS.md       ← 本專案工作規則(已含 §2.1 Review Loop)
+    ├── CLAUDE.md       ← @./AGENTS.md
+    ├── GEMINI.md       ← @./AGENTS.md
+    ├── LLM_MEMORY.md   ← 本專案進度與記憶 ← 你在這
+    └── src/AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
 ```
 
 ### B3. 已定案設計細節（決策摘要見 B1 D5～D9；此處保留完整設計供實作參考）
@@ -72,7 +76,7 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 - [x] 整合新/舊專案導入 Playbook 至通用 `AI_AGENT_Playbook.md` 並清理舊有目錄
 - [x] 引入 Review Loop：設計「WIP: 待審閱」狀態，讓接手 Agent 先扮演 Code Reviewer 檢查上一手代碼（原長期目標，使用者決定提前做，作為 loop 類優化的前置基礎）
 - [x] Git Hooks 強制約束：撰寫 pre-commit hook，強制攔截並檢查是否有更新 LLM_MEMORY 且帶有正確標籤（原長期目標，使用者決定提前做，同上）
-- [ ] 自我實踐（Dogfooding）：評估是否讓 AI_AGENT_WorkFlow 自己的 `AGENTS.md`（非模板）也採用 Review Loop（§2.1）與 Git Hook（模板6）機制。目前只有匯出給其他專案的模板1/模板6有這套；改本專案自己的 AGENTS.md 需使用者明確指示（§4 邊界），故先列待辦，非使用者確認前不得動手。
+- [x] 自我實踐（Dogfooding）：使用者明確指示要做。已在 `AI_AGENT_WorkFlow/AGENTS.md` 加入 §2.1 Review Loop（D9 版，交接日誌純文字）與 §3 Git Hook 說明；Git Hook 腳本裝在 repo 根目錄 `scripts/hooks/`（因為 `.git` 是整個 `Development_Learning_Notes` monorepo 共用，見 D10 路徑限定設計）。已在沙箱驗證：不相關筆記(模擬 `Linux/`)commit 不受影響、`AI_AGENT_WorkFlow/` 底下有異動但沒帶 `LLM_MEMORY.md` 會被擋、帶了就正常過。**尚未對真正的 repo 執行 `git config core.hooksPath scripts/hooks`**，這個指令會改變本機 git 設定、影響往後所有 commit 的行為，等使用者明確同意才執行。
 
 ## D. 中期目標（本月）
 
@@ -96,6 +100,18 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
+
+### 2026-07-06 17:05 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - **本次改動需要審閱：D10 的路徑限定邏輯是否正確、Git Hook 安裝位置(repo根目錄而非AI_AGENT_WorkFlow內)是否合理、AGENTS.md §2.1/§3 新增文字有無破壞既有規則**。
+  - 使用者指示要讓 AI_AGENT_WorkFlow 自己的 `AGENTS.md` 也採用 Review Loop + Git Hook（自我實踐/dogfooding）。發現並解決一個基礎設施問題：`.git` 是整個 `Development_Learning_Notes` monorepo 共用的，`core.hooksPath` 是全 repo 生效，若直接套用模板的 pre-commit（強制每次 commit 都要有 LLM_MEMORY.md），會鎖死 `Linux/`、`raspberry/` 等其他無關筆記的 commit。已寫入 B1 D10：把 `pre-commit` 改寫成路徑限定版——只有這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下的檔案時，才要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`；`commit-msg` 標籤檢查則全 repo 適用（repo 既有 commit 慣例本來就是同一套標籤格式）。
+  - 已修改 `AI_AGENT_WorkFlow/AGENTS.md`：新增 §2.1 Review Loop（D9 版，純交接日誌文字，無 commit 標籤/獨立欄位）、§3 補充 Git Hook 說明與位置。
+  - 已在 repo 根目錄新增 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`（尚未透過 `git config core.hooksPath` 啟用）。
+  - 已用另開的沙箱目錄測試路徑限定邏輯：模擬 `Linux/notes.md` 的 commit 不受影響仍可成功；模擬 `AI_AGENT_WorkFlow/AGENTS.md` 的 commit 若沒帶 `AI_AGENT_WorkFlow/LLM_MEMORY.md` 會被擋，帶了就成功。三項結果符合預期，測完已清除沙箱。
+  - 使用者已明確同意執行 `git config core.hooksPath scripts/hooks`，已在本機真實 repo 執行完成（`git config core.hooksPath` 回報 `scripts/hooks`），並對兩支腳本 `chmod +x`。額外用 `sh scripts/hooks/commit-msg` 直接餵測試訊息驗證：無標籤訊息被擋、`[build]` 開頭訊息通過，行為與沙箱測試一致。Hook 現在對這台電腦上的這個 repo 是真的生效中。
+- 下一個 agent 該做什麼: 依 D8，本對話不應自己審閱這次改動。這次要 commit 的檔案是 `AI_AGENT_WorkFlow/AGENTS.md`、`AI_AGENT_WorkFlow/LLM_MEMORY.md`、`scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`；commit 完之後如果要再修改這幾個檔案，建議換新對話/新工具先審閱這次的 diff。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
 
 ### 2026-07-06 16:50 [build] 使用工具: Claude Code
 

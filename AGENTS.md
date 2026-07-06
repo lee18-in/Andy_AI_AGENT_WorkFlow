@@ -23,6 +23,13 @@
 - **[build]**: 實裝新範本、修正 bug、更新導入文件、驗證完整流程
 - **[maintain]**: 回應使用者問題、小幅改進、監控內部工具狀態
 
+### 2.1 Review Loop（交接日誌審閱提示）
+
+- 若本次 commit 異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案（即實際程式碼/功能性內容，例如 `src/AI_AGENT_Playbook.md`），不加 commit 標籤、不設獨立欄位，直接在 `LLM_MEMORY.md`〈交接日誌〉本筆條目寫清楚：「完成了什麼」具體描述改了什麼、為何改；「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱：<具體要檢查什麼/風險點>」。
+- 純粹更新 `LLM_MEMORY.md`/`README.md` 不必寫「需要審閱」。
+- 接手的 agent 讀到最上方交接日誌條目寫著「需要審閱」時，交接後第一件事是先扮演 Code Reviewer，用 `git show`/`git diff` 檢視上一手異動，逐項核對該條目列出的檢查點，通過才能繼續原定工作；不通過不得自行修正，只記錄問題、停止推進新工作、等待使用者裁示。
+- **禁止左手審右手**：寫下「需要審閱」該筆日誌與對應 commit 的那個 agent，不得在同一個對話/session 裡緊接著審閱自己剛寫的東西。若當下沒有其他工具或全新對話可以承接審閱，該 agent 必須在 commit 完成後**停手**，在交接日誌寫「等待新 session/新工具審閱」，提醒使用者開一個全新對話或換工具再審閱，不得為了省事直接自己審。
+
 ## 3. 邊界與禁區
 
 - **禁止**：修改本檔 (AGENTS.md) 除非使用者明確指示
@@ -30,6 +37,7 @@
   - 改動前先在外層沙箱目錄複製一份測試「導入流程」完整可用
 - **禁止**：把導入專案的客戶反饋直接寫進範本，應先評估是否為通用模式再併入
 - **禁止**：push 除非使用者明確指示
+- **Git Hook**：本 repo（`Development_Learning_Notes`）根目錄裝有 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`（透過 `core.hooksPath` 啟用）。`commit-msg` 對整個 repo 生效，檢查 commit 訊息是否符合 §5 的 `[plan/build/maintain/takeover]` 標籤格式；`pre-commit` 只在這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下檔案時，才強制要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`（不影響 repo 內其他無關筆記的 commit）。未通過會被直接擋下，不得用 `--no-verify` 略過。
 
 ## 4. 技術脈絡
 
