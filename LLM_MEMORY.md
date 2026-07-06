@@ -28,7 +28,7 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 ├── CLAUDE.md       ← @./AGENTS.md
 ├── GEMINI.md       ← @./AGENTS.md
 ├── LLM_MEMORY.md   ← 本專案進度與記憶 ← 你在這
-└── AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
+└── src/AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
 ```
 
 ## C. 短期目標（本週）
