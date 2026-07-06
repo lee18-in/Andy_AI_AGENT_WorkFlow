@@ -15,8 +15,8 @@
 - 開發內容：Playbook 規則設計、導入指南、範本檔案、文件與工具
 - 服務對象：Development_Learning_Notes 內其他子專案，以及外部需要多 agent 工作流的專案
 - 交付物位置：
-  - `NewProject/` — 新專案導入用五份範本
-  - `EXISTING_PROJECT_Playbook/` — 現有專案導入用指南
+  - `NewProject/` — 全新專案範本
+  - `AI_AGENT_Playbook.md` — 通用 Playbook 導入指南
 
 ## 2. 階段分工（依 LLM_MEMORY.md 之階段）
 
@@ -27,7 +27,7 @@
 ## 3. 邊界與禁區
 
 - **禁止**：修改本檔 (AGENTS.md) 除非使用者明確指示
-- **禁止**：未經測試直接改 `NewProject/` 或 `EXISTING_PROJECT_Playbook/` 內的檔案
+- **禁止**：未經測試直接改 `NewProject/` 或 `AI_AGENT_Playbook.md` 內的檔案
   - 改動前先在外層沙箱目錄複製一份測試「導入流程」完整可用
 - **禁止**：把導入專案的客戶反饋直接寫進範本，應先評估是否為通用模式再并入
 - **禁止**：push 除非使用者明確指示
