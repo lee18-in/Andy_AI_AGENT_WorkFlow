@@ -1,7 +1,7 @@
 # AI_AGENT_WorkFlow — 多 Agent 協作工作流 開發專案
 
 **本專案本身** 是一個正常的開發專案，用標準工作流（AGENTS.md + LLM_MEMORY.md）運行。
-**內部資料夾** 存放可供他人導入的 playbook 工具與通用指南（NewProject/ + AI_AGENT_Playbook.md）。
+**交付物** 存放可供他人導入的通用指南（AI_AGENT_Playbook.md）。
 
 ---
 
@@ -17,12 +17,8 @@
 
 本目錄下的檔案為 **可複製交付的成品**：
 
-1. **`NewProject/`** — 全新專案範本
-   - 包含五個檔案：AGENTS.md + CLAUDE.md + GEMINI.md + LLM_MEMORY.md + README.md
-   - 適用於直接複製檔案初始化專案的使用者。
-
-2. **`AI_AGENT_Playbook.md`** — 通用專案導入指南 (全新/現有專案通用)
-   - 複製此 Playbook 內容貼給 any LLM Agent，讓其自動判定專案狀況，進行全新專案初始化或現有專案導入。
+1. **`AI_AGENT_Playbook.md`** — 通用專案導入指南 (全新/現有專案通用)
+   - 複製此 Playbook 內容貼給 any LLM Agent，讓其自動判定專案狀況，進行全新專案初始化或現有專案導入。包含防卡關、防膨脹、多 agent 協作的 5 份核心檔案模板全文。
 
 ---
 
@@ -34,8 +30,6 @@
 1. 複製 `AI_AGENT_Playbook.md` 內容。
 2. 貼給 Claude Code / Gemini CLI / 其他 LLM Agent，並指定目標專案目錄。
 3. Agent 會自動偵測為「全新專案」還是「既有專案」，並分別執行對應的分支動作。
-
-*(註：如果是全新專案，且想跳過 Agent 導入流程，亦可手動將 `NewProject/*` 複製到目標專案的根目錄。)*
 
 ### 如果你要在本專案內協作
 
@@ -54,14 +48,7 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── CLAUDE.md                   ← @./AGENTS.md
 ├── GEMINI.md                   ← @./AGENTS.md
 ├── LLM_MEMORY.md               ← 本專案進度與交接日誌 ⭐ 重要
-├── AI_AGENT_Playbook.md        ← 【交付物】通用 Playbook 指南 (全新/現有專案通用) ⭐
-│
-└── NewProject/                 ← 【交付物】全新專案五檔範本
-    ├── AGENTS.md               ← 給導入專案用
-    ├── CLAUDE.md
-    ├── GEMINI.md
-    ├── LLM_MEMORY.md
-    └── README.md
+└── AI_AGENT_Playbook.md        ← 【交付物】通用 Playbook 指南 (全新/現有專案通用) ⭐
 ```
 
 ---
@@ -99,10 +86,5 @@ Agent 權限跟著階段走。階段由**人類使用者**宣告，agent 不自�
 > 4. Commit 前務必檢查是否有其他改動需要一起 commit
 > 5. **禁止 push** 除非人類明確指示
 >
-> 內層的 `NewProject/` 和 `AI_AGENT_Playbook.md` 是交付品，不要動它們除非在本專案的計畫裡。
+> 內層的 `AI_AGENT_Playbook.md` 是交付品，不要動它除非在本專案的計畫裡。
 測試改動時，請在外層沙箱目錄複製一份測試「導入流程」是否還能正常工作。
-
-
-## ⚠️ 模板同步規範 (Template Sync Requirement)
-
-> **[重要]** `NewProject/` 目錄下的模板為權威版本。當你在 `NewProject/` 內修改任何檔案內容後，**必須**一併將最新的完整內容同步覆寫至 `AI_AGENT_Playbook.md` 下方的〈附錄：五份模板全文〉對應區塊中，以確保專案導入指南的範本版本始終保持一致。

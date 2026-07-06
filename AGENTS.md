@@ -15,8 +15,7 @@
 - 開發內容：Playbook 規則設計、導入指南、範本檔案、文件與工具
 - 服務對象：Development_Learning_Notes 內其他子專案，以及外部需要多 agent 工作流的專案
 - 交付物位置：
-  - `NewProject/` — 全新專案範本
-  - `AI_AGENT_Playbook.md` — 通用 Playbook 導入指南
+  - `AI_AGENT_Playbook.md` — 通用 Playbook 導入指南（全新/現有專案通用）
 
 ## 2. 階段分工（依 LLM_MEMORY.md 之階段）
 
@@ -27,24 +26,24 @@
 ## 3. 邊界與禁區
 
 - **禁止**：修改本檔 (AGENTS.md) 除非使用者明確指示
-- **禁止**：未經測試直接改 `NewProject/` 或 `AI_AGENT_Playbook.md` 內的檔案
+- **禁止**：未經測試直接改 `AI_AGENT_Playbook.md` 內的文件與範本
   - 改動前先在外層沙箱目錄複製一份測試「導入流程」完整可用
-- **禁止**：把導入專案的客戶反饋直接寫進範本，應先評估是否為通用模式再并入
+- **禁止**：把導入專案的客戶反饋直接寫進範本，應先評估是否為通用模式再併入
 - **禁止**：push 除非使用者明確指示
 
 ## 4. 技術脈絡
 
 - **工具語言**：Markdown，簡單的文本配置（`@./AGENTS.md` import 語句）
-- **版本管制**：git，開發檔 + 交付檔必須同步
-- **測試/驗證**：改範本時需端對端測試「從零導入 → 新專案可以正常工作」
+- **版本管制**：git，開發檔與交付 Playbook 必須同步
+- **測試/驗證**：改範本時需端對端測試「自通用 Playbook 導入 → 目標專案可以正常工作」
 - **文件**：
   - 本專案規則 → AGENTS.md
   - 本專案進度 → LLM_MEMORY.md
-  - 對外文件 → README.md + 內層資料夾自帶的文件
-
+  - 對外文件 → README.md + AI_AGENT_Playbook.md
+ 
 ## 5. Commit 格式
 
 `[階段] 動作簡述`，例：
 - `[plan] 評估多 LLM 支援的可行性`
-- `[build] 補充 NewProject/AGENTS.md 建置指令範例 + 驗證導入流程`
-- `[maintain] 修正現有專案導入指南的表述歧義`
+- `[build] 更新 AI_AGENT_Playbook.md 以支援全新專案自動判定 + 驗證導入流程`
+- `[maintain] 修正通用專案導入指南的表述歧義`

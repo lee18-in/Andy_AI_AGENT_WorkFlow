@@ -2,10 +2,10 @@
 
 ## A. 目前狀態
 
-- 目前階段: [maintain]
-- 最後更新: 2026-07-05 22:11 / 當時階段: [maintain]
-- 最新 commit: 60b49de [maintain] 新增 Playbook README
-- 進行中任務: 同步更新 NewProject 內容至 EXISTING_PROJECT_Playbook.md
+- 目前階段: build
+- 最後更新: 2026-07-06 12:55 / 當時階段: build
+- 最新 commit: 8f06b60 [build] docs: 清理 NewProject 舊目錄殘留檔案並更新 LLM_MEMORY
+- 進行中任務: 導入 AI agent 工作流
 - 阻塞點: 無
 
 ## B. 專案架構（已定案）
@@ -15,26 +15,20 @@
 | # | 決策 | 理由 | 狀態 |
 |---|------|------|------|
 | D1 | 外層本身是正常開發專案（用 AGENTS.md + LLM_MEMORY.md） | 清晰區分：專案本身的工作流 vs 交付的 playbook | 已定案 |
-| D2 | 內層資料夾 `NewProject/` 與 `EXISTING_PROJECT_Playbook/` | playbook 範本與導入指南獨立存放 | 已定案 |
+| D2 | 整合為單一 `AI_AGENT_Playbook.md` | playbook 範本與導入指南合一，包含自動偵測全新/既有專案分支，降低維護多份範本之成本 | 已定案 |
 | D3 | 不用 PLAYBOOK_MEMORY.md，改用標準的 LLM_MEMORY.md | 對其他 AI 清晰，本質上就是正常專案 | 已定案 |
+| D4 | 移除非必要的 `NewProject/` 獨立資料夾 | 簡化專案目錄結構，讓使用者與 Agent 皆僅需專注於單一 Playbook 入口 | 已定案 |
 
 ### B2. 文件結構
 
 ```
 AI_AGENT_WorkFlow/  ← 正常開發專案
-├── README.md       ← 說明外層是專案本身，內層是交付物
+├── README.md       ← 說明專案結構與通用 AI_AGENT_Playbook.md
 ├── AGENTS.md       ← 本專案工作規則
 ├── CLAUDE.md       ← @./AGENTS.md
 ├── GEMINI.md       ← @./AGENTS.md
 ├── LLM_MEMORY.md   ← 本專案進度與記憶 ← 你在這
-├── NewProject/     ← 【交付物1】新專案範本
-│   ├── AGENTS.md
-│   ├── CLAUDE.md
-│   ├── GEMINI.md
-│   ├── LLM_MEMORY.md
-│   └── README.md
-└── EXISTING_PROJECT_Playbook/  ← 【交付物2】現有專案導入指南
-    └── AI_AGENT_WorkFlow_Playbook_EXISTING_PROJECT.md
+└── AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
 ```
 
 ## C. 短期目標（本週）
@@ -46,14 +40,14 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 - [x] 強化任務顆粒度：要求在 LLM_MEMORY 寫上「驗收標準 (DoD)」與「下一步具體微操作」
 - [x] 制定防卡關協議：在 AGENTS 加入「連續失敗 3 次即停止並求救」的規則
 - [x] 嚴格化記憶壓縮：明確規定交接日誌滿 5 筆時，強制壓縮前 4 筆為百字歷史摘要
+- [x] 整合新/舊專案導入 Playbook 至通用 `AI_AGENT_Playbook.md` 並清理舊有目錄
 
 ## D. 中期目標（本月）
 
-- [ ] 測試「新專案導入」的完整流程（端對端）
-- [x] 測試「現有專案導入」的完整流程
+- [ ] 測試「通用專案導入」的完整流程（包含全新與既有專案分支）
 - [ ] 蒐集首批導入案例的反饋
 - [ ] 根據反饋迭代 playbook
-- [ ] 自動化同步機制：撰寫 sync.py 腳本，取代人工複製，一鍵同步 NewProject 到 Playbook 附錄
+- [x] 簡化同步機制：將範本整合至單一 Playbook 檔案，避免人工複製或額外撰寫 sync.py 同步腳本
 - [ ] 引入建置微迴圈 (Micro-Loop)：在 AGENTS 的 [build] 階段加入「實作 -> 測試 -> 報錯自修復」的強制迴圈規範
 - [ ] 智能環境嗅探：優化現有專案導入指南，讓 Agent 建立設定前先主動掃描 package.json / Makefile 等環境檔
 
@@ -66,6 +60,14 @@ AI_AGENT_WorkFlow/  ← 正常開發專案
 - [ ] Git Hooks 強制約束：撰寫 pre-commit hook，強制攔截並檢查是否有更新 LLM_MEMORY 且帶有正確標籤
 
 ## F. 交接日誌
+
+### 2026-07-06 12:55 [build] 使用工具: Antigravity
+
+- 完成了什麼:
+  - 配合將 `NewProject/` 舊目錄與導入指南整合為單一 `AI_AGENT_Playbook.md`，更新了本工作記憶（LLM_MEMORY.md）的狀態與目標。
+  - 清理了已廢棄的同步機制中期目標。
+- 下一個 agent 該做什麼: 此專案的記憶與架構已與目前的單一 Playbook 結構對齊，下一步可以著手進行「通用專案導入」的測試與驗證（中期目標）。
+- 地雷警告: 無
 
 ### 2026-07-05 22:24 [maintain] 使用工具: Antigravity
 
