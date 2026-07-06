@@ -3,9 +3,9 @@
 ## A. 目前狀態
 
 - 目前階段: build（使用者於 2026-07-06 16:00 宣告切回）
-- 最後更新: 2026-07-06 17:15 / 當時階段: build
-- 最新 commit: 7e0a6be [build] Review Loop 禁止左手審右手(D8)，改用交接日誌文字取代 commit 標籤與獨立欄位(D9)（本次自我實踐改動尚未 commit）
-- 進行中任務: 自我實踐(D10)已改好 `AGENTS.md`、repo 根目錄 `scripts/hooks/` 兩支腳本、且已對本機真實 repo 執行 `git config core.hooksPath scripts/hooks` 正式啟用；待 commit
+- 最後更新: 2026-07-06 17:30 / 當時階段: build
+- 最新 commit: 1dc9ca7 [build] AI_AGENT_WorkFlow 自我實踐 Review Loop + Git Hook(D10)，pre-commit 路徑限定於 AI_AGENT_WorkFlow/（本次版本化改動尚未 commit）
+- 進行中任務: Playbook 版本化(D11)已實作進 `src/AI_AGENT_Playbook.md`（模板1 版本標記、分支C、版本紀錄），待使用者確認後 commit；本對話不應自己審閱
 - 阻塞點: 無
 
 ## B. 專案架構（已定案）
@@ -24,6 +24,7 @@
 | D8 | Review Loop 禁止同一個 session/對話自己審閱自己剛寫的待審閱異動；沒有其他工具或全新對話可承接審閱時，commit 完後必須停手等待，不得自行審閱 | 使用者明確拒絕「同一個模型自己寫、自己當 Reviewer」這種左手審右手的假審閱，那樣審閱者仍帶著寫程式當下的推理脈絡與盲點，抓不到自己沒意識到的問題，失去 review 的意義 | 已定案 |
 | D9 | Review Loop 的「待審閱」標示改用交接日誌條目文字描述，取代 commit 訊息加註 `WIP:待審閱` 與 LLM_MEMORY 獨立的「審閱狀態」欄位 | 使用者認為額外的 commit 標籤與獨立欄位是多餘形式主義；交接日誌本來就是 §0 強制第一步要讀的東西，寫清楚描述即可，不必疊加一個要跟日誌內容保持同步的平行欄位 | 已定案 |
 | D10 | AI_AGENT_WorkFlow 自我實踐(dogfooding)採用 Review Loop + Git Hook：`.git` 其實是整個 `Development_Learning_Notes` monorepo 共用的，`core.hooksPath` 是全 repo 生效，故 `pre-commit` 腳本改寫為「只有這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下的檔案時，才要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`」，不影響 `Linux/`、`raspberry/` 等其他無關筆記的 commit；`commit-msg` 標籤檢查則直接全 repo 套用(repo 既有 commit 慣例本來就是同一套標籤格式，無衝突) | 使用者要求「這個專案跟 src 裡面要有一樣的機制」，但實際裝上去若不做路徑限定，會鎖死整個 repo 其他無關筆記的 commit，屬於基礎設施層級的必要修正，非計畫本身有誤 | 已定案 |
+| D11 | Playbook 版本號採用簡單整數(v1、v2...)，只在六份模板規則有實質新增/修改時才 +1；版本標記用 `<!-- Playbook-Version: N -->` 嵌在模板1 AGENTS.md 開頭第一行(HTML 註解，不干擾規則閱讀)；Step 1 判定新增分支C(既有 Playbook 專案版本升級)：偵測到 AGENTS.md 帶有此標記時，比對版本、列出版本間異動清單讓使用者挑選要不要套用，不強制整份覆蓋 | 使用者要更新版本時，希望 LLM 能直覺分辨「這是舊版建的，現在有新版可套用」；選整數而非日期是因為單純比大小就知道新舊，不用比較日期字串 | 已定案 |
 
 ### B2. 文件結構
 
@@ -40,7 +41,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
     └── src/AI_AGENT_Playbook.md  ← 【交付物】通用 AI Agent 導入 Playbook（自動判斷全新/既有專案）
 ```
 
-### B3. 已定案設計細節（決策摘要見 B1 D5～D9；此處保留完整設計供實作參考）
+### B3. 已定案設計細節（決策摘要見 B1 D5～D11；此處保留完整設計供實作參考）
 
 #### P1. Review Loop（交接日誌審閱提示）— 已定案
 
@@ -63,6 +64,15 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
   - `.git/hooks/` 不受版控，腳本本體放版控路徑 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，並在導入步驟交代一次性設定指令：`git config core.hooksPath scripts/hooks`。
   - 腳本語言用 POSIX sh（Git for Windows 內建 Git Bash 可執行，跨平台相容性最好）。
 - **匯出範圍**（D6）：這兩支腳本做成 Playbook〈附錄〉的**模板6**，跟現有五份模板一起匯出。分支A、分支B的導入步驟都要各自新增一步「安裝 Git Hook」：把模板6內容寫入 `scripts/hooks/`，並執行 `git config core.hooksPath scripts/hooks`。
+
+#### P3. Playbook 版本化（分支C）— 已定案（D11）
+
+- **版本號**：整數 v1、v2...，只在六份模板規則有實質新增/修改時才 +1，純文字潤飾不算。目前 v1（把已完成的 Review Loop、Git Hook 等都算進初版）。
+- **標記位置**：`<!-- Playbook-Version: N -->` 放在模板1 AGENTS.md 的第一行（H1 標題之前），HTML 註解不影響規則閱讀。A-Step1、B-Step2 都已加註「刪除⚠️模板警語那行，但保留 Playbook-Version 那行」。
+- **偵測與分支**：Step 1 判定新增第三種分支——`AGENTS.md` 存在且帶有 `Playbook-Version` 標記 → 分支C（既有 Playbook 專案版本升級）；`AGENTS.md` 不存在或存在但沒有標記 → 沿用原本分支A/B判定。
+- **分支C流程**（C-Step1~4）：讀出版本號比對 → 相同就結束不動 → 落後就對照文末〈版本紀錄〉列出「N+1到目前版本」新增了什麼 → 使用者勾選要套用哪些(不強制全部) → 只合併選定項目、比照 B-Step2/B-Step6 的合併精神 → 更新標記為新版本號 → 驗收回報。
+- **版本紀錄**：獨立的「## 版本紀錄」小節放在檔案最末端，每個版本一條，寫清楚該版新增/修改了什麼，供分支C的 C-Step2 引用，避免逐字比對整份模板。
+- **已知限制**：使用者先前（版本化機制存在之前）已經用這份 Playbook 匯入的舊專案，其 `AGENTS.md` 不會有 `Playbook-Version` 標記，之後再對這些舊專案跑 Playbook 時，Step1 判定仍會落入分支B（防禦性合併），效果跟分支C類似（都是「不衝突就併入、衝突使用者裁決」），只是少了版本紀錄清單可以直接參考、要逐條比對。這是本次才加上版本化的自然結果，不是設計缺陷；跑過一次任何版本的更新後，該專案就會補上標記，之後就能走分支C。
 
 ## C. 短期目標（本週）
 
@@ -96,21 +106,32 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ## E. 長期目標
 
 - [ ] 支援多 LLM 生態（Claude / Gemini / 開源等）的分化規則
-- [ ] playbook 版本管理（相容性檢查）
+- [x] playbook 版本管理（相容性檢查）：使用者直接提出需求並已實作（見 B1 D11、B3 P3）——版本號 v1 起、`Playbook-Version` 標記、分支C升級流程、文末版本紀錄。原本評估這項偏「超前部署」，但使用者剛好在同一輪對話裡新增了 Review Loop/Git Hook 這些要往舊專案回推的規則，變成真實需求，故提前完成。
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
 
+### 2026-07-06 17:30 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - **本次改動需要審閱：分支C(C-Step1~4)的判定邏輯與既有分支A/B是否有衝突、`Playbook-Version` 標記放在模板1第一行是否會被誤刪、版本紀錄小節的措辭是否清楚**。
+  - 使用者要求幫 Playbook 加版本號，目的是之後要把新規則（例如這次的 Review Loop/Git Hook）回推到已經匯入過的舊專案時，LLM 能直接判斷新舊。已寫入 B1 D11：版本號用簡單整數(目前 v1)，標記 `<!-- Playbook-Version: N -->` 放模板1 AGENTS.md 第一行；Step 1 判定新增分支C(既有 Playbook 專案版本升級)，流程是「比對版本→列出版本間異動清單→使用者勾選要套用哪些→合併→更新標記」，不強制整份覆蓋。文末新增〈版本紀錄〉小節，每版寫清楚新增了什麼，供分支C的清單依據。
+  - 修改 A-Step1、B-Step2 提醒「刪除⚠️模板警語那行時，保留 Playbook-Version 那行」——**這裡自己抓到一個小失誤**：一開始只改了 A-Step1，B-Step2 因為前綴文字不同(`不存在 → 依附錄模板 1 建立` vs `依附錄模板 1 建立`)沒被同一次 replace_all 命中，重讀一次才發現補上。
+  - 用 5 個情境手動走一遍分支判定邏輯確認正確（空目錄→分支A；有程式碼無AGENTS.md→分支B；有AGENTS.md但無版本標記(含使用者現有舊專案)→分支B；有版本標記且版本相同→分支C但C-Step1判定不需升級；有版本標記但版本落後(未來情境)→分支C走完整流程）。這是邏輯性文字設計，沒有腳本可執行測試，用情境走查取代 §3 的沙箱驗證。
+  - 已知限制記錄在 B3 P3：使用者先前已匯入的舊專案沒有版本標記，之後對它們跑 Playbook 仍會落入分支B（效果類似但沒有版本清單可查），要等跑過一次更新後才會補上標記、之後才能走分支C，這是加版本化的自然結果非設計缺陷。
+  - E 區長期目標「playbook 版本管理（相容性檢查）」勾選完成。
+- 下一個 agent 該做什麼: 依 D8，本對話不應自己審閱這次改動。等使用者或新對話/新工具看過 `src/AI_AGENT_Playbook.md` 這次的 diff（版本標記、分支C、版本紀錄）沒問題後再 commit；目前尚未 commit。
+- 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
+
 ### 2026-07-06 17:05 [build] 使用工具: Claude Code
 
 - 完成了什麼:
-  - **本次改動需要審閱：D10 的路徑限定邏輯是否正確、Git Hook 安裝位置(repo根目錄而非AI_AGENT_WorkFlow內)是否合理、AGENTS.md §2.1/§3 新增文字有無破壞既有規則**。
   - 使用者指示要讓 AI_AGENT_WorkFlow 自己的 `AGENTS.md` 也採用 Review Loop + Git Hook（自我實踐/dogfooding）。發現並解決一個基礎設施問題：`.git` 是整個 `Development_Learning_Notes` monorepo 共用的，`core.hooksPath` 是全 repo 生效，若直接套用模板的 pre-commit（強制每次 commit 都要有 LLM_MEMORY.md），會鎖死 `Linux/`、`raspberry/` 等其他無關筆記的 commit。已寫入 B1 D10：把 `pre-commit` 改寫成路徑限定版——只有這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下的檔案時，才要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`；`commit-msg` 標籤檢查則全 repo 適用（repo 既有 commit 慣例本來就是同一套標籤格式）。
   - 已修改 `AI_AGENT_WorkFlow/AGENTS.md`：新增 §2.1 Review Loop（D9 版，純交接日誌文字，無 commit 標籤/獨立欄位）、§3 補充 Git Hook 說明與位置。
   - 已在 repo 根目錄新增 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`（尚未透過 `git config core.hooksPath` 啟用）。
   - 已用另開的沙箱目錄測試路徑限定邏輯：模擬 `Linux/notes.md` 的 commit 不受影響仍可成功；模擬 `AI_AGENT_WorkFlow/AGENTS.md` 的 commit 若沒帶 `AI_AGENT_WorkFlow/LLM_MEMORY.md` 會被擋，帶了就成功。三項結果符合預期，測完已清除沙箱。
-  - 使用者已明確同意執行 `git config core.hooksPath scripts/hooks`，已在本機真實 repo 執行完成（`git config core.hooksPath` 回報 `scripts/hooks`），並對兩支腳本 `chmod +x`。額外用 `sh scripts/hooks/commit-msg` 直接餵測試訊息驗證：無標籤訊息被擋、`[build]` 開頭訊息通過，行為與沙箱測試一致。Hook 現在對這台電腦上的這個 repo 是真的生效中。
-- 下一個 agent 該做什麼: 依 D8，本對話不應自己審閱這次改動。這次要 commit 的檔案是 `AI_AGENT_WorkFlow/AGENTS.md`、`AI_AGENT_WorkFlow/LLM_MEMORY.md`、`scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`；commit 完之後如果要再修改這幾個檔案，建議換新對話/新工具先審閱這次的 diff。
+  - 使用者已明確同意執行 `git config core.hooksPath scripts/hooks`，已在本機真實 repo 執行完成（`git config core.hooksPath` 回報 `scripts/hooks`），並對兩支腳本 `chmod +x`。額外用 `sh scripts/hooks/commit-msg` 直接餵測試訊息驗證：無標籤訊息被擋、`[build]` 開頭訊息通過，行為與沙箱測試一致。Hook 現在對這台電腦上的這個 repo 是真的生效中。此筆已於 commit `1dc9ca7` 完成。
+- 下一個 agent 該做什麼: 無（已 commit 完成，後續工作見上一筆 17:30 條目）。
 - 地雷警告: 本檔近期多次併發編輯，插入日誌前務必重新讀取最新內容確認插入位置正確。
 
 ### 2026-07-06 16:50 [build] 使用工具: Claude Code
