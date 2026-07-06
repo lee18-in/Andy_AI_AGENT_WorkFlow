@@ -4,8 +4,8 @@
 
 - 目前階段: build（使用者於 2026-07-06 16:00 宣告切回）
 - 最後更新: 2026-07-06 17:30 / 當時階段: build
-- 最新 commit: 1dc9ca7 [build] AI_AGENT_WorkFlow 自我實踐 Review Loop + Git Hook(D10)，pre-commit 路徑限定於 AI_AGENT_WorkFlow/（本次版本化改動尚未 commit）
-- 進行中任務: Playbook 版本化(D11)已實作進 `src/AI_AGENT_Playbook.md`（模板1 版本標記、分支C、版本紀錄），待使用者確認後 commit；本對話不應自己審閱
+- 最新 commit: e6abfe1 [build] Playbook 加入版本號機制(D11)：Playbook-Version 標記、分支C版本升級流程、版本紀錄
+- 進行中任務: Playbook 版本化(D11)已 commit 完成；本對話不應自己審閱，等新對話/新工具審閱這次改動
 - 阻塞點: 無
 
 ## B. 專案架構（已定案）
