@@ -3,7 +3,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v2**（版本紀錄見文末〈版本紀錄〉小節）
+> Playbook 版本：**v3**（版本紀錄見文末〈版本紀錄〉小節）
 >
 > 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），並將目標專案的根目錄交給 agent，讓 llm 幫我執行這份 Playbook 導入工作流。
 
@@ -23,6 +23,13 @@
 ### Step 1. 偵測與判定專案類型
 
 列出專案根目錄下所有檔案（包含隱藏檔案與資料夾，例如 `.git`、`AGENTS.md`、`README.md`、`LLM_MEMORY.md` 等）的存在狀況與大小。若 `AGENTS.md` 存在，額外檢查檔案開頭是否有 `<!-- Playbook-Version: N -->` 標記。
+
+**額外檢查上層目錄（巢狀導入判定）**：往使用者指定的目錄**上層**逐層查看是否也存在 `AGENTS.md` / `LLM_MEMORY.md`。若有（常見於 monorepo 的子專案，或先前已在上層導入過本 Playbook）：
+
+* 回報給使用者：上層在哪一層、是哪個版本（若帶有 `Playbook-Version` 標記）。
+* 明確聲明本次導入**只作用於使用者指定的這一層目錄**，不會讀取上層的規則來替代本次要寫入的內容，也不會修改上層任何檔案。
+* 分支判定一律只看**指定目錄自己**的檔案狀況，上層有沒有 Playbook 都不影響本次走 A / B / C 哪一支。
+* 導入完成後，該目錄的 agent 依 AGENTS.md §4「作用範圍僅限本檔所在目錄」運作，與上層那套各自獨立交接。
 
 請根據掃描結果進行判定，並將判定結果回報給使用者，說明您將走哪一個分支：
 
@@ -48,7 +55,7 @@
 
 - 依附錄模板 2 建立 `LLM_MEMORY.md`，A 區進行基礎初始化：
   * 「目前階段」填入：`plan`
-  * 「最新 commit」填入 `git log -1 --format='%h %s'` 的實際輸出。如果尚未有 commit，填入 `無 commit 紀錄`。
+  * 「交接基準 commit」填入 `git log -1 --format='%h %s'` 的實際輸出（語意＝導入前專案停在哪）。如果尚未有 commit，填入 `無 commit 紀錄`。**不要**在導入 commit 完成後回頭改寫這一欄（理由見模板 1 §2）。
   * 「進行中任務」填入 `初始化專案與 AI Agent 工作流`。
   * 「最後更新」填入目前時間。
 * E 區〈專案技術脈絡〉填入：
@@ -95,11 +102,12 @@
 #### B-Step 4. LLM_MEMORY.md（狀態層）
 
 - 不存在 → 依附錄模板 2 建立，A 區用真實資料初始化：
-  * 「最新 commit」填 `git log -1 --format='%h %s'` 的實際輸出。
+  * 「交接基準 commit」填 `git log -1 --format='%h %s'` 的實際輸出（語意＝導入前專案停在哪）。**不要**在導入 commit 完成後回頭改寫這一欄（理由見模板 1 §2）。
   * 「進行中任務」「阻塞點」「目前階段」向使用者提問後填入。
   * 若專案已有散落的 TODO / 規劃文件，詢問使用者是否要摘要進 B 區目標清單。
 * 已存在 → **既有內容全部保留，禁止依模板重建或改寫**：
   * A 區「進行中任務」「阻塞點」「目前階段」等欄位維持原值——導入 Playbook 是一次性作業，不是專案的進行中任務，**不得把「進行中任務」改寫成「導入 Playbook」之類的描述而蓋掉原本記載的工作**。
+  * **唯一例外——欄位遷移**：A 區若有舊的「最新 commit」欄位（v2 以前的寫法），改名為「交接基準 commit」並填入當下 `git log -1 --format='%h %s'` 的輸出。這是欄位語意變更（見版本紀錄 v3），不是改寫既有工作內容；舊值本身無保留價值，因為它記錄的是一個永遠落後一筆的錯誤值。
   * 只在〈交接日誌〉最上方追加一筆條目記錄本次導入做了什麼（含 B-Step 2 覆蓋 `AGENTS.md` 時摘錄的舊自訂規則，若有）。
 * 兩種情況都要填寫〈E. 專案技術脈絡〉（既有檔案若無此小節，在檔案末尾補上；補新小節屬「追加」，不算改寫既有內容）：
   * 優先填入 B-Step 2 自舊 `AGENTS.md` §5 搬遷來的原值（若有）。
@@ -140,7 +148,8 @@
 
 - 若使用者選了「AGENTS.md 整份覆蓋至最新版模板」→ 比照 B-Step 2「已存在」的做法：以最新模板 1 原文整份覆蓋，無例外欄位；覆蓋前先完成 B-Step 2 的兩件搬遷（舊 §5 已填值搬到目標專案 `LLM_MEMORY.md`〈E. 專案技術脈絡〉、被移除的模板外自訂規則摘錄到〈交接日誌〉留檔）。
 * 其他選定項目，各自套用到目標專案對應檔案；若某項異動牽涉模板6（Git Hook），比照 B-Step 6 處理。
-* 目標專案既有的 `LLM_MEMORY.md` 一律只在〈交接日誌〉追加，A 區「進行中任務」「阻塞點」等既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。
+* 目標專案既有的 `LLM_MEMORY.md` 一律只在〈交接日誌〉追加，A 區「進行中任務」「阻塞點」等既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。唯一例外是 v3 的欄位遷移：舊的「最新 commit」欄改名為「交接基準 commit」並填入當下 `git log -1 --format='%h %s'`（見 B-Step 4「已存在」的欄位遷移條）。
+* 若本次升級套用了模板 6（Git Hook），務必以新版 `pre-commit` **整份覆蓋**舊檔——v2 以前的版本寫死只認 repo 根目錄的 `LLM_MEMORY.md`，工作流裝在子目錄的專案沿用舊檔會被每一筆 commit 擋下（見版本紀錄 v3）。
 * 全部套用完後檢查 `Playbook-Version` 標記：若有做 AGENTS.md 整份覆蓋，模板第一行已自帶最新版本號；若使用者跳過了 AGENTS.md 更新，**不要**更新標記、維持原版本號，讓下次升級時 C-Step 1 仍會偵測到落後並再次列出清單。
 
 #### C-Step 4. 驗收回報
@@ -157,7 +166,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 2 -->
+<!-- Playbook-Version: 3 -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
 > ⚠️ 本檔為模板：複製到實際專案後才生效。在 Development_Learning_Notes 筆記庫中僅為存檔，規則不適用於本庫。
@@ -192,8 +201,16 @@
 
 ## 2. 交接協定(硬規則)
 
+- **接手的第一件事**:把當下 `git rev-parse --short HEAD` 的結果連同訊息,寫進〈目前狀態〉的
+  「交接基準 commit」欄,覆蓋前一手留下的值。這一欄在本次工作期間**不再更動**——
+  它記的是「我接手時專案停在哪」,不是「我做到哪」,所以 HEAD 隨後領先本欄是正常狀態,不必補寫。
+- **禁止把本欄改填成自己這次 commit 的雜湊**:雜湊由檔案內容算出,把雜湊寫進記憶檔就會改變雜湊,
+  這是自我指涉,數學上無解,`--amend` 幾次都一樣。硬填只會得到一個永遠錯誤的值,
+  並誘使下一個 agent 為了「補正」而重複交接同一段工作。
+- 若本欄記載的 hash 已不存在(history 被 rebase / amend 改寫),不要嘗試還原或猜測,
+  改以 `git log --oneline -10` 判斷範圍,並在〈交接日誌〉記一筆地雷警告。
 - 切換 agent 前,必須 commit(允許 WIP commit,格式見 §3)。
-- 接手的 agent 從最新 commit + LLM_MEMORY.md〈交接日誌〉起手,
+- 接手的 agent 從交接基準 commit + LLM_MEMORY.md〈交接日誌〉起手,
   禁止推測前一個 agent 的未記錄意圖。
 - 接手時若工作樹不乾淨(前一個 agent 違規未 commit):
   先以 `[takeover] WIP: 接手時發現未提交變更` commit保存現場,
@@ -204,7 +221,7 @@
 
 - 若本次 commit 異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案(也就是實際程式碼/功能性內容的變更),不加 commit 標籤、不設獨立欄位,直接在〈交接日誌〉本筆條目寫清楚:「完成了什麼」具體描述改了什麼、為何改;「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱:<具體要檢查什麼/風險點>」。§0 本來就強制下一個 agent 先讀交接日誌,不必再疊加額外標記。
 - 純粹更新 `LLM_MEMORY.md` / `README.md` 不必寫「需要審閱」。
-- 接手的 agent 讀到最上方交接日誌條目寫著「需要審閱」時,交接後第一件事是先扮演 Code Reviewer,用 `git show` / `git diff` 檢視上一手的異動,逐項核對該條目列出的檢查點,確認:
+- 接手的 agent 讀到最上方交接日誌條目寫著「需要審閱」時,交接後第一件事是先扮演 Code Reviewer,以 `git diff <交接基準 commit>..HEAD` 檢視上一手的**完整**異動——上一手可能做了不只一筆 commit,只看 `git show HEAD` 會漏掉前面幾筆;基準 commit 就是為此而存在(見 §2)。取得異動後逐項核對該條目列出的檢查點,確認:
   1. 是否符合既有架構與規則,沒有破壞既有邏輯。
   2. 若上一手聲稱做過測試/驗證,〈交接日誌〉是否有留下驗證紀錄。
   - 通過:在新條目記錄審閱結論,才能繼續原定工作。
@@ -218,6 +235,12 @@
 
 ## 4. 邊界
 
+- **作用範圍僅限本檔所在目錄**(巢狀導入時的管轄權):本套工作流只管本檔所在的這一層目錄及其子目錄。
+  若上層目錄另有一套 `AGENTS.md` / `LLM_MEMORY.md`(常見於 monorepo 的子專案),一律**以本目錄這一套為準**:
+  * 規則衝突時以本檔為準,不因上層另有規定而改變本檔條文的執行方式。
+  * **禁止修改上層的 `AGENTS.md` 與 `LLM_MEMORY.md`**,包含不得把本目錄的交接日誌寫到上層那份去。
+    上層那套由它自己的 agent 負責,兩者各自獨立交接、互不代管。
+  * 上層檔案可以讀(供理解脈絡),但工作若確實需要**動到**本目錄以外的檔案,先回報使用者取得同意,不自行動手。
 - README.md 是人類向文件,禁止把規劃過程、狀態、待辦寫進去。
 - 禁止修改本檔(AGENTS.md)除非使用者明確指示。
 - 本專案的 commit 會被 `scripts/hooks/` 內的 Git Hook 檢查(commit 訊息格式是否符合 §3、是否已包含 `LLM_MEMORY.md` 的變更),未通過會被直接擋下;不得用 `--no-verify` 等方式略過檢查。
@@ -237,7 +260,8 @@
 
 - 目前階段: [plan / build / maintain 擇一;僅使用者可改]
 - 最後更新: YYYY-MM-DD HH:MM / 當時階段: [plan / build / maintain]
-- 最新 commit: <hash 前 7 碼> <訊息>
+- 交接基準 commit: <接手當下 HEAD 的 hash 前 7 碼> <訊息>
+  (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit 的雜湊,見 AGENTS.md §2)
 - 進行中任務: <一句話>
 - 阻塞點: <無 / 描述>
 
@@ -310,9 +334,55 @@
 
 ```sh
 #!/bin/sh
-# 強制要求每次 commit 都要更新 LLM_MEMORY.md（見 AGENTS.md §0）；不留例外通道。
-if ! git diff --cached --name-only | grep -q '^LLM_MEMORY\.md$'; then
-  echo "錯誤：本次 commit 未包含 LLM_MEMORY.md 的變更。" >&2
+# 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0）；不留例外通道。
+#
+# 巢狀判定（對應 AGENTS.md §4「作用範圍僅限本檔所在目錄」）：
+#   對每個異動檔案，從它所在目錄往上找「最近的一份」LLM_MEMORY.md，那份就是管轄它的記憶檔。
+#   - 子目錄的異動只要求子目錄那份，不牽動上層；上層的異動也不會要求子目錄那份。
+#   - 同一 repo 內多層各有一套工作流時，彼此獨立、互不干擾。
+#   - 異動檔案往上都找不到 LLM_MEMORY.md（不屬任何工作流的目錄）→ 不做要求，直接放行。
+# 因此本腳本不需要依專案修改，直接原文安裝即可。
+# 已知限制：檔名內含換行字元的檔案不支援（實務上不會出現）。
+
+required=$(
+  git diff --cached --name-only --diff-filter=ACMRD | while IFS= read -r f; do
+    dir=${f%/*}
+    [ "$dir" = "$f" ] && dir="."
+    while :; do
+      if [ "$dir" = "." ]; then
+        cand="LLM_MEMORY.md"
+      else
+        cand="$dir/LLM_MEMORY.md"
+      fi
+      if [ -f "$cand" ]; then
+        echo "$cand"
+        break
+      fi
+      [ "$dir" = "." ] && break
+      parent=${dir%/*}
+      [ "$parent" = "$dir" ] && parent="."
+      dir="$parent"
+    done
+  done | sort -u
+)
+
+[ -z "$required" ] && exit 0
+
+missing=""
+oldifs=$IFS
+IFS='
+'
+for m in $required; do
+  if [ -z "$(git diff --cached --name-only -- "$m")" ]; then
+    missing="$missing  - $m
+"
+  fi
+done
+IFS=$oldifs
+
+if [ -n "$missing" ]; then
+  echo "錯誤：本次 commit 未包含下列 LLM_MEMORY.md 的變更：" >&2
+  printf '%s' "$missing" >&2
   echo "請先依 AGENTS.md §0 更新〈交接日誌〉與〈目前狀態〉再 commit。" >&2
   exit 1
 fi
@@ -340,3 +410,7 @@ fi
 * **v1**（2026-07-06）：初版版本化。內容包含：AGENTS.md（§0 強制第一步、交接日誌書寫規範、§1 階段分工、§2 交接協定、§2.1 Review Loop、§3 Commit 格式、§4 邊界含 Git Hook 說明、§5 技術脈絡）、LLM_MEMORY.md、CLAUDE.md/GEMINI.md、README 頂端注入、Git Hook（模板6：pre-commit + commit-msg）、分支A/B/C 三種導入流程。
   * ⚠️ 位置註記：v1 以及版本化之前的舊版（AGENTS.md 無 `Playbook-Version` 標記者），專案技術脈絡（建置指令、測試指令、程式碼慣例）寫在 **AGENTS.md §5**；自 v2 起搬至 LLM_MEMORY.md〈E. 專案技術脈絡〉。這些舊專案升級/導入時，必須依 B-Step 2 把舊 §5 已填的值搬遷過去，不得丟失。
 * **v2**（2026-07-06）：AGENTS.md 憲法純化——移除 §5 的依專案填寫欄位，改為固定指向文（技術脈絡一律看 LLM_MEMORY.md）；模板2 LLM_MEMORY.md 新增〈E. 專案技術脈絡〉承接建置指令、測試指令、程式碼慣例，由 agent 隨專案實況更新。自此 AGENTS.md 覆蓋制零例外（B-Step 2 / C-Step 3 不再有「§5 沿用舊值」），每個專案的 AGENTS.md 條文完全相同；導入/升級時舊 AGENTS.md §5 已填值搬遷至 LLM_MEMORY E 區。分支A/B 步驟同步調整（A-Step 1 不再填 §5、A-Step 3 與 B-Step 4 增加 E 區填寫）。
+* **v3**（2026-08-09）：三項修正。
+  1. **模板2 A 區「最新 commit」欄改為「交接基準 commit」**，語意由「我做到哪」變更為「我接手時專案停在哪」，接手時填入、工作期間不再更動。原欄位要求把本次 commit 的雜湊寫進記憶檔，但雜湊由檔案內容算出，寫進去就會改變雜湊，屬自我指涉、數學上無解（`--amend` 實測無效），導致該欄永遠落後一筆，並誘使下一個 agent 為「補正」而重複交接同一段工作。AGENTS.md §2 新增此欄的填寫時機、禁止自我指涉的明文，以及 hash 因 rebase/amend 失效時改用 `git log --oneline -10` 的退路。**副作用是審閱能力增強**：§2.1 Review Loop 的審閱指令改為 `git diff <交接基準 commit>..HEAD`，可涵蓋上一手做的每一筆 commit，不再因只看 `git show HEAD` 而漏掉前面幾筆。B-Step 4 / C-Step 3 新增舊欄位遷移指示（既有 LLM_MEMORY.md 的唯一改寫例外）。
+  2. **AGENTS.md §4 新增「作用範圍僅限本檔所在目錄」**：巢狀導入（monorepo 子專案，或上層已有另一套工作流）時一律以本目錄該套為準，規則衝突以本檔為準，禁止修改上層的 `AGENTS.md` / `LLM_MEMORY.md`，禁止把本目錄交接日誌寫到上層那份；需動到本目錄以外的檔案時先回報使用者。Step 1 新增上層目錄偵測與回報，並載明分支判定只看指定目錄自己。
+  3. **模板6 `pre-commit` 改為自動判定管轄記憶檔**：舊版寫死 `grep -q '^LLM_MEMORY\.md$'`，只認 repo 根目錄那份，導致工作流裝在子目錄的專案（monorepo）每一筆 commit 都被擋下。新版改為「對每個異動檔案往上找最近的一份 `LLM_MEMORY.md`」，多層工作流各自獨立、互不干擾，且不屬任何工作流的目錄直接放行。腳本不需依專案修改，原文安裝即可。**升級時務必整份覆蓋舊 `pre-commit`。**
