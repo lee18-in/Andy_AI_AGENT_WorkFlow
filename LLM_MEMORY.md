@@ -3,10 +3,10 @@
 ## A. 目前狀態
 
 - 目前階段: build（使用者於 2026-08-10 20:42 明確解除 2026-08-04「只有本地部份，遠端不要動」的限定，Online 版解禁）
-- 最後更新: 2026-08-10 20:42 / 當時階段: build
-- 最新 commit: a3605e0（本次 commit 尚未產生前的最新值，本次改動 commit 後請以 `git log --oneline -1` 為準）
-- 進行中任務: `src/AI_AGENT_Playbook_Online.md` **已升級至 v3**：修好兩個致命 bug（commit-msg 白名單、pre-commit PLAYBOOK_ROOT 路徑化）、回寫本地版已修的 7 項缺陷、修正模板 2 commit 自我指涉死結。**本次改動待新 session 審閱**，檢查點見交接日誌最上方那筆
-- 阻塞點: (1) 本次 Online v3 改動待審閱；(2) **2026-08-04 19:52 那筆本地版 D16～D24 改動的審閱仍懸而未決**，尚無人接手，見下方地雷警告；(3) D16「模板總數改五份」與 D17「新增 HOWTO.md」互相矛盾，仍待使用者裁決；(4) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行；(5) 本地版真實專案端對端導入實測尚未做
+- 最後更新: 2026-08-10 21:07 / 當時階段: build
+- 上一筆 commit: d849139 [build] docs: 階段切回 build，防膨脹維護任務結束
+- 進行中任務: **Online v3（commit 3b3b121）審閱結果為「不通過」**，實測找出 5 項缺陷（1 項致命：`PLAYBOOK_ROOT` 模式下非 ASCII 檔名可無聲繞過 `pre-commit`）。依 §2.1 已停止推進新工作、未自行修正，等待使用者裁示修法
+- 阻塞點: (1) **Online v3 審閱不通過，5 項缺陷待使用者裁示**（詳見交接日誌最上方條目，其中缺陷 1 同時影響本 repo 正在使用的 `scripts/hooks/pre-commit`）；(2) **2026-08-04 19:52 那筆本地版 D16～D24 改動的審閱仍懸而未決**，尚無人接手；(3) D16「模板總數改五份」與 D17「新增 HOWTO.md」互相矛盾，仍待使用者裁決；(4) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行；(5) 本地版真實專案端對端導入實測尚未做
 
 ## B. 專案架構（已定案）
 
@@ -134,6 +134,23 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
+
+### 2026-08-10 21:07 [build] 使用工具: Claude Code（全新 session，擔任 Reviewer）
+
+- 完成了什麼:
+  - 依 §2.1 以全新 session 擔任 Code Reviewer（非左手審右手），用 `git show 3b3b121` 審閱 Online v3 改動，逐項核對上一筆條目列出的三個檢查點。**未只讀文字，另在臨時沙箱把模板 6 兩支腳本原文抽出實跑**（測畢已清除）。**結論：不通過，找到 5 項缺陷**。依 §2.1「不通過不得自行修正」，以下只記錄、未動任何檔案。
+  - **檢查點 3（「上一筆 commit」改名一致性）→ 通過**：A-Step 3（L54）、B-Step 4（L103）、模板 2 A 區（L249）、模板內註解（L253-257）四處全部改到位，無殘留。L204「接手的 agent 從最新 commit 起手」是 §2 交接協定在講 git 真正的最新 commit，與本欄位不同指涉，維持原文正確。
+  - **檢查點 1（沙箱驗證是否有遺漏邊界）→ 不通過，找到 3 項**：
+    * **缺陷 1（致命，實測重現）**：`PLAYBOOK_ROOT` 非空時，本次 commit 只動到**非 ASCII 檔名**的檔案，`pre-commit` 會**無聲放行**（exit 0），完全不檢查 `LLM_MEMORY.md`。成因：`git diff --cached --name-only` 預設 `core.quotePath=true`，中文路徑輸出成 `"SubWork/\346\270\254\350\251\246.md"` 帶引號的八進位跳脫形式，`grep -q "^SubWork/"` 比不中，直接掉進「不在管轄範圍」的 exit 0。實測：`SubWork/測試筆記.md` 單獨 commit → exit 0，commit 成功寫進歷史。這**直接違反 D7「完全硬擋、不留例外通道」**。裝在根目錄（`PLAYBOOK_ROOT=""`）不受影響，因為不走那段早退邏輯、且 `LLM_MEMORY.md` 本身是 ASCII。**本 repo 自己的 `scripts/hooks/pre-commit`（D10 硬編版）結構相同，同樣中招**。已實測修法：把取值改成 `git -c core.quotePath=false diff --cached --name-only`，三情境（純中文檔名擋下／中文檔名+LLM_MEMORY 放行／範圍外放行）全部正確。
+    * **缺陷 2（中，實測重現）**：`PLAYBOOK_ROOT` 若被填成帶尾斜線的 `"Sub/"`，`PREFIX` 變成 `Sub//`，永遠比不中，整支 hook **無聲失效**（任何 commit 都 exit 0），且不會有任何警告。模板 6 與 A-Step 5／B-Step 6 的說明只寫「改成相對路徑」，沒禁止尾斜線。
+    * **缺陷 3（中，實測重現）**：`PREFIX` 直接當正則用，路徑含 `.` 等 metachar 會誤判。實測 `PLAYBOOK_ROOT="my.app"` 時，只動 `myXapp/unrelated.md` 的範圍外 commit 被錯誤擋下（exit 1，應為 0）。
+  - **檢查點 1 附帶（缺陷 4，驗證紀錄本身有問題）**：上一筆日誌對合併情境的結論「pre-commit 的『每次 commit 都必須碰 LLM_MEMORY.md』規則保證兩條分支必然在該檔有差異，所以不會有乾淨合併漏掉的縫隙」**推理前提是錯的**，實測兩點：(a) **`pre-commit` 在自動合併時根本不會被呼叫**——git 只對 `git merge` 執行 `commit-msg`，不執行 `pre-commit`（用寫 log 的探針腳本證實：乾淨自動合併只留下 `COMMITMSG-RAN`，無 `PRECOMMIT-RAN`）；fast-forward 更是連 commit 都不產生。(b) 兩條分支各自改 `LLM_MEMORY.md` **不同區段**時會乾淨自動合併、不衝突，「必然衝突或需要自動合併」的敘述不成立。**結果面無害**（合併確實不會被卡死），但那條被寫進日誌的「不變量」是假的，後續 agent 若拿它當前提去推導其他設計會出錯。附帶確認：`commit-msg` 白名單放行 `Merge` 這項修得對且**確實必要**——實測乾淨自動合併時 `commit-msg` 真的會跑。
+  - **檢查點 2（B-Step 2 改用 git 原生機制）→ 大致成立，但有 1 項不一致（缺陷 5，中）**：B-Step 2 本身邏輯可執行，「未 commit 過就先請使用者 commit 一次」在分支 B 不會與 Hook 打架（Hook 到 B-Step 6 才安裝）。但 **C-Step 3（L147）把「兩件搬遷」重述成舊版文字**——只寫「自訂規則摘錄到〈交接日誌〉留檔」，**漏掉 v3 新增的「確認覆蓋前 AGENTS.md 已 commit 過」與「記下 commit hash」**。雖然開頭寫「比照 B-Step 2」，但緊接著的括號重述會讓只讀 C-Step 3 的 agent 照舊版做。另有小瑕疵：「記下覆蓋前那筆 commit 的 hash」未指明是 HEAD 還是最後動過 `AGENTS.md` 那筆（`git log -1 --format=%h -- AGENTS.md`），建議明確化。
+- 下一個 agent 該做什麼: **不要自行修正**（§2.1：審閱不通過時不得代為修改，等使用者裁示）。等使用者對上述 5 項缺陷決定修法後，才可進入 build。修法建議已附在各項後面，缺陷 1 的修法已實測通過可直接採用。另注意缺陷 1 需要**同時**修兩個地方：`src/AI_AGENT_Playbook_Online.md` 模板 6，以及本 repo 正在生效的 `scripts/hooks/pre-commit`。本次只改 `LLM_MEMORY.md`，依 §2.1 **不需審閱**。
+- 地雷警告:
+  - **本地版那筆（2026-08-04 19:52）的審閱仍未做**。本 session 依上一筆的建議只審 Online v3 一筆，沒有連著審第二筆，避免查核疲勞。該筆仍待另一個新 session 接手。
+  - **既有日誌有時序倒置**：`2026-08-04 19:52 [build]` 排在 `2026-08-04 20:05 [plan]` 之上，但內容上 20:05 那筆的規劃（D16～D24）明明發生在 19:52 那筆的實作之前。判定為當時時間戳填錯而非排序錯（內容順序是對的）。**未改動歷史條目**，僅記此一筆備查——這正是 v3 新增「時間戳必須以系統指令取得」那條規範要防的事。
+  - 本專案自己的 `LLM_MEMORY.md` A 區欄位名，本次順手隨值更新改為 v3 的「上一筆 commit」。其餘 v3 規則（如 §2.1 使用者豁免）尚未回頭套用到本專案自己的 `AGENTS.md`，dogfooding 落後於交付物，待使用者裁示是否補。
 
 ### 2026-08-10 20:42 [build] 使用工具: Claude Code
 
