@@ -2,11 +2,11 @@
 
 ## A. 目前狀態
 
-- 目前階段: build（使用者於 2026-08-04 19:52 宣告切入，並限定「只有本地部份，遠端不要動」）
-- 最後更新: 2026-08-04 19:52 / 當時階段: build
-- 最新 commit: 3684ac9 [build] D13 改動審閱通過（註：此為上一輪紀錄值，實際請以 `git log --oneline -5` 為準）
-- 進行中任務: 本地版 Playbook 去腳本化改版**已依 D16～D24 實作完成**（`src/AI_AGENT_Playbook_LOCAL.md`，模板 6 改為 `_handover/HOWTO.md` 交接程序手冊，全程不依賴任何工具或執行環境）。已沙箱走查完整導入流程，四項檢查全過。**本次改動待新 session 審閱**，檢查點見交接日誌最上方那筆
-- 阻塞點: **D16「模板總數改五份」與 D17「新增 HOWTO.md」互相矛盾**，實作時依 §1 停止該項並維持六份，待使用者裁決（詳見交接日誌最上方那筆的地雷警告）。另有待辦：(1) 本次改動待審閱；(2) 真實專案端對端導入實測尚未做；(3) Online 版兩個致命 bug 經使用者指示暫緩，已列入中期目標
+- 目前階段: build（使用者於 2026-08-10 20:42 明確解除 2026-08-04「只有本地部份，遠端不要動」的限定，Online 版解禁）
+- 最後更新: 2026-08-10 20:42 / 當時階段: build
+- 最新 commit: a3605e0（本次 commit 尚未產生前的最新值，本次改動 commit 後請以 `git log --oneline -1` 為準）
+- 進行中任務: `src/AI_AGENT_Playbook_Online.md` **已升級至 v3**：修好兩個致命 bug（commit-msg 白名單、pre-commit PLAYBOOK_ROOT 路徑化）、回寫本地版已修的 7 項缺陷、修正模板 2 commit 自我指涉死結。**本次改動待新 session 審閱**，檢查點見交接日誌最上方那筆
+- 阻塞點: (1) 本次 Online v3 改動待審閱；(2) **2026-08-04 19:52 那筆本地版 D16～D24 改動的審閱仍懸而未決**，尚無人接手，見下方地雷警告；(3) D16「模板總數改五份」與 D17「新增 HOWTO.md」互相矛盾，仍待使用者裁決；(4) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行；(5) 本地版真實專案端對端導入實測尚未做
 
 ## B. 專案架構（已定案）
 
@@ -38,6 +38,7 @@
 | D14 | 交付 Playbook 由「單一通用版」**拆為兩份變體**：`src/AI_AGENT_Playbook_Online.md`（目標專案有在用 git）與 `src/AI_AGENT_Playbook_LOCAL.md`（目標專案完全不用 git）。取代 D2。兩份共用同一套階段分工／交接日誌／Review Loop 概念，但交接**機制**整套不同：Online＝commit／`git diff`／Git Hook；LOCAL＝`_handover/snapshots/` 快照資料夾／`diff -ru`／`handover.sh`。版本號共用整數序列，靠 `<!-- Playbook-Variant: -->` 標記區分（local／folder 與 online 之間沒有新舊關係，不可用版本號大小判別） | 兩種機制無法共存於同一份文件：六份模板裡有四份（AGENTS.md、LLM_MEMORY.md、模板6、README 導引）內容實質不同，若用條件分支寫在同一份，agent 導入時得先判斷再選讀，違反「貼全文就能跑」的設計前提，也讓 D2 想省的維護成本反而變成更難維護的巢狀條件。真實需求來自使用者：「有些小事小打小鬧都傳 GitHub，感覺有一天我的 GitHub 會變垃圾山」——這類專案不值得開 repo，但仍需要 LLM 交接歷程 | 已定案 |
 | D15 | **「本地版」的定義**：指「完全不使用 git、純資料夾檔案架構」，**不是**「使用 git 但不接遠端」。後者不需要獨立變體——Online 版的遠端條文全為禁止性質（「未經指示不得 push」），對無遠端專案是 no-op，直接套用即可 | 導入本次設計時 agent 曾把使用者說的「本地」誤讀為「本地 git」，做出一份只移除 push 條文的多餘變體。使用者明確澄清：「本地 就一定是本地git？我又沒有打 本地git 我只打本地」。此條寫入決策表以防後續 agent 重蹈 | 已定案 |
 | D11 | Playbook 版本號採用簡單整數(v1、v2...)，只在六份模板規則有實質新增/修改時才 +1；版本標記用 `<!-- Playbook-Version: N -->` 嵌在模板1 AGENTS.md 開頭第一行(HTML 註解，不干擾規則閱讀)；Step 1 判定新增分支C(既有 Playbook 專案版本升級)：偵測到 AGENTS.md 帶有此標記時，比對版本、列出版本間異動清單讓使用者挑選要不要套用，不強制整份覆蓋 | 使用者要更新版本時，希望 LLM 能直覺分辨「這是舊版建的，現在有新版可套用」；選整數而非日期是因為單純比大小就知道新舊，不用比較日期字串 | 已定案 |
+| D25 | **Online 版 v3 回寫本地版缺陷2（被覆蓋的舊自訂規則）時，改用 git 原生保留機制，不比照本地版另建 `_handover/OVERRIDDEN_RULES.md` 獨立檔案**：B-Step 2 改為提醒覆蓋前的 `AGENTS.md` 需已 commit 過（沒 commit 過就先請使用者 commit 一次），交接日誌摘錄規則重點並記下覆蓋前那筆 commit hash，用 `git show <hash>:AGENTS.md` 即可完整找回 | 本地版沒有版控保底，才需要另建檔案存放即將消失的內容；Online 版本來就有 git 歷史當永久保底，疊加一份重複檔案是不必要的流程膨脹，git 既有機制已經足夠——同一份缺陷在兩種變體上該用不同機制解決，不是照抄就對 | 已定案 |
 
 ### B2. 文件結構
 
@@ -108,18 +109,11 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## D. 中期目標（本月）
 
-- [ ] **修正 Online 版兩個致命 bug**（2026-08-04 復盤發現，使用者指示「先處理本地，git 先不要管」，故暫緩但不得遺失）：
-  - **B1. `commit-msg` hook 擋掉 merge / revert / fixup**：正則 `^\[(plan|build|maintain|takeover)\]` 會讓 `Merge branch 'x'`、`Revert "..."`、`fixup! ...` 全部無法 commit（已實測）。而 AGENTS.md §4 同時禁止 `--no-verify`，等於一旦開分支合併就無解。修法：正則加白名單放行 `^(Merge|Revert|fixup!|squash!)`。
-  - **B2. 模板 6 `pre-commit` 只認根目錄 `LLM_MEMORY.md`**：出貨版是 `grep -q '^LLM_MEMORY\.md$'`，但本 repo 實裝的是路徑限定版（見 D10）。任何 monorepo 或把工作流裝在子目錄的專案，導入後每次 commit 都會被擋。本專案踩過並修好，**但修正沒回寫進模板**。
-- [ ] **評估是否把本地版已修的 7 項缺陷回寫 Online 版**（同屬 2026-08-04 復盤，本地版已修、Online 版仍存在）：
-  1. Review Loop 對單工具單對話使用者是死結——本地版已加「使用者豁免」逃生口。
-  2. 被覆蓋的舊自訂規則只寫進交接日誌，會被防膨脹流程逐步壓縮至 ARCHIVE.md（規定不用讀）而實質消失——本地版改存獨立檔案。
-  3. 防膨脹維護綁定 [plan] 階段，專案長期停在 build 就永不觸發。**實證：本 repo 根 `LLM_MEMORY.md` 已 46KB／22 筆（超過 20 筆上限）、本檔 50KB／19 筆**——本地版已解除階段綁定。
-  4. 交接日誌時間戳無取得規範，LLM 憑印象填會亂序。**實證：本檔日誌曾出現 14:59 下面接 17:30**——本地版強制用 `date` 取得並要求掃全份確認時序。
-  5. README 頂端插入註解會破壞 YAML front matter（Jekyll／Hugo 需在第一行）——本地版已加例外判斷。
-  6. Step 1 分支 A／B 判定有灰色地帶，且未定義「有 LLM_MEMORY 無 AGENTS」（前次導入中斷）該走哪支——本地版已補。
-  7. `@./AGENTS.md` 的跨工具相容性是未驗證的假設（Claude Code 確認有效；Codex 原生讀 AGENTS.md 故轉接頭多餘；Gemini CLI／Antigravity 未證實）——本地版已載明並給不支援時的替代做法。
-- [ ] **模板 2「最新 commit」欄位的自我指涉問題**（Online 版仍存在）：該欄要填本次 commit 的 hash，但 hash 由內容算出，把 hash 寫進內容就會改變 hash，數學上無解，根 `LLM_MEMORY.md` B3 已記錄 amend 實測失敗。本地版改為「上一次交接快照」（語意＝這次交接之前的狀態）一筆到位零誤差，可直接移植為「上一筆 commit」。
+- [x] **修正 Online 版兩個致命 bug**（2026-08-04 復盤發現，2026-08-10 使用者解禁 Online 並依建議修復；詳見交接日誌本次條目）：
+  - **B1. `commit-msg` hook 擋掉 merge / revert / fixup**：正則加白名單放行 `^(Merge|Revert|fixup!|squash!)` 開頭訊息，修好。
+  - **B2. 模板 6 `pre-commit` 只認根目錄 `LLM_MEMORY.md`**：改為 `PLAYBOOK_ROOT` 可設定的路徑限定版（本 repo 實裝的 D10 硬編路徑版泛化為通用參數），修好。
+- [x] **評估是否把本地版已修的 7 項缺陷回寫 Online 版**（2026-08-10 全數回寫，見 D25 與交接日誌）：Review Loop 使用者豁免、防膨脹解除階段綁定、交接日誌時間戳規範、README front matter 例外、Step 1 灰色地帶判定共 6 項照搬文字；`@./AGENTS.md` 跨工具相容性註記已搬；**被覆蓋舊規則存檔**這項改用 git 原生機制（見 D25），非照搬本地版的獨立檔案設計。
+- [x] **模板 2「最新 commit」欄位的自我指涉問題**（Online 版）：2026-08-10 已修，改名「上一筆 commit」，語意固定為「這次 commit 之前」的狀態，比照本地版「上一次交接快照」的解法。
 - [x] 測試「通用專案導入」的完整流程（包含全新與既有專案分支）
 - [x] 蒐集首批導入案例的反饋
 - [x] 根據反饋迭代 playbook
@@ -140,6 +134,23 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
+
+### 2026-08-10 20:42 [build] 使用工具: Claude Code
+
+- 完成了什麼:
+  - 使用者明確解除 2026-08-04 19:52 那筆「只有本地部份，遠端不要動」的限定，**授權推進 Online 版**（`src/AI_AGENT_Playbook_Online.md`）。同時批准中期目標三項待辦：Online 兩個致命 bug 依既定修法直接修、本地版已修的 7 項缺陷回寫 Online。
+  - **升版 v2 → v3，整份改動如下**：
+    1. **修 2 個致命 bug**：`commit-msg` 加白名單放行 `^(Merge|Revert|fixup!|squash!)`，解掉與 §4「禁止 `--no-verify`」的死結；`pre-commit` 改寫為 `PLAYBOOK_ROOT` 可設定的路徑限定版（把本 repo D10 的硬編路徑實裝泛化成模板參數），裝在 monorepo 子目錄時不再誤擋整個 repo 其他無關內容的 commit。A-Step 5／B-Step 6／模板 6 安裝說明同步加註設定提醒。
+    2. **回寫本地版已修的缺陷**：Review Loop 使用者豁免逃生口（§2.1）；防膨脹維護解除 `[plan]` 階段綁定（§0）；交接日誌時間戳規範改強制系統指令取得＋插入前掃全份確認時序（§0，且模板2內的「新條目寫法」提醒註解也同步補上這條，避免只改 §0 漏了模板2那份重複說明）；README 插入例外處理 YAML front matter（A-Step 4／B-Step 5）；Step 1 補灰色地帶問答與「有 LLM_MEMORY 無 AGENTS」（前次導入中斷）情境判定；A-Step 2 補 `@` import 跨工具相容性註記。
+    3. **被覆蓋舊規則這項用等效機制達成，非照搬本地版設計**：本地版沒有版控保底才另建 `_handover/OVERRIDDEN_RULES.md` 獨立檔案；Online 版本來就有 git 歷史，B-Step 2 改為「確認覆蓋前 AGENTS.md 已 commit（沒有就先請使用者 commit 一次）＋交接日誌記重點與 commit hash＋`git show <hash>:AGENTS.md` 找回」，不疊加重複檔案。已寫入 B1 D25。
+    4. **修模板 2 自我指涉死結**：「最新 commit」改名「上一筆 commit」，語意固定為「這次 commit 之前」，比照本地版「上一次交接快照」的解法。A-Step 3／B-Step 4 同步改稱，模板內加註解說明理由。
+    5. 文首版本 v2→v3；文末〈版本紀錄〉新增 v3 條目，四類異動各自說明清楚。
+  - 中期目標三項待辦（Online 兩個致命 bug／回寫 7 項缺陷／模板2自我指涉）已勾選完成。
+  - **已依 §3 沙箱驗證兩支 Git Hook 腳本**（臨時目錄，測畢已清除）：(1) 根目錄安裝，commit 未含 `LLM_MEMORY.md` → 擋下(exit 1)；含 → 通過(exit 0)。(2) 子目錄安裝（`PLAYBOOK_ROOT="SubWork"`），改動管轄範圍外的檔案 → 直接放行不檢查(exit 0)；改動子目錄內容但未含 `LLM_MEMORY.md` → 擋下；含 → 通過。(3) **realistic 合併情境**：建兩條分支各自依規則每次 commit 都touch `LLM_MEMORY.md`，`git merge` 時該檔必然衝突或需要自動合併，解完衝突後的合併 commit 必然把 `LLM_MEMORY.md` 帶進 staged diff，`pre-commit` 自然放行；`commit-msg` 白名單同時正確放行 `Merge branch '...'` 開頭訊息。結論：pre-commit 的「每次 commit 都必須碰 LLM_MEMORY.md」規則本身保證了任何兩條分支的 tip 必然在該檔案上有差異，所以合併情境不會有「乾淨合併但漏掉 LLM_MEMORY.md」的縫隙，兩支腳本互相自洽，未發現需要修正的地方。
+- 下一個 agent 該做什麼: **本次改動需要審閱**：(1) 上述沙箱驗證的三組情境與結論是否有遺漏的邊界案例（例如 `fixup!`／`squash!` 訊息在有隊列的 interactive rebase 情境下的實際行為未測，只測了正則比對本身）；(2) B-Step 2 用 git 原生機制取代 `OVERRIDDEN_RULES.md` 檔案的邏輯是否有漏洞（例如覆蓋前 `AGENTS.md` 真的沒 commit 過時，指示是否夠清楚可執行）；(3) 模板 2「上一筆 commit」改名後，A-Step 3／B-Step 4／模板內註解三處用詞是否一致、有無殘留舊稱「最新 commit」。依 §2.1 本 session 不得自審，請開全新對話或換工具用 `git show` 檢視本次 commit 後再繼續。
+- 地雷警告:
+  - **仍有兩筆待審閱懸而未決**：(1) 2026-08-04 19:52 那筆本地版 D16～D24 改動的審閱，至今無人接手；(2) 本次 v3 改動又新增一筆。下一個新 session 若要審閱，兩筆都要處理，建議分兩次獨立進行，不要在同一個 session 連著審完 A 又緊接著審 B，避免查核疲勞變鬆。
+  - **使用者已授權「主專案退回 plan 做防膨脹維護」**（根目錄 `Development_Learning_Notes/LLM_MEMORY.md` 46KB／22筆超標），但本次未執行——使用者指示「先來完成 Online」，此項仍是待辦，非遺漏。
 
 ### 2026-08-04 19:52 [build] 使用工具: Claude Code
 

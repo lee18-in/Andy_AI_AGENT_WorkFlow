@@ -3,7 +3,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v2**（版本紀錄見文末〈版本紀錄〉小節）
+> Playbook 版本：**v3**（版本紀錄見文末〈版本紀錄〉小節）
 >
 > 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），並將目標專案的根目錄交給 agent，讓 llm 幫我執行這份 Playbook 導入工作流。
 
@@ -30,6 +30,8 @@
 * **【分支 B：現有專案防禦導入】**：目錄下已包含實質開發程式碼、依賴說明檔（如 `package.json`, `requirements.txt`）、或已有的檔案結構，且 `AGENTS.md`(若存在)沒有 `Playbook-Version` 標記(代表不是本 Playbook 建立的，或是早於版本化之前建立的)。
 * **【分支 C：既有 Playbook 專案版本升級】**：`AGENTS.md` 已存在且帶有 `Playbook-Version` 標記，代表這個專案先前就是用本 Playbook 建立的，現在要檢查是否有新版本可以套用。
 
+判定不出來時（例如只有一份寫滿內容的 README、或只有 `docs/`），**直接問使用者**，不要自行猜測。另有一種情況需特別處理：`AGENTS.md` 不存在但 `LLM_MEMORY.md` 存在，代表前一次導入做到一半中斷，請回報使用者並依分支 B 續做，既有 `LLM_MEMORY.md` 一律保留。
+
 ---
 
 ### 【分支 A：全新專案初始化步驟】
@@ -43,12 +45,13 @@
 #### A-Step 2. 建立 CLAUDE.md 與 GEMINI.md（轉接頭）
 
 - 建立這兩個檔案，內容僅一行：`@./AGENTS.md`
+* 註：`@` import 語法目前確認在 Claude Code 有效；Codex 原生就會讀 `AGENTS.md`，這兩個轉接頭對它是多餘但無害。其他工具若不支援 `@` import，請改為把 `AGENTS.md` 全文複製進對應檔案，並在 LLM_MEMORY E 區記一筆。
 
 #### A-Step 3. 建立 LLM_MEMORY.md（狀態層）
 
 - 依附錄模板 2 建立 `LLM_MEMORY.md`，A 區進行基礎初始化：
   * 「目前階段」填入：`plan`
-  * 「最新 commit」填入 `git log -1 --format='%h %s'` 的實際輸出。如果尚未有 commit，填入 `無 commit 紀錄`。
+  * 「上一筆 commit」填入 `git log -1 --format='%h %s'` 的實際輸出。如果尚未有 commit，填入 `無 commit 紀錄`。
   * 「進行中任務」填入 `初始化專案與 AI Agent 工作流`。
   * 「最後更新」填入目前時間。
 * E 區〈專案技術脈絡〉填入：
@@ -60,12 +63,14 @@
 
 - 若專案完全沒有 `README.md`，依模板 5 與專案名稱建立一個基礎的 `README.md`，並在頂部加入 HTML 註解引導。
 * 若已有基礎的 `README.md`，僅在檔案最頂端插入模板 5 的 HTML 註解，其餘既有內容一律不動。
+* **例外**：若 README 開頭是 YAML front matter（`---` 起始，Jekyll / Hugo / GitHub Pages 用），front matter 必須維持在第一行，請把註解插在 front matter 結束的 `---` 之後，不可插在最頂端。
 
 #### A-Step 5. 安裝 Git Hook（強制約束層）
 
 - 若專案尚未 `git init`，先初始化。
 * 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
 * 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
+* 若本工作流不是裝在 `.git` 所在的 repo 根目錄（例如這個專案本身是某個 monorepo 底下的子目錄），把 `pre-commit` 裡的 `PLAYBOOK_ROOT` 改成該子目錄相對於 repo 根目錄的路徑；裝在根目錄則保持預設空字串。
 
 #### A-Step 6. 驗收回報
 
@@ -85,7 +90,7 @@
 * 已存在 → **整份直接覆蓋，不做合併、不做改寫、無任何例外欄位**：以附錄模板 1 原文逐字寫入（保留第一行 `Playbook-Version` 標記、刪除「⚠️ 本檔為模板」那一行），規則條文必須與模板一模一樣，禁止「參考既有內容改寫」。
 * 覆蓋前先做兩件搬遷（搬遷完成才覆蓋）：
   * 舊 `AGENTS.md` 若有 §5「專案技術脈絡」已填寫的值（v2 之前的版本寫在這裡），原值照搬到 `LLM_MEMORY.md`〈E. 專案技術脈絡〉（作法見 B-Step 4）。
-  * 若含有模板以外的自訂規則，把這些即將被移除的內容原文摘錄到 `LLM_MEMORY.md`〈交接日誌〉本次條目留檔，並在驗收回報時提醒使用者檢視；但不因此改為合併，覆蓋照做。
+  * 若含有模板以外的自訂規則：git 版的安全網是版本歷史本身——只要覆蓋前的 `AGENTS.md` 已經 commit 過（既有專案通常本來就是），舊內容永遠可以用 `git show <hash>:AGENTS.md` 找回，不需要另外複製一份存檔。仍要在 `LLM_MEMORY.md`〈交接日誌〉本次條目摘錄這些即將被移除的規則重點，並記下覆蓋前那筆 commit 的 hash 方便日後查找；若覆蓋前的 `AGENTS.md` 剛建立、尚未 commit 過，先提醒使用者 commit 一次再繼續，避免舊內容連 git 歷史都沒有。驗收回報時提醒使用者檢視。但不因此改為合併，覆蓋照做。
 
 #### B-Step 3. CLAUDE.md 與 GEMINI.md（轉接頭）
 
@@ -95,7 +100,7 @@
 #### B-Step 4. LLM_MEMORY.md（狀態層）
 
 - 不存在 → 依附錄模板 2 建立，A 區用真實資料初始化：
-  * 「最新 commit」填 `git log -1 --format='%h %s'` 的實際輸出。
+  * 「上一筆 commit」填 `git log -1 --format='%h %s'` 的實際輸出。
   * 「進行中任務」「阻塞點」「目前階段」向使用者提問後填入。
   * 若專案已有散落的 TODO / 規劃文件，詢問使用者是否要摘要進 B 區目標清單。
 * 已存在 → **既有內容全部保留，禁止依模板重建或改寫**：
@@ -108,7 +113,7 @@
 
 #### B-Step 5. README.md（人類向文件）
 
-- 只在檔案最頂端插入下方模板 5 的 HTML 註解引導，其餘既有內容一律不動。
+- 只在檔案最頂端插入下方模板 5 的 HTML 註解引導，其餘既有內容一律不動。若開頭是 YAML front matter，插在 front matter 之後（同 A-Step 4 例外）。
 * 若發現 README 裡混有規劃過程、狀態、待辦事項，將其搬到 LLM_MEMORY.md 對應區塊，並回報搬了哪些。
 
 #### B-Step 6. 安裝 Git Hook（強制約束層）
@@ -116,6 +121,7 @@
 - 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
 * 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
 * 若專案已有自訂的 `core.hooksPath` 或既有 `.git/hooks/` 腳本，先回報衝突內容讓使用者裁決，不要自行覆蓋。
+* 若本工作流不是裝在 `.git` 所在的 repo 根目錄，把 `pre-commit` 裡的 `PLAYBOOK_ROOT` 改成該子目錄相對於 repo 根目錄的路徑；裝在根目錄則保持預設空字串。
 
 #### B-Step 7. 驗收回報
 
@@ -157,7 +163,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 2 -->
+<!-- Playbook-Version: 3 -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
 > ⚠️ 本檔為模板：複製到實際專案後才生效。在 Development_Learning_Notes 筆記庫中僅為存檔，規則不適用於本庫。
@@ -167,14 +173,16 @@
 任何動作前，先讀 `./LLM_MEMORY.md` 取得目前狀態與交接日誌。
 完成任何工作段落後，必須更新 `./LLM_MEMORY.md` 的〈交接日誌〉與〈目前狀態〉。
 
-### 防膨脹維護（規劃階段 [plan] 負責）
+### 防膨脹維護
 
 - 〈交接日誌〉超過 20 筆時，將最舊條目壓縮成摘要移入〈已封存結論〉。
 - 〈已封存結論〉過長時，整段搬至 `./ARCHIVE.md`（不在強制閱讀清單，需要才查）。
+- **此項不綁定階段**：任何 agent 在任何階段發現超標，都要順手處理，不得以「這不是我這階段的事」推託。
 
 ### 交接日誌書寫規範
 
 - 追加新條目前務必重新讀取 `LLM_MEMORY.md` 最新內容；新條目時間戳需晚於目前最上方那筆，若最上方時間反而更新，代表讀到舊版，先重讀再插入——避免同工具多分頁併發編輯造成日誌錯位。
+- **時間戳必須以系統指令實際取得**，禁止憑印象或推算填寫。插入前先掃過整份日誌確認時序沒有錯亂，不是只比對最上面那一筆。
 - 同一 agent、同一工作階段內的連續小修改，更新既有最上方那筆即可，不必逐次新增；只有真正換手、換階段，或出現重大進度/阻塞時才新增新條目。
 - 「下一個 agent 該做什麼」欄禁止套話，必須寫可執行的具體下一步；沒有具體下一步就寫「無」。
 
@@ -210,6 +218,7 @@
   - 通過:在新條目記錄審閱結論,才能繼續原定工作。
   - 不通過:不得自行修正上一手的東西,只在〈交接日誌〉具體記錄問題,停止推進新工作,等待使用者裁示。
 - **禁止左手審右手**:寫下「需要審閱」該筆日誌與對應 commit 的那個 agent,不得在同一個對話/session 裡緊接著扮演上面的 Code Reviewer 審閱自己剛寫的東西——同一 session 仍帶著寫程式當下的推理脈絡,審不出自己的盲點,等於假審閱。若當下沒有其他工具或全新對話可以承接審閱,該 agent 必須在 commit 完成後**停手**,在〈交接日誌〉寫「等待新 session/新工具審閱」,並提醒使用者開一個全新對話(可同工具,但必須是重新起手、不沿用原對話推理過程的新 session)或換一個工具來做審閱,不得為了省事直接自己審。
+- **使用者豁免(唯一逃生口)**:若使用者明確表示「本次不需審閱」,agent 在〈交接日誌〉記錄「使用者於<時間>明示豁免本次審閱」後,可直接繼續工作。agent 不得自行認定豁免,也不得以「找不到其他工具」為由自我豁免——**只有使用者說了才算**。
 
 ## 3. Commit 格式
 
@@ -237,9 +246,15 @@
 
 - 目前階段: [plan / build / maintain 擇一;僅使用者可改]
 - 最後更新: YYYY-MM-DD HH:MM / 當時階段: [plan / build / maintain]
-- 最新 commit: <hash 前 7 碼> <訊息>
+- 上一筆 commit: <hash 前 7 碼> <訊息>
 - 進行中任務: <一句話>
 - 阻塞點: <無 / 描述>
+
+<!-- 「上一筆 commit」填寫說明:
+     填的是「這次 commit 之前」git log 最上面那筆,語意為「這次交接之前的狀態」。
+     不要試圖填入本次即將產生的 commit hash——本欄位寫進 LLM_MEMORY.md 的時間點
+     必然早於本次 commit 產生(hash 由完整內容算出,含這個欄位本身),
+     要求填本次 hash 在數學上不可能正確;下次交接時再由下一個 agent 更新成那時的「上一筆」。 -->
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -264,8 +279,9 @@
 
 <!-- 新條目寫法(規則見 AGENTS.md〈交接日誌書寫規範〉):
 1. 先重新讀取本檔最新內容,確認插入位置在目前最上方那筆之上,時間戳需晚於它。
-2. 同一工作階段的連續小修改,更新最上方那筆即可,不必新增。
-3. 複製下方結構,插入在本註解下方:
+2. 時間戳用系統指令實際取得,不要憑印象填。
+3. 同一工作階段的連續小修改,更新最上方那筆即可,不必新增。
+4. 複製下方結構,插入在本註解下方:
 
 ### YYYY-MM-DD HH:MM [plan / build / maintain 擇一] 使用工具: <agent 名稱>
 
@@ -305,14 +321,34 @@
 ### 模板 6：Git Hook（`scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`）
 
 > 安裝方式：把下方兩段內容分別存成 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，執行 `git config core.hooksPath scripts/hooks` 啟用，並在類 Unix 環境下對兩檔案執行 `chmod +x`。
+> 若本工作流是裝在 monorepo 的子目錄（而非 repo 根目錄），需把 `pre-commit` 裡的 `PLAYBOOK_ROOT` 改成該子目錄的相對路徑（例如 `PLAYBOOK_ROOT="AI_AGENT_WorkFlow"`），否則會誤判成裝在根目錄。
 
 `scripts/hooks/pre-commit`：
 
 ```sh
 #!/bin/sh
-# 強制要求每次 commit 都要更新 LLM_MEMORY.md（見 AGENTS.md §0）；不留例外通道。
-if ! git diff --cached --name-only | grep -q '^LLM_MEMORY\.md$'; then
-  echo "錯誤：本次 commit 未包含 LLM_MEMORY.md 的變更。" >&2
+# 強制要求本工作流管轄範圍內的 commit 都要更新 LLM_MEMORY.md（見 AGENTS.md §0）；不留例外通道。
+#
+# PLAYBOOK_ROOT：本工作流安裝在 repo 裡的相對路徑（例如 monorepo 裡裝在子目錄）。
+# 裝在 repo 根目錄就留空字串——這是多數專案的預設情況。
+PLAYBOOK_ROOT=""
+
+if [ -n "$PLAYBOOK_ROOT" ]; then
+  PREFIX="$PLAYBOOK_ROOT/"
+else
+  PREFIX=""
+fi
+
+STAGED=$(git diff --cached --name-only)
+
+# 裝在子目錄時，這次 commit 若完全沒動到管轄範圍內的檔案，放行不檢查
+# （避免鎖死同一個 repo 裡其他與本工作流無關的內容）。
+if [ -n "$PREFIX" ] && ! printf '%s\n' "$STAGED" | grep -q "^${PREFIX}"; then
+  exit 0
+fi
+
+if ! printf '%s\n' "$STAGED" | grep -q "^${PREFIX}LLM_MEMORY\.md$"; then
+  echo "錯誤：本次 commit 未包含 ${PREFIX}LLM_MEMORY.md 的變更。" >&2
   echo "請先依 AGENTS.md §0 更新〈交接日誌〉與〈目前狀態〉再 commit。" >&2
   exit 1
 fi
@@ -325,6 +361,11 @@ fi
 # 驗證 commit 訊息是否符合 AGENTS.md §3 格式：[plan/build/maintain/takeover] 動作簡述
 commit_msg_file="$1"
 first_line=$(head -n 1 "$commit_msg_file")
+
+# 放行 git 系統/流程自動產生的訊息，避免與 §4「禁止 --no-verify」全面禁令互相卡死
+if printf '%s' "$first_line" | grep -qE '^(Merge|Revert|fixup!|squash!)'; then
+  exit 0
+fi
 
 if ! printf '%s' "$first_line" | grep -qE '^\[(plan|build|maintain|takeover)\]'; then
   echo "錯誤：commit 訊息必須以 [plan] / [build] / [maintain] / [takeover] 其中一種標籤開頭（見 AGENTS.md §3）。" >&2
@@ -340,3 +381,8 @@ fi
 * **v1**（2026-07-06）：初版版本化。內容包含：AGENTS.md（§0 強制第一步、交接日誌書寫規範、§1 階段分工、§2 交接協定、§2.1 Review Loop、§3 Commit 格式、§4 邊界含 Git Hook 說明、§5 技術脈絡）、LLM_MEMORY.md、CLAUDE.md/GEMINI.md、README 頂端注入、Git Hook（模板6：pre-commit + commit-msg）、分支A/B/C 三種導入流程。
   * ⚠️ 位置註記：v1 以及版本化之前的舊版（AGENTS.md 無 `Playbook-Version` 標記者），專案技術脈絡（建置指令、測試指令、程式碼慣例）寫在 **AGENTS.md §5**；自 v2 起搬至 LLM_MEMORY.md〈E. 專案技術脈絡〉。這些舊專案升級/導入時，必須依 B-Step 2 把舊 §5 已填的值搬遷過去，不得丟失。
 * **v2**（2026-07-06）：AGENTS.md 憲法純化——移除 §5 的依專案填寫欄位，改為固定指向文（技術脈絡一律看 LLM_MEMORY.md）；模板2 LLM_MEMORY.md 新增〈E. 專案技術脈絡〉承接建置指令、測試指令、程式碼慣例，由 agent 隨專案實況更新。自此 AGENTS.md 覆蓋制零例外（B-Step 2 / C-Step 3 不再有「§5 沿用舊值」），每個專案的 AGENTS.md 條文完全相同；導入/升級時舊 AGENTS.md §5 已填值搬遷至 LLM_MEMORY E 區。分支A/B 步驟同步調整（A-Step 1 不再填 §5、A-Step 3 與 B-Step 4 增加 E 區填寫）。
+* **v3**（2026-08-10）：修 2 個致命 bug ＋ 回寫本地版（LOCAL 變體）已修的 7 項通用缺陷 ＋ 修正 commit 自我指涉死結。
+  * **致命 bug 修正**：(1) `commit-msg` 加白名單放行 `Merge` / `Revert` / `fixup!` / `squash!` 開頭的訊息，修正原本連分支合併、還原、壓縮提交都會被 §4「禁止 `--no-verify`」鎖死、完全無法 commit 的問題；(2) `pre-commit` 改為 `PLAYBOOK_ROOT` 可設定的路徑限定版，本工作流裝在 monorepo 子目錄時不再誤擋整個 repo 其他無關內容的 commit（A-Step 5 / B-Step 6 新增設定提醒，模板 6 安裝說明同步補充）。
+  * **回寫本地版已修的缺陷**（本地版 v1 已有，本次搬到 Online）：Review Loop 新增使用者豁免逃生口（§2.1）；防膨脹維護解除 `[plan]` 階段綁定（§0）；交接日誌時間戳規範改為強制以系統指令取得、插入前掃全份確認時序（§0）；README 插入註解新增 YAML front matter 例外處理（A-Step 4 / B-Step 5）；Step 1 補灰色地帶問答與「有 LLM_MEMORY 無 AGENTS」（前次導入中斷）情境的判定；A-Step 2 補 `@` import 的實際跨工具支援範圍註記。
+  * **第 7 項缺陷用等效機制達成，而非照搬檔案**：本地版因為沒有版控保底，把即將被覆蓋的舊自訂規則存成獨立檔案 `_handover/OVERRIDDEN_RULES.md`；Online 版本來就有 git 歷史當保底，沒必要疊加一份重複檔案。B-Step 2 改為：確認覆蓋前的 `AGENTS.md` 已 commit 過（沒 commit 過就先提醒使用者 commit 一次），交接日誌摘錄規則重點並記下那筆 commit hash，用 `git show <hash>:AGENTS.md` 即可完整找回。
+  * **修正模板 2 自我指涉死結**：「最新 commit」欄位改名「上一筆 commit」，語意固定為「這次 commit 之前」的狀態，不再要求填入本次尚未產生的 hash（hash 由完整內容算出，寫入本次 hash 在數學上不可能正確）。A-Step 3 / B-Step 4 同步改稱，模板內加註解說明。
