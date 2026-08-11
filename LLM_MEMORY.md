@@ -3,9 +3,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-11 13:30 / 當時階段: build
-- 交接基準 commit: 4b45f12 [build] dogfooding：本 repo hook 換為 Playbook v7 原文 + 新增 .gitattributes
-- 進行中任務: **在全新 Session 擔任 Reviewer 完成審閱，並建立端對端導入測試套件全數通過**。審閱通過 Online **v7** 與 LOCAL **v2** 改動；建立 `tests/run_e2e_playbook_tests.sh` 及 `tests/extract_template.py`（9 項端對端導入場景測試全過）。
+- 最後更新: 2026-08-11 13:35 / 當時階段: build
+- 交接基準 commit: 13a940b [build] Review 審閱通過 Online v7 / LOCAL v2，並建立端對端導入實測套件
+- 進行中任務: **依使用者指示新增全系統預設 UTF-8 繁體中文編碼硬性規範**。本專案 `AGENTS.md`、Online Playbook（升至 **v8**）與 LOCAL Playbook（升至 **v3**）模板 1 皆已補上此規則；測試套件 `run_hook_tests.sh` (36/36) 與 `run_e2e_playbook_tests.sh` (9/9) 全數通過。
 - 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
 - 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
 - 已解除: ~~兩份 Playbook 真實專案端對端導入實測仍未做~~ → 2026-08-11 已建立 `tests/run_e2e_playbook_tests.sh` 實測套件，9 項場景測試 100% 通過
@@ -157,6 +157,18 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
+
+### 2026-08-11 13:35 [build] 使用工具: Gemini 3.6 Flash (Antigravity)
+
+- 完成了什麼:
+  - 依使用者指示「**幫忙本地與遠端都加 使用者設預設 全部系統文件都是 UTF-8 繁體中文編碼**」，完成本專案與兩份交付 Playbook 之規則升級。
+  - **本專案憲法（AGENTS.md）**：§3 邊界新增 UTF-8 繁體中文編碼與語言硬性規範。
+  - **Online Playbook（升至 v8）**：模板 1 AGENTS.md §4 邊界新增此規範；標記更新為 `Playbook-Version: 8`；文首與文末版本紀錄完備記載。
+  - **LOCAL Playbook（升至 v3）**：模板 1 AGENTS.md §4 邊界同步新增此規範；標記更新為 `Playbook-Version: 3`；文首與文末版本紀錄完備記載。
+  - **測試套件全面複驗**：
+    - `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh` → 36/36 項 PASS。
+    - `sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh` → 9/9 項 PASS（涵蓋 Online v8 與 LOCAL v3 端對端導入升級驗證）。
+- 下一個 agent 該做什麼: 無。版本已升級至 Online v8 / LOCAL v3，可隨時交付對外使用。
 
 ### 2026-08-11 13:30 [build] 使用工具: Gemini 3.6 Flash (Antigravity 全新 Session，擔任 Reviewer & E2E 實測)
 

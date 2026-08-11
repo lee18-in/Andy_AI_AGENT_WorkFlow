@@ -39,6 +39,7 @@
   - 改動前先在外層沙箱目錄複製一份測試「導入流程」完整可用
 - **禁止**：把導入專案的客戶反饋直接寫進範本，應先評估是否為通用模式再併入
 - **禁止**：push 除非使用者明確指示
+- **編碼與語言**：本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 **UTF-8 編碼**與**繁體中文（Traditional Chinese）**。
 - **Git Hook**：本 repo（`Development_Learning_Notes`）根目錄裝有 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`（透過 `core.hooksPath` 啟用）。`commit-msg` 對整個 repo 生效，檢查 commit 訊息是否符合 §5 的 `[plan/build/maintain/takeover]` 標籤格式；`pre-commit` 只在這次 commit 有異動到 `AI_AGENT_WorkFlow/` 底下檔案時，才強制要求同時包含 `AI_AGENT_WorkFlow/LLM_MEMORY.md`（不影響 repo 內其他無關筆記的 commit）。未通過會被直接擋下，不得用 `--no-verify` 略過。
 
 ## 4. 技術脈絡

@@ -3,7 +3,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v2**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v3**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -197,7 +197,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 2 -->
+<!-- Playbook-Version: 3 -->
 <!-- Playbook-Variant: local -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
@@ -272,6 +272,7 @@
 
 ## 4. 邊界
 
+- **語言與編碼規範**：本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 **UTF-8 編碼**與**繁體中文（Traditional Chinese）**。
 - README.md 是人類向文件,禁止把規劃過程、狀態、待辦寫進去。
 - 禁止修改本檔(AGENTS.md)除非使用者明確指示。
   **例外**:執行 Playbook 升級流程(分支 C)時,使用者啟動升級即視為明確指示,此時 AGENTS.md 由 Playbook 整份覆蓋。
@@ -459,3 +460,5 @@
 * **v2**（2026-08-11）：新增變體標記。**升級時 `AGENTS.md` 需整份覆蓋（新增了 `Playbook-Variant` 標記行）。**
   1. **新增 `<!-- Playbook-Variant: local -->` 標記，解決「導入後的專案無法自我表明屬哪個變體」**：本 Playbook 有 local／online 兩個變體，交接機制整套不同（local＝`_handover/` 快照資料夾，online＝commit／`git diff`／Git Hook），但 v1 導入後的 `AGENTS.md` 只帶版本號、不帶變體，**拿錯 Playbook 跑分支 C 會把目標專案的機制換成不相容的另一套**。標記加在模板 1 第二行，C-Step 1 新增「先比對變體，再比對版本」——變體不符立即停手回報，沒有標記時不准用猜的、要看 §2 交接機制判定並請使用者確認。同時明文禁止跨變體比較版本號大小（兩份各自維護獨立序列，`local v2` 與 `online v7` 無可比性）。A-Step 1／B-Step 2 的「保留標記」指示同步改為保留**兩行**。文首補上變體標示。
   * 本次**只動變體標記相關條文**，交接快照機制、模板 6 `_handover/HOWTO.md`、三支導入分支的其餘內容全部未觸碰。
+
+* **v3**（2026-08-11）：模板 1 AGENTS.md 新增語言與編碼硬性規範——本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 UTF-8 編碼與繁體中文（Traditional Chinese）。升級時 `AGENTS.md` 需整份覆蓋。

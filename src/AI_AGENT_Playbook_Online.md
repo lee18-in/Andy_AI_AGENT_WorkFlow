@@ -3,7 +3,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v7**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
+> Playbook 版本：**v8**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_LOCAL.md` 比大小。
 >
@@ -182,7 +182,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 7 -->
+<!-- Playbook-Version: 8 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
@@ -266,6 +266,7 @@
   * **禁止修改上層的 `AGENTS.md` 與 `LLM_MEMORY.md`**,包含不得把本目錄的交接日誌寫到上層那份去。
     上層那套由它自己的 agent 負責,兩者各自獨立交接、互不代管。
   * 上層檔案可以讀(供理解脈絡),但工作若確實需要**動到**本目錄以外的檔案,先回報使用者取得同意,不自行動手。
+- **語言與編碼規範**：本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 **UTF-8 編碼**與**繁體中文（Traditional Chinese）**。
 - README.md 是人類向文件,禁止把規劃過程、狀態、待辦寫進去。
 - 禁止修改本檔(AGENTS.md)除非使用者明確指示。
 - 本專案的 commit 會被 `scripts/hooks/` 內的 Git Hook 檢查(commit 訊息格式是否符合 §3、是否已包含 `LLM_MEMORY.md` 的變更),未通過會被直接擋下;不得用 `--no-verify` 等方式略過檢查。
@@ -534,3 +535,5 @@ fi
   3. **模板 6 `pre-commit`〈已知限制〉補上「配對缺失則靜默放行」**：v6 把管轄錨點收斂為「`AGENTS.md` 與 `LLM_MEMORY.md` 成對」，代價是**只有 `LLM_MEMORY.md` 而缺 `AGENTS.md` 的目錄完全不受約束、且無任何警告**（匯入中斷或 `AGENTS.md` 被移除時會遇到）。行為本身刻意保留（漏擋未完成導入的目錄，代價低於讓範例資料夾卡死所有 commit），但 v6 的〈已知限制〉清單沒寫這一條，與該清單自稱「不要誤以為已涵蓋」的用途不符。已補上，並註明排查方向：某目錄該受管卻沒被要求記憶檔時，先檢查該層 `AGENTS.md` 是否存在。
   4. **C-Step 3 補上 `.gitattributes`**：v6 把「`.gitattributes` 加 `scripts/hooks/* text eol=lf`」列為必做，但只寫在 A-Step 5／B-Step 6，**分支 C（既有專案升級）實際會讀的 C-Step 3 完全沒提**，該處只重述 v3 時代「務必整份覆蓋 `pre-commit`」的舊理由。`.gitattributes` 是模板 6 以外的獨立檔案，覆蓋腳本不會順帶做到，漏掉的專案一旦有人在 Linux clone 就會每筆 commit 都掛掉。
   * **新增回歸測試套件 `tests/run_hook_tests.sh`**（本開發專案內，不隨 Playbook 匯出）：直接從本檔模板 6 圍籬抽出兩支腳本實跑 36 項情境，涵蓋歷來每一個真實缺陷（R1 非 ASCII、V1 錨點與死鎖、V5 效能結構、V7 工作樹判定、`commit-msg` 白名單等）。此前每輪審閱的驗證都是臨時沙箱、測完即刪，下一手無從複驗只能重新發明標準，導致 v3～v6 連續四輪都「找到新缺陷」卻無法收斂；固化成套件後只會累加不會遺失。
+
+* **v8**（2026-08-11）：模板 1 AGENTS.md 新增語言與編碼硬性規範——本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 UTF-8 編碼與繁體中文（Traditional Chinese）。升級時 `AGENTS.md` 需整份覆蓋。
