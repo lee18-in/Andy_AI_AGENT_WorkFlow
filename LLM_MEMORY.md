@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-11 14:13 / 當時階段: build
-- 交接基準 commit: c0e87d2 [build] 記錄使用者豁免本次審閱（§2.1 使用者豁免條款）
+- 最後更新: 2026-08-11 14:34 / 當時階段: build
+- 交接基準 commit: 9228c1c [build] Playbook 檔頭補齊 UTF-8 繁體中文指示標記，升級 Online (v9) 與 LOCAL (v4)
 - 進行中任務: **在兩份 Playbook 與專案檔頭全面加入 Language and Encoding Standards 預設指示區塊**。升級 Online Playbook (v9) 與 LOCAL Playbook (v4)。
 - 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
@@ -81,7 +81,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋。
 
 #### P3. Playbook 版本化（分支C）— 已定案
-- 版本號整數 (Online目前 v8 / LOCAL目前 v3)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
+- 版本號整數 (Online目前 v9 / LOCAL目前 v4)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
 - 分支 C 依版本紀錄升級，`AGENTS.md` 走覆蓋制，`LLM_MEMORY.md` 只追加不改寫。
 
 ### B4. 專案技術脈絡（建置／測試指令）
@@ -100,7 +100,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
 - [x] 引入 Review Loop 與 Git Hooks 強制約束
-- [x] Playbook 拆分為 Online (v8) 與 LOCAL (v3) 兩套獨立變體
+- [x] Playbook 拆分為 Online (v9) 與 LOCAL (v4) 兩套獨立變體
 - [x] 建立完整測試套件 (`run_hook_tests.sh` 36/36 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS)
 - [x] 執行 `LLM_MEMORY.md` 防膨脹減重維護，將久遠無效記憶整理封存至 [`./ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)
 
@@ -119,12 +119,20 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ## E. 長期目標
 
 - [ ] 支援多 LLM 生態的分化規則
-- [x] Playbook 版本管理與相容性檢查（Online v8 / LOCAL v3）
+- [x] Playbook 版本管理與相容性檢查（Online v9 / LOCAL v4）
 - [ ] 累積典型專案導入套案
 
 ---
 
 ## F. 交接日誌
+
+### 2026-08-11 14:34 [build] 使用工具: Claude Code (Opus 5)
+
+- 完成了什麼:
+  - 接手並執行現況確認。依 §2.1 檢查最上方日誌（14:13）記載「不需審閱」，確認**無待審閱事項**後，才依 §2 覆蓋〈交接基準 commit〉為 `9228c1c`（原值 `c0e87d2`）。
+  - **實地核對現況（皆與記錄相符）**：工作樹乾淨、`main` 與 `origin/main` 同步（已 fetch）；Online Playbook 文首 v9 與模板標記 `Playbook-Version: 9` / `Variant: online` 一致；LOCAL 文首 v4 與模板標記 `Playbook-Version: 4` / `Variant: local` 一致；本 repo `AGENTS.md` 已是 v9/online；`core.hooksPath = scripts/hooks`，`pre-commit` 與 `commit-msg` 皆已生效。
+  - **修正三處版本號落後記錄**：B3 P3、C 區、E 區原寫「Online v8 / LOCAL v3」，實況已是 v9 / v4。此三處不影響分支 C 升級判定（該判定讀 Playbook 自身標記），但會誤導後續 agent，故一併更正。
+- 下一個 agent 該做什麼: 本次僅異動 `LLM_MEMORY.md`，**依 §2.1 不需審閱**。未完成項目：D 區「建置微迴圈 (Micro-Loop) 規範」與「Playbook B-Step 2 掃描對照表」尚未動工，可擇一接手。根目錄主專案記憶檔的防膨脹維護仍受 D26 限制，不得由本專案 agent 代改。
 
 ### 2026-08-11 14:13 [build] 使用工具: Gemini 3.6 Flash (Antigravity)
 
