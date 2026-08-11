@@ -3,7 +3,9 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v1**（版本紀錄見文末〈版本紀錄〉小節）
+> Playbook 版本：**v2**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+>
+> 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
 > 用法：把本檔 playbook 全文貼給任何 LLM agent（Claude Code / Codex / Gemini CLI / Antigravity），並將目標專案的根目錄交給 agent，讓 llm 幫我執行這份 Playbook 導入工作流。
 
@@ -63,7 +65,7 @@
 #### A-Step 1. 建立 AGENTS.md（憲法層）
 
 - 依附錄模板 1 建立 `AGENTS.md`：
-  * 刪除開頭「⚠️ 本檔為模板」那一行（導入後即為正式生效版），但**保留** `<!-- Playbook-Version: N -->` 那一行，未來版本升級判定要靠它。
+  * 刪除開頭「⚠️ 本檔為模板」那一行（導入後即為正式生效版），但**保留** `<!-- Playbook-Version: N -->` 與 `<!-- Playbook-Variant: local -->` 這**兩行**，未來版本升級判定要靠它們（前者判新舊、後者判變體，缺一都會讓分支 C 誤判）。
   * 除上述外原文逐字寫入，不填寫、不增刪任何內容——AGENTS.md 是憲法，每個專案的條文必須一模一樣；專案技術脈絡改填在 LLM_MEMORY.md E 區（見 A-Step 3）。
 
 #### A-Step 2. 建立 CLAUDE.md 與 GEMINI.md（轉接頭）
@@ -110,7 +112,7 @@
 
 #### B-Step 2. AGENTS.md（憲法層）
 
-- 不存在 → 依附錄模板 1 建立：刪除開頭「⚠️ 本檔為模板」那一行，但**保留** `Playbook-Version` 那一行；除此之外原文逐字寫入，不填寫、不增刪任何內容（專案技術脈絡改填在 LLM_MEMORY.md E 區，見 B-Step 4）。
+- 不存在 → 依附錄模板 1 建立：刪除開頭「⚠️ 本檔為模板」那一行，但**保留** `Playbook-Version` 與 `Playbook-Variant` 這**兩行**；除此之外原文逐字寫入，不填寫、不增刪任何內容（專案技術脈絡改填在 LLM_MEMORY.md E 區，見 B-Step 4）。
 * 已存在 → **整份直接覆蓋，不做合併、不做改寫、無任何例外欄位**：以附錄模板 1 原文逐字寫入，規則條文必須與模板一模一樣，禁止「參考既有內容改寫」。
 * 覆蓋前先做兩件搬遷（搬遷完成才覆蓋）：
   * 舊 `AGENTS.md` 若有記載建置指令、測試指令、程式碼慣例等依專案而異的內容（常見於 §5「專案技術脈絡」），原值照搬到 `LLM_MEMORY.md`〈E. 專案技術脈絡〉（作法見 B-Step 4）。
@@ -159,7 +161,11 @@
 
 #### C-Step 1. 版本比對
 
-- 讀出目標專案 `AGENTS.md` 裡的 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
+- **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
+  * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
+  * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v2、online 目前 v7），兩者無可比性。
+- 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
 
@@ -191,7 +197,8 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 1 -->
+<!-- Playbook-Version: 2 -->
+<!-- Playbook-Variant: local -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
 > ⚠️ 本檔為模板：複製到實際專案後才生效。在 Development_Learning_Notes 筆記庫中僅為存檔，規則不適用於本庫。
@@ -448,3 +455,7 @@
   * **模板 5**：README.md 頂端 HTML 註解引導。
   * **模板 6 `_handover/HOWTO.md`**：交接程序操作手冊，三節——建立快照、比對兩份快照、回到先前狀態。不依賴任何工具或執行環境，agent 用自己的檔案讀寫能力照做即可，故 Windows / macOS / Linux 行為一致。
   * **導入流程**：分支 A（全新專案初始化）／分支 B（現有專案防禦導入）／分支 C（既有 Playbook 專案版本升級）三種，Step 1 自動判定走哪一支。
+
+* **v2**（2026-08-11）：新增變體標記。**升級時 `AGENTS.md` 需整份覆蓋（新增了 `Playbook-Variant` 標記行）。**
+  1. **新增 `<!-- Playbook-Variant: local -->` 標記，解決「導入後的專案無法自我表明屬哪個變體」**：本 Playbook 有 local／online 兩個變體，交接機制整套不同（local＝`_handover/` 快照資料夾，online＝commit／`git diff`／Git Hook），但 v1 導入後的 `AGENTS.md` 只帶版本號、不帶變體，**拿錯 Playbook 跑分支 C 會把目標專案的機制換成不相容的另一套**。標記加在模板 1 第二行，C-Step 1 新增「先比對變體，再比對版本」——變體不符立即停手回報，沒有標記時不准用猜的、要看 §2 交接機制判定並請使用者確認。同時明文禁止跨變體比較版本號大小（兩份各自維護獨立序列，`local v2` 與 `online v7` 無可比性）。A-Step 1／B-Step 2 的「保留標記」指示同步改為保留**兩行**。文首補上變體標示。
+  * 本次**只動變體標記相關條文**，交接快照機制、模板 6 `_handover/HOWTO.md`、三支導入分支的其餘內容全部未觸碰。
