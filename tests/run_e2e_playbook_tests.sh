@@ -11,6 +11,11 @@ WORKSPACE_DIR="$(pwd)"
 ONLINE_PB="$WORKSPACE_DIR/AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_Online.md"
 LOCAL_PB="$WORKSPACE_DIR/AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_LOCAL.md"
 
+ONLINE_VER=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_Online.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+LOCAL_VER=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_LOCAL.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+ONLINE_PREV=$((ONLINE_VER - 1))
+LOCAL_PREV=$((LOCAL_VER - 1))
+
 pass_file="$TMP_BASE/pass_count"
 fail_file="$TMP_BASE/fail_count"
 echo "0" > "$pass_file"
@@ -34,7 +39,7 @@ extract_template() {
   python "$WORKSPACE_DIR/AI_AGENT_WorkFlow/tests/extract_template.py" "$pb" "$template_key"
 }
 
-echo "=== 1. Online Playbook (v7) 端對端實測 ==="
+echo "=== 1. Online Playbook (v$ONLINE_VER) 端對端實測 ==="
 
 # 【Online - 分支 A】全新專案初始化
 target_a="$TMP_BASE/online_branch_a"
@@ -65,8 +70,8 @@ mkdir -p "$target_a"
   git config core.hooksPath scripts/hooks
 
   # 驗收測試：檢查各檔案與 hook 行為
-  if [ -f AGENTS.md ] && grep -q "Playbook-Version: 8" AGENTS.md && grep -q "Playbook-Variant: online" AGENTS.md; then
-    pass "[Online-A] AGENTS.md 原文建立並保留 v8/online 標記"
+  if [ -f AGENTS.md ] && grep -q "Playbook-Version: $ONLINE_VER" AGENTS.md && grep -q "Playbook-Variant: online" AGENTS.md; then
+    pass "[Online-A] AGENTS.md 原文建立並保留 v$ONLINE_VER/online 標記"
   else
     fail "[Online-A] AGENTS.md 建立失敗或標記遺失"
   fi
@@ -115,11 +120,11 @@ mkdir -p "$target_b"
   cat << EOF >> LLM_MEMORY.md
 
 ## F. 交接日誌
-### $(date +%Y-%m-%d) 12:00 [build] 導入 Playbook v8
+### $(date +%Y-%m-%d) 12:00 [build] 導入 Playbook v$ONLINE_VER
 - 完成了什麼: 覆蓋舊 AGENTS.md，舊內容 hash 為 $legacy_hash
 EOF
 
-  if grep -q "Playbook-Version: 8" AGENTS.md && grep -q "舊的記憶" LLM_MEMORY.md && grep -q "$legacy_hash" LLM_MEMORY.md; then
+  if grep -q "Playbook-Version: $ONLINE_VER" AGENTS.md && grep -q "舊的記憶" LLM_MEMORY.md && grep -q "$legacy_hash" LLM_MEMORY.md; then
     pass "[Online-B] AGENTS.md 覆蓋成功且舊 LLM_MEMORY 內容完好追加"
   else
     fail "[Online-B] B-Step 異動防禦失敗"
@@ -135,16 +140,16 @@ mkdir -p "$target_c"
   git config user.email "test@example.com"
   git config user.name "Test Committer"
   extract_template "$ONLINE_PB" "1" > AGENTS.md
-  sed -i 's/Playbook-Version: 8/Playbook-Version: 7/' AGENTS.md
+  sed -i "s/Playbook-Version: $ONLINE_VER/Playbook-Version: $ONLINE_PREV/" AGENTS.md
   echo "old memory" > LLM_MEMORY.md
-  git add . && git commit -m "[build] v7 setup" -q
+  git add . && git commit -m "[build] v$ONLINE_PREV setup" -q
 
-  # 執行升級至 v8
+  # 執行升級至最新版
   extract_template "$ONLINE_PB" "1" > AGENTS.md
   sed -i '/⚠️ 本檔為模板/d' AGENTS.md
 
-  if grep -q "Playbook-Version: 8" AGENTS.md; then
-    pass "[Online-C] Playbook 升級至 v8 成功"
+  if grep -q "Playbook-Version: $ONLINE_VER" AGENTS.md; then
+    pass "[Online-C] Playbook 升級至 v$ONLINE_VER 成功"
   else
     fail "[Online-C] C-Step 升級失敗"
   fi
@@ -165,7 +170,7 @@ mkdir -p "$target_cross"
 )
 
 echo ""
-echo "=== 2. LOCAL Playbook (v2) 端對端實測 ==="
+echo "=== 2. LOCAL Playbook (v$LOCAL_VER) 端對端實測 ==="
 
 # 【LOCAL - 分支 A】全新專案初始化與快照模擬
 target_local_a="$TMP_BASE/local_branch_a"
@@ -200,18 +205,18 @@ mkdir -p "$target_local_c"
   extract_template "$LOCAL_PB" "1" > AGENTS.md
   python -c "
 with open('AGENTS.md', 'r', encoding='utf-8') as f:
-    c = f.read().replace('Playbook-Version: 3', 'Playbook-Version: 2')
+    c = f.read().replace('Playbook-Version: $LOCAL_VER', 'Playbook-Version: $LOCAL_PREV')
 with open('AGENTS.md', 'w', encoding='utf-8') as f:
     f.write(c)
 "
 
   var=$(python -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
   ver=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
-  if [ "$var" = "local" ] && [ "$ver" -lt 3 ]; then
+  if [ "$var" = "local" ] && [ "$ver" -lt "$LOCAL_VER" ]; then
     extract_template "$LOCAL_PB" "1" > AGENTS.md
     sed -i '/⚠️ 本檔為模板/d' AGENTS.md
-    if grep -q "Playbook-Version: 3" AGENTS.md; then
-      pass "[LOCAL-C] LOCAL 成功由 v2 升級至 v3"
+    if grep -q "Playbook-Version: $LOCAL_VER" AGENTS.md; then
+      pass "[LOCAL-C] LOCAL 成功由 v$LOCAL_PREV 升級至 v$LOCAL_VER"
     else
       fail "[LOCAL-C] LOCAL 升級失敗"
     fi

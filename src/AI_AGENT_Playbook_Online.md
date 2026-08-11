@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v8**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
+> Playbook 版本：**v9**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_LOCAL.md` 比大小。
 >
@@ -183,9 +183,11 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 8 -->
+<!-- Playbook-Version: 9 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — 所有 AI agent 的最高指令
+
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
 > ⚠️ 本檔為模板：複製到實際專案後才生效。在 Development_Learning_Notes 筆記庫中僅為存檔，規則不適用於本庫。
 
@@ -283,6 +285,8 @@
 ```markdown
 # LLM_MEMORY.md — 工作記憶(agent 讀寫;規則見 AGENTS.md,勿在此重複)
 
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
+
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: [plan / build / maintain 擇一;僅使用者可改]
@@ -360,6 +364,8 @@
 ```markdown
 <!-- AI AGENTS: Read ./AGENTS.md first, then ./LLM_MEMORY.md.
      Do NOT write planning content into this file. -->
+
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 ```
 
 ### 模板 6：Git Hook（`scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`）
@@ -538,3 +544,5 @@ fi
   * **新增回歸測試套件 `tests/run_hook_tests.sh`**（本開發專案內，不隨 Playbook 匯出）：直接從本檔模板 6 圍籬抽出兩支腳本實跑 36 項情境，涵蓋歷來每一個真實缺陷（R1 非 ASCII、V1 錨點與死鎖、V5 效能結構、V7 工作樹判定、`commit-msg` 白名單等）。此前每輪審閱的驗證都是臨時沙箱、測完即刪，下一手無從複驗只能重新發明標準，導致 v3～v6 連續四輪都「找到新缺陷」卻無法收斂；固化成套件後只會累加不會遺失。
 
 * **v8**（2026-08-11）：模板 1 AGENTS.md 新增語言與編碼硬性規範——本專案所有系統文件、代碼註解、記憶檔（`LLM_MEMORY.md`）與交接日誌，預設統一採用 UTF-8 編碼與繁體中文（Traditional Chinese）。升級時 `AGENTS.md` 需整份覆蓋。
+
+* **v9**（2026-08-11）：模板 1 (`AGENTS.md`)、模板 2 (`LLM_MEMORY.md`) 與模板 5 (`README.md`) 的預設產出內容檔頭統一加上 `> - **Language and Encoding Standards**: All system files, code annotations, memory files (LLM_MEMORY.md), and handover logs for this project are uniformly encoded in UTF-8 and Traditional Chinese by default.` 標記；並於指令中要求建立 `ARCHIVE.md` 時檔頭亦比照放置，解決 Cursor 等編輯器讀檔時重複編碼偵測的問題。

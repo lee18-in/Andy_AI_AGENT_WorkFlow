@@ -1,12 +1,15 @@
 # LLM_MEMORY.md — 工作記憶（本專案用）
 
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
+
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-11 14:03 / 當時階段: build
+- 最後更新: 2026-08-11 14:13 / 當時階段: build
 - 交接基準 commit: c0e87d2 [build] 記錄使用者豁免本次審閱（§2.1 使用者豁免條款）
-- 進行中任務: **完成 `LLM_MEMORY.md` 防膨脹減重維護與久遠無效記憶打包封存至 `ARCHIVE.md`**。完成檔體瘦身與單元/端對端測試驗證。
+- 進行中任務: **在兩份 Playbook 與專案檔頭全面加入 Language and Encoding Standards 預設指示區塊**。升級 Online Playbook (v9) 與 LOCAL Playbook (v4)。
 - 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
+- 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
 - 已解除: ~~本檔超過 20 筆門檻與舊結論過長~~ → 2026-08-11 已完成防膨脹維護，歷史交接日誌與已封存結論已壓縮並搬遷至 `./ARCHIVE.md`（檔體由 148KB 降至約 25KB，大幅節省 Token）
 - 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
 - 已解除: ~~兩份 Playbook 真實專案端對端導入實測仍未做~~ → 2026-08-11 已建立 `tests/run_e2e_playbook_tests.sh` 實測套件，9 項場景測試 100% 通過
@@ -122,6 +125,15 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-08-11 14:13 [build] 使用工具: Gemini 3.6 Flash (Antigravity)
+
+- 完成了什麼:
+  - 依使用者指示修訂兩份 Playbook（`Online v9` 與 `LOCAL v4`）及本 repo 實體檔案 (`AGENTS.md`, `LLM_MEMORY.md`, `ARCHIVE.md`, `README.md`)。
+  - 在模板 1 (`AGENTS.md`)、模板 2 (`LLM_MEMORY.md`)、模板 5 (`README.md`) 以及產出的 `ARCHIVE.md` 預設檔頭統一加上語音與編碼標記：`> - **Language and Encoding Standards**: All system files, code annotations, memory files (LLM_MEMORY.md), and handover logs for this project are uniformly encoded in UTF-8 and Traditional Chinese by default.`
+  - 解決 Cursor 等 AI 編輯器在開啟檔案時因檔頭缺乏編碼提示而重複進行字集偵測與誤讀的問題。
+  - 通過測試套件與端對端實測驗證（`run_hook_tests.sh` 36/36 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS）。
+- 下一個 agent 該做什麼: 本次異動為檔頭指示與 Playbook 模板更新，**依 §2.1 不需審閱**。
 
 ### 2026-08-11 14:03 [build] 使用工具: Gemini 3.6 Flash (Antigravity)
 

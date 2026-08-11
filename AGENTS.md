@@ -1,6 +1,8 @@
-<!-- Playbook-Version: 8 -->
+<!-- Playbook-Version: 9 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — 所有 AI agent 的最高指令
+
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
 ## 0. 強制第一步
 
