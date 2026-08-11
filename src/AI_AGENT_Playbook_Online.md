@@ -77,7 +77,8 @@
 - 若專案尚未 `git init`，先初始化。
 * 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
 * 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
-* `pre-commit` **原文安裝即可，不需依專案修改任何設定**——它會對每個異動檔案往上找「最近的一份 `LLM_MEMORY.md`」自動判定管轄，裝在 repo 根目錄或 monorepo 子目錄都正確。
+* **必做**：在 repo 根目錄的 `.gitattributes` 新增或追加 `scripts/hooks/* text eol=lf`（檔案不存在就建立）。理由見模板 6 說明——CRLF 會讓這兩支腳本在 Linux 上整個失效且訊息難以聯想。
+* `pre-commit` **原文安裝即可，不需依專案修改任何設定**——它會對每個異動檔案往上找「最近的一個工作流根目錄」（同時有 `AGENTS.md` 與 `LLM_MEMORY.md` 的那一層）自動判定管轄，裝在 repo 根目錄或 monorepo 子目錄都正確。
 
 #### A-Step 6. 驗收回報
 
@@ -128,8 +129,10 @@
 
 - 依附錄模板 6 建立 `scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`，並執行 `git config core.hooksPath scripts/hooks` 啟用。
 * 在類 Unix 環境下對兩支腳本執行 `chmod +x`；Windows 上使用 Git Bash 執行 git 指令時可直接生效，不需額外設定。
+* **必做**：在 repo 根目錄的 `.gitattributes` 新增或追加 `scripts/hooks/* text eol=lf`（同 A-Step 5；既有 `.gitattributes` 只追加這一行，其餘不動）。
 * 若專案已有自訂的 `core.hooksPath` 或既有 `.git/hooks/` 腳本，先回報衝突內容讓使用者裁決，不要自行覆蓋。
 * `pre-commit` **原文安裝即可，不需依專案修改任何設定**（自動判定管轄記憶檔，同 A-Step 5）。
+* **若專案的 `.gitignore` 忽略了 `LLM_MEMORY.md`**（少數專案會把 `*_MEMORY.md` 之類的樣式一起忽略），必須先把它移出忽略清單再裝 hook——否則記憶檔永遠進不了 staged，該目錄下的 commit 會被永久擋下。新版 `pre-commit` 偵測到此情況會印出可操作的說明，但預防勝於事後解讀錯誤訊息。
 
 #### B-Step 7. 驗收回報
 
@@ -172,15 +175,17 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 5 -->
+<!-- Playbook-Version: 6 -->
 # AGENTS.md — 所有 AI agent 的最高指令
 
 > ⚠️ 本檔為模板：複製到實際專案後才生效。在 Development_Learning_Notes 筆記庫中僅為存檔，規則不適用於本庫。
 
 ## 0. 強制第一步
 
-任何動作前，先讀 `./LLM_MEMORY.md` 取得目前狀態與交接日誌。
-完成任何工作段落後，必須更新 `./LLM_MEMORY.md` 的〈交接日誌〉與〈目前狀態〉。
+任何動作前，先讀**本檔（`AGENTS.md`）所在目錄的** `LLM_MEMORY.md` 取得目前狀態與交接日誌。
+完成任何工作段落後，必須更新**同一份** `LLM_MEMORY.md` 的〈交接日誌〉與〈目前狀態〉。
+
+> 這裡刻意不寫 `./LLM_MEMORY.md`：`./` 依 agent 當下的工作目錄解析，巢狀導入時（工作目錄在 repo 根、讀的卻是 `sub/AGENTS.md`）會指到上層那一份，正好違反 §4「作用範圍僅限本檔所在目錄」。認檔案位置，不認工作目錄。
 
 ### 防膨脹維護
 
@@ -209,9 +214,12 @@
 
 ## 2. 交接協定(硬規則)
 
-- **接手的第一件事**:把當下 `git rev-parse --short HEAD` 的結果連同訊息,寫進〈目前狀態〉的
+- **接手的第一件事**:把當下 `git log -1 --format='%h %s'` 的實際輸出(雜湊＋訊息),寫進〈目前狀態〉的
   「交接基準 commit」欄,覆蓋前一手留下的值。這一欄在本次工作期間**不再更動**——
   它記的是「我接手時專案停在哪」,不是「我做到哪」,所以 HEAD 隨後領先本欄是正常狀態,不必補寫。
+- **⚠️ 覆蓋前先確認 §2.1 是否觸發**:若最上方交接日誌條目寫著「需要審閱」,**先用舊值做完 §2.1 的審閱,再覆蓋本欄**。
+  順序反了會出事:本欄一旦覆蓋成當下 HEAD,§2.1 要用的 `git diff <交接基準 commit>..HEAD` 就變成空的,
+  審閱所需的起點被自己抹掉。兩節都寫「第一件事」,實際先後以本條為準——**先審,後覆蓋**。
 - **禁止把本欄改填成自己這次 commit 的雜湊**:雜湊由檔案內容算出,把雜湊寫進記憶檔就會改變雜湊,
   這是自我指涉,數學上無解,`--amend` 幾次都一樣。硬填只會得到一個永遠錯誤的值,
   並誘使下一個 agent 為了「補正」而重複交接同一段工作。
@@ -229,7 +237,7 @@
 
 - 若本次 commit 異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案(也就是實際程式碼/功能性內容的變更),不加 commit 標籤、不設獨立欄位,直接在〈交接日誌〉本筆條目寫清楚:「完成了什麼」具體描述改了什麼、為何改;「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱:<具體要檢查什麼/風險點>」。§0 本來就強制下一個 agent 先讀交接日誌,不必再疊加額外標記。
 - 純粹更新 `LLM_MEMORY.md` / `README.md` 不必寫「需要審閱」。
-- 接手的 agent 讀到最上方交接日誌條目寫著「需要審閱」時,交接後第一件事是先扮演 Code Reviewer,以 `git diff <交接基準 commit>..HEAD` 檢視上一手的**完整**異動——上一手可能做了不只一筆 commit,只看 `git show HEAD` 會漏掉前面幾筆;基準 commit 就是為此而存在(見 §2)。取得異動後逐項核對該條目列出的檢查點,確認:
+- 接手的 agent 讀到最上方交接日誌條目寫著「需要審閱」時,交接後第一件事是先扮演 Code Reviewer,以 `git diff <交接基準 commit>..HEAD` 檢視上一手的**完整**異動——上一手可能做了不只一筆 commit,只看 `git show HEAD` 會漏掉前面幾筆;基準 commit 就是為此而存在(見 §2)。**此處用的是前一手留下的舊值,務必在覆蓋該欄之前先做審閱**(見 §2 的順序條款)。取得異動後逐項核對該條目列出的檢查點,確認:
   1. 是否符合既有架構與規則,沒有破壞既有邏輯。
   2. 若上一手聲稱做過測試/驗證,〈交接日誌〉是否有留下驗證紀錄。
   - 通過:在新條目記錄審閱結論,才能繼續原定工作。
@@ -256,7 +264,7 @@
 
 ## 5. 專案技術脈絡
 
-- 建置指令、測試指令、程式碼慣例等依專案而異的實況,一律記載於 `./LLM_MEMORY.md`〈E. 專案技術脈絡〉,由 agent 隨專案實況更新。
+- 建置指令、測試指令、程式碼慣例等依專案而異的實況,一律記載於**本檔所在目錄的** `LLM_MEMORY.md`〈E. 專案技術脈絡〉,由 agent 隨專案實況更新。
 - 本檔是憲法,不記載任何依專案而異的內容;每個專案的 AGENTS.md 條文一模一樣。
 ```
 
@@ -347,7 +355,9 @@
 ### 模板 6：Git Hook（`scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`）
 
 > 安裝方式：把下方兩段內容分別存成 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，執行 `git config core.hooksPath scripts/hooks` 啟用，並在類 Unix 環境下對兩檔案執行 `chmod +x`。
-> **兩支腳本都原文安裝即可，不需依專案改任何設定。** `pre-commit` 會對每個異動檔案往上找「最近的一份 `LLM_MEMORY.md`」自動判定管轄，裝在 repo 根目錄或 monorepo 子目錄都正確，多層工作流也各自獨立。
+> **兩支腳本都原文安裝即可，不需依專案改任何設定。** `pre-commit` 會對每個異動檔案往上找「最近的一個工作流根目錄」（同時有 `AGENTS.md` 與 `LLM_MEMORY.md` 的那一層）自動判定管轄，裝在 repo 根目錄或 monorepo 子目錄都正確，多層工作流也各自獨立。
+>
+> **必做：連同 `.gitattributes` 一起裝**（在 repo 根目錄新增或追加一行 `scripts/hooks/* text eol=lf`）。這兩支是 POSIX sh 腳本，若以 CRLF 存進版控，shebang 會變成 `#!/bin/sh\r`——**在 Debian／Ubuntu 系（`/bin/sh` 是 dash）會直接 `exit 2` 並印出與本機制毫無關聯的錯誤訊息，等於每一筆 commit 都掛掉**，而 §4 又禁止 `--no-verify`，形成無解死鎖。Git Bash 的 `sh`／`bash` 容忍 `\r`，所以這個問題在 Windows 上測不出來，會一路潛伏到有人在 Linux 上 clone 才爆開。
 >
 > **已知邊界（git 行為，非本 hook 的漏洞）**：git 對「自動產生的合併 commit」只執行 `commit-msg`，**不執行 `pre-commit`**；fast-forward 合併則完全不產生 commit、兩支都不跑。也就是說合併 commit 不受「必須包含 `LLM_MEMORY.md`」約束，只有合併衝突後手動 `git commit` 才會走完整檢查。這是刻意接受的邊界（否則合併會無解），不要為此在 hook 裡加補丁，也不要反推出「任何兩條分支必然在 `LLM_MEMORY.md` 上有差異」這種不成立的結論。
 
@@ -358,33 +368,50 @@
 # 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0）；不留例外通道。
 #
 # 巢狀判定（對應 AGENTS.md §4「作用範圍僅限本檔所在目錄」）：
-#   對每個異動檔案，從它所在目錄往上找「最近的一份」LLM_MEMORY.md，那份就是管轄它的記憶檔。
+#   對每個異動檔案，從它所在目錄往上找「最近的一個工作流根目錄」，該目錄的 LLM_MEMORY.md 就是管轄它的記憶檔。
+#   - **工作流根目錄的認定：該目錄同時存在 AGENTS.md 與 LLM_MEMORY.md 兩個檔案。**
+#     只有 LLM_MEMORY.md 而沒有 AGENTS.md 的目錄不算——否則範例／測試資料夾裡的一份樣本記憶檔
+#     就會變成管轄錨點，憑空對該目錄下所有 commit 多出要求。Playbook 導入時這兩檔一定成對出現，
+#     用「成對」當條件不會漏判真正的工作流。
 #   - 子目錄的異動只要求子目錄那份，不牽動上層；上層的異動也不會要求子目錄那份。
 #   - 同一 repo 內多層各有一套工作流時，彼此獨立、互不干擾。
-#   - 異動檔案往上都找不到 LLM_MEMORY.md（不屬任何工作流的目錄）→ 不做要求，直接放行。
+#   - 異動檔案往上都找不到工作流根目錄 → 不做要求，直接放行。
 # 因此本腳本不需要依專案修改，直接原文安裝即可。
 #
-# 已知限制（三種檔名不支援，實務上不會出現，但不要誤以為已涵蓋）：
-#   檔名內含 (1) 換行字元 (2) 半形雙引號 " (3) 反斜線 \
-#   前者是逐行讀取的先天限制；後兩者即使關掉 core.quotePath，git 仍會輸出成引號跳脫形式。
-#   要完整支援得改用 --name-only -z，但 POSIX 的 read 沒有 -d 參數，成本不划算。
+# 已知限制與刻意接受的行為（不要誤以為已涵蓋，也不要當成 bug 去修）：
+#   1. 檔名內含 (a) 換行字元 (b) 半形雙引號 " (c) 反斜線 \ 三種不支援。
+#      (a) 是逐行讀取的先天限制；(b)(c) 即使關掉 core.quotePath，git 仍會輸出成引號跳脫形式。
+#      要完整支援得改用 --name-only -z，但 POSIX 的 read 沒有 -d 參數，成本不划算。
+#   2. 判定讀的是**工作樹**。若本次 commit 把某層的 AGENTS.md 或 LLM_MEMORY.md 刪掉，該層即不再是
+#      工作流根目錄，其下的異動改由上一層管轄（若有）。這是刻意的：工作流正在被拆除時，
+#      不應再要求它自己的記憶檔。
+#   3. 大量檔案的 commit 會有可感延遲（純 shell 逐層 stat）。已用「先收斂成不重複目錄清單」
+#      把成本從 O(檔案數×深度) 降為 O(不重複目錄數×深度)，同目錄下改幾千個檔案不再逐檔重走。
+
+# -c core.quotePath=false 不可移除：git 預設會把含非 ASCII 位元組的路徑輸出成
+# "dir/\346\270\254.md" 這種帶引號的八進位跳脫形式，前導的 " 會讓 ${f%/*} 取到錯誤的
+# 目錄名、往上找不到記憶檔，於是「誤判成上層管轄」或「靜默放行」——本 Playbook 的
+# 目標使用者多為中文筆記庫，這是常態而非邊角案例。
+dirs=$(
+  git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRD |
+  while IFS= read -r f; do
+    d=${f%/*}
+    [ "$d" = "$f" ] && d="."
+    printf '%s\n' "$d"
+  done | sort -u
+)
 
 required=$(
-  # -c core.quotePath=false 不可移除：git 預設會把含非 ASCII 位元組的路徑輸出成
-  # "dir/\346\270\254.md" 這種帶引號的八進位跳脫形式，前導的 " 會讓 ${f%/*} 取到錯誤的
-  # 目錄名、往上找不到記憶檔，於是「誤判成上層管轄」或「靜默放行」——本專案的目標使用者
-  # 就是中文筆記庫，這是常態而非邊角案例。
-  git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRD | while IFS= read -r f; do
-    dir=${f%/*}
-    [ "$dir" = "$f" ] && dir="."
+  printf '%s\n' "$dirs" | while IFS= read -r dir; do
+    [ -n "$dir" ] || continue
     while :; do
       if [ "$dir" = "." ]; then
-        cand="LLM_MEMORY.md"
+        agents="AGENTS.md"; mem="LLM_MEMORY.md"
       else
-        cand="$dir/LLM_MEMORY.md"
+        agents="$dir/AGENTS.md"; mem="$dir/LLM_MEMORY.md"
       fi
-      if [ -f "$cand" ]; then
-        echo "$cand"
+      if [ -f "$agents" ] && [ -f "$mem" ]; then
+        printf '%s\n' "$mem"
         break
       fi
       [ "$dir" = "." ] && break
@@ -398,16 +425,32 @@ required=$(
 [ -z "$required" ] && exit 0
 
 missing=""
+blocked=""
 oldifs=$IFS
 IFS='
 '
 for m in $required; do
-  if [ -z "$(git diff --cached --name-only -- "$m")" ]; then
+  [ -n "$(git diff --cached --name-only -- "$m")" ] && continue
+  # 被 .gitignore 忽略且尚未納入版控的記憶檔，git add 會直接拒絕，
+  # 配上 AGENTS.md §4 禁用 --no-verify 就是死鎖——這種情況要給可操作的訊息，不能只說「沒包含」。
+  if git check-ignore -q "$m" 2>/dev/null && ! git ls-files --error-unmatch "$m" >/dev/null 2>&1; then
+    blocked="$blocked  - $m
+"
+  else
     missing="$missing  - $m
 "
   fi
 done
 IFS=$oldifs
+
+if [ -n "$blocked" ]; then
+  echo "錯誤：下列 LLM_MEMORY.md 被 .gitignore 忽略且未納入版控，永遠無法進入 staged：" >&2
+  printf '%s' "$blocked" >&2
+  echo "這會讓該目錄底下的每一筆 commit 都被永久擋下。請把它移出 .gitignore——" >&2
+  echo "工作流的記憶檔本來就該入版控；若那只是一份範例檔，請一併移除同目錄的 AGENTS.md，" >&2
+  echo "該目錄就不再被視為工作流根目錄。" >&2
+  exit 1
+fi
 
 if [ -n "$missing" ]; then
   echo "錯誤：本次 commit 未包含下列 LLM_MEMORY.md 的變更：" >&2
@@ -458,4 +501,14 @@ fi
 * **v5**（2026-08-10）：合併上述兩條平行分支，並修掉兩邊審閱各自抓到的同一個致命 bug。
   * **致命 bug：非 ASCII 檔名讓 `pre-commit` 失效**。兩台機器**各自獨立**審出同一問題、也得出同一修法，交叉驗證成立。`git diff --cached --name-only` 在 `core.quotePath`（預設 true）下會把含非 ASCII 位元組的路徑輸出成 C 風格引號字串（如 `"sub/\346\270\254\350\251\246.md"`），前導的 `"` 使 `${f%/*}` 取到錯誤目錄名，往上找不到記憶檔，於是**誤判成上層管轄**（上層有記憶檔時）或**靜默放行**（上層沒有時），後者等同 §0 的強制要求被繞過且無任何錯誤訊息。修法：改用 `git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRD`。**本 Playbook 的目標使用者多為中文筆記庫，中文檔名是常態而非邊角案例。**
   * **已知限制據實補上**：`core.quotePath=false` 仍不涵蓋檔名含 `"` 或 `\` 的情況（git 照樣輸出引號跳脫形式），連同原本就有的「檔名含換行」一併寫進腳本註解，不假裝已完整支援。
+  * ⚠️ **v5 未修的已知風險已於 v6 處理完畢**，v5 不應對外導入，請直接使用 v6。
   * **設計取捨（兩案擇一的結果）**：v3 的「自動判定管轄記憶檔」勝過 v4 的「`PLAYBOOK_ROOT` 人工設定路徑」——自動判定沒有設定項，**在架構上直接消滅了設定寫錯（尾斜線、開頭 `./`）造成整支 hook 無聲失效、以及路徑含正則 metachar 造成誤判這兩類缺陷**，且原生支援多層巢狀。同理，v3 的「交接基準 commit」勝過 v4 的「上一筆 commit」——前者固定不動，使 `git diff <基準>..HEAD` 能涵蓋上一手的每一筆 commit，後者只能涵蓋最後一筆。A-Step 5 / B-Step 6 / 模板 6 安裝說明中所有 `PLAYBOOK_ROOT` 設定指示一併移除，改為「原文安裝即可，不需依專案修改」。
+
+* **v6**（2026-08-11）：修掉 v5 審閱（不通過）列出的 6 項缺陷。**升級時務必整份覆蓋舊 `pre-commit`，並補上 `.gitattributes`。**
+  1. **【阻擋】管轄錨點收斂，消滅「任何一份同名檔案都算數」與隨之而來的死鎖**：v5 的 `pre-commit` 只要看到 `LLM_MEMORY.md` 就當管轄錨點，範例／測試資料夾裡的一份樣本記憶檔會憑空對該目錄下所有 commit 多出要求；**若那份檔案又被 `.gitignore` 忽略，`git add` 直接拒絕、§4 又禁 `--no-verify`，該目錄底下就永久無法 commit**（已實測重現）。v6 改為「工作流根目錄 ＝ 同時存在 `AGENTS.md` 與 `LLM_MEMORY.md`」，Playbook 導入時兩檔必定成對，用成對當條件不會漏判真正的工作流，卻直接消滅整個誤判類別。另補一道保險：真的遇到「管轄記憶檔被忽略且未納入版控」時，改印可操作的錯誤訊息（教使用者移出 `.gitignore`，或移除範例目錄的 `AGENTS.md`），不再留下一個無解死鎖。A-Step 5 / B-Step 6 同步加註導入前的 `.gitignore` 檢查。
+  2. **【阻擋】§2 與 §2.1 的「第一件事」互相抵銷，Review Loop 被自己的憲法廢掉**：§2 要求接手第一件事就把 HEAD 覆蓋進〈交接基準 commit〉，§2.1 要求接手第一件事是用 `git diff <交接基準 commit>..HEAD` 審上一手。照 §2 字面先覆蓋，該欄即等於 HEAD，§2.1 的 diff 恆為空——審閱所需的起點被自己抹掉。v6 在 §2 明訂 **「先審，後覆蓋」**，§2.1 同步加註「此處用的是前一手留下的舊值」。
+  3. **CRLF 換行導致 hook 在 Linux 全面失效**：這兩支是 POSIX sh 腳本，以 CRLF 存進版控時 shebang 變成 `#!/bin/sh\r`，**Debian／Ubuntu 系（`/bin/sh` 是 dash）直接 `exit 2`，每一筆 commit 都掛掉**且訊息與本機制毫無關聯（已實測）；Git Bash 的 `sh`／`bash` 容忍 `\r`，所以在 Windows 上測不出來。模板 6 安裝說明與 A-Step 5 / B-Step 6 新增**必做**項目：`.gitattributes` 加一行 `scripts/hooks/* text eol=lf`。
+  4. **§2 指令與要求不符**：條文要求把雜湊「連同訊息」寫入，但給的指令是 `git rev-parse --short HEAD`（只吐雜湊）。改為與其餘四處一致的 `git log -1 --format='%h %s'`。
+  5. **大量檔案 commit 的效能**：v5 是每個異動檔案各自往上逐層 `stat`，實測 2000 檔的 commit 在 Windows 上耗時約 15 秒（無截斷、判定正確，純粹是延遲）。v6 先把異動檔案收斂成不重複的目錄清單再往上找，成本由 O(檔案數×深度) 降為 O(不重複目錄數×深度)。
+  6. **§0 的 `./LLM_MEMORY.md` 歧義**：`./` 依 agent 當下的工作目錄解析，巢狀導入時（工作目錄在 repo 根、讀的卻是 `sub/AGENTS.md`）會指到上層那份，正好違反 §4「作用範圍僅限本檔所在目錄」。§0 與 §5 改為「本檔所在目錄的 `LLM_MEMORY.md`」——認檔案位置，不認工作目錄。
+  * 另補：腳本註解新增「判定讀的是工作樹」的行為說明——本次 commit 若刪掉某層的 `AGENTS.md` 或 `LLM_MEMORY.md`，該層即不再是工作流根目錄，其下異動改由上一層管轄。這是刻意行為，不是 bug。
