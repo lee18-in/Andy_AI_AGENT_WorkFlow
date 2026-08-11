@@ -1,3 +1,4 @@
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 > 幫忙依照下面playbook 安裝或更新到目前目錄下
 > 做完後不要問我要不要繼續短期計畫 先幫我 自動 commit 和 push
 
