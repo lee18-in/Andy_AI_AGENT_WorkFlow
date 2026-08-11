@@ -1,3 +1,6 @@
+<!-- AI AGENTS: Read ./AGENTS.md first, then ./LLM_MEMORY.md.
+     Do NOT write planning content into this file. -->
+
 # AI_AGENT_WorkFlow — 多 Agent 協作工作流 開發專案
 
 **本專案本身** 是一個正常的開發專案，用標準工作流（AGENTS.md + LLM_MEMORY.md）運行。

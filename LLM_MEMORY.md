@@ -3,8 +3,8 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-11 13:40 / 當時階段: build
-- 交接基準 commit: 69b6bb9 [build] Online 升 v8 / LOCAL 升 v3：新增預設 UTF-8 繁體中文編碼硬性規範
+- 最後更新: 2026-08-11 13:53 / 當時階段: build
+- 交接基準 commit: f34bc67 [build] 兩份 Playbook 檔首引導區追加 Language and Encoding Standards 英文指示
 - 進行中任務: **在兩份 Playbook（Online v8 / LOCAL v3）檔首引導區追加英文版 Language and Encoding Standards 指示**。完成驗證與 commit。
 - 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
 - 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
@@ -157,6 +157,27 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [ ] 累積典型專案導入套案（工程、資料科學、前端等）
 
 ## F. 交接日誌
+
+### 2026-08-11 13:53 [build] 使用工具: Claude Code (Opus 5)
+
+- 完成了什麼:
+  - 使用者貼入 `src/AI_AGENT_Playbook_Online.md` v8 全文並指定「安裝或更新到目前目錄」。Step 1 偵測判定為**分支 B（現有專案防禦導入）**——本目錄 `AGENTS.md` 存在但無 `Playbook-Version` 標記。
+  - **⚠️ 執行前已明確回報衝突並經使用者知情確認**：本目錄是 Playbook 自身的開發專案（D1「外層本身是正常開發專案」），分支 B 的 AGENTS.md 覆蓋制會抹掉本專案專屬憲法。使用者仍選擇對本目錄執行，並授權 commit + push。此為使用者決策，非 agent 自行擴權。
+  - **B-Step 2｜`AGENTS.md` 整份覆蓋為 v8 模板 1 原文**（自 Playbook 附錄以 awk 逐字抽出，僅刪「⚠️ 本檔為模板」那行，保留 `Playbook-Version: 8` 與 `Playbook-Variant: online` 兩行標記）。**覆蓋前的舊檔可用 `git show 69b6bb9:AI_AGENT_WorkFlow/AGENTS.md` 完整找回**（hash 取自 `git log -1 --format='%h' -- AI_AGENT_WorkFlow/AGENTS.md`）。
+  - **被移除的模板外自訂規則摘錄（B-Step 2 要求留檔）**：舊 §1 專案定位與兩份交付物路徑說明、舊 §2 階段分工的專案化描述、舊 §3 中「**未經測試不得改 `src/` 底下 Playbook（須先沙箱驗證導入流程）**」與「**客戶反饋不得直接寫進範本，須先評估是否通用**」兩條、舊 §4 技術脈絡、舊 §5 commit 範例。其中前述兩條實質保護規則**已移存至新增的〈E. 專案技術脈絡〉程式碼慣例欄**，未隨憲法覆蓋而消失；其餘各條在模板 1 中皆有等價通用版本（§2 push 禁令、§4 禁改 AGENTS.md／UTF-8 繁中／Git Hook、§3 commit 格式）。
+  - **B-Step 4｜`LLM_MEMORY.md` 只追加不改寫**：A 區「交接基準 commit」依憲法 §2 更新為接手當下 HEAD `f34bc67`（最上方日誌未標「需要審閱」，§2.1 未觸發，故無先審後覆蓋的順序問題）；「進行中任務」「阻塞點」等既有欄位一字未動；檔末新增〈E. 專案技術脈絡〉承接搬遷內容。
+  - **B-Step 3／5／6 現況**：`CLAUDE.md`／`GEMINI.md` 本已是單行 `@./AGENTS.md`，不動；`README.md` 頂端插入模板 5 引導註解（無 YAML front matter，插最頂端），其餘內容未動；Git Hook 經比對**已與 v8 模板 6 逐字一致**（`core.hooksPath=scripts/hooks` 已啟用、`.gitattributes` 已含 `scripts/hooks/* text eol=lf`），本次無需改動 repo 根目錄任何檔案，未觸及 D26 的跨目錄限制。
+  - **已依舊 §3／新 E 區要求跑過測試**：`run_hook_tests.sh` 36/36 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS（導入前跑，導入後 hook 與模板一致故行為不變）。
+- 下一個 agent 該做什麼: **本次改動需要審閱**，請用 `git diff f34bc67..HEAD -- AI_AGENT_WorkFlow/` 檢視。檢查點：
+  1. **`AGENTS.md` 是否與 v8 模板 1 逐字相同**（可用 awk 從 `src/AI_AGENT_Playbook_Online.md` 重抽一次比對），兩行標記是否都在、「⚠️ 本檔為模板」那行是否已刪、有無多餘空行。
+  2. **舊憲法的實質保護是否真的沒有遺失**——特別是「未經測試不得改 `src/`」與「客戶反饋須先評估」兩條，現在只存在於 E 區（非憲法層，約束力較弱）。這是本次最大的實質風險，請確認這樣的安置是否可接受，或該回頭恢復專案專屬憲法。
+  3. **〈E. 專案技術脈絡〉與既有〈E. 長期目標〉字母重複**：本次刻意未重編既有章節（B-Step 4 禁止改寫既有內容），但同檔兩個「E.」對後續 agent 是明確的誤導風險，請裁示是否重編。
+  4. A 區除「交接基準 commit」「最後更新」外是否確實未被改動；F 區既有條目是否完整無損。
+  - 依 §2.1 禁止左手審右手，本 session 不得自審，請開全新對話或換工具。
+- 地雷警告:
+  - 🚨 **本專案自此套用通用憲法，`AGENTS.md` 不再描述本專案是什麼**。新 agent 讀憲法不會知道「本目錄是 Playbook 開發專案、`src/` 底下兩份是交付物」，必須靠本檔 B 區與 README 才能理解定位。若後續發現交接品質下降，優先考慮的復原指令是 `git show 69b6bb9:AI_AGENT_WorkFlow/AGENTS.md > AI_AGENT_WorkFlow/AGENTS.md`。
+  - **本專案現在同時是 Playbook 的開發者與被導入者**。往後改模板 1 就等於改本專案正在生效的憲法（模板 6 早已有同樣性質，見 2026-08-11 的 dogfooding 條目），改壞會當場影響自己。
+  - 上一筆（13:40）異動了 `src/` 兩份 Playbook 卻在日誌寫「下一個 agent 該做什麼: 無」，依 §2.1 觸發條件本應標示「需要審閱」。該筆至今未經第三方審閱，內容僅為檔首一行英文指示、風險低，但規則面上仍是漏走一輪，一併提請下一手裁量。
 
 ### 2026-08-11 13:40 [build] 使用工具: Gemini 3.6 Flash (Antigravity)
 
@@ -596,3 +617,19 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 **跨越整段期間的反覆地雷**
 本檔在 07-06 當日多次出現併發編輯跡象（多筆條目都留下同一則警告），插入新條目前務必重新讀取最新內容確認插入位置。此問題正是〈交接日誌書寫規範〉的成因。
+
+## E. 專案技術脈絡（憲法 `AGENTS.md` §5 指向本節）
+
+> ⚠️ 本檔既有的〈E. 長期目標〉字母與本節重複，係導入 Playbook 前的既有編號。導入規則（B-Step 4）禁止改寫既有內容，故未逕自重編；是否重編請使用者裁示。
+> 本節為 2026-08-11 導入 Online Playbook v8 時，自舊 `AGENTS.md` §4「技術脈絡」與 §3「邊界與禁區」搬遷而來的專案實況。詳細測試說明另見 B4。
+
+- **建置指令**：無（純文件專案）
+- **測試指令**（於 repo 根目錄 `Development_Learning_Notes/` 執行）：
+  - `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh` — 模板 6 兩支 Git Hook 的 36 項情境
+  - `sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh` — 兩份 Playbook 分支 A／B／C 端對端導入的 9 項情境
+- **程式碼慣例**：
+  - 文件語言 Markdown；一律 UTF-8 編碼、繁體中文。
+  - commit 訊息 `[階段] 動作簡述`（`[plan]` / `[build]` / `[maintain]` / `[takeover]`）。
+  - **改動 `src/` 底下任一份 Playbook 後，commit 前必須跑上述兩套測試並在〈交接日誌〉留下結果**；動到範本規則時另需在沙箱複製一份，端對端驗證「自 Playbook 導入 → 目標專案可正常工作」。（原載於舊 `AGENTS.md` §3，該檔已依覆蓋制換成通用憲法，本條移存於此。）
+  - **導入專案的使用者反饋不得直接寫進範本**，須先評估是否為通用模式再併入。（同上，原載於舊 `AGENTS.md` §3。）
+  - 開發檔與 `src/` 交付 Playbook 必須同步；對外文件為 `README.md` + `src/` 底下兩份 Playbook。
