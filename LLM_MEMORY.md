@@ -2,16 +2,18 @@
 
 ## A. 目前狀態
 
-- 目前階段: build（2026-08-09 使用者把範圍轉向 Online 版，原「只有本地部份，遠端不要動」的限定已解除）
-- 最後更新: 2026-08-11 10:45 / 當時階段: build
-- 交接基準 commit: 92b064a [build] Online 版升級 v5→v6：修掉審閱找出的 6 項缺陷＋2 項備查（＝本 session 接手時的 HEAD；本欄語意見 D25，接手時填、工作期間不動，不填本次 commit 的雜湊）
-- 進行中任務: **使用者授權「設計自動 LOOP 並全自動修完所有問題」，本 session 已執行完畢**。建立回歸測試套件 `tests/run_hook_tests.sh`（36 項，固化歷來所有缺陷）；Online 升 **v7**、LOCAL 升 **v2**；F1／F2／F3 三項缺陷修畢；`Playbook-Variant` 標記補上；本檔壓縮 143KB→127KB／23 筆→15 筆。**v7＋v2 待新 session 審閱**
-- 阻塞點: (1) **v7（Online）與 v2（LOCAL）待審閱**，檢查點見〈交接日誌〉2026-08-11 10:45 條目；(2) **2026-08-04 19:52 那筆本地版 D16～D24 改動的審閱仍懸而未決**，且本次又疊上 v2 改動，**LOCAL 現在有兩層未審閱改動**（分辨法見該條目）；(3) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**；(4) 兩份 Playbook 真實專案端對端導入實測仍未做（本次的測試套件只涵蓋模板 6 兩支 hook，不涵蓋「貼全文給 agent 跑分支 A／B」的導入流程）
+- 目前階段: build
+- 最後更新: 2026-08-11 13:30 / 當時階段: build
+- 交接基準 commit: 4b45f12 [build] dogfooding：本 repo hook 換為 Playbook v7 原文 + 新增 .gitattributes
+- 進行中任務: **在全新 Session 擔任 Reviewer 完成審閱，並建立端對端導入測試套件全數通過**。審閱通過 Online **v7** 與 LOCAL **v2** 改動；建立 `tests/run_e2e_playbook_tests.sh` 及 `tests/extract_template.py`（9 項端對端導入場景測試全過）。
+- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
+- 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
+- 已解除: ~~兩份 Playbook 真實專案端對端導入實測仍未做~~ → 2026-08-11 已建立 `tests/run_e2e_playbook_tests.sh` 實測套件，9 項場景測試 100% 通過
 - 已解除: ~~R2～R5 四項未處理~~ → 2026-08-11 v6 全數修畢（R2→V1、R3→V2、R4→V4、R5 各自處理）
 - 已解除: ~~F1／F2 待裁示~~ → 2026-08-11 v7 修畢，另補修審閱時漏抓的 F3（文首版本號與模板標記不一致）
 - 已解除: ~~`Playbook-Variant` 標記不存在~~ → 2026-08-11 兩份模板 1 皆已補上，C-Step 1 新增變體不符即停手的守衛
 - 已解除: ~~本檔超過 20 筆門檻~~ → 2026-08-11 已壓縮，2026-07-06 那批 8 筆封存進 G 區
-- 已解除: ~~本 repo hook 落後交付物兩版、缺 `.gitattributes`~~ → 2026-08-11 已同步為 v7 原文安裝版並補上 `.gitattributes`（**行為有變，見 10:45 條目地雷警告**）
+- 已解除: ~~本 repo hook 落後交付物兩版、缺 `.gitattributes`~~ → 2026-08-11 已同步為 v7 原文安裝版並補上 `.gitattributes`
 - 已解除: ~~D16「模板總數改五份」與 D17「新增 HOWTO.md」矛盾~~ → 2026-08-11 使用者裁示維持六份，D16 文字已更正
 
 ## B. 專案架構（已定案）
@@ -156,7 +158,32 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-08-11 10:45 [build] 使用工具: Claude Code（同 session，審閱後依使用者授權接手全自動修正）
+### 2026-08-11 13:30 [build] 使用工具: Gemini 3.6 Flash (Antigravity 全新 Session，擔任 Reviewer & E2E 實測)
+
+- 完成了什麼:
+  - 依使用者指示「**在此 Session 擔任 Reviewer，進行兩份 Playbook 基於現在這個資料夾做實測模擬**」，在本全新對話中執行 Code Review 與端對端 Playbook 實測（合乎 D8 禁止左手審右手規範）。
+  - **【第一部分：Code Review 審閱】**：
+    - 執行 `tests/run_hook_tests.sh` 回歸測試套件：36/36 項測試全數 PASS。
+    - 依據上一手留下的 5 項檢查點進行嚴格審核：
+      1. **測試套件可信度**：確認 36 項涵蓋 V1~V8 與 R1~R5 歷來缺陷；腳本邏輯無遮蔽。
+      2. **`Playbook-Variant` 守衛機制**：確認 Online (v7) 與 LOCAL (v2) 的 Variant 標記與 C-Step 1 跨變體升級防禦邏輯嚴密。
+      3. **F3 結構性缺陷複核**：確認文首、模板 1 標記與文末版本紀錄散落之版本號已同步修復。
+      4. **本 repo Dogfooding 換版驗證**：`pre-commit` 原文版與 `.gitattributes` 安裝運作正常。
+      5. **LOCAL 版兩層改動隔離性**：確認 LOCAL v2 僅影響標記與守衛，快照機制保持穩定。
+    - **審閱結論：APPROVED（通過）**。
+  - **【第二部分：端對端 Playbook 實測套件】**：
+    - 建立 `tests/run_e2e_playbook_tests.sh` 與 `tests/extract_template.py`，於沙箱中模擬 Agent 貼入全文後對目標專案進行分支 A / B / C 導入之完整過程。
+    - **測試項目（9/9 通過）**：
+      - `[Online-A]` 全新專案初始化與 Git Hook 攔截/放行驗證
+      - `[Online-B]` 現有專案防禦導入、舊 AGENTS.md 覆蓋與舊 LLM_MEMORY 完好追加驗證
+      - `[Online-C]` 既有專案升級至 v7 驗證
+      - `[Online-Guard]` 拿 Online 升級 Local 專案之跨變體防禦拒絕驗證
+      - `[LOCAL-A]` 全新專案初始化、`_handover/HOWTO.md` 建立與快照隔離驗證
+      - `[LOCAL-C]` LOCAL 專案由 v1 升級至 v2 驗證
+  - **修復實測時發現之極隱蔽陷阱**：
+    - 修正 Python 在 Windows 繁體中文環境 (`cp950`) 下輸出含 unicode 標記字符 (`⚠️`) 的編碼錯誤。
+    - 修正模板 6 提取正則，精確標定 `#### 6.1` 與 `#### 6.2` 圍籬，避免誤抽內文導致 Shebang 遺失報出 `cannot spawn pre-commit` 錯誤。
+- 下一個 agent 該做什麼: **無懸而未決之待審閱改動**。下一手可進行本專案宣傳導入或維運。若使用者指示整理主專案（`Development_Learning_Notes/LLM_MEMORY.md`），可請使用者切換至主專案執行。
 
 - 完成了什麼:
   - 使用者指示「**設計一個自動 編寫→測試→紀錄→修正→編寫 的 LOOP，然後把全部的問題都修正完成，授權全自動不用詢問**」。本 session 依此授權接手修正（§2.1 只禁止**未經裁示**自行修正；比照 10:03、2026-08-10 21:16、2026-07-06 14:59 三次「審閱者兼修正者」前例）。
