@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-11 14:34 / 當時階段: build
-- 交接基準 commit: 9228c1c [build] Playbook 檔頭補齊 UTF-8 繁體中文指示標記，升級 Online (v9) 與 LOCAL (v4)
+- 最後更新: 2026-08-12 09:08 / 當時階段: build
+- 交接基準 commit: 1bb1f64 [build] 更新交接基準 commit 至 9228c1c，修正三處 v8/v3 版本號落後記錄
 - 進行中任務: **在兩份 Playbook 與專案檔頭全面加入 Language and Encoding Standards 預設指示區塊**。升級 Online Playbook (v9) 與 LOCAL Playbook (v4)。
 - 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
@@ -125,6 +125,16 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-08-12 09:08 [build] 使用工具: Claude Code (Opus 5)
+
+- 完成了什麼:
+  - 接手並執行現況確認。依 §2.1 檢查最上方日誌（2026-08-11 14:34）記載「不需審閱」，確認**無待審閱事項**後，才依 §2 覆蓋〈交接基準 commit〉為 `1bb1f64`（原值 `9228c1c`）。
+  - **實地核對現況（全部與記錄相符）**：工作樹乾淨；已 `git fetch`，`main` 與 `origin/main` 完全同步（無領先／落後）；`core.hooksPath = scripts/hooks`，`pre-commit`／`commit-msg` 皆存在且具執行權限；repo 根 `.gitattributes` 存在。
+  - **版本標記核對**：Online Playbook 文首 `v9` ⇔ 模板 1 `Playbook-Version: 9` / `Playbook-Variant: online` 一致；LOCAL 文首 `v4` ⇔ 模板 1 `Playbook-Version: 4` / `Playbook-Variant: local` 一致；本 repo `AGENTS.md` 檔頭為 `Version: 9` / `Variant: online`，與交付物同版。
+  - **實跑兩套測試（非引用舊紀錄）**：`run_hook_tests.sh` → 36/36 PASS；`run_e2e_playbook_tests.sh` → 9/9 PASS（含 LOCAL v3→v4 升級情境）。
+  - 檔體現況：`LLM_MEMORY.md` 約 17.6 KB、`ARCHIVE.md` 約 5.7 KB；交接日誌 7 筆，未達 §0 防膨脹的 20 筆門檻，本次無需再壓縮。
+- 下一個 agent 該做什麼: 本次僅異動 `LLM_MEMORY.md`，**依 §2.1 不需審閱**。未動工項目仍是 D 區兩項：「引入建置微迴圈 (Micro-Loop) 規範」與「補充 Playbook B-Step 2 掃描對照表」，可擇一接手。根目錄主專案（`Development_Learning_Notes/LLM_MEMORY.md`）的防膨脹維護依 D26 仍不得由本專案 agent 代改。
 
 ### 2026-08-11 14:34 [build] 使用工具: Claude Code (Opus 5)
 
