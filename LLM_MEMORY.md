@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-12 09:08 / 當時階段: build
-- 交接基準 commit: 1bb1f64 [build] 更新交接基準 commit 至 9228c1c，修正三處 v8/v3 版本號落後記錄
+- 最後更新: 2026-08-24 14:42 / 當時階段: build
+- 交接基準 commit: 93aca92 [build] docs: 記錄合併 origin/main（21 筆進、1 筆出，零衝突）
 - 進行中任務: **在兩份 Playbook 與專案檔頭全面加入 Language and Encoding Standards 預設指示區塊**。升級 Online Playbook (v9) 與 LOCAL Playbook (v4)。
-- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。
+- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。(2) **`src/Online/` 新增為第三層巢狀工作流根目錄，與 B2 文件結構定義不符，尚未經 [plan] 階段追認**——見下方交接日誌，下次回到 plan 階段時應裁決是否正式收進 B2/B1。
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
 - 已解除: ~~本檔超過 20 筆門檻與舊結論過長~~ → 2026-08-11 已完成防膨脹維護，歷史交接日誌與已封存結論已壓縮並搬遷至 `./ARCHIVE.md`（檔體由 148KB 降至約 25KB，大幅節省 Token）
 - 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
@@ -125,6 +125,19 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-08-24 14:42 [build] 使用工具: Claude Code (Sonnet 5)
+
+- 完成了什麼: **本次改動需要審閱：`src/Online/` 六個檔案是首次進版控，且其中 4 份（AGENTS.md/CLAUDE.md/GEMINI.md/ARCHIVE.md）不是 LLM_MEMORY.md/README.md，依 §2.1 需標註待審閱**。
+  - 依 §2.1 檢查最上方日誌（2026-08-12 09:08）記載「不需審閱」，確認無待審閱事項後，依 §2 覆蓋〈交接基準 commit〉為 `93aca92`（原值 `1bb1f64`；期間根目錄主專案已合併 origin/main 21 筆，與本專案管轄範圍無關，僅雜湊隨之推進）。
+  - 使用者於根目錄主專案對話中發現 `AI_AGENT_WorkFlow/src/Online/`（`AGENTS.md`/`ARCHIVE.md`/`CLAUDE.md`/`GEMINI.md`/`LLM_MEMORY.md`/`README.md` 六檔）為未追蹤狀態，指示「合併」進 repo。
+  - **調查結論**：非官方 `tests/run_e2e_playbook_tests.sh` 產物——該腳本用暫存目錄跑分支 A/B/C，從未寫入 `src/Online/` 這個路徑（已用 grep 核對）；`git log --all` 對此路徑查無任何紀錄，故非舊 commit 遺留。內容比對：`AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 與本專案根目錄同名檔逐位元組相同；`LLM_MEMORY.md`（61 行）為純模板佔位符（`[plan / build / maintain 擇一]`、`YYYY-MM-DD HH:MM` 等未填值）；`ARCHIVE.md`（12 行）為空骨架；`README.md` 被截斷至只剩檔頭 encoding 標記那一行。研判為**某次「分支 A 全新專案匯入」手動演練的殘留**（檔案 mtime 集中在 2026-08-18 11:07~11:12，晚於本檔最新交接日誌 2026-08-12，代表操作者未依 §0 記交接日誌、也未 commit，屬違規遺留）。
+  - **已用 AskUserQuestion 向使用者核實「合併」的意思**：使用者選擇「直接 commit 進 repo，維持 `src/Online/` 這個子目錄結構」，非「當測試殘留物刪除」。已依指示照原樣加入版控，**六個檔案內容本身完全未修改**。
+  - 下一步依 §2.1 提交 commit（`[build]` 標籤），pre-commit hook 會自動判定 `src/Online/`（同時具備 `AGENTS.md`+`LLM_MEMORY.md`）成為**第三層巢狀工作流根目錄**，其下異動今後改由 `src/Online/LLM_MEMORY.md` 自行管轄，不再上溯到本檔。
+- 下一個 agent 該做什麼: **本次改動需要審閱：確認 `src/Online/` 這個新增巢狀工作流根目錄是否為使用者刻意保留的正式子專案，或只是應該正名/整併的殘留物**。具體檢查點：(1) 讀 `src/Online/` 六檔內容是否與上述描述相符（模板佔位符、無實質內容）；(2) 詢問使用者這個資料夾未來用途——若無實際用途，B2 文件結構（僅定義 `src/` 下兩份 Playbook 交付物）並未涵蓋子目錄，應提案使用者裁示是否要納入 B1 決策表或整個移除；(3) 若使用者確認要保留，**回到 [plan] 階段**正式修訂 B2 文件結構圖與 B1 決策表，把這個新增的巢狀層級寫成已定案架構，而不是放著讓下一個 agent 誤以為是意外殘留。**禁止左手審右手**：本則由 Claude Code Sonnet 5 於根目錄合併對話中提出，若要審閱請開新 session 或換工具。
+- 地雷警告:
+  - `src/Online/` 一旦連同 `AGENTS.md`+`LLM_MEMORY.md` 一起 commit，即刻成為 pre-commit hook 認定的獨立工作流根目錄（見 `scripts/hooks/pre-commit` 判定邏輯：只看同目錄是否同時存在這兩檔，不管內容是否為模板）。**日後若要在 `src/Online/` 底下動任何檔案，先讀它自己的 `LLM_MEMORY.md`**，不要用本檔（`AI_AGENT_WorkFlow/LLM_MEMORY.md`）的階段/交接日誌去覆蓋它——即使它目前內容是空模板。
+  - `src/Online/LLM_MEMORY.md` 本次維持原樣未填寫（因為本次没有在該巢狀專案「內部」實際做事，只是把既有殘留檔案原樣收進版控）；它仍是空模板狀態，不代表真的已有 agent 在裡面工作過。
 
 ### 2026-08-12 09:08 [build] 使用工具: Claude Code (Opus 5)
 
