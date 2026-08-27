@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-27 17:22 / 當時階段: build
+- 最後更新: 2026-08-27 18:00 / 當時階段: build
 - 交接基準 commit: 61c945d [build] 新增各資料夾工作流設定
-- 進行中任務: 依使用者裁示從版控移除 `src/Online/` 演練殘留；等待新 session 審閱本次刪除。
-- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。(2) 本次刪除 `src/Online/` 待新 session 審閱（禁止左手審右手）。
+- 進行中任務: 根目錄防膨脹與秀水拓樸記憶搬遷已執行；`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水子目錄初始化皆待新 session 審閱。
+- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。三者皆禁止本 session 自審。
+- 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
 - 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
 - 已解除: ~~本檔超過 20 筆門檻與舊結論過長~~ → 2026-08-11 已完成防膨脹維護，歷史交接日誌與已封存結論已壓縮並搬遷至 `./ARCHIVE.md`（檔體由 148KB 降至約 25KB，大幅節省 Token）
@@ -126,6 +127,23 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-08-27 18:00 [build] 使用工具: Cursor Grok 4.6
+
+- 完成了什麼: 使用者明示「秀水拓樸，把全部記憶拉到子目錄裡」。已將根目錄 4 筆秀水專屬日誌（08-05／08-04／08-02／08-01 21:30）整包搬入 `Xiushui_Home_Network_Topology/LLM_MEMORY.md`，並補 B1 已定案表；根目錄改留短指向。Zorin DHCP 實測（08-01）未搬，仍屬 `Linux/`。`Xiushui_Home_Network_Topology/ARCHIVE.md` 檔頭誤寫 AI_AGENT_WorkFlow，已改為本子專案。
+- 下一個 agent 該做什麼: 本次本檔僅更新 `LLM_MEMORY.md`，**本檔依 §2.1 不需審閱**。待**全新對話**審閱的仍有：(1) `src/Online/` 刪除；(2) 根目錄 `ARCHIVE.md`；(3) 秀水子目錄記憶搬入（見該檔 18:00）。禁止本 session 自審。
+- 地雷警告: 日後秀水拓樸寫 `Xiushui_Home_Network_Topology/LLM_MEMORY.md`，不要寫根目錄或本檔。
+
+### 2026-08-27 17:51 [build] 使用工具: Cursor Grok 4.6
+
+- 完成了什麼:
+  - 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，視為 D26 例外授權代改根目錄記憶檔。
+  - **盤點 10 份 `LLM_MEMORY.md`**：僅根目錄超標（交接日誌 31 筆）。本檔 12 筆、`uvc_streaming_server/` 11、`Linux/` 4、`Tampermonkey/` 1、五份空模板 0——皆未滿 20 筆，未動。
+  - 根目錄：最舊 12 筆（2026-07-06 12:50～2026-07-18）壓縮為摘要，連同 2026-08-10 已封存的 4 筆，搬入新建的 `Development_Learning_Notes/ARCHIVE.md`；根目錄交接日誌現為 20 筆。A 區五線任務未改。
+- 下一個 agent 該做什麼: 本次本檔僅更新 `LLM_MEMORY.md`，**本檔依 §2.1 不需審閱**。但有兩件仍待**全新對話**審閱，禁止本 session 自審：(1) `src/Online/` 刪除（見 17:22）；(2) 根目錄新增 `ARCHIVE.md`（見根目錄 17:51 條目）。
+- 地雷警告:
+  - 根目錄剩餘 20 筆裡，2026-08-01～08-04（秀水）與 2026-08-22（UVC）仍然很長；§0 只許壓最舊筆，再瘦須使用者另裁示。
+  - 勿把子專案日誌抄進根目錄記憶檔。
 
 ### 2026-08-27 17:22 [build] 使用工具: Cursor Grok 4.6
 
