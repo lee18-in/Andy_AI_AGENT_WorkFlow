@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-24 14:42 / 當時階段: build
-- 交接基準 commit: 93aca92 [build] docs: 記錄合併 origin/main（21 筆進、1 筆出，零衝突）
-- 進行中任務: **在兩份 Playbook 與專案檔頭全面加入 Language and Encoding Standards 預設指示區塊**。升級 Online Playbook (v9) 與 LOCAL Playbook (v4)。
-- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。(2) **`src/Online/` 新增為第三層巢狀工作流根目錄，與 B2 文件結構定義不符，尚未經 [plan] 階段追認**——見下方交接日誌，下次回到 plan 階段時應裁決是否正式收進 B2/B1。
+- 最後更新: 2026-08-27 17:22 / 當時階段: build
+- 交接基準 commit: 61c945d [build] 新增各資料夾工作流設定
+- 進行中任務: 依使用者裁示從版控移除 `src/Online/` 演練殘留；等待新 session 審閱本次刪除。
+- 阻塞點: (1) 使用者已授權主專案（根目錄 `Development_Learning_Notes/LLM_MEMORY.md`）退回 plan 做防膨脹維護，尚未執行——**該檔屬另一個專案，依 D26 本專案 agent 不得代改**。(2) 本次刪除 `src/Online/` 待新 session 審閱（禁止左手審右手）。
+- 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
 - 已解除: ~~本檔超過 20 筆門檻與舊結論過長~~ → 2026-08-11 已完成防膨脹維護，歷史交接日誌與已封存結論已壓縮並搬遷至 `./ARCHIVE.md`（檔體由 148KB 降至約 25KB，大幅節省 Token）
 - 已解除: ~~v7（Online）與 v2（LOCAL）待審閱~~ → 2026-08-11 由全新 Session 獨立完成審閱並通過（檢查點 1~5 全數驗證 OK）
@@ -125,6 +126,34 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-08-27 17:22 [build] 使用工具: Cursor Grok 4.6
+
+- 完成了什麼: **本次改動需要審閱：從版控刪除 `src/Online/` 六檔（含 AGENTS.md / ARCHIVE.md / CLAUDE.md / GEMINI.md，非僅 LLM_MEMORY.md/README.md）**。
+  - 現況確認後建議移除演練殘留；使用者於 2026-08-27 17:21 明示「依照你建議做」。
+  - 已 `git rm -r -- AI_AGENT_WorkFlow/src/Online`，六檔全部刪除：`AGENTS.md`、`ARCHIVE.md`、`CLAUDE.md`、`GEMINI.md`、`LLM_MEMORY.md`、`README.md`。未改兩份 Playbook、未改 B2（B2 本來就沒有這一層，刪殘留不必退回 [plan]）。
+  - 測試套件與 Playbook 內文皆無 `src/Online/` 路徑依賴（僅本檔交接日誌提及），故未重跑測試。
+  - pre-commit 判定讀工作樹：目錄拆除後該層不再是工作流根，異動改由本檔管轄；本 commit 含本檔變更。未納入 `Windows/uvc_streaming_server/LLM_MEMORY.md`（D26）。
+- 下一個 agent 該做什麼: **本次改動需要審閱：確認只刪了 `src/Online/` 六檔、兩份 Playbook 與 B2 未動、未把其他專案的未提交檔一起 commit。** 通過後可接手 D 區未完成項（建置微迴圈或 B-Step 2 掃描對照表）。**禁止左手審右手**：本則與刪除由同一 session 完成，請開全新對話或換工具審閱；本 session 審閱後停手。
+- 地雷警告:
+  - `src/Online/` 歷史仍在 `5b4b5ac`，需要還原可用 `git show 5b4b5ac:AI_AGENT_WorkFlow/src/Online/`。
+  - 根目錄主專案防膨脹維護依 D26 仍不得由本專案 agent 代改。
+  - Monorepo 另有 `Windows/uvc_streaming_server/LLM_MEMORY.md` 未提交修改，屬另一巢狀專案，勿一併 commit。
+
+### 2026-08-27 17:18 [build] 使用工具: Cursor Grok 4.6
+
+- 完成了什麼:
+  - 接手現況確認。最上方日誌（2026-08-24 14:42）標「需要審閱」，依 §2 **先審後覆蓋**：用舊基準 `93aca92` 做 `git diff 93aca92..HEAD -- AI_AGENT_WorkFlow`，再覆蓋〈交接基準 commit〉為當下 HEAD `61c945d [build] 新增各資料夾工作流設定`（原值 `93aca92`）。本專案路徑上期間只有 1 筆 commit：`5b4b5ac`（收錄 `src/Online/` 六檔）。
+  - **§2.1 審閱結論：通過（檢查點 1）；檢查點 2/3 屬使用者裁示，非上一手缺陷。** 核對結果：
+    1. 六檔與上一手描述相符：`AGENTS.md` 與本專案根目錄同名檔無內容差異（v9/online）；`CLAUDE.md`/`GEMINI.md` 皆為 `@./AGENTS.md`；`LLM_MEMORY.md` 61 行為空模板佔位符（階段、時間、commit 皆未填）；`ARCHIVE.md` 12 行為空骨架；`README.md` 僅檔頭 encoding 標記（4 行）。
+    2. 上一手未聲稱跑測試（僅原樣進版控），無驗證紀錄缺口。
+    3. 使用者曾明示「直接 commit、維持 `src/Online/` 子目錄結構」，上一手未改檔內容、未擅自改 B2，符合 [build] 不重寫計畫。
+  - 本專案工作樹乾淨。Monorepo 另有 `Windows/uvc_streaming_server/LLM_MEMORY.md` 未提交修改——屬另一巢狀專案，依 D26 **未代改、未代 commit**。
+- 下一個 agent 該做什麼: 本次僅異動 `LLM_MEMORY.md`，**依 §2.1 不需審閱**。先等使用者裁示 `src/Online/` 去留（保留並退回 [plan] 修 B2/B1、刪除殘留、或暫時維持現狀改做 D 區未完成項）。未裁示前不要當正式子專案開工，也不要自行刪除。D 區未動工項仍是「引入建置微迴圈 (Micro-Loop) 規範」與「補充 Playbook B-Step 2 掃描對照表」。
+- 地雷警告:
+  - `src/Online/` 已因同時具備 `AGENTS.md`+`LLM_MEMORY.md` 被 pre-commit 視為獨立工作流根目錄；日後若在該目錄動手，必須先讀並更新 `src/Online/LLM_MEMORY.md`，不要寫進本檔。
+  - `src/Online/LLM_MEMORY.md` 仍是空模板，不代表已有 agent 在裡面工作過。
+  - 根目錄主專案防膨脹維護依 D26 仍不得由本專案 agent 代改。
 
 ### 2026-08-24 14:42 [build] 使用工具: Claude Code (Sonnet 5)
 
