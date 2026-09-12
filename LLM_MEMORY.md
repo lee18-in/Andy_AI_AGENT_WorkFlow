@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-08-27 18:00 / 當時階段: build
-- 交接基準 commit: 61c945d [build] 新增各資料夾工作流設定
-- 進行中任務: 根目錄防膨脹與秀水拓樸記憶搬遷已執行；`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水子目錄初始化皆待新 session 審閱。
-- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。三者皆禁止本 session 自審。
+- 最後更新: 2026-09-12 11:00 / 當時階段: build
+- 交接基準 commit: af9f741 [build] 新增 git/ GitHub 全 repo 同步與 gh CLI 建置紀錄，README 索引補上 git 目錄
+- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-09-12 10:39 重設，全機 12 個 repo 皆補）；10:46 以反向測試實證兩支 hook 均能攔截。**此欄為 D31 候選條文的試行，尚未入憲**
+- 進行中任務: 新增〈憲法v11候選議題-宣告未驗證.md〉待裁示（D29~D33 提案）；根目錄防膨脹與秀水拓樸記憶搬遷已執行；`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水子目錄初始化皆待新 session 審閱。
+- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。(4) 2026-09-12 11:00 v11 候選議題文件待新 session 審閱。四者皆禁止本 session 自審。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
 - 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
@@ -127,6 +128,15 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-09-12 11:00 [build] 使用工具: Claude Opus 5 (Cursor)
+
+- 完成了什麼: 使用者於本日全帳號 repo 稽核後明示「虛擬資料夾被推上遠端、HOOK 根本都沒實作，我要當我進版憲法的材料」。新增 `憲法v11候選議題-宣告未驗證.md`，把三起同型事故整理成可裁示材料，並提出 D29~D33 候選條文（接續 §B1 現有 D28）。`README.md`〈文件結構〉補上該檔與 `tests/` 三支腳本（原本未登錄）。**未修改 `AGENTS.md`，未修改 `src/` 兩份交付 Playbook**——本檔僅為材料，升為條文需使用者宣告 `plan` 階段後另案執行。
+- 三起事故的共同根因: 憲法宣告某約束已生效，但該約束依賴一個不在版控內或不會被複查的前提，前提失效時完全靜默，且憲法沒有欄位可回報「自己的前提為假」。(1) §4 無條件斷言「commit 會被 hook 擋下」，實測 12/12 repo 的 `core.hooksPath` 為空，hook 自 2026-07-06 導入起從未執行；Playbook 僅在導入階段（`src/AI_AGENT_Playbook_Online.md` 第 81／133／373 行）要求啟用，§2 交接協定無任何複查。(2) `QrcodeGenerator/.gitignore` 的 `"venv/"` 含引號、語法無效，1327 檔／32.9 MB 進遠端；而 `VoltMatch/COMPONENT_MAP.md` §6 #4 早在 2026-07-29 就記下應寫 `.venv*/`，知識鎖在單一專案無法傳播。(3) 既有紀錄（`VoltMatch/COMPONENT_MAP.md` §8 附帶發現 a）：v9 升級標了「需要審閱」卻被後續條目蓋過、未審即封存。
+- 測試盲點（重點發現）: `tests/run_hook_tests.sh:85` 與 `tests/run_e2e_playbook_tests.sh:70` 在 setup 階段**自行執行** `git config core.hooksPath scripts/hooks`。兩支測試在「前提已成立」的沙箱裡驗證 hook 腳本邏輯（這部分確實有效且測出腳本是好的），但無論跑幾次都不可能發現生產環境未啟用。一般原則：測試若自造前提，就不能用來保證該前提在生產環境成立。對應 D32。
+- 驗證紀錄: 12 repo 的 `core.hooksPath` 逐一以 `git config --get` 普查，全數空值；`git check-ignore -v venv` 在修正前無輸出（證實舊規則失效）、修正後命中 `.gitignore:4:venv*/`；兩支 hook 各做一次反向測試（漏 `LLM_MEMORY.md` → pre-commit 擋下；訊息缺階段標籤 → commit-msg 擋下），皆正確攔截並回報預期訊息。Playbook 三處行號以 `grep -n 'hooksPath'` 實際取得。本檔所有數據均為本日實測，非推估。
+- 下一個 agent 該做什麼: 本次改動需要審閱: ①D29~D33 五條提案是否與現有 D1~D28 衝突（特別是 D29 放 §0 或 §2 的取捨、D31 新增 A 區欄位是否違反「憲法不記載依專案而異內容」）；②事證一引用的 Playbook 行號 81／133／373 與 §4 條文原文是否準確；③事證三引用的 VoltMatch 紀錄是否被過度推論。**審閱者請注意本檔 A 區已試行加入〈約束層狀態〉欄（D31），該欄尚未入憲，若否決提案需一併移除。** 等待新 session/新工具審閱。
+- 地雷警告: ①本日 10:20 我對 `AndyLee18_Personal_Resume` 的 commit `1e43772` 未依 §0 更新該專案記憶檔即通過並 push，正是 hook 空轉的實際後果，已於 `0026bac` 補記——此事例可作為 D29 的代價證據。②`core.hooksPath` 已重設，但不隨 clone 帶過來，換機器或重新 clone 必須再設一次。③本次移出版控的 128.5 MB 仍在三個 repo 的 git 歷史中，未 rewrite history。
 
 ### 2026-08-27 18:00 [build] 使用工具: Cursor Grok 4.6
 
