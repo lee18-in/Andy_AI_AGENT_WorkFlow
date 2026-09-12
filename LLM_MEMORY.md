@@ -136,7 +136,8 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - 測試盲點（重點發現）: `tests/run_hook_tests.sh:85` 與 `tests/run_e2e_playbook_tests.sh:70` 在 setup 階段**自行執行** `git config core.hooksPath scripts/hooks`。兩支測試在「前提已成立」的沙箱裡驗證 hook 腳本邏輯（這部分確實有效且測出腳本是好的），但無論跑幾次都不可能發現生產環境未啟用。一般原則：測試若自造前提，就不能用來保證該前提在生產環境成立。對應 D32。
 - 驗證紀錄: 12 repo 的 `core.hooksPath` 逐一以 `git config --get` 普查，全數空值；`git check-ignore -v venv` 在修正前無輸出（證實舊規則失效）、修正後命中 `.gitignore:4:venv*/`；兩支 hook 各做一次反向測試（漏 `LLM_MEMORY.md` → pre-commit 擋下；訊息缺階段標籤 → commit-msg 擋下），皆正確攔截並回報預期訊息。Playbook 三處行號以 `grep -n 'hooksPath'` 實際取得。本檔所有數據均為本日實測，非推估。
 - 下一個 agent 該做什麼: 本次改動需要審閱: ①D29~D33 五條提案是否與現有 D1~D28 衝突（特別是 D29 放 §0 或 §2 的取捨、D31 新增 A 區欄位是否違反「憲法不記載依專案而異內容」）；②事證一引用的 Playbook 行號 81／133／373 與 §4 條文原文是否準確；③事證三引用的 VoltMatch 紀錄是否被過度推論。**審閱者請注意本檔 A 區已試行加入〈約束層狀態〉欄（D31），該欄尚未入憲，若否決提案需一併移除。** 等待新 session/新工具審閱。
-- 地雷警告: ①本日 10:20 我對 `AndyLee18_Personal_Resume` 的 commit `1e43772` 未依 §0 更新該專案記憶檔即通過並 push，正是 hook 空轉的實際後果，已於 `0026bac` 補記——此事例可作為 D29 的代價證據。②`core.hooksPath` 已重設，但不隨 clone 帶過來，換機器或重新 clone 必須再設一次。③本次移出版控的 128.5 MB 仍在三個 repo 的 git 歷史中，未 rewrite history。
+- 追加（11:08，同一 session 同階段）: 使用者指出 v10 來自 VoltMatch，質疑本檔編號。實測全機 21 份 `AGENTS.md`：**僅 `VoltMatch` 為 v10，其餘 20 份含母本 `AI_AGENT_WorkFlow/AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md`（第 7 行）皆為 v9**。VoltMatch 2026-09-03 日誌自述新條文「已刻意寫成專案無關以便回移植」，但**回移植從未執行**，v10 成為只存在於單一專案的孤立分岔。故檔名去掉版本號：`憲法v11候選議題-宣告未驗證.md` → `憲法候選議題-宣告未驗證.md`（`git mv`，兩份 README 引用同步更新），並在檔內新增〈先解決版本分岔，再談本檔的編號〉一節與事證四。**正確順序應為：先把 VoltMatch 的 v10 回移植母本，再疊本檔提案**，否則會出現兩條各自編號的 v10。使用者明示 push。
+- 地雷警告: ①本日 10:20 我對 `AndyLee18_Personal_Resume` 的 commit `1e43772` 未依 §0 更新該專案記憶檔即通過並 push，正是 hook 空轉的實際後果，已於 `0026bac` 補記——此事例可作為 D29 的代價證據。④**母本 v9 與 VoltMatch v10 分岔未解**，動任何憲法層改動前須先確認以哪一份為基準。②`core.hooksPath` 已重設，但不隨 clone 帶過來，換機器或重新 clone 必須再設一次。③本次移出版控的 128.5 MB 仍在三個 repo 的 git 歷史中，未 rewrite history。
 
 ### 2026-08-27 18:00 [build] 使用工具: Cursor Grok 4.6
 

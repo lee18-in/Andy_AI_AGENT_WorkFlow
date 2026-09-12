@@ -61,7 +61,7 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── CLAUDE.md                   ← @./AGENTS.md
 ├── GEMINI.md                   ← @./AGENTS.md
 ├── LLM_MEMORY.md               ← 本專案進度與交接日誌 ⭐ 重要
-├── 憲法v11候選議題-宣告未驗證.md  ← 待裁示材料：三起「宣告已生效但從未驗證」事故與 D29~D33 提案
+├── 憲法候選議題-宣告未驗證.md  ← 待裁示材料：四起「宣告已生效卻從未驗證」事故與 D29~D33 提案
 ├── tests/
 │   ├── run_hook_tests.sh            ← 兩支 hook 的單元測試
 │   ├── run_e2e_playbook_tests.sh    ← 導入流程端對端測試
