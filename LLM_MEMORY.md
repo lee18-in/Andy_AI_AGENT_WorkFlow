@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-09-12 11:00 / 當時階段: build
+- 最後更新: 2026-09-14 10:20 / 當時階段: maintain
 - 交接基準 commit: af9f741 [build] 新增 git/ GitHub 全 repo 同步與 gh CLI 建置紀錄，README 索引補上 git 目錄
 - 約束層狀態: `core.hooksPath=scripts/hooks`（2026-09-12 10:39 重設，全機 12 個 repo 皆補）；10:46 以反向測試實證兩支 hook 均能攔截。**此欄為 D31 候選條文的試行，尚未入憲**
 - 進行中任務: 新增〈憲法v11候選議題-宣告未驗證.md〉待裁示（D29~D33 提案）；根目錄防膨脹與秀水拓樸記憶搬遷已執行；`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水子目錄初始化皆待新 session 審閱。
@@ -128,6 +128,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-09-14 10:20 [maintain] 使用工具: Antigravity
+
+- 完成了什麼: 依使用者指示，將 AGENTS.md 升級至 Playbook v10（三層架構規範、防膨脹門檻改為 10KB、單筆長度上限約 1200 bytes、Review Loop 排除 COMPONENT_MAP.md）。
+- 下一個 agent 該做什麼: 使用者明示推送到 GitHub（豁免本次審閱）。請後續接手的 agent 依各自專案階段推進任務。
+- 地雷警告: 無
 
 ### 2026-09-12 11:00 [build] 使用工具: Claude Opus 5 (Cursor)
 
