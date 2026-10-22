@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-20 16:29 / 當時階段: build
-- 交接基準 commit: d849b12 [build] 交接：補充 PROCTHHROTTLEMIN=1% 頻率與溫度判讀原則並推送
-- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-09-12 10:39 重設，全機 12 個 repo 皆補）；10:46 以反向測試實證兩支 hook 均能攔截。**此欄為 D31 候選條文的試行，尚未入憲**
-- 進行中任務: `LLM_Skills/PLAYBOOK.md` 已收 pstack 與 TencentDB Agent Memory，待新 session 審閱。另：憲法候選議題（D29~D33）待裁示；`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水記憶搬入皆待新 session 審閱。
-- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。(4) 2026-09-12 11:00 v11 候選議題文件待新 session 審閱。四者皆禁止本 session 自審。
+- 最後更新: 2026-10-22 10:03 / 當時階段: build
+- 交接基準 commit: ddd17a3 [build] 交接：新增 LLM 工具目錄並壓縮過長交接日誌
+- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-09-12 10:39 重設，全機 12 個 repo 皆補）；10:46 以反向測試實證兩支 hook 均能攔截。**此欄為 D31 候選條文的試行，尚未入憲（2026-10-22 初審建議不採 D31，詳見 B5）**
+- 進行中任務: Playbook v11（Online v11／LOCAL v5）16 項提案與初審修正版已寫入本檔〈B5〉，待使用者開新 session 複審並宣告 `plan` 階段後執行。另：`LLM_Skills/PLAYBOOK.md` 等既有待審項目待一併結案。
+- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。(4) 2026-09-12 11:00 `憲法候選議題-宣告未驗證.md` 待新 session 審閱。(5) 2026-10-20 16:29 `LLM_Skills/PLAYBOOK.md`（commit `d849b12..ddd17a3`）待新 session 審閱。(6) 2026-10-22 10:03 本檔〈B5〉Playbook v11 候選條文與初審結論待新 session 複審。以上皆禁止原 session 自審。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
 - 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
@@ -95,6 +95,48 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 | **測試指令** | `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（於 repo 根目錄執行）<br>`sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh`（於 repo 根目錄執行） |
 | 測試涵蓋範圍 | 模板 6 兩支 Git Hook 36 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
 
+### B5. Playbook v11（Online v11／LOCAL v5）候選條文與初審結論（草稿，待新 session 複審）
+
+> 來源：2026-10-22 對照 `LLM_Skills/PLAYBOOK.md`（pstack 原則／劇本、TencentDB Agent Memory L0–L3 分層）、`憲法候選議題-宣告未驗證.md`（D29～D33），以及使用者痛點「自己看過沒問題就繼續加新內容，未叫其他 LLM 審導致待審一直累積」。先由同一串對話整理 16 項提案，再於同串對話切換模型（Gemini 4 Argon）完成初審除錯，留待全新 session 複審與使用者宣告 `plan` 階段後實作。
+
+#### 一、原始 16 項提案與初審發現的 6 個問題
+
+1. **【真漏洞 1】原提案 #4「依檔案類型分流：只有憲法、hook、會執行的程式、刪檔、改 git 歷史才必須換新對話審；筆記、目錄、封存、記憶搬移使用者看過就能關」**
+   - **問題**：純文件專案（如本專案 `AI_AGENT_WorkFlow`）的核心交付物是 `src/AI_AGENT_Playbook_Online.md` 與 `LOCAL.md`，屬 `.md` 文件而非可執行程式或 `AGENTS.md` 本身；若照字面分流，改壞核心交付物竟免強制審閱。且讓 AI 自行判斷「筆記 vs 規格」，極易被 AI 從寬認定為筆記而跳過審閱。
+   - **初審修正**：**觸發不放寬，結案放寬**——不採 #4（不讓 AI 猜檔案性質），維持現行「除 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md`、`ARCHIVE.md` 外預設皆觸發待審」，但採納 #3（使用者說一句「看過結案」即正式結案），無灰色地帶。
+2. **【真漏洞 2】原提案 #11「開頭英文與 §4 中文語言規定重複，留一處即可」**
+   - **問題**：`LLM_MEMORY.md` 第 15 行與 `Playbook_Online.md` v9 版本紀錄明載，檔頭 `> - **Language and Encoding Standards**: ...` 是為了解決 Cursor 等編輯器載入時重複編碼偵測才特別加在第一行的，刪掉會退化回 v8 前的舊 bug。
+   - **初審修正**：**保留檔頭英文標記不動**；僅精簡 §4 重複的中文語言條文、統一全形標點，並於 §0 第一句補上 `COMPONENT_MAP.md`。
+3. **【真漏洞 3】原提案 #5「必須換人審的同時最多留 2 筆，滿了先清再寫新的」**
+   - **問題**：使用者常多線並行（Zorin、UVC、秀水、R9 等），現場調校硬體／網路時需立即 commit 保存現場；若因掛滿 2 筆待審就硬擋新 commit，會卡死日常紀錄。
+   - **初審修正**：改為**軟性提醒**——接手時若發現未結案待審達 2 筆以上，agent 必須在開頭主動提醒使用者是否當場簽結（「看過結案」）或另開新對話審閱，但**不硬性阻擋本次工作提交**。
+4. **【冗餘 1】原提案 #1（接手自檢 `core.hooksPath`）與 #2（D31：`LLM_MEMORY.md` A 區新增〈約束層狀態〉欄）重複**
+   - **問題**：只要 #1 入憲（§0 規定接手必跑 `git config --get core.hooksPath`，未設即設為 `scripts/hooks`），每次接手都會自動確保生效；A 區再留一個手動維護的狀態欄只會淪為複製貼上的形式主義，且增加模板 2 長度。
+   - **初審修正**：**採 #1、不採 #2（否決 D31）**，並於實作時一併移除本檔 A 區試行的〈約束層狀態〉欄。
+5. **【冗餘 2】原提案 #13（D33：隨 Playbook 交付〈跨專案已知陷阱清單〉）定位不合**
+   - **問題**：所列 `.gitignore` 不支援引號、`venv*/`、`.DS_Store` 屬通用 Git／Python 常識，放進交接工作流會變成大雜燴；唯一與工作流相關的「`core.hooksPath` 不隨 clone 帶走」已由 #1 從根源自動修復。
+   - **初審修正**：**不採 #13（否決 D33）**。
+6. **【實作必踩坑】原提案 #14（LOCAL 版同步更新）的版本落差**
+   - **問題**：`src/AI_AGENT_Playbook_Online.md` 已於 2026-09-14 升至 v10（引入 `COMPONENT_MAP.md` 三層架構、10KB 門檻、1200 bytes 上限），但 `src/AI_AGENT_Playbook_LOCAL.md` 仍停在 v4（兩層架構，尚無 `COMPONENT_MAP.md`）。
+   - **初審修正**：更新 LOCAL 版時，必須**先補齊 v10 的三層架構規範，再疊加本次新條文**，一併升級為 LOCAL v5。
+
+#### 二、初審修正後的最終候選清單（供新 session 複審與使用者拍板）
+
+| 編號 | 決策方向 | 具體條文與改動內容 | 對應來源 |
+|------|----------|--------------------|----------|
+| **#1** | **採納** | **§0 接手環境自檢**：接手時執行 `git config --get core.hooksPath`，若為空則立即執行 `git config core.hooksPath scripts/hooks` 與 `chmod +x scripts/hooks/*`，並在當次交接日誌〈地雷警告〉記一筆（註：若值已為 Cursor Cloud Agent 的 `agent-hooks` 則不覆寫）。 | D29 / `prove-it-works` |
+| **#3 + #6** | **採納** | **§2.1 雙軌結案與批次審閱**：增列「使用者簽結」為正式結案管道——使用者於對話中明示「這筆我看過，結案」（或同義語），agent 於日誌記錄時間與「使用者已審閱結案」並自阻塞點移除，效力等同新 session 審閱通過（與「未看先豁免」區分）。另明文規定「單一新對話可一次審結多筆待審」。 | 解決待審堆積痛點 |
+| **#5（修正）** | **改軟性提醒** | **§2.1 待審堆積提醒**：接手時若未結案之「需要審閱」達 2 筆以上，agent 開頭須主動列出並詢問使用者是否當場簽結，但不硬擋當次提交。 | 解決待審堆積痛點 |
+| **#7** | **採納** | **§2.1 免審清單擴充**：免觸發審閱之純記憶／文件維護清單，由 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md` 擴充加入 `ARCHIVE.md`。 | `laziness-protocol` |
+| **#8** | **採納** | **交接日誌必填〈驗證方式〉**：日誌結構於「完成了什麼／下一個 agent 該做什麼／地雷警告」外，新增必填欄「驗證方式:」（未驗證須明寫「未驗證」；凡宣告某機制／忽略規則已啟用，須附實際指令輸出，如 `git check-ignore -v`）。 | D30 / `prove-it-works` |
+| **#9** | **採納** | **待審下壓保護**：〈交接日誌書寫規範〉增列「追加新條目前，若原最上方條目含未結案之『需要審閱』，必須先將該待審項目（含基準 commit 範圍）抄入 A 區〈阻塞點〉，始得插入新條目」。 | 事證三防漏 |
+| **#10** | **採納** | **長期地雷分流**：〈交接日誌書寫規範〉補半句「地雷警告若屬長期有效的環境隱性條件或跨次踩坑事實，同樣須寫入 `COMPONENT_MAP.md`，日誌僅留一行指路」。 | TencentDB L1 Atom |
+| **#11（修正）** | **採納** | **文字整理（保留檔頭英文）**：保留檔頭英文 `Language and Encoding Standards` 不動；§0 第一句改為「先讀本目錄的 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`」；刪除 §4 重複的中文語言條文；全文統一全形標點。 | 文字精簡 |
+| **#14A** | **採納** | **雙變體同步升版**：`AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md` 升至 **v11**；`src/AI_AGENT_Playbook_LOCAL.md` 補齊 v10 三層架構＋本次通用條文（#3/#5/#6/#7/#8/#9/#10/#11），升至 **v5**。 | 版本同步 |
+| **#15A** | **採納** | **補前提缺失測試**：`tests/run_hook_tests.sh` 新增「未設 `core.hooksPath` 時違規 commit 會通過（證明保護未開）」與「啟用後攔截」之對照測試。 | D32 |
+| **#2 / #4 / #12 / #13** | **不採納** | 不加 A 區〈約束層狀態〉欄（#2，並移除本檔試行欄）、不讓 AI 依檔案類型自判免審（#4）、不放寬同對話自審限制（#12）、不另建跨專案陷阱清單（#13）。 | 初審剔除 |
+| **#16** | **脫鉤處理** | 三個 repo 歷史中殘留之 128.5 MB 是否 rewrite history，屬獨立專案維運決定，不綁定 v11 憲法改版。 | 議題分離 |
+
 ---
 
 ## C. 短期目標（本週）
@@ -128,6 +170,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-10-22 10:03 [build] 使用工具: Cursor Grok 4.7 → Gemini 4 Argon
+
+- 完成了什麼: 對照 `LLM_Skills/PLAYBOOK.md`、`憲法候選議題-宣告未驗證.md`（D29～D33）與「待審堆積」痛點，提出 Playbook v11 原始 16 項建議並於同對話切換 Gemini 4 Argon 完成初審（抓出 3 個漏洞、2 項冗餘、1 個 LOCAL v4 落差坑）。完整 16 項問題分析與初審修正後清單已寫入本檔〈B5〉，並將上一筆 `2026-10-20 16:29` 待審（`d849b12..ddd17a3`）抄入 A 區〈阻塞點〉。本次僅更新 `LLM_MEMORY.md`，未動 `AGENTS.md` 與 `src/`。
+- 下一個 agent 該做什麼: 請新 session 審閱本檔〈B5〉之 v11 初審修正版清單（可與 A 區既有阻塞點一併審結，或由使用者明示「看過結案」）；待使用者宣告 `plan` 階段後，再依〈B5〉定案並執行 Online v11／LOCAL v5 升級與測試。
+- 地雷警告: (1) 檔頭英文標記防 Cursor 重複編碼偵測（v9），勿刪。(2) `Playbook_LOCAL.md` 尚在 v4，升 v5 須連 v10 三層架構一併補齊。
 
 ### 2026-10-20 16:29 [build] 使用工具: Cursor Grok 4.7
 
