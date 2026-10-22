@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-22 10:25 / 當時階段: build
+- 最後更新: 2026-10-22 10:53 / 當時階段: build
 - 交接基準 commit: a11fb45 [build] 交接：記錄 Playbook v11 候選條文與初審修正結論
 - 約束層狀態: `core.hooksPath=scripts/hooks`（2026-10-22 10:10 複查生效）。**此欄為 D31 試行欄，2026-10-22 複審確認不採 D31，待進入 `plan` 實作 v11 時一併移除**
 - 進行中任務: 全新 session 已完成 A 區 6 項累積待審（含 `LLM_Skills/PLAYBOOK.md` 與本檔〈B5〉Playbook v11 候選條文）之批次審閱並全數通過，且已建立 `COMPONENT_MAP.md` 落實 v10 三層架構；目前等待使用者宣告切換至 `plan` 階段，以正式定案並實作 Online v11／LOCAL v5 升級。
@@ -172,12 +172,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-10-22 10:25 [build] 使用工具: Cursor Gemini 4 Argon（全新 Session 審閱）
+### 2026-10-22 10:53 [build] 使用工具: Cursor Gemini 4 Argon（全新 Session 審閱＋沙箱模擬）
 
-- 完成了什麼: 以全新 session 依 §2「先審後覆蓋」完成 A 區 6 項累積待審（`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水記憶搬入、`憲法候選議題-宣告未驗證.md`、`LLM_Skills/PLAYBOOK.md`、本檔〈B5〉Playbook v11 候選條文）之批次審閱，全數通過並自阻塞點結案；另抓出 v11 實作前 2 項細節補正點寫入〈B5〉#14A。同步建立 `COMPONENT_MAP.md` 落實 v10 三層架構，完整審閱與驗證明細見 `COMPONENT_MAP.md` §3、§4。
-- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；Git Bash 實跑 `run_hook_tests.sh`（36/36 PASS）與 `run_e2e_playbook_tests.sh`（9/9 PASS）。
-- 下一個 agent 該做什麼: 本次僅更新 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`，依 §2.1 不需審閱。等待使用者宣告 `plan` 階段後，依〈B5〉執行 `AGENTS.md`、Online v11、LOCAL v5 與測試升級。
-- 地雷警告: 實作 v11／LOCAL v5 時務必同步修正模板 2 的 E 區與 A/B/C 步驟指向（見 `COMPONENT_MAP.md` §3 #5、#6）。
+- 完成了什麼: 以全新 session 依 §2「先審後覆蓋」批次審結 A 區 6 項累積待審（含〈B5〉Playbook v11 候選條文），補入 2 項實作補正點至〈B5〉#14A，並建立 `COMPONENT_MAP.md`。再依指示於 `$env:TEMP` 隔離沙箱先行模擬套用 Online v11／LOCAL v5 與第 12 節新測項（未動正式檔），驗證通過後已清除沙箱；明細見 `COMPONENT_MAP.md` §3 #5～#7、§4。
+- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；正式區 `run_hook_tests.sh` 36/36 PASS、E2E 9/9 PASS；沙箱模擬升級 E2E 9/9 PASS（Online v10→v11、LOCAL v4→v5）與第 12 節前提缺失／自檢 8 項 PASS。
+- 下一個 agent 該做什麼: 本次僅更新 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`，依 §2.1 不需審閱。待使用者宣告 `plan` 或明示套用後，將沙箱驗證通過之 Online v11、LOCAL v5、`AGENTS.md` 與測試正式寫入 repo。
+- 地雷警告: 實作時同步修模板 2 E 區指向，且 Windows Git Bash 測試 `agent-hooks` 勿寫死 `/tmp` 絕對路徑（見 `COMPONENT_MAP.md` §3 #5～#7）。
 
 ### 2026-10-22 10:03 [build] 使用工具: Cursor Grok 4.7 → Gemini 4 Argon
 

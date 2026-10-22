@@ -72,6 +72,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
    - 文末〈版本紀錄〉
    - **C-Step 1 內文範例的版本號敘述**（歷史上 v10 升級時曾漏改 C-Step 1 第 154 行的「online 目前 v7」文字）。
 6. **`Playbook_LOCAL.md` 升級模板 2 同步陷阱**：LOCAL 版升 v5 導入 `COMPONENT_MAP.md` 三層架構時，除了更新模板 1（`AGENTS.md`），模板 2（`LLM_MEMORY.md`）的 E 區與 A-Step 3／B-Step 2／B-Step 4 的搬遷目標也必須同步對齊 `COMPONENT_MAP.md`（其中「快照額外排除項目」需明確規範存放位置）。
+7. **Git Bash (MSYS2) 路徑轉換與測項比對陷阱**：在 Windows Git Bash 下傳遞 `/tmp/...` 給 `git config` 會被 MSYS2 自動轉為 `C:/Users/.../AppData/Local/Temp/...`。撰寫 `run_hook_tests.sh` 第 12 節測試 `agent-hooks` 不覆寫時，應以 `*agent-hooks*` 萬用字元或相對路徑斷言，不可寫死 `/tmp/cursor-agent-hooks` 字串相等比對。
 
 ---
 
@@ -82,3 +83,4 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
 | 2026-08-11 | 回歸測試與 E2E 導入測試初建 | `run_hook_tests.sh` + `run_e2e_playbook_tests.sh` | 36/36 PASS、9/9 PASS |
 | 2026-09-12 | 本機 Hook 攔截反向實測 | `core.hooksPath=scripts/hooks` 下故意漏 `LLM_MEMORY.md` 與故意缺階段標籤 | 兩支 hook 均正確攔截並印出預期錯誤 |
 | 2026-10-22 | 全新 Session 批次審閱（6 項阻塞點）與雙套件實測 | Windows 10 + Git Bash `sh.exe` 實跑兩套測試，並以 `git diff` 逐一核對：(1) `ebe69d6` 僅刪 `src/Online/` 六檔殘留；(2) `0662379` 根目錄 `ARCHIVE.md` 壓縮 07-06～07-18 且保留有效長期地雷；(3) 秀水 4 筆完整搬入子目錄；(4) `c788509..fedaf45` 候選議題引述之行號 81/133/373 與 §4 原文完全準確；(5) `d849b12..ddd17a3` `LLM_Skills/PLAYBOOK.md` 收 pstack 56 技能/23 劇本與 TencentDB，據實標註 `opencode` 未列於七客戶端表與 `sdk/memory-core` 無獨立說明，無誇大；(6) 本檔〈B5〉v11 初審修正版通過，額外抓出模板 2 E 區未對齊 `COMPONENT_MAP.md` 與 C-Step 1 版號寫死 v7/v2 兩處實作補正點 | 36/36 PASS、9/9 PASS；阻塞點 (1)～(6) 全數通過結案 |
+| 2026-10-22 | Online v11／LOCAL v5 隔離沙箱模擬測試 | 於 `$env:TEMP` 建立獨立沙箱套用〈B5〉全部改動（不動 repo 正式檔），實跑 `run_e2e_playbook_tests.sh`（Online v10→v11、LOCAL v4→v5）與新增第 12 節前提缺失／自檢測試（12a～12h） | E2E 9/9 PASS；第 12 節 8 項情境驗證通過（並抓出 MSYS2 `/tmp` 路徑轉換細節，見 §3 #7） |
