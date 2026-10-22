@@ -5,11 +5,12 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-22 10:03 / 當時階段: build
-- 交接基準 commit: ddd17a3 [build] 交接：新增 LLM 工具目錄並壓縮過長交接日誌
-- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-09-12 10:39 重設，全機 12 個 repo 皆補）；10:46 以反向測試實證兩支 hook 均能攔截。**此欄為 D31 候選條文的試行，尚未入憲（2026-10-22 初審建議不採 D31，詳見 B5）**
-- 進行中任務: Playbook v11（Online v11／LOCAL v5）16 項提案與初審修正版已寫入本檔〈B5〉，待使用者開新 session 複審並宣告 `plan` 階段後執行。另：`LLM_Skills/PLAYBOOK.md` 等既有待審項目待一併結案。
-- 阻塞點: (1) `src/Online/` 刪除待新 session 審閱。(2) 根目錄 `ARCHIVE.md` 待新 session 審閱。(3) `Xiushui_Home_Network_Topology/` 記憶搬入待新 session 審閱。(4) 2026-09-12 11:00 `憲法候選議題-宣告未驗證.md` 待新 session 審閱。(5) 2026-10-20 16:29 `LLM_Skills/PLAYBOOK.md`（commit `d849b12..ddd17a3`）待新 session 審閱。(6) 2026-10-22 10:03 本檔〈B5〉Playbook v11 候選條文與初審結論待新 session 複審。以上皆禁止原 session 自審。
+- 最後更新: 2026-10-22 10:25 / 當時階段: build
+- 交接基準 commit: a11fb45 [build] 交接：記錄 Playbook v11 候選條文與初審修正結論
+- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-10-22 10:10 複查生效）。**此欄為 D31 試行欄，2026-10-22 複審確認不採 D31，待進入 `plan` 實作 v11 時一併移除**
+- 進行中任務: 全新 session 已完成 A 區 6 項累積待審（含 `LLM_Skills/PLAYBOOK.md` 與本檔〈B5〉Playbook v11 候選條文）之批次審閱並全數通過，且已建立 `COMPONENT_MAP.md` 落實 v10 三層架構；目前等待使用者宣告切換至 `plan` 階段，以正式定案並實作 Online v11／LOCAL v5 升級。
+- 阻塞點: 無（原 6 項待審已於 2026-10-22 10:25 由全新 session 批次審閱通過結案；現僅待使用者宣告 `plan` 階段後動工修改 `AGENTS.md` 與 `src/` 兩份 Playbook）。
+- 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
 - 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
 - 已解除: ~~檔頭缺乏明確編碼指示導致 Cursor 載入重複偵測~~ → 2026-08-11 模板 1、2、5 與 `ARCHIVE.md` 檔頭皆已補齊預設標記，Playbook 升級至 Online v9 / LOCAL v4
@@ -132,7 +133,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 | **#9** | **採納** | **待審下壓保護**：〈交接日誌書寫規範〉增列「追加新條目前，若原最上方條目含未結案之『需要審閱』，必須先將該待審項目（含基準 commit 範圍）抄入 A 區〈阻塞點〉，始得插入新條目」。 | 事證三防漏 |
 | **#10** | **採納** | **長期地雷分流**：〈交接日誌書寫規範〉補半句「地雷警告若屬長期有效的環境隱性條件或跨次踩坑事實，同樣須寫入 `COMPONENT_MAP.md`，日誌僅留一行指路」。 | TencentDB L1 Atom |
 | **#11（修正）** | **採納** | **文字整理（保留檔頭英文）**：保留檔頭英文 `Language and Encoding Standards` 不動；§0 第一句改為「先讀本目錄的 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`」；刪除 §4 重複的中文語言條文；全文統一全形標點。 | 文字精簡 |
-| **#14A** | **採納** | **雙變體同步升版**：`AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md` 升至 **v11**；`src/AI_AGENT_Playbook_LOCAL.md` 補齊 v10 三層架構＋本次通用條文（#3/#5/#6/#7/#8/#9/#10/#11），升至 **v5**。 | 版本同步 |
+| **#14A** | **採納（含複審補正）** | **雙變體同步升版**：`AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md` 升至 **v11**；`src/AI_AGENT_Playbook_LOCAL.md` 補齊 v10 三層架構＋本次通用條文（#3/#5/#6/#7/#8/#9/#10/#11），升至 **v5**。<br>⚠️ **2026-10-22 複審補充 2 項實作必改細節**：<br>① **模板 2（`LLM_MEMORY.md`）與導入步驟同步對齊三層架構**：Online v10 升級時僅改了模板 1 §0/§5 指向 `COMPONENT_MAP.md`，但模板 2 底部仍殘留〈E. 專案技術脈絡〉，且 A-Step 1/3、B-Step 2/3/4、C-Step 3 仍寫搬往 `LLM_MEMORY.md` E 區；Online v11 與 LOCAL v5 必須同步修正模板 2 與分支步驟（LOCAL 版「快照額外排除項目」亦須明訂放 `COMPONENT_MAP.md` 或保留於 E 區並統一指路）。<br>② **C-Step 1 內文版本號範例同步**：Online 版第 154 行與 LOCAL 版第 168 行仍寫 `online 目前 v7、local 目前 v2`，升版時須一併更新或改為不寫死版號。 | 版本同步 |
 | **#15A** | **採納** | **補前提缺失測試**：`tests/run_hook_tests.sh` 新增「未設 `core.hooksPath` 時違規 commit 會通過（證明保護未開）」與「啟用後攔截」之對照測試。 | D32 |
 | **#2 / #4 / #12 / #13** | **不採納** | 不加 A 區〈約束層狀態〉欄（#2，並移除本檔試行欄）、不讓 AI 依檔案類型自判免審（#4）、不放寬同對話自審限制（#12）、不另建跨專案陷阱清單（#13）。 | 初審剔除 |
 | **#16** | **脫鉤處理** | 三個 repo 歷史中殘留之 128.5 MB 是否 rewrite history，屬獨立專案維運決定，不綁定 v11 憲法改版。 | 議題分離 |
@@ -170,6 +171,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-10-22 10:25 [build] 使用工具: Cursor Gemini 4 Argon（全新 Session 審閱）
+
+- 完成了什麼: 以全新 session 依 §2「先審後覆蓋」完成 A 區 6 項累積待審（`src/Online/` 刪除、根目錄 `ARCHIVE.md`、秀水記憶搬入、`憲法候選議題-宣告未驗證.md`、`LLM_Skills/PLAYBOOK.md`、本檔〈B5〉Playbook v11 候選條文）之批次審閱，全數通過並自阻塞點結案；另抓出 v11 實作前 2 項細節補正點寫入〈B5〉#14A。同步建立 `COMPONENT_MAP.md` 落實 v10 三層架構，完整審閱與驗證明細見 `COMPONENT_MAP.md` §3、§4。
+- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；Git Bash 實跑 `run_hook_tests.sh`（36/36 PASS）與 `run_e2e_playbook_tests.sh`（9/9 PASS）。
+- 下一個 agent 該做什麼: 本次僅更新 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`，依 §2.1 不需審閱。等待使用者宣告 `plan` 階段後，依〈B5〉執行 `AGENTS.md`、Online v11、LOCAL v5 與測試升級。
+- 地雷警告: 實作 v11／LOCAL v5 時務必同步修正模板 2 的 E 區與 A/B/C 步驟指向（見 `COMPONENT_MAP.md` §3 #5、#6）。
 
 ### 2026-10-22 10:03 [build] 使用工具: Cursor Grok 4.7 → Gemini 4 Argon
 
@@ -214,7 +222,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 > - 08-11 檔頭補 UTF-8／繁體中文；Playbook 記為 Online v9／LOCAL v4；測試 36/36、9/9。
 > - 08-12 當時核對 hook 已開啟。09-12 普查發現生產環境曾全空，現況以 A 區〈約束層狀態〉為準。
 > - 08-24 將演練殘留 `src/Online/` 六檔進版控；08-27 依使用者裁示刪除。該刪除、根目錄 `ARCHIVE.md`、秀水記憶搬入仍列在 A 區阻塞點，待新 session 審閱。
-> - 不衰減決策已在 B 區 D1–D28 與 H 區。本專案尚無 `COMPONENT_MAP.md`。
+> - 不衰減決策已在 B 區 D1–D28、H 區與 [`./COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
 
 ---
 
