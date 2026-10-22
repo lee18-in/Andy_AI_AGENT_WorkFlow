@@ -339,6 +339,38 @@ else
 fi
 
 # ===========================================================================
+section "12. 前提缺失偵測與接手自檢（D29 / D32：未設 core.hooksPath 時違規 commit 通過，啟用後攔截）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+(
+  cd "$R" || exit
+  echo A > AGENTS.md; echo M > LLM_MEMORY.md
+  git add AGENTS.md LLM_MEMORY.md >/dev/null
+  git commit -q -m "[build] init workflow" >/dev/null 2>&1
+  # 模擬 git clone 後未設定 core.hooksPath 的真實狀態
+  git config --unset core.hooksPath
+  echo x > app.py
+  git add app.py >/dev/null
+)
+expect_commit "$R" 0 "未設 core.hooksPath 時，漏記憶檔之違規 commit 會靜默通過（證明前提缺失可被偵測）"
+expect_msg "$R" "無標籤違規訊息" 0 "未設 core.hooksPath 時，無標籤之違規訊息也會靜默通過"
+
+# 模擬 §0 接手環境自檢：偵測為空 → 自動設為 scripts/hooks → 攔截恢復生效
+(
+  cd "$R" || exit
+  hp=$(git config --get core.hooksPath || true)
+  if [ -z "$hp" ]; then
+    git config core.hooksPath scripts/hooks
+    chmod +x scripts/hooks/*
+  fi
+  echo y >> app.py
+  git add app.py >/dev/null
+)
+expect_commit "$R" 1 "執行 §0 接手自檢修復 core.hooksPath 後，漏記憶檔立即恢復攔截" "未包含下列 LLM_MEMORY.md"
+expect_msg "$R" "無標籤違規訊息" 1 "執行 §0 接手自檢修復 core.hooksPath 後，無標籤訊息立即恢復攔截"
+
+# ===========================================================================
 printf '\n\033[1m========================================\033[0m\n'
 printf '通過 %s 項，失敗 %s 項\n' "$PASS" "$FAIL"
 if [ "$FAIL" -gt 0 ]; then

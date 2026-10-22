@@ -5,11 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-22 10:53 / 當時階段: build
+- 最後更新: 2026-10-22 11:01 / 當時階段: build
 - 交接基準 commit: a11fb45 [build] 交接：記錄 Playbook v11 候選條文與初審修正結論
-- 約束層狀態: `core.hooksPath=scripts/hooks`（2026-10-22 10:10 複查生效）。**此欄為 D31 試行欄，2026-10-22 複審確認不採 D31，待進入 `plan` 實作 v11 時一併移除**
-- 進行中任務: 全新 session 已完成 A 區 6 項累積待審（含 `LLM_Skills/PLAYBOOK.md` 與本檔〈B5〉Playbook v11 候選條文）之批次審閱並全數通過，且已建立 `COMPONENT_MAP.md` 落實 v10 三層架構；目前等待使用者宣告切換至 `plan` 階段，以正式定案並實作 Online v11／LOCAL v5 升級。
-- 阻塞點: 無（原 6 項待審已於 2026-10-22 10:25 由全新 session 批次審閱通過結案；現僅待使用者宣告 `plan` 階段後動工修改 `AGENTS.md` 與 `src/` 兩份 Playbook）。
+- 進行中任務: 已依使用者指示正式產出第 11 版 `AGENTS.md`（Playbook v11），並同步完成 `src/AI_AGENT_Playbook_Online.md`（升 v11）、`src/AI_AGENT_Playbook_LOCAL.md`（升 v5，含補齊 v10 三層架構）與 `tests/run_hook_tests.sh`（新增第 12 節前提缺失自檢測試，共 40 項），移除 A 區試行之 D31〈約束層狀態〉欄。
+- 阻塞點: 2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待新 session 審閱（或由使用者依 v11 §2.1 明示「看過結案」）。
 - 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
 - 已解除: ~~`src/Online/` 第三層巢狀工作流根目錄與 B2 不符、待使用者裁示~~ → 2026-08-27 使用者採納建議，從版控移除該目錄（演練殘留，不修 B2）
@@ -53,6 +52,12 @@
 | D26 | 巢狀導入管轄權：以當下目錄那套為準 | 管轄範圍僅限本目錄，`pre-commit` 自動判定管轄記憶檔 | 已定案 |
 | D27 | Online 版覆蓋舊自訂規則時採 Git 原生保留機制 | 利用 Git log/show 找回舊規則，不另建重複檔案 | 已定案 |
 | D28 | 平行開發衝突裁決：以架構上消滅缺陷類別為基準 | 自動判定優於手動設定，交接基準 commit 優於前一筆 commit | 已定案 |
+| D29 | §0 接手環境自檢 `core.hooksPath`（取代 D31 狀態欄） | 每次接手自動確認並修復本機 hook 設定，消滅 clone 後靜默空轉 | 已定案（v11） |
+| D30 | 交接日誌必填〈驗證方式〉欄與長期地雷分流 `COMPONENT_MAP.md` | 消滅宣告未驗證，確保長期踩坑知識不隨日誌封存遺失 | 已定案（v11） |
+| D31 | A 區新增〈約束層狀態〉欄 | 與 D29 自動自檢重複且淪為手動形式主義 | **已否決（v11）** |
+| D32 | `run_hook_tests.sh` 補「前提缺失（未設 `hooksPath`）」對照測試 | 證明測試套件具備偵測保護未開啟之能力 | 已定案（v11） |
+| D33 | 隨 Playbook 交付〈跨專案已知陷阱清單〉 | 通用 Git/Python 常識不應塞入交接憲法；hook 陷阱已由 D29 根除 | **已否決（v11）** |
+| D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護与 `ARCHIVE.md` 免審 | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
 
 ### B2. 文件結構
 
@@ -85,7 +90,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋。
 
 #### P3. Playbook 版本化（分支C）— 已定案
-- 版本號整數 (Online目前 v9 / LOCAL目前 v4)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
+- 版本號整數 (Online目前 v11 / LOCAL目前 v5)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
 - 分支 C 依版本紀錄升級，`AGENTS.md` 走覆蓋制，`LLM_MEMORY.md` 只追加不改寫。
 
 ### B4. 專案技術脈絡（建置／測試指令）
@@ -94,9 +99,9 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 |------|------|
 | 建置指令 | 無（純文件專案） |
 | **測試指令** | `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（於 repo 根目錄執行）<br>`sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh`（於 repo 根目錄執行） |
-| 測試涵蓋範圍 | 模板 6 兩支 Git Hook 36 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
+| 測試涵蓋範圍 | 模板 6 兩支 Git Hook 40 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
 
-### B5. Playbook v11（Online v11／LOCAL v5）候選條文與初審結論（草稿，待新 session 複審）
+### B5. Playbook v11（Online v11／LOCAL v5）條文與複審結論（已定案並實作）
 
 > 來源：2026-10-22 對照 `LLM_Skills/PLAYBOOK.md`（pstack 原則／劇本、TencentDB Agent Memory L0–L3 分層）、`憲法候選議題-宣告未驗證.md`（D29～D33），以及使用者痛點「自己看過沒問題就繼續加新內容，未叫其他 LLM 審導致待審一直累積」。先由同一串對話整理 16 項提案，再於同串對話切換模型（Gemini 4 Argon）完成初審除錯，留待全新 session 複審與使用者宣告 `plan` 階段後實作。
 
@@ -172,12 +177,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-10-22 10:53 [build] 使用工具: Cursor Gemini 4 Argon（全新 Session 審閱＋沙箱模擬）
+### 2026-10-22 11:01 [build] 使用工具: Cursor Gemini 4 Argon
 
-- 完成了什麼: 以全新 session 依 §2「先審後覆蓋」批次審結 A 區 6 項累積待審（含〈B5〉Playbook v11 候選條文），補入 2 項實作補正點至〈B5〉#14A，並建立 `COMPONENT_MAP.md`。再依指示於 `$env:TEMP` 隔離沙箱先行模擬套用 Online v11／LOCAL v5 與第 12 節新測項（未動正式檔），驗證通過後已清除沙箱；明細見 `COMPONENT_MAP.md` §3 #5～#7、§4。
-- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；正式區 `run_hook_tests.sh` 36/36 PASS、E2E 9/9 PASS；沙箱模擬升級 E2E 9/9 PASS（Online v10→v11、LOCAL v4→v5）與第 12 節前提缺失／自檢 8 項 PASS。
-- 下一個 agent 該做什麼: 本次僅更新 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`，依 §2.1 不需審閱。待使用者宣告 `plan` 或明示套用後，將沙箱驗證通過之 Online v11、LOCAL v5、`AGENTS.md` 與測試正式寫入 repo。
-- 地雷警告: 實作時同步修模板 2 E 區指向，且 Windows Git Bash 測試 `agent-hooks` 勿寫死 `/tmp` 絕對路徑（見 `COMPONENT_MAP.md` §3 #5～#7）。
+- 完成了什麼: (1) 全新 session 批次審結 A 區 6 項舊阻塞點並建 `COMPONENT_MAP.md`；(2) `$env:TEMP` 沙箱模擬驗證通過；(3) 正式產出第 11 版 `AGENTS.md`，同步升級 `AI_AGENT_Playbook_Online.md`（v11）、`AI_AGENT_Playbook_LOCAL.md`（v5，補齊 v10 三層架構＋通用條文）、`tests/run_hook_tests.sh`（加第 12 節共 40 項），移除 A 區 D31 試行欄並補 D29～D34。
+- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；正式區 `run_e2e_playbook_tests.sh` 9/9 PASS，`run_hook_tests.sh` 40/40 PASS；`AGENTS.md` 與模板 1 逐行一致。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `AGENTS.md` 與 Online v11 模板 1 一致性、LOCAL v5 三層架構與新條文、以及 `run_hook_tests.sh` 第 12 節測項。等待新 session 審閱或使用者明示「看過結案」。
+- 地雷警告: 依 §2.1 禁止左手審右手，本次 commit 後停手。
 
 ### 2026-10-22 10:03 [build] 使用工具: Cursor Grok 4.7 → Gemini 4 Argon
 

@@ -6,11 +6,11 @@
 
 - **專案定位**：開發並維護多 AI Agent 交接工作流（Playbook），本身亦以自我實踐（dogfooding）方式運行。
 - **核心交付物**（位於 `src/`）：
-  - `src/AI_AGENT_Playbook_Online.md`：適用於使用 Git 的專案（目前 v10，候選升 v11）。
-  - `src/AI_AGENT_Playbook_LOCAL.md`：適用於完全不用 Git 的純資料夾專案（目前 v4，候選升 v5）。
+  - `src/AI_AGENT_Playbook_Online.md`：適用於使用 Git 的專案（目前 **v11**）。
+  - `src/AI_AGENT_Playbook_LOCAL.md`：適用於完全不用 Git 的純資料夾專案（目前 **v5**）。
 - **建置指令**：無（純文件與測試腳本專案）。
 - **測試指令**（於 repo 根目錄 `Development_Learning_Notes/` 執行）：
-  - `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（模板 6 兩支 Git Hook 的 36 項情境）
+  - `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（模板 6 兩支 Git Hook 與前提缺失自檢共 40 項情境）
   - `sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh`（兩份 Playbook 分支 A／B／C 端對端導入 9 項情境）
 - **黃金鐵律**：改動 `src/` 任一份 Playbook 後，commit 前必跑上述兩套測試並將結果寫入交接日誌；`AGENTS.md` 為憲法，未經使用者明示或宣告 `plan` 定案前禁止修改。
 
@@ -84,3 +84,4 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
 | 2026-09-12 | 本機 Hook 攔截反向實測 | `core.hooksPath=scripts/hooks` 下故意漏 `LLM_MEMORY.md` 與故意缺階段標籤 | 兩支 hook 均正確攔截並印出預期錯誤 |
 | 2026-10-22 | 全新 Session 批次審閱（6 項阻塞點）與雙套件實測 | Windows 10 + Git Bash `sh.exe` 實跑兩套測試，並以 `git diff` 逐一核對：(1) `ebe69d6` 僅刪 `src/Online/` 六檔殘留；(2) `0662379` 根目錄 `ARCHIVE.md` 壓縮 07-06～07-18 且保留有效長期地雷；(3) 秀水 4 筆完整搬入子目錄；(4) `c788509..fedaf45` 候選議題引述之行號 81/133/373 與 §4 原文完全準確；(5) `d849b12..ddd17a3` `LLM_Skills/PLAYBOOK.md` 收 pstack 56 技能/23 劇本與 TencentDB，據實標註 `opencode` 未列於七客戶端表與 `sdk/memory-core` 無獨立說明，無誇大；(6) 本檔〈B5〉v11 初審修正版通過，額外抓出模板 2 E 區未對齊 `COMPONENT_MAP.md` 與 C-Step 1 版號寫死 v7/v2 兩處實作補正點 | 36/36 PASS、9/9 PASS；阻塞點 (1)～(6) 全數通過結案 |
 | 2026-10-22 | Online v11／LOCAL v5 隔離沙箱模擬測試 | 於 `$env:TEMP` 建立獨立沙箱套用〈B5〉全部改動（不動 repo 正式檔），實跑 `run_e2e_playbook_tests.sh`（Online v10→v11、LOCAL v4→v5）與新增第 12 節前提缺失／自檢測試（12a～12h） | E2E 9/9 PASS；第 12 節 8 項情境驗證通過（並抓出 MSYS2 `/tmp` 路徑轉換細節，見 §3 #7） |
+| 2026-10-22 | Online v11／LOCAL v5 正式寫入與端對端驗收 | 依使用者明示產出第 11 版 `AGENTS.md`，並同步更新 `src/AI_AGENT_Playbook_Online.md`（v11）、`src/AI_AGENT_Playbook_LOCAL.md`（v5）與 `tests/run_hook_tests.sh`（新增第 12 節），實跑 `run_e2e_playbook_tests.sh` | 9/9 PASS（Online v10→v11、LOCAL v4→v5 升級與守衛全數通過） |
