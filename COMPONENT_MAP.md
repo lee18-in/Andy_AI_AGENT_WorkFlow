@@ -30,6 +30,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
     ├── COMPONENT_MAP.md          ← 長期知識庫（不衰減，本檔）
     ├── ARCHIVE.md                ← 歷史封存庫（不在強制閱讀清單）
     ├── AGENTS下次要改的清單.md   ← 下次憲法與 Playbook 改動收集籃
+    ├── UserPersonalizedMemory/   ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入；正本 UPM.md）
     ├── LLM_Skills/PLAYBOOK.md    ← 外部 LLM 工具／技能／記憶架構參考目錄（pstack、TencentDB 等）
     ├── 憲法候選議題-宣告未驗證.md ← 2026-09-12 全機稽核事證材料（D29～D33 原始提案）
     ├── src/

@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 11:10 / 當時階段: build
-- 交接基準 commit: b5d72fa [build] 記下 AGENTS 下次改動清單，與記憶併成同一筆
-- 進行中任務: Online v12／LOCAL v6 已由 Grok 審閱通過，兩點文字補正已直接併入 v12／LOCAL v6（不另進版）。D 區微迴圈、B-Step 2 仍未做。
+- 最後更新: 2026-10-28 13:21 / 當時階段: maintain
+- 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
+- 進行中任務: Online v12／LOCAL v6 已由 Grok 審閱通過，兩點文字補正已直接併入 v12／LOCAL v6（不另進版）。D 區微迴圈、B-Step 2 仍未做。`UserPersonalizedMemory/` 已自個人履歷倉庫搬入，該目錄自己的 §6 仍待使用者裁定。
 - 阻塞點: 無。
 - 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 經 Grok 初審通過（「v12 的 AGENTS.md 可以過」），兩處微調直接併入 v12／LOCAL v6 後，再於 11:08 經 Grok 複審確認「後來補上的兩句我也看過，同意 v12 憲法 AGENTS.md 審完結案」。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
@@ -79,6 +79,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
     ├── ARCHIVE.md                ← 歷史過時/久遠記憶封存庫
     ├── AGENTS下次要改的清單.md   ← 下次憲法與 Playbook 改動收集籃
     ├── 憲法候選議題-宣告未驗證.md ← 已結案事證材料（D29～D33）
+    ├── UserPersonalizedMemory/   ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
     ├── LLM_Skills/PLAYBOOK.md    ← 外部 LLM 工具／技能／記憶架構參考目錄
     ├── tests/                    ← 回歸測試與端對端導入測試套件
     └── src/
@@ -143,6 +144,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-10-28 13:21 [maintain] 使用工具: Cursor Grok 4.7
+
+- 完成了什麼: 使用者指示把 `AndyLee18_Personal_Resume/UserPersonalizedMemory/` 整夾搬到本倉庫 `UserPersonalizedMemory/`。檔案為 `UPM.md`、`AGENTS.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`。同步更新本檔、`README.md`、`COMPONENT_MAP.md` 的目錄說明。
+- 驗證方式: `git ls-files UserPersonalizedMemory` 列出上述四檔。
+- 下一個 agent 該做什麼: 本次改動需要審閱：確認四檔與搬移前一致，且沒有改到 `src/`。該目錄 §6 仍待使用者裁定，不要代裁。
+- 地雷警告: 本倉庫是從舊 monorepo 拆出的，更早交接日誌裡的 commit 雜湊屬於拆分前歷史。
 
 ### 2026-10-28 11:10 [build] 使用工具: Antigravity
 

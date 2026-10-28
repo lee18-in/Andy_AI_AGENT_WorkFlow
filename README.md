@@ -65,6 +65,11 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── ARCHIVE.md                  ← 歷史封存庫（不在強制閱讀清單）
 ├── AGENTS下次要改的清單.md     ← 下次憲法與 Playbook 改動收集籃
 ├── 憲法候選議題-宣告未驗證.md  ← 已結案事證材料：四起「宣告已生效卻從未驗證」事故與 D29~D33 提案
+├── UserPersonalizedMemory/     ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
+│   ├── UPM.md                  ← 使用者長期記憶正本
+│   ├── AGENTS.md
+│   ├── LLM_MEMORY.md
+│   └── COMPONENT_MAP.md
 ├── LLM_Skills/
 │   └── PLAYBOOK.md             ← 外部 LLM 工具／技能／記憶架構參考目錄
 ├── tests/
