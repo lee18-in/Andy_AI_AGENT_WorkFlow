@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 11:02 / 當時階段: build
+- 最後更新: 2026-10-28 11:04 / 當時階段: build
 - 交接基準 commit: b5d72fa [build] 記下 AGENTS 下次改動清單，與記憶併成同一筆
-- 進行中任務: Online v12／LOCAL v6 升版與目錄內所有文件同步已完成，並依 Grok 審閱通過之兩點文字建議完成補正。D 區微迴圈、B-Step 2 仍未做。
+- 進行中任務: Online v12／LOCAL v6 已由 Grok 審閱通過，兩點文字補正已直接併入 v12／LOCAL v6（不另進版）。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
+- 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 11:01 經 Grok 審閱通過（「v12 的 AGENTS.md 可以過」，兩處文字微調不退回並已於 11:04 直接併入 v12／LOCAL v6）。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
 - 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
@@ -143,11 +144,11 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-10-28 11:02 [build] 使用工具: Antigravity
+### 2026-10-28 11:04 [build] 使用工具: Antigravity
 
-- 完成了什麼: (1) 依 §2.1 審結 `AGENTS下次要改的清單.md` 九條並覆蓋交接基準為 `b5d72fa`；(2) 依使用者指示升版為 `AGENTS.md`（v12）、`AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6），同步更新本目錄 `README.md`、`COMPONENT_MAP.md`（含 D35）、清空清單，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉；(3) 依使用者轉達 Grok 審閱通過結論與兩點文字補正，於三份檔案 §0 將日誌「為何改」對齊為「僅留一行」（與不衰減知識之「一行指路」區分），並補回「`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補上）」。
-- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS；`AGENTS.md` 與 Online 模板 1 正文逐行一致。
-- 下一個 agent 該做什麼: 本次改動需要審閱：確認 §0 兩處文字補正（「為何改」僅留一行、既有 `COMPONENT_MAP.md` 缺〈六十秒進入狀況〉須補上）於 `AGENTS.md`、Online v12、LOCAL v6 三處一致，或由使用者明示簽結。
+- 完成了什麼: (1) 依 §2.1 審結 `AGENTS下次要改的清單.md` 九條並覆蓋交接基準為 `b5d72fa`；(2) 依使用者指示升版為 `AGENTS.md`（v12）、`AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6），同步更新本目錄 `README.md`、`COMPONENT_MAP.md`（含 D35）、清空清單，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉；(3) 依 Grok 審閱通過結論（「v12 的 AGENTS.md 可以過，兩處不退回」）與使用者「直接改進 v12 不要進版」指示，將 §0「為何改僅留一行」及「`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補上）」直接併入 Online v12／LOCAL v6，不遞增版號。
+- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS；`AGENTS.md`（v12）與 Online 模板 1 正文逐行一致。
+- 下一個 agent 該做什麼: Online v12／LOCAL v6 已審閱通過結案，無待審阻塞。後續可推進 D 區未完成項（建置微迴圈規範或 B-Step 2 掃描對照表）。
 - 地雷警告: 無。
 
 ### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
