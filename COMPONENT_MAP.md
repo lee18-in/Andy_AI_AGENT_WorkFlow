@@ -42,7 +42,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
 
 ---
 
-## 2. 核心決策與否決理由（D1～D28 已定案）
+## 2. 核心決策與否決理由（D1～D34 已定案）
 
 - **D1～D4（專案結構）**：外層本身採用標準 `AGENTS.md` + `LLM_MEMORY.md` 正常開發專案結構，移除獨立 `NewProject/`，單一 Playbook 入口涵蓋分支 A（全新）／B（既有防禦導入）／C（版本升級）。
 - **D5～D10（Review Loop 與 Git Hooks）**：
@@ -57,6 +57,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
 - **D25（消滅自我指涉）**：Online 版 A 區欄位定名為「交接基準 commit」（記接手當下 HEAD，工作期間不再更動），解決「把本次 commit hash 寫進記憶檔會改變 hash」之數學無解問題，並使 `git diff <基準>..HEAD` 能涵蓋前一手多筆 commit。且明訂 **「先審，後覆蓋」**。
 - **D26（巢狀管轄與錨點收斂）**：作用範圍僅限本目錄；`pre-commit` 以「同目錄同時存在 `AGENTS.md` 與 `LLM_MEMORY.md`」作為工作流根目錄錨點，消滅範例資料夾單獨一份記憶檔造成的誤擋死鎖。
 - **D27～D28（覆蓋保留與架構裁決）**：Online 版覆蓋舊 `AGENTS.md` 前記下 `git log -1 --format='%h' -- AGENTS.md` 供 `git show` 找回；平行設計衝突一律以「在架構上消滅缺陷類別（自動判定優於人工設定）」為裁決基準。
+- **D29～D34（v11／LOCAL v5 接手自檢、必填驗證與雙軌結案）**：§0 接手自檢 `core.hooksPath`（D29，取代否決之 D31 狀態欄）；交接日誌必填 `驗證方式:` 與長期地雷分流 `COMPONENT_MAP.md`（D30）；`run_hook_tests.sh` 補前提缺失對照測試（D32，測試若自造前提即無法保證生產環境前提成立）；否決跨專案通用陷阱清單（D33）；§2.1 增列使用者簽結、批次審閱、待審達 2 筆軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審（D34）。
 
 ---
 

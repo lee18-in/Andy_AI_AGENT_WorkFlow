@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 10:28 / 當時階段: build
-- 交接基準 commit: 52b12eb [build] 更新秀水網路拓撲架構圖：補充 Wi-Fi SSID AIH 設備清單
-- 進行中任務: `AGENTS下次要改的清單.md` 已寫並初審，待新 session 審過再改憲法與兩份 Playbook。D 區微迴圈、B-Step 2 仍未做。
+- 最後更新: 2026-10-28 10:32 / 當時階段: build
+- 交接基準 commit: b5d72fa [build] 記下 AGENTS 下次改動清單，與記憶併成同一筆
+- 進行中任務: `AGENTS下次要改的清單.md` 已由新 session 審閱通過結案，待使用者指示實作憲法與兩份 Playbook 升版。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
+- 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..HEAD` 與九條對照審閱通過結案。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
 - 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
@@ -178,6 +179,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
+### 2026-10-28 10:32 [build] 使用工具: Antigravity
+
+- 完成了什麼: (1) 依 §2.1 執行 `git diff 52b12eb..HEAD` 審閱 `AGENTS下次要改的清單.md` 九條，對照 `AGENTS.md`、Online v11 與 LOCAL v5 確認語意、範圍劃界與雙變體差異皆正確，審閱通過結案並覆蓋交接基準為 `b5d72fa`；(2) 附實作落地 3 點提醒：①「同一工作階段」除 LOCAL 模板 2 第 354 行外，Online 模板 2 第 352 行亦須同步改；②「對人訂正」新節編號宜放 §6 或子節，免打亂 §1～§5 引用；③環境自檢地雷下壓在 LOCAL 無對應自檢，須依變體分寫；(3) 依 §0 防膨脹維護，確認 D29～D34 已寫入 `COMPONENT_MAP.md` §2 後，將 09-12～09-14 三筆舊日誌壓縮入〈G〉，使〈F〉由 10,245B 降至約 5.5KB。
+- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`git diff 52b12eb..HEAD` 確認未動 `AGENTS.md` 與 `src/`；UTF-8 位元組計算確認〈F〉低於 10KB。
+- 下一個 agent 該做什麼: 清單已審過結案；待使用者宣告或指示改版時，依 `AGENTS下次要改的清單.md` 及本筆 3 點提醒同步更新 `AGENTS.md` 與 `src/` 兩份 Playbook 並跑雙測試套件。
+- 地雷警告: 無。
+
 ### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
 
 - 完成了什麼: 新增 `AGENTS下次要改的清單.md`（九條，同對話初審後改寫）。未改 `AGENTS.md` 與 `src/`。要點在清單：刪贅字排後、`ARCHIVE` 改認檔案位置、缺地圖先確認目錄再建空殼、為何改劃界、同一輪接手、對人訂正只限本輪回答、hooksPath 僅 online、新地雷條目先下壓、兩筆以上只多問一句且 LOCAL 分開寫。
@@ -204,28 +212,6 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - 下一個 agent 該做什麼: 本次改動需要審閱：核對兩節有無漏列，以及 OpenCode、`sdk/memory-core` 有沒有寫成上游沒說的能力。等待新 session 審閱。續收其他工具時沿同一四欄追加。
 - 地雷警告: `LLM_Skills/` 沒有自己的 AGENTS.md。交接基準已覆蓋為 `d849b12`。
 
-### 2026-09-14 10:25 [maintain] 使用工具: Antigravity
-
-- 完成了什麼: 將 `AI_AGENT_Playbook_Online.md` 內嵌之模板 1 (AGENTS.md) 同步升級至 Playbook v10，文首版本更新為 v10，並於文末補齊 v10 版本紀錄。
-- 下一個 agent 該做什麼: 使用者明示推送到 GitHub（豁免本次審閱）。請後續接手的 agent 依各自專案階段推進任務。
-- 地雷警告: 無
-
-### 2026-09-14 10:20 [maintain] 使用工具: Antigravity
-
-- 完成了什麼: 依使用者指示，將 AGENTS.md 升級至 Playbook v10（三層架構規範、防膨脹門檻改為 10KB、單筆長度上限約 1200 bytes、Review Loop 排除 COMPONENT_MAP.md）。
-- 下一個 agent 該做什麼: 使用者明示推送到 GitHub（豁免本次審閱）。請後續接手的 agent 依各自專案階段推進任務。
-- 地雷警告: 無
-
-### 2026-09-12 11:00 [build] 使用工具: Claude Opus 5 (Cursor)
-
-- 完成了什麼: 使用者於本日全帳號 repo 稽核後明示「虛擬資料夾被推上遠端、HOOK 根本都沒實作，我要當我進版憲法的材料」。新增 `憲法v11候選議題-宣告未驗證.md`，把三起同型事故整理成可裁示材料，並提出 D29~D33 候選條文（接續 §B1 現有 D28）。`README.md`〈文件結構〉補上該檔與 `tests/` 三支腳本（原本未登錄）。**未修改 `AGENTS.md`，未修改 `src/` 兩份交付 Playbook**——本檔僅為材料，升為條文需使用者宣告 `plan` 階段後另案執行。
-- 三起事故的共同根因: 憲法宣告某約束已生效，但該約束依賴一個不在版控內或不會被複查的前提，前提失效時完全靜默，且憲法沒有欄位可回報「自己的前提為假」。(1) §4 無條件斷言「commit 會被 hook 擋下」，實測 12/12 repo 的 `core.hooksPath` 為空，hook 自 2026-07-06 導入起從未執行；Playbook 僅在導入階段（`src/AI_AGENT_Playbook_Online.md` 第 81／133／373 行）要求啟用，§2 交接協定無任何複查。(2) `QrcodeGenerator/.gitignore` 的 `"venv/"` 含引號、語法無效，1327 檔／32.9 MB 進遠端；而 `VoltMatch/COMPONENT_MAP.md` §6 #4 早在 2026-07-29 就記下應寫 `.venv*/`，知識鎖在單一專案無法傳播。(3) 既有紀錄（`VoltMatch/COMPONENT_MAP.md` §8 附帶發現 a）：v9 升級標了「需要審閱」卻被後續條目蓋過、未審即封存。
-- 測試盲點（重點發現）: `tests/run_hook_tests.sh:85` 與 `tests/run_e2e_playbook_tests.sh:70` 在 setup 階段**自行執行** `git config core.hooksPath scripts/hooks`。兩支測試在「前提已成立」的沙箱裡驗證 hook 腳本邏輯（這部分確實有效且測出腳本是好的），但無論跑幾次都不可能發現生產環境未啟用。一般原則：測試若自造前提，就不能用來保證該前提在生產環境成立。對應 D32。
-- 驗證紀錄: 12 repo 的 `core.hooksPath` 逐一以 `git config --get` 普查，全數空值；`git check-ignore -v venv` 在修正前無輸出（證實舊規則失效）、修正後命中 `.gitignore:4:venv*/`；兩支 hook 各做一次反向測試（漏 `LLM_MEMORY.md` → pre-commit 擋下；訊息缺階段標籤 → commit-msg 擋下），皆正確攔截並回報預期訊息。Playbook 三處行號以 `grep -n 'hooksPath'` 實際取得。本檔所有數據均為本日實測，非推估。
-- 下一個 agent 該做什麼: 本次改動需要審閱: ①D29~D33 五條提案是否與現有 D1~D28 衝突（特別是 D29 放 §0 或 §2 的取捨、D31 新增 A 區欄位是否違反「憲法不記載依專案而異內容」）；②事證一引用的 Playbook 行號 81／133／373 與 §4 條文原文是否準確；③事證三引用的 VoltMatch 紀錄是否被過度推論。**審閱者請注意本檔 A 區已試行加入〈約束層狀態〉欄（D31），該欄尚未入憲，若否決提案需一併移除。** 等待新 session/新工具審閱。
-- 追加（11:08，同一 session 同階段）: 使用者指出 v10 來自 VoltMatch，質疑本檔編號。實測全機 21 份 `AGENTS.md`：**僅 `VoltMatch` 為 v10，其餘 20 份含母本 `AI_AGENT_WorkFlow/AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md`（第 7 行）皆為 v9**。VoltMatch 2026-09-03 日誌自述新條文「已刻意寫成專案無關以便回移植」，但**回移植從未執行**，v10 成為只存在於單一專案的孤立分岔。故檔名去掉版本號：`憲法v11候選議題-宣告未驗證.md` → `憲法候選議題-宣告未驗證.md`（`git mv`，兩份 README 引用同步更新），並在檔內新增〈先解決版本分岔，再談本檔的編號〉一節與事證四。**正確順序應為：先把 VoltMatch 的 v10 回移植母本，再疊本檔提案**，否則會出現兩條各自編號的 v10。使用者明示 push。
-- 地雷警告: ①本日 10:20 我對 `AndyLee18_Personal_Resume` 的 commit `1e43772` 未依 §0 更新該專案記憶檔即通過並 push，正是 hook 空轉的實際後果，已於 `0026bac` 補記——此事例可作為 D29 的代價證據。④**母本 v9 與 VoltMatch v10 分岔未解**，動任何憲法層改動前須先確認以哪一份為基準。②`core.hooksPath` 已重設，但不隨 clone 帶過來，換機器或重新 clone 必須再設一次。③本次移出版控的 128.5 MB 仍在三個 repo 的 git 歷史中，未 rewrite history。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -233,9 +219,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 > 2026-07-05 至 2026-08-10 的長日誌在 [`./ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)。
 > 2026-10-20 再壓縮 2026-08-11～08-27：
 > - 08-11 檔頭補 UTF-8／繁體中文；Playbook 記為 Online v9／LOCAL v4；測試 36/36、9/9。
-> - 08-12 當時核對 hook 已開啟。09-12 普查發現生產環境曾全空，現況以 A 區〈約束層狀態〉為準。
-> - 08-24 將演練殘留 `src/Online/` 六檔進版控；08-27 依使用者裁示刪除。該刪除、根目錄 `ARCHIVE.md`、秀水記憶搬入仍列在 A 區阻塞點，待新 session 審閱。
-> - 不衰減決策已在 B 區 D1–D28、H 區與 [`./COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
+> - 08-12 當時核對 hook 已開啟。09-12 普查發現生產環境曾全空，現況以 `git config --get core.hooksPath` 自檢為準。
+> - 08-24 將演練殘留 `src/Online/` 六檔進版控；08-27 依使用者裁示刪除（已於 10-22 審結）。
+> 2026-10-28 壓縮 2026-09-12～09-14：
+> - 09-12 全機稽核 12 repo `hooksPath` 為空與 `.gitignore` 引號失效，建立 `憲法候選議題-宣告未驗證.md` 提出 D29～D33，並發現 VoltMatch v10 分岔。
+> - 09-14 將 VoltMatch 之 v10（`COMPONENT_MAP.md` 三層架構、10KB 門檻、單筆 1200B 上限）回移植至本專案 `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`。
+> - 不衰減決策已在 B 區 D1–D34、H 區與 [`./COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
 
 ---
 
