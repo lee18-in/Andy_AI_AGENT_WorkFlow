@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 10:54 / 當時階段: build
+- 最後更新: 2026-10-28 11:02 / 當時階段: build
 - 交接基準 commit: b5d72fa [build] 記下 AGENTS 下次改動清單，與記憶併成同一筆
-- 進行中任務: 已完成 `AGENTS下次要改的清單.md` 九條審閱與 Online v12／LOCAL v6 升版，並同步更新 `AI_AGENT_WorkFlow/` 目錄內所有文件，待新 session 或使用者審閱簽結。D 區微迴圈、B-Step 2 仍未做。
+- 進行中任務: Online v12／LOCAL v6 升版與目錄內所有文件同步已完成，並依 Grok 審閱通過之兩點文字建議完成補正。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
@@ -143,11 +143,11 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-10-28 10:54 [build] 使用工具: Antigravity
+### 2026-10-28 11:02 [build] 使用工具: Antigravity
 
-- 完成了什麼: (1) 依 §2.1 以 `git diff 52b12eb..b5d72fa` 審結 `AGENTS下次要改的清單.md` 九條，並將交接基準覆蓋為 `b5d72fa`；(2) 依使用者指示將清單九條落地升版為 `AGENTS.md`（v12）、`src/AI_AGENT_Playbook_Online.md`（v12）、`src/AI_AGENT_Playbook_LOCAL.md`（v6），為了修補 §0／§2.1 語意死角、新增 §6〈對人訂正〉並去贅字（詳見 `COMPONENT_MAP.md` §2 D35）；(3) 同步更新本目錄 `README.md`、`COMPONENT_MAP.md`、清空 `AGENTS下次要改的清單.md`，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉。
-- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；實跑 `run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh`（Online v12 & LOCAL v6）9/9 PASS；比對 `AGENTS.md` 與 Online 模板 1 除模板提示行外逐行一致；〈F〉區塊約 4.5KB（<10KB）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：(1) `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6）是否完整落實原清單九條（含 Online/LOCAL 模板 2「同一輪接手」、§6〈對人訂正〉範圍、§2.1「提交 vs 交接」分寫）；(2) `README.md` 與 `COMPONENT_MAP.md` 版本與結構是否一致。等待新 session 審閱或使用者簽結。
+- 完成了什麼: (1) 依 §2.1 審結 `AGENTS下次要改的清單.md` 九條並覆蓋交接基準為 `b5d72fa`；(2) 依使用者指示升版為 `AGENTS.md`（v12）、`AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6），同步更新本目錄 `README.md`、`COMPONENT_MAP.md`（含 D35）、清空清單，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉；(3) 依使用者轉達 Grok 審閱通過結論與兩點文字補正，於三份檔案 §0 將日誌「為何改」對齊為「僅留一行」（與不衰減知識之「一行指路」區分），並補回「`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補上）」。
+- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS；`AGENTS.md` 與 Online 模板 1 正文逐行一致。
+- 下一個 agent 該做什麼: 本次改動需要審閱：確認 §0 兩處文字補正（「為何改」僅留一行、既有 `COMPONENT_MAP.md` 缺〈六十秒進入狀況〉須補上）於 `AGENTS.md`、Online v12、LOCAL v6 三處一致，或由使用者明示簽結。
 - 地雷警告: 無。
 
 ### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
