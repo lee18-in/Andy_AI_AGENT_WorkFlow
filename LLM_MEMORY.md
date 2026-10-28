@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 10:32 / 當時階段: build
+- 最後更新: 2026-10-28 10:54 / 當時階段: build
 - 交接基準 commit: b5d72fa [build] 記下 AGENTS 下次改動清單，與記憶併成同一筆
-- 進行中任務: `AGENTS下次要改的清單.md` 已由新 session 審閱通過結案，待使用者指示實作憲法與兩份 Playbook 升版。D 區微迴圈、B-Step 2 仍未做。
+- 進行中任務: 已完成 `AGENTS下次要改的清單.md` 九條審閱與 Online v12／LOCAL v6 升版，並同步更新 `AI_AGENT_WorkFlow/` 目錄內所有文件，待新 session 或使用者審閱簽結。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
-- 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..HEAD` 與九條對照審閱通過結案。
+- 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
 - 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
 - 已解除: ~~使用者已授權主專案退回 plan 做防膨脹維護，尚未執行／D26 不得代改~~ → 2026-08-27 17:48 使用者明示「往上讀全部記憶，檔案太大則依規則整理剪切歸檔」，已在根目錄執行（交接日誌 31→20 筆，舊結論搬入 `Development_Learning_Notes/ARCHIVE.md`）
@@ -30,7 +30,7 @@
 | D2 | 整合為單一 `AI_AGENT_Playbook.md` | playbook 範本與導入指南合一，包含自動偵測全新/既有專案分支 | **已取代（見 D14）** |
 | D3 | 不用 PLAYBOOK_MEMORY.md，改用標準的 LLM_MEMORY.md | 對其他 AI 清晰，本質上就是正常專案 | 已定案 |
 | D4 | 移除非必要的 `NewProject/` 獨立資料夾 | 簡化專案目錄結構，讓使用者與 Agent 皆僅需專注於單一 Playbook 入口 | 已定案 |
-| D5 | Review Loop 只在異動 `LLM_MEMORY.md`/`README.md` 以外的檔案時觸發審閱 | 避免拖慢日常 LLM_MEMORY/README 等內部記錄性 commit 的節奏 | 已定案 |
+| D5 | Review Loop 只在異動 `LLM_MEMORY.md`/`COMPONENT_MAP.md`/`README.md`/`ARCHIVE.md` 以外的檔案時觸發審閱 | 避免拖慢日常記憶/文件維護性 commit 的節奏 | 已定案 |
 | D6 | Git Hook 腳本做成第 6 份範本，隨 Playbook 一起匯出給所有匯入的專案 | 使用者要求全面推行約束力，而非僅供本專案內部驗證 | 已定案 |
 | D7 | `pre-commit` 偵測到本次 commit 未包含 `LLM_MEMORY.md` 時完全硬擋，不留例外通道 | 使用者要求嚴格執行，避免例外慢慢變成慣例 | 已定案 |
 | D8 | Review Loop 禁止同一個 session/對話自己審閱自己剛寫的待審閱異動 | 使用者明確拒絕左手審右手的假審閱 | 已定案 |
@@ -38,13 +38,13 @@
 | D10 | AI_AGENT_WorkFlow 自我實踐 (dogfooding) 採用 Review Loop + Git Hook | `.git` 是整個 monorepo 共用的，`pre-commit` 限定本專案路徑 | 已定案 |
 | D11 | Playbook 版本號採用簡單整數 (v1, v2...) | 直覺分辨新舊版，嵌在 AGENTS.md 開頭第一行 | 已定案 |
 | D12 | AGENTS.md 採整份覆蓋制，LLM_MEMORY.md 只追加不改寫 | 保障目標專案既有任務資料不遺失，且憲法規則一致 | 已定案 |
-| D13 | AGENTS.md §5「技術脈絡」移至 LLM_MEMORY.md〈E. 專案技術脈絡〉 | 憲法零例外，變動性高的技術細節回歸 LLM_MEMORY 管理 | 已定案 |
+| D13 | AGENTS.md §5「技術脈絡」移至 `COMPONENT_MAP.md` | 憲法零例外，依專案而異的不衰減資訊歸入 `COMPONENT_MAP.md` | 已定案 |
 | D14 | 交付 Playbook 拆為兩份變體：`Online` (Git) 與 `LOCAL` (無 Git) | 滿足純本地無 Git 專案需求，避免污染 GitHub | 已定案 |
 | D15 | 本地版定義：完全不使用 Git 的純資料夾架構 | 使用 Git 但不接遠端的專案直接套用 Online 版即可 | 已定案 |
 | D16 | 本地版模板總數維持六份，改用 `_handover/HOWTO.md` 手冊代替腳本 | 跨平台無執行環境依賴，Agent 即跨平台 Runtime | 已定案 |
 | D17 | 交接程序兩層分工：AGENTS.md 寫規則，HOWTO.md 寫步驟 | 憲法保持規範性，細節可隨實況演進而不改動憲法 | 已定案 |
 | D18 | 快照不設保留上限，Agent 不自動刪除舊快照 | 避免誤刪唯一還原點，多留幾份成本低於刪錯成本 | 已定案 |
-| D19 | 排除清單放 LLM_MEMORY E 區，`_handover/` 為硬規則排除 | 防止快照無限遞迴指數成長 | 已定案 |
+| D19 | 排除清單放 `COMPONENT_MAP.md`，`_handover/` 為硬規則排除 | 防止快照無限遞迴指數成長 | 已定案 |
 | D20 | Review Loop 審閱規定最低要求（列出異動檔案清單） | 防止不同工具審閱品質參差不齊 | 已定案 |
 | D21 | `_handover/HOWTO.md` 寫成可照做的步驟清單 | 導向執行步驟而非設計原理 | 已定案 |
 | D22 | 快照目錄名格式為 `YYYY-MM-DD-HHMM-<階段>` | 字典排序即時間排序，階段一目了然 | 已定案 |
@@ -59,40 +59,46 @@
 | D31 | A 區新增〈約束層狀態〉欄 | 與 D29 自動自檢重複且淪為手動形式主義 | **已否決（v11）** |
 | D32 | `run_hook_tests.sh` 補「前提缺失（未設 `hooksPath`）」對照測試 | 證明測試套件具備偵測保護未開啟之能力 | 已定案（v11） |
 | D33 | 隨 Playbook 交付〈跨專案已知陷阱清單〉 | 通用 Git/Python 常識不應塞入交接憲法；hook 陷阱已由 D29 根除 | **已否決（v11）** |
-| D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護与 `ARCHIVE.md` 免審 | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
+| D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審 | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
+| D35 | §0 路徑／空殼／同一輪接手／非空 `hooksPath`／地雷下壓、§2.1 為何改劃界與軟性提醒寫死、新增 §6〈對人訂正〉及全文去贅字 | 修補 v11 實戰發現之 8 項語意邊界死角並縮減每次讀憲法的上下文 Token 成本 | 已定案（v12 / LOCAL v6） |
 
 ### B2. 文件結構
 
 ```
 Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
-├── scripts/hooks/pre-commit      ← 自我實踐(D10)：路徑限定，只管 AI_AGENT_WorkFlow/ 底下的 commit
+├── scripts/hooks/pre-commit      ← 自我實踐(D10)：自動往上找成對 AGENTS.md + LLM_MEMORY.md 判定管轄
 ├── scripts/hooks/commit-msg      ← 自我實踐(D10)：檢查 commit 標籤格式，全 repo 適用
-└── AI_AGENT_WorkFlow/  ← 正常開發專案
-    ├── README.md       ← 說明專案結構與兩份交付 Playbook
-    ├── AGENTS.md       ← 本專案工作規則(已含 §2.1 Review Loop)
-    ├── CLAUDE.md       ← @./AGENTS.md
-    ├── GEMINI.md       ← @./AGENTS.md
-    ├── LLM_MEMORY.md   ← 本專案進度與記憶 ← 你在這
-    ├── ARCHIVE.md      ← 歷史過時/久遠記憶封存庫
+└── AI_AGENT_WorkFlow/            ← 正常開發專案
+    ├── README.md                 ← 說明專案結構與兩份交付 Playbook
+    ├── AGENTS.md                 ← 本專案工作規則（Online v12）
+    ├── CLAUDE.md                 ← @./AGENTS.md
+    ├── GEMINI.md                 ← @./AGENTS.md
+    ├── LLM_MEMORY.md             ← 本專案進度與記憶（會衰減層）← 你在這
+    ├── COMPONENT_MAP.md          ← 長期知識庫（不衰減層）
+    ├── ARCHIVE.md                ← 歷史過時/久遠記憶封存庫
+    ├── AGENTS下次要改的清單.md   ← 下次憲法與 Playbook 改動收集籃
+    ├── 憲法候選議題-宣告未驗證.md ← 已結案事證材料（D29～D33）
+    ├── LLM_Skills/PLAYBOOK.md    ← 外部 LLM 工具／技能／記憶架構參考目錄
+    ├── tests/                    ← 回歸測試與端對端導入測試套件
     └── src/
-        ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git
-        └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git
+        ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git（v12）
+        └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git（v6）
 ```
 
 ### B3. 已定案設計細節
 
 #### P1. Review Loop（交接日誌審閱提示）— 已定案
-- **觸發時機**：異動到 `LLM_MEMORY.md`、`README.md` 以外的檔案時觸發。
-- **標記方式**：直接在〈交接日誌〉本筆條目的「完成了什麼」寫清楚改了什麼、為何改；並在「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱：<具體要檢查什麼/風險點>」。
-- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點。
-- **禁止左手審右手** (D8)：寫下待審閱的同一 session 不得審閱自己剛寫的異動。
+- **觸發時機**：異動到 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md`、`ARCHIVE.md` 以外的檔案時觸發。
+- **標記方式**：直接在〈交接日誌〉本筆條目的「完成了什麼」寫清楚改了什麼、為何改（僅留一行，「為什麼這樣決定」進 `COMPONENT_MAP.md`）；並在「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱：<具體要檢查什麼/風險點>」。
+- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點（單一新對話可一次批次審結多筆待審）。
+- **禁止左手審右手** (D8)：寫下待審閱的同一 session 不得審閱自己剛寫的異動；支援使用者事後簽結與事前豁免雙軌結案（D34）。
 
 #### P2. Git Hooks 強制約束 — 已定案
-- `commit-msg` hook：驗證 commit 訊息符合 `[plan/build/maintain/takeover]` 格式。
-- `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋。
+- `commit-msg` hook：驗證 commit 訊息符合 `[plan/build/maintain/takeover]` 格式（放行 `Merge/Revert/fixup!/squash!`）。
+- `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋；搭配 §0 接手環境自檢 `core.hooksPath`（D29/D35）。
 
 #### P3. Playbook 版本化（分支C）— 已定案
-- 版本號整數 (Online目前 v11 / LOCAL目前 v5)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
+- 版本號整數 (Online目前 v12 / LOCAL目前 v6)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
 - 分支 C 依版本紀錄升級，`AGENTS.md` 走覆蓋制，`LLM_MEMORY.md` 只追加不改寫。
 
 ### B4. 專案技術脈絡（建置／測試指令）
@@ -101,49 +107,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 |------|------|
 | 建置指令 | 無（純文件專案） |
 | **測試指令** | `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（於 repo 根目錄執行）<br>`sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh`（於 repo 根目錄執行） |
-| 測試涵蓋範圍 | 模板 6 兩支 Git Hook 40 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
-
-### B5. Playbook v11（Online v11／LOCAL v5）條文與複審結論（已定案並實作）
-
-> 來源：2026-10-22 對照 `LLM_Skills/PLAYBOOK.md`（pstack 原則／劇本、TencentDB Agent Memory L0–L3 分層）、`憲法候選議題-宣告未驗證.md`（D29～D33），以及使用者痛點「自己看過沒問題就繼續加新內容，未叫其他 LLM 審導致待審一直累積」。先由同一串對話整理 16 項提案，再於同串對話切換模型（Gemini 4 Argon）完成初審除錯，留待全新 session 複審與使用者宣告 `plan` 階段後實作。
-
-#### 一、原始 16 項提案與初審發現的 6 個問題
-
-1. **【真漏洞 1】原提案 #4「依檔案類型分流：只有憲法、hook、會執行的程式、刪檔、改 git 歷史才必須換新對話審；筆記、目錄、封存、記憶搬移使用者看過就能關」**
-   - **問題**：純文件專案（如本專案 `AI_AGENT_WorkFlow`）的核心交付物是 `src/AI_AGENT_Playbook_Online.md` 與 `LOCAL.md`，屬 `.md` 文件而非可執行程式或 `AGENTS.md` 本身；若照字面分流，改壞核心交付物竟免強制審閱。且讓 AI 自行判斷「筆記 vs 規格」，極易被 AI 從寬認定為筆記而跳過審閱。
-   - **初審修正**：**觸發不放寬，結案放寬**——不採 #4（不讓 AI 猜檔案性質），維持現行「除 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md`、`ARCHIVE.md` 外預設皆觸發待審」，但採納 #3（使用者說一句「看過結案」即正式結案），無灰色地帶。
-2. **【真漏洞 2】原提案 #11「開頭英文與 §4 中文語言規定重複，留一處即可」**
-   - **問題**：`LLM_MEMORY.md` 第 15 行與 `Playbook_Online.md` v9 版本紀錄明載，檔頭 `> - **Language and Encoding Standards**: ...` 是為了解決 Cursor 等編輯器載入時重複編碼偵測才特別加在第一行的，刪掉會退化回 v8 前的舊 bug。
-   - **初審修正**：**保留檔頭英文標記不動**；僅精簡 §4 重複的中文語言條文、統一全形標點，並於 §0 第一句補上 `COMPONENT_MAP.md`。
-3. **【真漏洞 3】原提案 #5「必須換人審的同時最多留 2 筆，滿了先清再寫新的」**
-   - **問題**：使用者常多線並行（Zorin、UVC、秀水、R9 等），現場調校硬體／網路時需立即 commit 保存現場；若因掛滿 2 筆待審就硬擋新 commit，會卡死日常紀錄。
-   - **初審修正**：改為**軟性提醒**——接手時若發現未結案待審達 2 筆以上，agent 必須在開頭主動提醒使用者是否當場簽結（「看過結案」）或另開新對話審閱，但**不硬性阻擋本次工作提交**。
-4. **【冗餘 1】原提案 #1（接手自檢 `core.hooksPath`）與 #2（D31：`LLM_MEMORY.md` A 區新增〈約束層狀態〉欄）重複**
-   - **問題**：只要 #1 入憲（§0 規定接手必跑 `git config --get core.hooksPath`，未設即設為 `scripts/hooks`），每次接手都會自動確保生效；A 區再留一個手動維護的狀態欄只會淪為複製貼上的形式主義，且增加模板 2 長度。
-   - **初審修正**：**採 #1、不採 #2（否決 D31）**，並於實作時一併移除本檔 A 區試行的〈約束層狀態〉欄。
-5. **【冗餘 2】原提案 #13（D33：隨 Playbook 交付〈跨專案已知陷阱清單〉）定位不合**
-   - **問題**：所列 `.gitignore` 不支援引號、`venv*/`、`.DS_Store` 屬通用 Git／Python 常識，放進交接工作流會變成大雜燴；唯一與工作流相關的「`core.hooksPath` 不隨 clone 帶走」已由 #1 從根源自動修復。
-   - **初審修正**：**不採 #13（否決 D33）**。
-6. **【實作必踩坑】原提案 #14（LOCAL 版同步更新）的版本落差**
-   - **問題**：`src/AI_AGENT_Playbook_Online.md` 已於 2026-09-14 升至 v10（引入 `COMPONENT_MAP.md` 三層架構、10KB 門檻、1200 bytes 上限），但 `src/AI_AGENT_Playbook_LOCAL.md` 仍停在 v4（兩層架構，尚無 `COMPONENT_MAP.md`）。
-   - **初審修正**：更新 LOCAL 版時，必須**先補齊 v10 的三層架構規範，再疊加本次新條文**，一併升級為 LOCAL v5。
-
-#### 二、初審修正後的最終候選清單（供新 session 複審與使用者拍板）
-
-| 編號 | 決策方向 | 具體條文與改動內容 | 對應來源 |
-|------|----------|--------------------|----------|
-| **#1** | **採納** | **§0 接手環境自檢**：接手時執行 `git config --get core.hooksPath`，若為空則立即執行 `git config core.hooksPath scripts/hooks` 與 `chmod +x scripts/hooks/*`，並在當次交接日誌〈地雷警告〉記一筆（註：若值已為 Cursor Cloud Agent 的 `agent-hooks` 則不覆寫）。 | D29 / `prove-it-works` |
-| **#3 + #6** | **採納** | **§2.1 雙軌結案與批次審閱**：增列「使用者簽結」為正式結案管道——使用者於對話中明示「這筆我看過，結案」（或同義語），agent 於日誌記錄時間與「使用者已審閱結案」並自阻塞點移除，效力等同新 session 審閱通過（與「未看先豁免」區分）。另明文規定「單一新對話可一次審結多筆待審」。 | 解決待審堆積痛點 |
-| **#5（修正）** | **改軟性提醒** | **§2.1 待審堆積提醒**：接手時若未結案之「需要審閱」達 2 筆以上，agent 開頭須主動列出並詢問使用者是否當場簽結，但不硬擋當次提交。 | 解決待審堆積痛點 |
-| **#7** | **採納** | **§2.1 免審清單擴充**：免觸發審閱之純記憶／文件維護清單，由 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md` 擴充加入 `ARCHIVE.md`。 | `laziness-protocol` |
-| **#8** | **採納** | **交接日誌必填〈驗證方式〉**：日誌結構於「完成了什麼／下一個 agent 該做什麼／地雷警告」外，新增必填欄「驗證方式:」（未驗證須明寫「未驗證」；凡宣告某機制／忽略規則已啟用，須附實際指令輸出，如 `git check-ignore -v`）。 | D30 / `prove-it-works` |
-| **#9** | **採納** | **待審下壓保護**：〈交接日誌書寫規範〉增列「追加新條目前，若原最上方條目含未結案之『需要審閱』，必須先將該待審項目（含基準 commit 範圍）抄入 A 區〈阻塞點〉，始得插入新條目」。 | 事證三防漏 |
-| **#10** | **採納** | **長期地雷分流**：〈交接日誌書寫規範〉補半句「地雷警告若屬長期有效的環境隱性條件或跨次踩坑事實，同樣須寫入 `COMPONENT_MAP.md`，日誌僅留一行指路」。 | TencentDB L1 Atom |
-| **#11（修正）** | **採納** | **文字整理（保留檔頭英文）**：保留檔頭英文 `Language and Encoding Standards` 不動；§0 第一句改為「先讀本目錄的 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`」；刪除 §4 重複的中文語言條文；全文統一全形標點。 | 文字精簡 |
-| **#14A** | **採納（含複審補正）** | **雙變體同步升版**：`AGENTS.md` 與 `src/AI_AGENT_Playbook_Online.md` 升至 **v11**；`src/AI_AGENT_Playbook_LOCAL.md` 補齊 v10 三層架構＋本次通用條文（#3/#5/#6/#7/#8/#9/#10/#11），升至 **v5**。<br>⚠️ **2026-10-22 複審補充 2 項實作必改細節**：<br>① **模板 2（`LLM_MEMORY.md`）與導入步驟同步對齊三層架構**：Online v10 升級時僅改了模板 1 §0/§5 指向 `COMPONENT_MAP.md`，但模板 2 底部仍殘留〈E. 專案技術脈絡〉，且 A-Step 1/3、B-Step 2/3/4、C-Step 3 仍寫搬往 `LLM_MEMORY.md` E 區；Online v11 與 LOCAL v5 必須同步修正模板 2 與分支步驟（LOCAL 版「快照額外排除項目」亦須明訂放 `COMPONENT_MAP.md` 或保留於 E 區並統一指路）。<br>② **C-Step 1 內文版本號範例同步**：Online 版第 154 行與 LOCAL 版第 168 行仍寫 `online 目前 v7、local 目前 v2`，升版時須一併更新或改為不寫死版號。 | 版本同步 |
-| **#15A** | **採納** | **補前提缺失測試**：`tests/run_hook_tests.sh` 新增「未設 `core.hooksPath` 時違規 commit 會通過（證明保護未開）」與「啟用後攔截」之對照測試。 | D32 |
-| **#2 / #4 / #12 / #13** | **不採納** | 不加 A 區〈約束層狀態〉欄（#2，並移除本檔試行欄）、不讓 AI 依檔案類型自判免審（#4）、不放寬同對話自審限制（#12）、不另建跨專案陷阱清單（#13）。 | 初審剔除 |
-| **#16** | **脫鉤處理** | 三個 repo 歷史中殘留之 128.5 MB 是否 rewrite history，屬獨立專案維運決定，不綁定 v11 憲法改版。 | 議題分離 |
+| 測試涵蓋範圍 | 模板 6 兩支 Git Hook 與前提缺失自檢 40 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
 
 ---
 
@@ -153,9 +117,9 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
 - [x] 引入 Review Loop 與 Git Hooks 強制約束
-- [x] Playbook 拆分為 Online (v9) 與 LOCAL (v4) 兩套獨立變體
-- [x] 建立完整測試套件 (`run_hook_tests.sh` 36/36 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS)
-- [x] 執行 `LLM_MEMORY.md` 防膨脹減重維護，將久遠無效記憶整理封存至 [`./ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)
+- [x] Playbook 拆分為 Online (v12) 與 LOCAL (v6) 兩套獨立變體
+- [x] 建立完整測試套件 (`run_hook_tests.sh` 40/40 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS)
+- [x] 執行 `LLM_MEMORY.md` 防膨脹減重維護，將久遠無效記憶整理封存至 [`ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)
 
 ---
 
@@ -172,18 +136,18 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ## E. 長期目標
 
 - [ ] 支援多 LLM 生態的分化規則
-- [x] Playbook 版本管理與相容性檢查（Online v9 / LOCAL v4）
+- [x] Playbook 版本管理與相容性檢查（Online v12 / LOCAL v6）
 - [ ] 累積典型專案導入套案
 
 ---
 
 ## F. 交接日誌
 
-### 2026-10-28 10:32 [build] 使用工具: Antigravity
+### 2026-10-28 10:54 [build] 使用工具: Antigravity
 
-- 完成了什麼: (1) 依 §2.1 執行 `git diff 52b12eb..HEAD` 審閱 `AGENTS下次要改的清單.md` 九條，對照 `AGENTS.md`、Online v11 與 LOCAL v5 確認語意、範圍劃界與雙變體差異皆正確，審閱通過結案並覆蓋交接基準為 `b5d72fa`；(2) 附實作落地 3 點提醒：①「同一工作階段」除 LOCAL 模板 2 第 354 行外，Online 模板 2 第 352 行亦須同步改；②「對人訂正」新節編號宜放 §6 或子節，免打亂 §1～§5 引用；③環境自檢地雷下壓在 LOCAL 無對應自檢，須依變體分寫；(3) 依 §0 防膨脹維護，確認 D29～D34 已寫入 `COMPONENT_MAP.md` §2 後，將 09-12～09-14 三筆舊日誌壓縮入〈G〉，使〈F〉由 10,245B 降至約 5.5KB。
-- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`git diff 52b12eb..HEAD` 確認未動 `AGENTS.md` 與 `src/`；UTF-8 位元組計算確認〈F〉低於 10KB。
-- 下一個 agent 該做什麼: 清單已審過結案；待使用者宣告或指示改版時，依 `AGENTS下次要改的清單.md` 及本筆 3 點提醒同步更新 `AGENTS.md` 與 `src/` 兩份 Playbook 並跑雙測試套件。
+- 完成了什麼: (1) 依 §2.1 以 `git diff 52b12eb..b5d72fa` 審結 `AGENTS下次要改的清單.md` 九條，並將交接基準覆蓋為 `b5d72fa`；(2) 依使用者指示將清單九條落地升版為 `AGENTS.md`（v12）、`src/AI_AGENT_Playbook_Online.md`（v12）、`src/AI_AGENT_Playbook_LOCAL.md`（v6），為了修補 §0／§2.1 語意死角、新增 §6〈對人訂正〉並去贅字（詳見 `COMPONENT_MAP.md` §2 D35）；(3) 同步更新本目錄 `README.md`、`COMPONENT_MAP.md`、清空 `AGENTS下次要改的清單.md`，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉。
+- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；實跑 `run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh`（Online v12 & LOCAL v6）9/9 PASS；比對 `AGENTS.md` 與 Online 模板 1 除模板提示行外逐行一致；〈F〉區塊約 4.5KB（<10KB）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：(1) `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6）是否完整落實原清單九條（含 Online/LOCAL 模板 2「同一輪接手」、§6〈對人訂正〉範圍、§2.1「提交 vs 交接」分寫）；(2) `README.md` 與 `COMPONENT_MAP.md` 版本與結構是否一致。等待新 session 審閱或使用者簽結。
 - 地雷警告: 無。
 
 ### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
@@ -216,27 +180,14 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## G. 已封存結論（已搬遷）
 
-> 2026-07-05 至 2026-08-10 的長日誌在 [`./ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)。
+> 2026-07-05 至 2026-08-10 的長日誌在 [`ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)。
 > 2026-10-20 再壓縮 2026-08-11～08-27：
 > - 08-11 檔頭補 UTF-8／繁體中文；Playbook 記為 Online v9／LOCAL v4；測試 36/36、9/9。
 > - 08-12 當時核對 hook 已開啟。09-12 普查發現生產環境曾全空，現況以 `git config --get core.hooksPath` 自檢為準。
 > - 08-24 將演練殘留 `src/Online/` 六檔進版控；08-27 依使用者裁示刪除（已於 10-22 審結）。
-> 2026-10-28 壓縮 2026-09-12～09-14：
+> 2026-10-28 壓縮 2026-09-12～09-14 與已結案之〈B5〉v11 候選過程：
 > - 09-12 全機稽核 12 repo `hooksPath` 為空與 `.gitignore` 引號失效，建立 `憲法候選議題-宣告未驗證.md` 提出 D29～D33，並發現 VoltMatch v10 分岔。
 > - 09-14 將 VoltMatch 之 v10（`COMPONENT_MAP.md` 三層架構、10KB 門檻、單筆 1200B 上限）回移植至本專案 `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`。
-> - 不衰減決策已在 B 區 D1–D34、H 區與 [`./COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
+> - 10-22 完成 Online v11／LOCAL v5 升級（D29～D34）與雙測試套件 40/40、9/9 驗證結案；不衰減決策與地雷已全數收錄於 B 區 D1–D35 與 [`COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
 
----
-
-## H. 專案技術脈絡（憲法 `AGENTS.md` §5 指向本節）
-
-- **建置指令**：無（純文件專案）
-- **測試指令**（於 repo 根目錄 `Development_Learning_Notes/` 執行）：
-  - `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh` — 模板 6 兩支 Git Hook 的 36 項情境
-  - `sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh` — 兩份 Playbook 分支 A／B／C 端對端導入的 9 項情境
-- **程式碼慣例**：
-  - 文件語言 Markdown；一律 UTF-8 編碼、繁體中文。
-  - commit 訊息 `[階段] 動作簡述`（`[plan]` / `[build]` / `[maintain]` / `[takeover]`）。
-  - **改動 `src/` 底下任一份 Playbook 後，commit 前必須跑上述兩套測試並在〈交接日誌〉留下結果**；動到範本規則時另需在沙箱複製一份，端對端驗證「自 Playbook 導入 → 目標專案可正常工作」。
-  - **導入專案的使用者反饋不得直接寫進範本**，須先評估是否為通用模式再併入。
-  - 開發檔與 `src/` 交付 Playbook 必須同步；對外文件為 `README.md` + `src/` 底下兩份 Playbook。
+<!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
