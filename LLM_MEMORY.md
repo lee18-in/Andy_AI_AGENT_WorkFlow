@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-22 11:05 / 當時階段: build
-- 交接基準 commit: a11fb45 [build] 交接：記錄 Playbook v11 候選條文與初審修正結論
-- 進行中任務: Playbook Online v11／LOCAL v5 與第 11 版 `AGENTS.md` 升級已完成並由使用者於 2026-10-22 11:05 明示簽結；目前專案無阻塞，後續可推进 D 區未完成項（建置微迴圈規範或 B-Step 2 掃描對照表）。
+- 最後更新: 2026-10-28 10:28 / 當時階段: build
+- 交接基準 commit: 52b12eb [build] 更新秀水網路拓撲架構圖：補充 Wi-Fi SSID AIH 設備清單
+- 進行中任務: `AGENTS下次要改的清單.md` 已寫並初審，待新 session 審過再改憲法與兩份 Playbook。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
 - 已解除: ~~(1) `src/Online/` 刪除、(2) 根目錄 `ARCHIVE.md`、(3) `Xiushui_Home_Network_Topology/` 記憶搬入、(4) `憲法候選議題-宣告未驗證.md`、(5) `LLM_Skills/PLAYBOOK.md`、(6) 本檔〈B5〉Playbook v11 候選條文待新 session 審閱~~ → 2026-10-22 10:25 由全新 session 逐項完成 `git diff` 核對與雙測試套件實跑（36/36、9/9 PASS），全數審閱通過結案。
@@ -177,6 +177,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
+
+- 完成了什麼: 新增 `AGENTS下次要改的清單.md`（九條，同對話初審後改寫）。未改 `AGENTS.md` 與 `src/`。要點在清單：刪贅字排後、`ARCHIVE` 改認檔案位置、缺地圖先確認目錄再建空殼、為何改劃界、同一輪接手、對人訂正只限本輪回答、hooksPath 僅 online、新地雷條目先下壓、兩筆以上只多問一句且 LOCAL 分開寫。
+- 驗證方式: `git diff -- AI_AGENT_WorkFlow/AGENTS.md` 無輸出；`git config --get core.hooksPath` 為 `scripts/hooks`。未動 `src/`，未跑測試。
+- 下一個 agent 該做什麼: 本次改動需要審閱：清單九條是否與憲法及 Online／LOCAL 差異一致（對人訂正範圍、LOCAL「不硬擋交接」）。審過前不要改憲法與 `src/`。
+- 地雷警告: 無。
 
 ### 2026-10-22 11:05 [build] 使用工具: Cursor Gemini 4 Argon
 
