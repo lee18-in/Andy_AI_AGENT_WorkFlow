@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 13:21 / 當時階段: maintain
-- 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
-- 進行中任務: Online v12／LOCAL v6 已由 Grok 審閱通過，兩點文字補正已直接併入 v12／LOCAL v6（不另進版）。D 區微迴圈、B-Step 2 仍未做。`UserPersonalizedMemory/` 已自個人履歷倉庫搬入，該目錄自己的 §6 仍待使用者裁定。
-- 阻塞點: 無。
+- 最後更新: 2026-11-03 10:34 / 當時階段: build
+- 交接基準 commit: aadee55 [plan] 裁定對外職稱為 Hardware R&D，並記下已購 M6／M5
+- 進行中任務: Online v12／LOCAL v6 已審結。D 區微迴圈、B-Step 2 仍未做。UPM 搬移、§6 重建、職稱與 M6／M5 已於 2026-11-03 審過。秀水是否入住、EAX200 是否有第三版仍待使用者裁定。
+- 阻塞點: 無程式待審。秀水、EAX200，以及 VoltMatch／QrcodeGenerator 歷史改寫是否已算完成，仍待使用者從 2026-11-03 10:34 那筆盤點裡點選。
 - 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 經 Grok 初審通過（「v12 的 AGENTS.md 可以過」），兩處微調直接併入 v12／LOCAL v6 後，再於 11:08 經 Grok 複審確認「後來補上的兩句我也看過，同意 v12 憲法 AGENTS.md 審完結案」。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
@@ -144,6 +144,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-11-03 10:34 [maintain] 使用工具: Cursor Grok 4.7
+
+- 完成了什麼: 新 session 審閱 `07f3d1d..aadee55`。搬移未改 `src/`；§6 只列檔內已點名四項；職稱與 M6／M5 與日誌原話一致，秀水、EAX200 仍未裁定。另盤點可見的 8 個 GitHub 倉庫，三級選項在本次回覆。
+- 驗證方式: `git diff --name-only 07f3d1d..74ca4da` 無 `src/`；`git rev-parse 74ca4da:UserPersonalizedMemory/UPM.md` 為 `a13ef1d`。七個公開倉庫 `AGENTS.md` 與本倉庫雜湊 `814610a` 相同。
+- 下一個 agent 該做什麼: 不要代裁秀水、EAX200，不要 rewrite history，不要改七個公開倉庫。等使用者從本次回覆的三級選項裡點一項。
+- 地雷警告: 2026-09-12 清單的五個私有倉庫本次 API 回 404，記憶檔沒讀到。名稱見 `COMPONENT_MAP.md` 環境隱性條件。
 
 ### 2026-10-28 13:21 [maintain] 使用工具: Cursor Grok 4.7
 

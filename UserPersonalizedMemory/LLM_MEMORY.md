@@ -3,10 +3,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-11-03 10:22 / 當時階段: plan
-- 交接基準 commit: 74ca4da [maintain] 接收 UserPersonalizedMemory 自個人履歷倉庫
+- 最後更新: 2026-11-03 10:34 / 當時階段: plan
+- 交接基準 commit: aadee55 [plan] 裁定對外職稱為 Hardware R&D，並記下已購 M6／M5
 - 進行中任務: 對外職稱已改 Hardware R&D。M6 Mac Mini 32GB 與 M5 MacBook Air 16GB 已購入。秀水、EAX200 仍未裁定
-- 阻塞點: 2026-11-03 09:30 §6 重建仍「需要審閱」（範圍 `74ca4da..f238ec3`，本 session 不自審）。秀水是否入住、EAX200 第三版仍未裁定。階段仍是 plan
+- 阻塞點: 秀水是否入住、EAX200 第三版仍未裁定。階段仍是 plan。§6 重建與職稱寫入已於 2026-11-03 10:34 審過。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿)
 
@@ -35,6 +35,13 @@
 - [ ] 新記憶只追加對應章，禁止再整段貼上第二份規則
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-11-03 10:34 [plan] 使用工具: Cursor Grok 4.7
+
+- 完成了什麼: 新 session 批次審閱 `74ca4da..f238ec3` 與 `f238ec3..aadee55`，通過。§6 只列檔內四項，未臆造其餘八項，未把未確認寫成已發生。職稱只改 Hardware R&D。M6 Mac Mini 32GB、M5 MacBook Air 16GB。秀水與 EAX200 仍未裁定。搬移 commit 未改 `src/`。
+- 驗證方式: `git diff --name-only 07f3d1d..74ca4da` 無 `src/`；`git rev-parse 74ca4da:UserPersonalizedMemory/UPM.md` 為 `a13ef1d`。
+- 下一個 agent 該做什麼: 等使用者裁定秀水是否入住、EAX200 是否有第三版，以及本目錄維持 plan 或改 maintain。不要代裁。
+- 地雷警告: 2026-10-28 11:39 與 2026-10-20 11:26 的基準雜湊在舊履歷倉庫，本倉庫無法重跑那兩筆 diff。
 
 ### 2026-11-03 10:22 [plan] 使用工具: Cursor Grok 4.7
 

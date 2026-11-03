@@ -4,7 +4,7 @@
 
 本目錄是使用者個人化記憶庫，不是履歷網站或應用程式。
 
-- 憲法：`AGENTS.md`（Playbook v10）
+- 憲法：`AGENTS.md`（Playbook v12，2026-10-28 覆蓋；檔首兩行可核對）
 - 會衰減狀態：`LLM_MEMORY.md`
 - 使用者記憶正本：`UPM.md`
 - 管轄：只動本目錄。上層 `Andy_AI_AGENT_WorkFlow` 另有自己的記憶檔，禁止代寫。本目錄於 2026-10-28 自 `AndyLee18_Personal_Resume` 搬入。
@@ -57,8 +57,8 @@
 
 ## 環境隱性條件
 
-- 本目錄在上層 git repo 內，目前整夾 `?? UserPersonalizedMemory/` 未追蹤。
-- 上層 HEAD（接手時）：`d4a3ae2 [maintain] 升級 AI agent 工作流至 Playbook v10`。
+- 本目錄在上層 git repo 內。2026-10-20 曾整夾未追蹤；2026-10-28 commit `74ca4da` 起四個檔案已納入版控。
+- 上層接手基準已多次前進。2026-11-03 審閱時上層 HEAD 為 `aadee55`。舊履歷倉庫的 `d4a3ae2` 不在本倉庫歷史。
 - 上層有自己的 `LLM_MEMORY.md`，階段為 build／待審閱堆疊；與本目錄無關。
 - 本目錄沒有自己的 `scripts/hooks/`；沿用上層 `scripts/hooks/`。
 - 上層 pre-commit 依「最近工作流根目錄」判定：目錄同時有 `AGENTS.md` + `LLM_MEMORY.md` 才算。本目錄兩檔成對時，只要求本目錄 `LLM_MEMORY.md` 入本次 commit，**不要求**上層那份。先前「納入上層會卡死」已否決。
@@ -76,3 +76,4 @@
 | 2026-10-20 | 合併後 `UPM.md` | 人工對照原五層來源 | 獨有事實均入對應章；衝突入 §6；規則只留 §1 |
 | 2026-11-03 | §6 能否從五層原稿找回 | 履歷倉庫 `494f53a` 是 `UPM.md` 第一次入庫；父提交 `d4a3ae2` 無此檔；工作區搜尋沒有空 stub 原文 | 325 行原稿不在版控。§6 只列檔內已點名的未裁定項，不臆造其餘八項 |
 | 2026-11-03 | 職稱與電腦 | 使用者 10:16 原話 | 對外 Hardware R&D；M6 Mac Mini 32GB 與 M5 MacBook Air 16GB 已購入。秀水、EAX200 未答 |
+| 2026-11-03 | §6 重建與職稱寫入 | 新 session 對 `74ca4da..aadee55`（日誌 10:34） | 通過。未改 `src/`。未裁定只剩秀水、EAX200 |

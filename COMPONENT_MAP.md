@@ -77,6 +77,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
    - **C-Step 1 內文範例的版本號敘述**（歷史上 v10 升級時曾漏改 C-Step 1 第 154 行的「online 目前 v7」文字）。
 6. **`Playbook_LOCAL.md` 升級模板 2 同步陷阱**：LOCAL 版升 v5+ 導入 `COMPONENT_MAP.md` 三層架構與「同一輪接手」詞彙時，除了更新模板 1（`AGENTS.md`），模板 2（`LLM_MEMORY.md`）的書寫說明也必須同步對齊。
 7. **Git Bash (MSYS2) 路徑轉換與測項比對陷阱**：在 Windows Git Bash 下傳遞 `/tmp/...` 給 `git config` 會被 MSYS2 自動轉為 `C:/Users/.../AppData/Local/Temp/...`。撰寫 `run_hook_tests.sh` 第 12 節測試 `agent-hooks` 不覆寫時，應以 `*agent-hooks*` 萬用字元或相對路徑斷言，不可寫死 `/tmp/cursor-agent-hooks` 字串相等比對。
+8. **2026-11-03 帳號可見範圍**：`gh search repos --owner lee18-in` 只見 8 個倉庫（本私有倉庫 + VoltMatch、taiwan_web_cam、QrcodeGenerator、PythonCPK、launcher、FibonacciSpiralDotPattern、rs232-vi-sequence-controller）。2026-09-12 稽核清單上的 AndyLee18_Personal_Resume、AndyLeeWorkSpace、buswatch、Development_Learning_Notes、my-uav-backup，對本自動化 token 皆 HTTP 404，不能當成已刪除，也不能當成已讀過。七個公開倉庫的 `AGENTS.md` 與本倉庫 v12 模板 blob `814610a41e0fc3a194a1dc38f46e23f3875ba1da` 相同。GitHub 回報的倉庫大小：QrcodeGenerator 51 KB、VoltMatch 12919 KB，已對不上 2026-09-12「歷史仍留 128.5 MB」的數字。
 
 ---
 
