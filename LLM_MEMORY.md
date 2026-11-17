@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-10-28 13:21 / 當時階段: maintain
-- 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
-- 進行中任務: Online v12／LOCAL v6 已由 Grok 審閱通過，兩點文字補正已直接併入 v12／LOCAL v6（不另進版）。D 區微迴圈、B-Step 2 仍未做。`UserPersonalizedMemory/` 已自個人履歷倉庫搬入，該目錄自己的 §6 仍待使用者裁定。
+- 最後更新: 2026-11-17 09:10 / 當時階段: build
+- 交接基準 commit: 74ca4da [maintain] 接收 UserPersonalizedMemory 自個人履歷倉庫
+- 進行中任務: 已審結 `UserPersonalizedMemory/` 搬移（`07f3d1d..74ca4da`，該目錄 §6 仍待使用者裁定）。已於 `AGENTS下次要改的清單.md` 與〈C〉補入「同步 Git 任務自動處理衝突／大量衝突先保留另存再由 LLM 合併」TODO。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
+- 已解除: ~~2026-10-28 13:21 `UserPersonalizedMemory/` 搬移待審閱（`07f3d1d..74ca4da`）~~ → 2026-11-17 09:10 由新 session（Antigravity）比對 `AndyLee18_Personal_Resume@3505c03~1` 確認四檔一致且未動 `src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 經 Grok 初審通過（「v12 的 AGENTS.md 可以過」），兩處微調直接併入 v12／LOCAL v6 後，再於 11:08 經 Grok 複審確認「後來補上的兩句我也看過，同意 v12 憲法 AGENTS.md 審完結案」。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
 - 已解除: ~~2026-10-22 11:01 本次正式升版異動（`AGENTS.md`、Online v11、LOCAL v5、`run_hook_tests.sh`）待審閱~~ → 使用者於 2026-10-22 11:05 明示「這筆我看過，結案」，依 v11 §2.1 使用者簽結條款正式結案。
@@ -115,6 +116,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## C. 短期目標（本週）
 
+- [ ] 新增「同步 Git 任務時自動處理衝突；若遇大量衝突先保留另存，經 LLM 讀過後合併」規範（已記於 `AGENTS下次要改的清單.md`，待下次改版進 Online 版 §2）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
@@ -144,6 +146,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-11-17 09:10 [build] 使用工具: Antigravity
+
+- 完成了什麼: (1) 依 §2.1 審結 `07f3d1d..74ca4da`（`UserPersonalizedMemory/` 搬移），核對內容一致且未改 `src/`；(2) 依使用者指示於 `AGENTS下次要改的清單.md`〈要新增〉與本檔〈C〉補入 TODO：同步 Git 任務時自動處理衝突，遇大量衝突先保留另存再由 LLM 讀過合併；未改 `AGENTS.md` 與 `src/`。
+- 驗證方式: `diff -u` 比對 `AndyLee18_Personal_Resume@3505c03~1` 與本倉 `UserPersonalizedMemory/` 四檔（`AGENTS.md`/`UPM.md` 無差異，`COMPONENT_MAP.md`/`LLM_MEMORY.md` 僅更新上層名稱與交接紀錄）；`git diff 07f3d1d..HEAD -- src/` 無輸出。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `AGENTS下次要改的清單.md` 新增條目是否符合線上版 Git 同步衝突處理需求（未動 `AGENTS.md` 與 `src/`）。待新 session 審閱或使用者簽結後，可連同 D 區項目排入下版 Playbook 調整。
+- 地雷警告: 本獨立倉庫尚未建置 `scripts/hooks/`（`git config --get core.hooksPath` 為空值），暫依 `AGENTS.md` 自律執行格式與記憶檢查。
 
 ### 2026-10-28 13:21 [maintain] 使用工具: Cursor Grok 4.7
 
