@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-17 09:10 / 當時階段: build
-- 交接基準 commit: 74ca4da [maintain] 接收 UserPersonalizedMemory 自個人履歷倉庫
-- 進行中任務: 已審結 `UserPersonalizedMemory/` 搬移（`07f3d1d..74ca4da`，該目錄 §6 仍待使用者裁定）。已於 `AGENTS下次要改的清單.md` 與〈C〉補入「同步 Git 任務自動處理衝突／大量衝突先保留另存再由 LLM 合併」TODO。D 區微迴圈、B-Step 2 仍未做。
+- 最後更新: 2026-11-18 13:26 / 當時階段: build
+- 交接基準 commit: 7bdf46b [build] 審結 07f3d1d..74ca4da 並補入 Git 同步衝突處理規範 TODO
+- 進行中任務: 已依 §2.1 審結 `74ca4da..7bdf46b`（`UserPersonalizedMemory/` §6 仍待使用者裁定），並於 `AGENTS下次要改的清單.md` 與〈C〉新增 `COMPONENT_MAP.md` 容量上限與定期壓縮分流 TODO。D 區微迴圈、B-Step 2 仍未做。
 - 阻塞點: 無。
+- 已解除: ~~2026-11-17 09:10 `AGENTS下次要改的清單.md` Git 衝突處理 TODO 待審（`74ca4da..7bdf46b`）~~ → 2026-11-18 13:26 由新 session（Antigravity）依 `git diff 74ca4da..7bdf46b` 核對與清單格式一致且未動 `AGENTS.md`/`src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 13:21 `UserPersonalizedMemory/` 搬移待審閱（`07f3d1d..74ca4da`）~~ → 2026-11-17 09:10 由新 session（Antigravity）比對 `AndyLee18_Personal_Resume@3505c03~1` 確認四檔一致且未動 `src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 經 Grok 初審通過（「v12 的 AGENTS.md 可以過」），兩處微調直接併入 v12／LOCAL v6 後，再於 11:08 經 Grok 複審確認「後來補上的兩句我也看過，同意 v12 憲法 AGENTS.md 審完結案」。
 - 已解除: ~~2026-10-28 10:28 新增 `AGENTS下次要改的清單.md` 待審閱~~ → 2026-10-28 10:32 由全新 session（Antigravity）完成 `git diff 52b12eb..b5d72fa` 與九條對照審閱通過結案，並依使用者指示直接落實為 Online v12／LOCAL v6。
@@ -116,6 +117,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## C. 短期目標（本週）
 
+- [ ] 新增 `COMPONENT_MAP.md` 容量上限與定期壓縮／按需外移規範（已記於 `AGENTS下次要改的清單.md`，待下次改版同步進 Online／LOCAL §0）
 - [ ] 新增「同步 Git 任務時自動處理衝突；若遇大量衝突先保留另存，經 LLM 讀過後合併」規範（已記於 `AGENTS下次要改的清單.md`，待下次改版進 Online 版 §2）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
@@ -146,6 +148,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 13:26 [build] 使用工具: Antigravity
+
+- 完成了什麼: (1) 依 §2.1 審結 `74ca4da..7bdf46b`（核對清單增補與記憶更新且未動 `AGENTS.md`/`src/`）**通過**；(2) 依使用者指示於 `AGENTS下次要改的清單.md`〈要新增〉與本檔〈C〉補入 `COMPONENT_MAP.md` 容量上限（12～16 KB）與定期壓縮按需外移 TODO（Online／LOCAL §0）。為何改：省接手 Token、減緩雲端限流並避免本地爆窗。
+- 驗證方式: `git diff 74ca4da..7bdf46b`、`git diff -- AGENTS.md src/` 無輸出、`/usr/bin/python3` 驗本筆 `<1200B`／F 區 `<10KB`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `AGENTS下次要改的清單.md` 新增 `COMPONENT_MAP.md` 防膨脹 TODO 與雙版對齊範圍（未動 `AGENTS.md` 與 `src/`）。等待新 session／新工具審閱；後續依使用者指示排入 Playbook 改版。
+- 地雷警告: 本獨立倉尚未建置 `scripts/hooks/`（`core.hooksPath` 空值），改 `src/` 須依 `COMPONENT_MAP.md` 自律跑兩套測試。
 
 ### 2026-11-17 09:10 [build] 使用工具: Antigravity
 
