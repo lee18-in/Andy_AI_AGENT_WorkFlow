@@ -202,20 +202,6 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 - 下一個 agent 該做什麼: 等待使用者依本次審閱意見裁示修訂草案 2/3/5 或通知開工；依 §2.1 不通過不得自行修改上一手草案。
 - 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
 
-### 2026-11-18 15:01 [build] 使用工具: Antigravity
-
-- 完成了什麼: (1) 依 §2.1 審結 `7bdf46b..1900803` 通過並覆蓋基準為 `1900803`；(2) 通讀 Playbook 與測試，依拍板將 `AGENTS下次要改的清單.md` 改寫為 Online v13／LOCAL v7 逐字草案（草案 1～5；延後 6 與不開工 7 置底），校正 `COMPONENT_MAP.md` §2 並補 §3 地雷 #8；未動 `AGENTS.md`/`src/`/`tests/`。為何改：供換模型獨立審閱草案。
-- 驗證方式: `git diff 7bdf46b..1900803` 與 Playbook 逐行對照；`git diff 1900803..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 `<1200B`、F 區 `<10KB`、時序遞減。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 1900803..HEAD` 核對 (1) 草案 1/4（16KB 三向分流＋寫入紀律＋免審縮 3 檔）雙版一致；(2) 草案 2/3（防空設 hook、Git 衝突防呆）與 §2／hooks 無衝突；(3) 草案 5 行號正確且 6/7 置底未寫成定論；(4) 未動 `AGENTS.md`/`src/`。審結並待使用者通知再動項目 7。
-- 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿設空路徑；未 push。
-
-### 2026-11-18 13:39 [build] 使用工具: Antigravity
-
-- 完成了什麼: (1) 依 §2.1 審結 `74ca4da..7bdf46b` **通過**；(2) 將本輪針對憲法與全部 TODO 之 5 項實測審計結論分流寫入 `COMPONENT_MAP.md` §2（永不封存誤區、否決第 4 份上下文檔與 5 項設計邊界）與 `AGENTS下次要改的清單.md`（修正 `B-Step 1` 漏列、釐清 D/E 區取捨、強化 `§2` 衝突與 `§0` `COMPONENT_MAP` 分流防呆條件），並同步標註於〈C/D/E〉。為何改：保留完整脈絡供新對話直接接手修憲。
-- 驗證方式: `git diff 74ca4da..7bdf46b`、`/usr/bin/python3` 驗 Qwen 分詞與本筆 `<1200B`／F 區 `<10KB`、`git diff -- AGENTS.md src/` 無輸出。
-- 下一個 agent 該做什麼: 本次改動需要審閱：批次核對 `7bdf46b..HEAD`（`AGENTS下次要改的清單.md`、`COMPONENT_MAP.md`、`LLM_MEMORY.md`）之修憲邊界分析後，依使用者裁定推進下版 Playbook。等待新 session 審閱。
-- 地雷警告: 本獨立倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），改 `src/` 須自律跑兩套測試；本輪未 push，維持本地領先 `origin/main`。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -229,10 +215,10 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 > - 09-12 全機稽核 12 repo `hooksPath` 為空與 `.gitignore` 引號失效，建立 `憲法候選議題-宣告未驗證.md` 提出 D29～D33，並發現 VoltMatch v10 分岔。
 > - 09-14 將 VoltMatch 之 v10（`COMPONENT_MAP.md` 三層架構、10KB 門檻、單筆 1200B 上限）回移植至本專案 `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`。
 > - 10-22 完成 Online v11／LOCAL v5 升級（D29～D34）與雙測試套件 40/40、9/9 驗證結案；不衰減決策與地雷已全數收錄於 B 區 D1–D35 與 [`COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
-> 2026-11-18 壓縮 2026-10-20～11-17 七筆已結案舊日誌：
+> 2026-11-18 壓縮 2026-10-20～11-18 15:01 九筆已結案舊日誌：
 > - 10-20 新增 `LLM_Skills/PLAYBOOK.md`（收錄 pstack v0.15.29 與 TencentDB Agent Memory 四欄表；該資料夾無獨立 `AGENTS.md`，歸本目錄管轄，10-22 已審結）。
 > - 10-22 〈B5〉v11 提案初審與正式升版 Online v11／LOCAL v5（40/40、9/9 PASS，使用者於 11:05 簽結）；永久決策已存 B 區與 `COMPONENT_MAP.md`。
 > - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；同日整夾搬入 `UserPersonalizedMemory/`（四檔已比對一致，`UPM.md` §6 待裁；見 `COMPONENT_MAP.md` §1）。
-> - 11-17 增列 Git 同步衝突處理 TODO（已於 11-18 審結並收錄進 Online v13 D36）。
+> - 11-17～11-18 15:01 整理 Git 衝突 TODO 與五項修憲邊界審計，產出 Online v13／LOCAL v7 初版逐字草案並審結後落實為 D36（詳 `COMPONENT_MAP.md` §2）。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
