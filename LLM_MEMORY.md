@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 15:07 / 當時階段: build
+- 最後更新: 2026-11-18 15:19 / 當時階段: build
 - 交接基準 commit: abb6175 [build] 審結 7bdf46b..1900803 並撰擬 Online v13/LOCAL v7 修憲逐字草案
-- 進行中任務: 已依 §2.1 審閱 `1900803..abb6175`（`AGENTS下次要改的清單.md` v13/v7 逐字草案）：4 項結構與行號檢查均符，惟草案 2/3/5 有條文細節與同步漏項，依 §2.1 暫列「不通過直接入憲」，待使用者裁示修訂後再動。`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: `1900803..abb6175` 修憲草案條文待依本次審閱意見裁示／修訂後再核准開工（詳 F 區 2026-11-18 15:07 條目）。
+- 進行中任務: 已依使用者裁示將「術語純英文化＋條文解析度優化」修訂版寫入 `AGENTS下次要改的清單.md`（Online v13／LOCAL v7 草案 1～6；先存草案、絕對不開工）；尚未動 `AGENTS.md`／`src/`／`tests/`。`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（待新 session 審閱新版草案；未獲使用者明確同意前絕對不可開工）。
+- 已解除: ~~`1900803..abb6175` 修憲草案條文待依審閱意見裁示／修訂~~ → 2026-11-18 15:19 使用者檢視審閱結論後採納「術語純英文化＋條文解析度優化」並指示先存草案勿開工，已改寫 `AGENTS下次要改的清單.md`。
 - 已解除: ~~2026-11-18 13:39 修憲邊界分析待審（`7bdf46b..1900803`）~~ → 2026-11-18 14:46 由新 session（Antigravity）依 `git diff 7bdf46b..1900803` 核對未動 `AGENTS.md`/`src/` 且條目事實相符，審閱通過結案。
 - 已解除: ~~2026-11-17 09:10 `AGENTS下次要改的清單.md` Git 衝突處理 TODO 待審（`74ca4da..7bdf46b`）~~ → 2026-11-18 13:26 由新 session（Antigravity）依 `git diff 74ca4da..7bdf46b` 核對與清單格式一致且未動 `AGENTS.md`/`src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 13:21 `UserPersonalizedMemory/` 搬移待審閱（`07f3d1d..74ca4da`）~~ → 2026-11-17 09:10 由新 session（Antigravity）比對 `AndyLee18_Personal_Resume@3505c03~1` 確認四檔一致且未動 `src/`，審閱通過結案。
@@ -118,7 +119,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## C. 短期目標（本週）
 
-- [ ] 待使用者通知開工後，依 `AGENTS下次要改的清單.md` 執行下版 Playbook 升版（1A/2A/3A/4收斂3檔免審+寫入紀律/5A）與本獨立倉整備（補裝 `scripts/hooks/`、`.gitattributes`、修 `run_e2e_playbook_tests.sh` 舊路徑與 `python3` 相容；11-18 裁示先不開工）
+- [ ] 待使用者明確同意開工後，依 `AGENTS下次要改的清單.md` 執行下版 Playbook 升版（1A/2A/3A/4收斂3檔免審+寫入紀律/5A/術語純英文化與條文解析度優化）與本獨立倉整備（補裝 `scripts/hooks/`、`.gitattributes`、修 `run_e2e_playbook_tests.sh` 舊路徑與 `python3` 相容；11-18 明令先存草案絕對不開工）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
@@ -148,6 +149,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 15:19 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依使用者檢視 15:07 審閱結論後的拍板（「先存草案、絕對不要動工」），將「AI/Git 術語純英文化＋條文解析度優化」並修正原審抓出之草案 2/3/4/5 漏洞與漏項，完整改寫為 `AGENTS下次要改的清單.md`（草案 1～6 與統一術語表，延後與擱置項置底）；未動 `AGENTS.md`/`src/`/`tests/`。為何改：固化已定方向供複核與日後開工。
+- 驗證方式: `git diff abb6175..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗本筆 `<1200B`、F 區 `<10KB`、時序遞減。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff abb6175..HEAD` 核對 `AGENTS下次要改的清單.md` 新版逐字草案（1～6）雙版一致、紅線無漏洞、術語已純英文化，且未動 `AGENTS.md`／`src/`／`tests/`。未獲使用者明確同意前絕對不要開工。
+- 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push；使用者明令先存草案絕對不要動工。
 
 ### 2026-11-18 15:07 [build] 使用工具: Antigravity
 
