@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 15:32 / 當時階段: build
-- 交接基準 commit: 7ceae3a [build] 精簡 v13/v7 草案贅字以節省 context，維持純草案不開工
-- 進行中任務: 已依使用者裁示修補 `AGENTS下次要改的清單.md` 之 4 缺口＋4 優化，並於 §2.1 增列「審查模式下需人類決議時須詳述待決內容、建議參考選項與優缺點分析」（Online v13／LOCAL v7 純草案）；尚未動 `AGENTS.md`／`src/`／`tests/`。`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（待 `new session` 審閱修訂版草案；未獲使用者明示前絕對不可開工）。
+- 最後更新: 2026-11-18 15:37 / 當時階段: build
+- 交接基準 commit: 2823b5e [build] 草案 §2.1 增列審查模式需人類決議之詳述、建議選項與優缺點分析規範
+- 進行中任務: 已依 §2.1 審結 `7ceae3a..2823b5e` 修訂版修憲草案（`AGENTS下次要改的清單.md`，Online v13／LOCAL v7 純草案），確認雙版一致、4 缺口＋4 優化與 §2.1 人類決議條文均已補齊且未動 `AGENTS.md`／`src/`／`tests/`；待使用者明示開工。`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（`7ceae3a..2823b5e` 修憲草案已審閱通過；待使用者明示開工後方可動 `AGENTS.md`／`src/`／`tests/`）。
+- 已解除: ~~2026-11-18 15:32 修訂版修憲草案待審（`7ceae3a..2823b5e`）~~ → 2026-11-18 15:37 由新 session（Antigravity）依 `git diff 7ceae3a..2823b5e` 逐項核對通過結案（維持純草案未開工）。
 - 已解除: ~~`abb6175..7ceae3a` 修憲草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-18 15:28 使用者裁示依 15:27 審閱結論與建議修訂草案，已完成存檔並維持先不開工。
 - 已解除: ~~`1900803..abb6175` 修憲草案條文待依審閱意見裁示／修訂~~ → 2026-11-18 15:19 使用者檢視審閱結論後採納「術語純英文化＋條文解析度優化」並指示先存草案勿開工，已改寫 `AGENTS下次要改的清單.md`。
 - 已解除: ~~2026-11-18 13:39 修憲邊界分析待審（`7bdf46b..1900803`）~~ → 2026-11-18 14:46 由新 session（Antigravity）依 `git diff 7bdf46b..1900803` 核對未動 `AGENTS.md`/`src/` 且條目事實相符，審閱通過結案。
@@ -150,6 +151,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 15:37 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依 §2.1 審結 `7ceae3a..2823b5e` `AGENTS下次要改的清單.md`（Online v13／LOCAL v7 純草案）**通過**，覆蓋交接基準為 `2823b5e`：(1) 4 缺口＋4 優化全補齊且雙版一致；(2) §2.1「需人類決議時詳述待決內容、建議參考選項與優缺點分析（日誌守 1200B）」雙版一致；(3) 15 處行號與體積相符，10-28 壓縮項已存 `COMPONENT_MAP.md`，未動 `AGENTS.md`／`src/`／`tests/`。為何改：新 `session` 審查結案。
+- 驗證方式: `git diff 7ceae3a..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 15 行號全符、術語無誤、Online 12906B→10487B、本筆 `<1200B`、F 區 `<10KB`；`git config --get core.hooksPath` 空值且無 `scripts/`。
+- 下一個 agent 該做什麼: 待使用者明示開工後方依 `AGENTS下次要改的清單.md`（含草案 5 #5）執行升版與雙套件實跑；未獲明示前禁動 `AGENTS.md`／`src/`／`tests/`。
+- 地雷警告: 本獨立倉無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
 
 ### 2026-11-18 15:32 [build] 使用工具: Antigravity
 
