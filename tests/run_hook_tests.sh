@@ -6,7 +6,7 @@
 # 本套件把歷來每一個真實缺陷固化成永久測項：修好一個就補一條，往後只會累加不會遺失。
 #
 # 用法：
-#   sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh
+#   sh tests/run_hook_tests.sh
 #   PLAYBOOK=/path/to/other.md sh .../run_hook_tests.sh   # 指定別份 playbook
 #
 # 測的是「出貨內容」：腳本直接從 src/AI_AGENT_Playbook_Online.md 的模板 6 圍籬內抽出，
@@ -339,7 +339,7 @@ else
 fi
 
 # ===========================================================================
-section "12. 前提缺失偵測與接手自檢（D29 / D32：未設 core.hooksPath 時違規 commit 通過，啟用後攔截）"
+section "12. 前提缺失偵測與接手自檢（D29 / D32 / v13 2A：未設 core.hooksPath、缺目錄／缺腳本防誤設）"
 # ===========================================================================
 R=$(newrepo)
 seed "$R"
@@ -356,11 +356,47 @@ seed "$R"
 expect_commit "$R" 0 "未設 core.hooksPath 時，漏記憶檔之違規 commit 會靜默通過（證明前提缺失可被偵測）"
 expect_msg "$R" "無標籤違規訊息" 0 "未設 core.hooksPath 時，無標籤之違規訊息也會靜默通過"
 
-# 模擬 §0 接手環境自檢：偵測為空 → 自動設為 scripts/hooks → 攔截恢復生效
+# 模擬 v13 §0 環境自檢：缺 scripts/hooks/ 目錄時保留空值，不誤設無效路徑
+R_nodir=$(newrepo)
+seed "$R_nodir"
+(
+  cd "$R_nodir" || exit
+  git config --unset core.hooksPath
+  rm -rf scripts/hooks
+  hp=$(git config --get core.hooksPath || true)
+  if [ -z "$hp" ] && [ -f scripts/hooks/pre-commit ] && [ -f scripts/hooks/commit-msg ]; then
+    git config core.hooksPath scripts/hooks
+  fi
+)
+if [ -z "$(cd "$R_nodir" && git config --get core.hooksPath || true)" ]; then
+  ok "缺 scripts/hooks/ 時，§0 自檢保留 core.hooksPath 空值而不誤設無效路徑"
+else
+  bad "缺 scripts/hooks/ 時，§0 自檢誤設了 core.hooksPath"
+fi
+
+# 模擬 v13 §0 環境自檢：缺單支腳本（commit-msg）時保留空值，不誤設無效路徑
+R_noscript=$(newrepo)
+seed "$R_noscript"
+(
+  cd "$R_noscript" || exit
+  git config --unset core.hooksPath
+  rm -f scripts/hooks/commit-msg
+  hp=$(git config --get core.hooksPath || true)
+  if [ -z "$hp" ] && [ -f scripts/hooks/pre-commit ] && [ -f scripts/hooks/commit-msg ]; then
+    git config core.hooksPath scripts/hooks
+  fi
+)
+if [ -z "$(cd "$R_noscript" && git config --get core.hooksPath || true)" ]; then
+  ok "scripts/hooks/ 缺 commit-msg 時，§0 自檢保留 core.hooksPath 空值而不誤設無效路徑"
+else
+  bad "scripts/hooks/ 缺 commit-msg 時，§0 自檢誤設了 core.hooksPath"
+fi
+
+# 模擬 §0 接手環境自檢：目錄與兩支腳本均在 → 設為 scripts/hooks → 攔截恢復生效
 (
   cd "$R" || exit
   hp=$(git config --get core.hooksPath || true)
-  if [ -z "$hp" ]; then
+  if [ -z "$hp" ] && [ -f scripts/hooks/pre-commit ] && [ -f scripts/hooks/commit-msg ]; then
     git config core.hooksPath scripts/hooks
     chmod +x scripts/hooks/*
   fi

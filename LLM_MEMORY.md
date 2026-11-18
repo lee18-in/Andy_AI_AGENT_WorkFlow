@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 15:37 / 當時階段: build
+- 最後更新: 2026-11-18 15:58 / 當時階段: build
 - 交接基準 commit: 2823b5e [build] 草案 §2.1 增列審查模式需人類決議之詳述、建議選項與優缺點分析規範
-- 進行中任務: 已依 §2.1 審結 `7ceae3a..2823b5e` 修訂版修憲草案（`AGENTS下次要改的清單.md`，Online v13／LOCAL v7 純草案），確認雙版一致、4 缺口＋4 優化與 §2.1 人類決議條文均已補齊且未動 `AGENTS.md`／`src/`／`tests/`；待使用者明示開工。`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（`7ceae3a..2823b5e` 修憲草案已審閱通過；待使用者明示開工後方可動 `AGENTS.md`／`src/`／`tests/`）。
+- 進行中任務: 已完成 Online v13／LOCAL v7 升版、`AGENTS.md` 同步、獨立倉整備（`scripts/hooks/`、`.gitattributes`、`core.hooksPath=scripts/hooks`、`tests/run_e2e_playbook_tests.sh` 修復）與 `tests/run_hook_tests.sh` 第 12 節防空設測試（44/44、9/9 PASS），待 `new session` 審閱並接續全 12 專案憲法升級。`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（本筆 Online v13／LOCAL v7 升版與獨立倉整備「需要審閱」；另全 12 專案展開升級見 F 區紀錄）。
 - 已解除: ~~2026-11-18 15:32 修訂版修憲草案待審（`7ceae3a..2823b5e`）~~ → 2026-11-18 15:37 由新 session（Antigravity）依 `git diff 7ceae3a..2823b5e` 逐項核對通過結案（維持純草案未開工）。
 - 已解除: ~~`abb6175..7ceae3a` 修憲草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-18 15:28 使用者裁示依 15:27 審閱結論與建議修訂草案，已完成存檔並維持先不開工。
 - 已解除: ~~`1900803..abb6175` 修憲草案條文待依審閱意見裁示／修訂~~ → 2026-11-18 15:19 使用者檢視審閱結論後採納「術語純英文化＋條文解析度優化」並指示先存草案勿開工，已改寫 `AGENTS下次要改的清單.md`。
@@ -37,7 +37,7 @@
 | D2 | 整合為單一 `AI_AGENT_Playbook.md` | playbook 範本與導入指南合一，包含自動偵測全新/既有專案分支 | **已取代（見 D14）** |
 | D3 | 不用 PLAYBOOK_MEMORY.md，改用標準的 LLM_MEMORY.md | 對其他 AI 清晰，本質上就是正常專案 | 已定案 |
 | D4 | 移除非必要的 `NewProject/` 獨立資料夾 | 簡化專案目錄結構，讓使用者與 Agent 皆僅需專注於單一 Playbook 入口 | 已定案 |
-| D5 | Review Loop 只在異動 `LLM_MEMORY.md`/`COMPONENT_MAP.md`/`README.md`/`ARCHIVE.md` 以外的檔案時觸發審閱 | 避免拖慢日常記憶/文件維護性 commit 的節奏 | 已定案 |
+| D5 | Review Loop 只在異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 以外的檔案時觸發審閱（原含 `COMPONENT_MAP.md`，已由 D36 移出） | 避免拖慢日常記憶/文件維護性 commit 的節奏，同時把關長期記憶品質 | 已定案（D36 調整） |
 | D6 | Git Hook 腳本做成第 6 份範本，隨 Playbook 一起匯出給所有匯入的專案 | 使用者要求全面推行約束力，而非僅供本專案內部驗證 | 已定案 |
 | D7 | `pre-commit` 偵測到本次 commit 未包含 `LLM_MEMORY.md` 時完全硬擋，不留例外通道 | 使用者要求嚴格執行，避免例外慢慢變成慣例 | 已定案 |
 | D8 | Review Loop 禁止同一個 session/對話自己審閱自己剛寫的待審閱異動 | 使用者明確拒絕左手審右手的假審閱 | 已定案 |
@@ -66,47 +66,48 @@
 | D31 | A 區新增〈約束層狀態〉欄 | 與 D29 自動自檢重複且淪為手動形式主義 | **已否決（v11）** |
 | D32 | `run_hook_tests.sh` 補「前提缺失（未設 `hooksPath`）」對照測試 | 證明測試套件具備偵測保護未開啟之能力 | 已定案（v11） |
 | D33 | 隨 Playbook 交付〈跨專案已知陷阱清單〉 | 通用 Git/Python 常識不應塞入交接憲法；hook 陷阱已由 D29 根除 | **已否決（v11）** |
-| D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審 | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
+| D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審（D36 移出 `COMPONENT_MAP.md`） | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
 | D35 | §0 路徑／空殼／同一輪接手／非空 `hooksPath`／地雷下壓、§2.1 為何改劃界與軟性提醒寫死、新增 §6〈對人訂正〉及全文去贅字 | 修補 v11 實戰發現之 8 項語意邊界死角並縮減每次讀憲法的上下文 Token 成本 | 已定案（v12 / LOCAL v6） |
+| D36 | §0 單一接手順序、`COMPONENT_MAP.md` 16 KB 三向分流＋寫入紀律、環境防空設、§2 Git 衝突防呆、§2.1 收斂 3 檔免審＋人類決議詳述、導入補齊與純英文術語精簡 | 防止知識庫膨脹與聊天錯沉澱、消除 hook 空設與大衝突覆蓋風險，並降低憲法 `context` 成本 | 已定案（v13 / LOCAL v7） |
 
 ### B2. 文件結構
 
 ```
-Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
-├── scripts/hooks/pre-commit      ← 自我實踐(D10)：自動往上找成對 AGENTS.md + LLM_MEMORY.md 判定管轄
-├── scripts/hooks/commit-msg      ← 自我實踐(D10)：檢查 commit 標籤格式，全 repo 適用
-└── AI_AGENT_WorkFlow/            ← 正常開發專案
-    ├── README.md                 ← 說明專案結構與兩份交付 Playbook
-    ├── AGENTS.md                 ← 本專案工作規則（Online v12）
-    ├── CLAUDE.md                 ← @./AGENTS.md
-    ├── GEMINI.md                 ← @./AGENTS.md
-    ├── LLM_MEMORY.md             ← 本專案進度與記憶（會衰減層）← 你在這
-    ├── COMPONENT_MAP.md          ← 長期知識庫（不衰減層）
-    ├── ARCHIVE.md                ← 歷史過時/久遠記憶封存庫
-    ├── AGENTS下次要改的清單.md   ← 下次憲法與 Playbook 改動收集籃
-    ├── 憲法候選議題-宣告未驗證.md ← 已結案事證材料（D29～D33）
-    ├── UserPersonalizedMemory/   ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
-    ├── LLM_Skills/PLAYBOOK.md    ← 外部 LLM 工具／技能／記憶架構參考目錄
-    ├── tests/                    ← 回歸測試與端對端導入測試套件
-    └── src/
-        ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git（v12）
-        └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git（v6）
+Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learning_Notes 拆出）
+├── .gitattributes                ← 鎖定 scripts/hooks/* text eol=lf
+├── scripts/hooks/pre-commit      ← 模板 6 原文安裝：自動找成對 AGENTS.md + LLM_MEMORY.md 判定管轄
+├── scripts/hooks/commit-msg      ← 模板 6 原文安裝：檢查 commit 標籤格式與 Merge/Revert 白名單
+├── README.md                     ← 說明專案結構與兩份交付 Playbook
+├── AGENTS.md                     ← 本專案工作規則（Online v13）
+├── CLAUDE.md                     ← @./AGENTS.md
+├── GEMINI.md                     ← @./AGENTS.md
+├── LLM_MEMORY.md                 ← 本專案進度與記憶（會衰減層）← 你在這
+├── COMPONENT_MAP.md              ← 長期知識庫（不衰減層）
+├── ARCHIVE.md                    ← 歷史過時/久遠記憶封存庫
+├── AGENTS下次要改的清單.md       ← 下次憲法與 Playbook 改動收集籃（v13/v7 後已清空）
+├── 憲法候選議題-宣告未驗證.md     ← 已結案事證材料（D29～D33）
+├── UserPersonalizedMemory/       ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
+├── LLM_Skills/PLAYBOOK.md        ← 外部 LLM 工具／技能／記憶架構參考目錄
+├── tests/                        ← 回歸測試與端對端導入測試套件
+└── src/
+    ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git（v13）
+    └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git（v7）
 ```
 
 ### B3. 已定案設計細節
 
 #### P1. Review Loop（交接日誌審閱提示）— 已定案
-- **觸發時機**：異動到 `LLM_MEMORY.md`、`COMPONENT_MAP.md`、`README.md`、`ARCHIVE.md` 以外的檔案時觸發。
+- **觸發時機**：異動到 `LLM_MEMORY.md`、`README.md`、`ARCHIVE.md` 以外的檔案（含 `COMPONENT_MAP.md` 與外移子檔）時觸發。
 - **標記方式**：直接在〈交接日誌〉本筆條目的「完成了什麼」寫清楚改了什麼、為何改（僅留一行，「為什麼這樣決定」進 `COMPONENT_MAP.md`）；並在「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱：<具體要檢查什麼/風險點>」。
-- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點（單一新對話可一次批次審結多筆待審）。
-- **禁止左手審右手** (D8)：寫下待審閱的同一 session 不得審閱自己剛寫的異動；支援使用者事後簽結與事前豁免雙軌結案（D34）。
+- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點（單一 `new session` 可一次批次審結多筆待審）；需人類決議時須詳述待決內容、提供建議參考選項並附優缺點分析。
+- **禁止左手審右手** (D8)：寫下待審閱的同一 `session` 不得審閱自己剛寫的異動；支援使用者事後簽結與事前豁免雙軌結案（D34）。
 
 #### P2. Git Hooks 強制約束 — 已定案
 - `commit-msg` hook：驗證 commit 訊息符合 `[plan/build/maintain/takeover]` 格式（放行 `Merge/Revert/fixup!/squash!`）。
-- `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋；搭配 §0 接手環境自檢 `core.hooksPath`（D29/D35）。
+- `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋；搭配 §0 接手環境自檢 `core.hooksPath`（D29/D35/D36 防空設）。
 
 #### P3. Playbook 版本化（分支C）— 已定案
-- 版本號整數 (Online目前 v12 / LOCAL目前 v6)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
+- 版本號整數 (Online目前 v13 / LOCAL目前 v7)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
 - 分支 C 依版本紀錄升級，`AGENTS.md` 走覆蓋制，`LLM_MEMORY.md` 只追加不改寫。
 
 ### B4. 專案技術脈絡（建置／測試指令）
@@ -114,20 +115,20 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 | 項目 | 內容 |
 |------|------|
 | 建置指令 | 無（純文件專案） |
-| **測試指令** | `sh AI_AGENT_WorkFlow/tests/run_hook_tests.sh`（於 repo 根目錄執行）<br>`sh AI_AGENT_WorkFlow/tests/run_e2e_playbook_tests.sh`（於 repo 根目錄執行） |
-| 測試涵蓋範圍 | 模板 6 兩支 Git Hook 與前提缺失自檢 40 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
+| **測試指令** | `sh tests/run_hook_tests.sh`（於 repo 根目錄執行）<br>`sh tests/run_e2e_playbook_tests.sh`（於 repo 根目錄執行） |
+| 測試涵蓋範圍 | 模板 6 兩支 Git Hook、前提缺失自檢與防空設 44 項情境 + 兩份 Playbook 分支 A/B/C 端對端導入 9 項情境 |
 
 ---
 
 ## C. 短期目標（本週）
 
-- [ ] 待使用者明確同意開工後，依 `AGENTS下次要改的清單.md` 執行下版 Playbook 升版（1A/2A/3A/4收斂3檔免審+寫入紀律/5A/術語純英文化與條文解析度優化）與本獨立倉整備（補裝 `scripts/hooks/`、`.gitattributes`、修 `run_e2e_playbook_tests.sh` 舊路徑與 `python3` 相容；11-18 明令先存草案絕對不開工）
+- [x] 依 `AGENTS下次要改的清單.md` 執行 Online v13／LOCAL v7 升版（1A/2A/3A/4收斂3檔免審+寫入紀律+審查決議呈現/5A/術語純英文化與精簡）與本獨立倉整備（補裝 `scripts/hooks/`、`.gitattributes`、修 `run_e2e_playbook_tests.sh` 舊路徑與 `python3` 相容；2026-11-18 獲准開工完成）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
 - [x] 引入 Review Loop 與 Git Hooks 強制約束
-- [x] Playbook 拆分為 Online (v12) 與 LOCAL (v6) 兩套獨立變體
-- [x] 建立完整測試套件 (`run_hook_tests.sh` 40/40 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS)
+- [x] Playbook 拆分為 Online (v13) 與 LOCAL (v7) 兩套獨立變體
+- [x] 建立完整測試套件 (`run_hook_tests.sh` 44/44 PASS, `run_e2e_playbook_tests.sh` 9/9 PASS)
 - [x] 執行 `LLM_MEMORY.md` 防膨脹減重維護，將久遠無效記憶整理封存至 [`ARCHIVE.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/ARCHIVE.md)
 
 ---
@@ -145,12 +146,19 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 ## E. 長期目標
 
 - [ ] 支援多 LLM 生態的分化規則（11-18 裁示暫緩待議）
-- [x] Playbook 版本管理與相容性檢查（Online v12 / LOCAL v6）
+- [x] Playbook 版本管理與相容性檢查（Online v13 / LOCAL v7）
 - [ ] 累積典型專案導入套案
 
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 15:58 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依「開工」指示完成 Online v13／LOCAL v7 升版與獨立倉整備：(1) 升版 `Online.md`（v13）、`LOCAL.md`（v7）、`AGENTS.md`（v13）、`README.md`、`COMPONENT_MAP.md`（D36）並清空清單；(2) 安裝 `scripts/hooks/`、`.gitattributes` 並啟用 `core.hooksPath=scripts/hooks`；(3) `run_hook_tests.sh` 補防空設測項、`run_e2e_playbook_tests.sh` 修為 `python3`／`SELF_DIR` 可攜版；(4) 壓縮 10-28／11-17 舊日誌入〈G〉。為何改：落實 D36（詳 `COMPONENT_MAP.md` §2）。
+- 驗證方式: `sh tests/run_hook_tests.sh`（44/44 PASS）；`sh tests/run_e2e_playbook_tests.sh`（9/9 PASS）；`git config --get core.hooksPath` 輸出 `scripts/hooks`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 2823b5e..HEAD` 核對雙 Playbook、`AGENTS.md`、`tests/`、`scripts/hooks/` 及 `.gitattributes`。等待 `new session` 審閱。
+- 地雷警告: 本倉已啟用 `scripts/hooks`；其餘 11 倉尚有待審及 `Development_Learning_Notes` 未追蹤檔；未 push。
 
 ### 2026-11-18 15:37 [build] 使用工具: Antigravity
 
@@ -201,20 +209,6 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - 下一個 agent 該做什麼: 本次改動需要審閱：批次核對 `7bdf46b..HEAD`（`AGENTS下次要改的清單.md`、`COMPONENT_MAP.md`、`LLM_MEMORY.md`）之修憲邊界分析後，依使用者裁定推進下版 Playbook。等待新 session 審閱。
 - 地雷警告: 本獨立倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），改 `src/` 須自律跑兩套測試；本輪未 push，維持本地領先 `origin/main`。
 
-### 2026-11-17 09:10 [build] 使用工具: Antigravity
-
-- 完成了什麼: (1) 依 §2.1 審結 `07f3d1d..74ca4da`（`UserPersonalizedMemory/` 搬移），核對內容一致且未改 `src/`；(2) 依使用者指示於 `AGENTS下次要改的清單.md`〈要新增〉與本檔〈C〉補入 TODO：同步 Git 任務時自動處理衝突，遇大量衝突先保留另存再由 LLM 讀過合併；未改 `AGENTS.md` 與 `src/`。
-- 驗證方式: `diff -u` 比對 `AndyLee18_Personal_Resume@3505c03~1` 與本倉 `UserPersonalizedMemory/` 四檔（`AGENTS.md`/`UPM.md` 無差異，`COMPONENT_MAP.md`/`LLM_MEMORY.md` 僅更新上層名稱與交接紀錄）；`git diff 07f3d1d..HEAD -- src/` 無輸出。
-- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `AGENTS下次要改的清單.md` 新增條目是否符合線上版 Git 同步衝突處理需求（未動 `AGENTS.md` 與 `src/`）。待新 session 審閱或使用者簽結後，可連同 D 區項目排入下版 Playbook 調整。
-- 地雷警告: 本獨立倉庫尚未建置 `scripts/hooks/`（`git config --get core.hooksPath` 為空值），暫依 `AGENTS.md` 自律執行格式與記憶檢查。
-
-### 2026-10-28 13:21 [maintain] 使用工具: Cursor Grok 4.7
-
-- 完成了什麼: 使用者指示把 `AndyLee18_Personal_Resume/UserPersonalizedMemory/` 整夾搬到本倉庫 `UserPersonalizedMemory/`。檔案為 `UPM.md`、`AGENTS.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`。同步更新本檔、`README.md`、`COMPONENT_MAP.md` 的目錄說明。
-- 驗證方式: `git ls-files UserPersonalizedMemory` 列出上述四檔。
-- 下一個 agent 該做什麼: 本次改動需要審閱：確認四檔與搬移前一致，且沒有改到 `src/`。該目錄 §6 仍待使用者裁定，不要代裁。
-- 地雷警告: 本倉庫是從舊 monorepo 拆出的，更早交接日誌裡的 commit 雜湊屬於拆分前歷史。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -228,9 +222,10 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 > - 09-12 全機稽核 12 repo `hooksPath` 為空與 `.gitignore` 引號失效，建立 `憲法候選議題-宣告未驗證.md` 提出 D29～D33，並發現 VoltMatch v10 分岔。
 > - 09-14 將 VoltMatch 之 v10（`COMPONENT_MAP.md` 三層架構、10KB 門檻、單筆 1200B 上限）回移植至本專案 `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`。
 > - 10-22 完成 Online v11／LOCAL v5 升級（D29～D34）與雙測試套件 40/40、9/9 驗證結案；不衰減決策與地雷已全數收錄於 B 區 D1–D35 與 [`COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
-> 2026-11-18 壓縮 2026-10-20～10-28 五筆已結案舊日誌：
+> 2026-11-18 壓縮 2026-10-20～11-17 七筆已結案舊日誌：
 > - 10-20 新增 `LLM_Skills/PLAYBOOK.md`（收錄 pstack v0.15.29 與 TencentDB Agent Memory 四欄表；該資料夾無獨立 `AGENTS.md`，歸本目錄管轄，10-22 已審結）。
 > - 10-22 〈B5〉v11 提案初審與正式升版 Online v11／LOCAL v5（40/40、9/9 PASS，使用者於 11:05 簽結）；永久決策已存 B 區與 `COMPONENT_MAP.md`。
-> - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；永久決策與驗證已存 `COMPONENT_MAP.md` §2／§4。
+> - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；同日整夾搬入 `UserPersonalizedMemory/`（四檔已比對一致，`UPM.md` §6 待裁；見 `COMPONENT_MAP.md` §1）。
+> - 11-17 增列 Git 同步衝突處理 TODO（已於 11-18 審結並收錄進 Online v13 D36）。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->

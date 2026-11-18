@@ -1,18 +1,29 @@
 #!/bin/sh
-# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本，目前 Online v12 & LOCAL v6)
+# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本，目前 Online v13 & LOCAL v7)
 # 模擬 Agent 貼入 Playbook 全文後，針對分支 A / B / C 及變體守衛的真實導入流程
 
 set -e
 
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPO_ROOT=$(CDPATH= cd -- "$SELF_DIR/.." && pwd)
+
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN=python3
+elif command -v python >/dev/null 2>&1; then
+  PYTHON_BIN=python
+else
+  echo "錯誤：找不到 python3 或 python" >&2
+  exit 2
+fi
+
 TMP_BASE=$(mktemp -d)
 trap 'rm -rf "$TMP_BASE"' EXIT
 
-WORKSPACE_DIR="$(pwd)"
-ONLINE_PB="$WORKSPACE_DIR/AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_Online.md"
-LOCAL_PB="$WORKSPACE_DIR/AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_LOCAL.md"
+ONLINE_PB="$REPO_ROOT/src/AI_AGENT_Playbook_Online.md"
+LOCAL_PB="$REPO_ROOT/src/AI_AGENT_Playbook_LOCAL.md"
 
-ONLINE_VER=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_Online.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
-LOCAL_VER=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AI_AGENT_WorkFlow/src/AI_AGENT_Playbook_LOCAL.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+ONLINE_VER=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open(r'$ONLINE_PB', encoding='utf-8').read()); print(m.group(1) if m else '')")
+LOCAL_VER=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open(r'$LOCAL_PB', encoding='utf-8').read()); print(m.group(1) if m else '')")
 ONLINE_PREV=$((ONLINE_VER - 1))
 LOCAL_PREV=$((LOCAL_VER - 1))
 
@@ -36,7 +47,15 @@ fail() {
 extract_template() {
   pb="$1"
   template_key="$2"
-  python "$WORKSPACE_DIR/AI_AGENT_WorkFlow/tests/extract_template.py" "$pb" "$template_key"
+  "$PYTHON_BIN" "$REPO_ROOT/tests/extract_template.py" "$pb" "$template_key"
+}
+
+strip_template_notice() {
+  "$PYTHON_BIN" -c "import sys; p=sys.argv[1]; lines=open(p,encoding='utf-8').readlines(); open(p,'w',encoding='utf-8',newline='\n').writelines(l for l in lines if '⚠️ 本檔為模板' not in l)" "$1"
+}
+
+replace_in_file() {
+  "$PYTHON_BIN" -c "import sys; p,old,new=sys.argv[1],sys.argv[2],sys.argv[3]; s=open(p,encoding='utf-8').read().replace(old,new); open(p,'w',encoding='utf-8',newline='\n').write(s)" "$1" "$2" "$3"
 }
 
 echo "=== 1. Online Playbook (v$ONLINE_VER) 端對端實測 ==="
@@ -51,14 +70,14 @@ mkdir -p "$target_a"
   git config user.name "Test Committer"
 
   extract_template "$ONLINE_PB" "1" > AGENTS.md
-  sed -i '/⚠️ 本檔為模板/d' AGENTS.md
-  
+  strip_template_notice AGENTS.md
+
   echo "@./AGENTS.md" > CLAUDE.md
   echo "@./AGENTS.md" > GEMINI.md
 
   extract_template "$ONLINE_PB" "2" > LLM_MEMORY.md
-  sed -i 's/<填寫目前階段：plan \/ build \/ maintain>/plan/' LLM_MEMORY.md
-  sed -i 's/<填寫最頂端的任務與進度描述>/初始化專案與 AI Agent 工作流/' LLM_MEMORY.md
+  replace_in_file LLM_MEMORY.md "[plan / build / maintain 擇一;僅使用者可改]" "plan"
+  replace_in_file LLM_MEMORY.md "<一句話>" "初始化專案與 AI Agent 工作流"
 
   extract_template "$ONLINE_PB" "5" > README.md
   
@@ -115,7 +134,7 @@ mkdir -p "$target_b"
   # 模擬 Agent 執行 B-Step：覆蓋 AGENTS.md、LLM_MEMORY 追加、留存舊 hash
   legacy_hash=$(git log -1 --format='%h' -- AGENTS.md)
   extract_template "$ONLINE_PB" "1" > AGENTS.md
-  sed -i '/⚠️ 本檔為模板/d' AGENTS.md
+  strip_template_notice AGENTS.md
 
   cat << EOF >> LLM_MEMORY.md
 
@@ -140,13 +159,13 @@ mkdir -p "$target_c"
   git config user.email "test@example.com"
   git config user.name "Test Committer"
   extract_template "$ONLINE_PB" "1" > AGENTS.md
-  sed -i "s/Playbook-Version: $ONLINE_VER/Playbook-Version: $ONLINE_PREV/" AGENTS.md
+  replace_in_file AGENTS.md "Playbook-Version: $ONLINE_VER" "Playbook-Version: $ONLINE_PREV"
   echo "old memory" > LLM_MEMORY.md
   git add . && git commit -m "[build] v$ONLINE_PREV setup" -q
 
   # 執行升級至最新版
   extract_template "$ONLINE_PB" "1" > AGENTS.md
-  sed -i '/⚠️ 本檔為模板/d' AGENTS.md
+  strip_template_notice AGENTS.md
 
   if grep -q "Playbook-Version: $ONLINE_VER" AGENTS.md; then
     pass "[Online-C] Playbook 升級至 v$ONLINE_VER 成功"
@@ -161,7 +180,7 @@ mkdir -p "$target_cross"
 (
   cd "$target_cross"
   extract_template "$LOCAL_PB" "1" > AGENTS.md
-  variant=$(python -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+  variant=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
   if [ "$variant" = "local" ]; then
     pass "[Online-Guard] 成功辨識目標變體為 local 並防禦拒絕跨變體升級"
   else
@@ -178,7 +197,7 @@ mkdir -p "$target_local_a"
 (
   cd "$target_local_a"
   extract_template "$LOCAL_PB" "1" > AGENTS.md
-  sed -i '/⚠️ 本檔為模板/d' AGENTS.md
+  strip_template_notice AGENTS.md
 
   mkdir -p _handover
   extract_template "$LOCAL_PB" "6" > _handover/HOWTO.md
@@ -203,18 +222,13 @@ mkdir -p "$target_local_c"
 (
   cd "$target_local_c"
   extract_template "$LOCAL_PB" "1" > AGENTS.md
-  python -c "
-with open('AGENTS.md', 'r', encoding='utf-8') as f:
-    c = f.read().replace('Playbook-Version: $LOCAL_VER', 'Playbook-Version: $LOCAL_PREV')
-with open('AGENTS.md', 'w', encoding='utf-8') as f:
-    f.write(c)
-"
+  replace_in_file AGENTS.md "Playbook-Version: $LOCAL_VER" "Playbook-Version: $LOCAL_PREV"
 
-  var=$(python -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
-  ver=$(python -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+  var=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
+  ver=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
   if [ "$var" = "local" ] && [ "$ver" -lt "$LOCAL_VER" ]; then
     extract_template "$LOCAL_PB" "1" > AGENTS.md
-    sed -i '/⚠️ 本檔為模板/d' AGENTS.md
+    strip_template_notice AGENTS.md
     if grep -q "Playbook-Version: $LOCAL_VER" AGENTS.md; then
       pass "[LOCAL-C] LOCAL 成功由 v$LOCAL_PREV 升級至 v$LOCAL_VER"
     else
