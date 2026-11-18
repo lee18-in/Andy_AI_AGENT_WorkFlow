@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 13:39 / 當時階段: build
-- 交接基準 commit: 7bdf46b [build] 審結 07f3d1d..74ca4da 並補入 Git 同步衝突處理規範 TODO
-- 進行中任務: 已依 §2.1 審結 `74ca4da..7bdf46b`（`UserPersonalizedMemory/` §6 仍待使用者裁定）；已將實測分析後之 5 項修憲防呆結論寫入 `COMPONENT_MAP.md` §2 與 `AGENTS下次要改的清單.md`，待新對話據以定案下版 Playbook 改動。
+- 最後更新: 2026-11-18 15:01 / 當時階段: build
+- 交接基準 commit: 1900803 [build] 收錄五項修憲 TODO 審計結論與防呆邊界備忘
+- 進行中任務: 已依 §2.1 審結 `7bdf46b..1900803`；已將 `AGENTS下次要改的清單.md` 改寫為 Online v13／LOCAL v7 條文逐字草案（含摘要、草案 1～5，最下方集中列記延後討論與暫不開工項）；尚未改 `AGENTS.md`／`src/`／`tests/`。`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 阻塞點: 無。
+- 已解除: ~~2026-11-18 13:39 修憲邊界分析待審（`7bdf46b..1900803`）~~ → 2026-11-18 14:46 由新 session（Antigravity）依 `git diff 7bdf46b..1900803` 核對未動 `AGENTS.md`/`src/` 且條目事實相符，審閱通過結案。
 - 已解除: ~~2026-11-17 09:10 `AGENTS下次要改的清單.md` Git 衝突處理 TODO 待審（`74ca4da..7bdf46b`）~~ → 2026-11-18 13:26 由新 session（Antigravity）依 `git diff 74ca4da..7bdf46b` 核對與清單格式一致且未動 `AGENTS.md`/`src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 13:21 `UserPersonalizedMemory/` 搬移待審閱（`07f3d1d..74ca4da`）~~ → 2026-11-17 09:10 由新 session（Antigravity）比對 `AndyLee18_Personal_Resume@3505c03~1` 確認四檔一致且未動 `src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 Online v12／LOCAL v6 升版待審閱~~ → 2026-10-28 經 Grok 初審通過（「v12 的 AGENTS.md 可以過」），兩處微調直接併入 v12／LOCAL v6 後，再於 11:08 經 Grok 複審確認「後來補上的兩句我也看過，同意 v12 憲法 AGENTS.md 審完結案」。
@@ -117,8 +118,7 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## C. 短期目標（本週）
 
-- [ ] 依實證審計定案下版修憲清單（已完整收錄於 `AGENTS下次要改的清單.md` 與 `COMPONENT_MAP.md` §2：§0 `COMPONENT_MAP` 容量上限與不混 `ARCHIVE.md` 規範、§2 Git 衝突防呆、修正 `B-Step 1` 漏列，及裁定 D/E 區取捨）
-- [ ] 新增「同步 Git 任務時自動處理衝突；若遇大量衝突先保留另存，經 LLM 讀過後合併」規範（已記於 `AGENTS下次要改的清單.md` 並補 4 項防呆條件，待下次改版進 Online 版 §2）
+- [ ] 待使用者通知開工後，依 `AGENTS下次要改的清單.md` 執行下版 Playbook 升版（1A/2A/3A/4收斂3檔免審+寫入紀律/5A）與本獨立倉整備（補裝 `scripts/hooks/`、`.gitattributes`、修 `run_e2e_playbook_tests.sh` 舊路徑與 `python3` 相容；11-18 裁示先不開工）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
@@ -134,20 +134,27 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [x] 修正 Online 版兩個致命 bug (B1 Merge/Revert 白名單 / B2 巢狀管轄)
 - [x] 評估並回寫本地版缺陷至 Online 版
 - [x] 修復模板 2「最新 commit」欄位自我指涉死結（更名為交接基準 commit）
-- [ ] 引入建置微迴圈 (Micro-Loop) 規範（⚠️ 11-18 審計：恐干擾純筆記倉並增 Token，待裁定降為程式碼倉可選守則或捨棄）
-- [ ] 補充 Playbook B-Step 2 掃描對照表（⚠️ 11-18 審計：掃描在 `B-Step 4` 非 `2` 且導入檔已 63.7 KB，改修正 `B-Step 1` 漏列 `COMPONENT_MAP.md`）
+- [ ] 引入建置微迴圈 (Micro-Loop) 規範（11-18 裁示暫緩待議）
+- [ ] 補充 Playbook B-Step 2 掃描對照表（11-18 裁示暫緩待議）
 
 ---
 
 ## E. 長期目標
 
-- [ ] 支援多 LLM 生態的分化規則（⚠️ 11-18 審計：專屬限制宜放轉接頭／啟動器，勿寫進全倉統一之 `AGENTS.md`）
+- [ ] 支援多 LLM 生態的分化規則（11-18 裁示暫緩待議）
 - [x] Playbook 版本管理與相容性檢查（Online v12 / LOCAL v6）
 - [ ] 累積典型專案導入套案
 
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 15:01 [build] 使用工具: Antigravity
+
+- 完成了什麼: (1) 依 §2.1 審結 `7bdf46b..1900803` 通過並覆蓋基準為 `1900803`；(2) 通讀 Playbook 與測試，依拍板將 `AGENTS下次要改的清單.md` 改寫為 Online v13／LOCAL v7 逐字草案（草案 1～5；延後 6 與不開工 7 置底），校正 `COMPONENT_MAP.md` §2 並補 §3 地雷 #8；未動 `AGENTS.md`/`src/`/`tests/`。為何改：供換模型獨立審閱草案。
+- 驗證方式: `git diff 7bdf46b..1900803` 與 Playbook 逐行對照；`git diff 1900803..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 `<1200B`、F 區 `<10KB`、時序遞減。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 1900803..HEAD` 核對 (1) 草案 1/4（16KB 三向分流＋寫入紀律＋免審縮 3 檔）雙版一致；(2) 草案 2/3（防空設 hook、Git 衝突防呆）與 §2／hooks 無衝突；(3) 草案 5 行號正確且 6/7 置底未寫成定論；(4) 未動 `AGENTS.md`/`src/`。審結並待使用者通知再動項目 7。
+- 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿設空路徑；未 push。
 
 ### 2026-11-18 13:39 [build] 使用工具: Antigravity
 

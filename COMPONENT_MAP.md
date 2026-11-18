@@ -61,9 +61,9 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
 - **D27～D28（覆蓋保留與架構裁決）**：Online 版覆蓋舊 `AGENTS.md` 前記下 `git log -1 --format='%h' -- AGENTS.md` 供 `git show` 找回；平行設計衝突一律以「在架構上消滅缺陷類別（自動判定優於人工設定）」為裁決基準。
 - **D29～D34（v11／LOCAL v5 接手自檢、必填驗證與雙軌結案）**：§0 接手自檢 `core.hooksPath`（D29，取代否決之 D31 狀態欄）；交接日誌必填 `驗證方式:` 與長期地雷分流 `COMPONENT_MAP.md`（D30）；`run_hook_tests.sh` 補前提缺失對照測試（D32，測試若自造前提即無法保證生產環境前提成立）；否決跨專案通用陷阱清單（D33）；§2.1 增列使用者簽結、批次審閱、待審達 2 筆軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審（D34）。
 - **D35（v12／LOCAL v6 語意邊界精煉、對人訂正與去贅字）**：(1) §0 `ARCHIVE.md` 改為「本檔所在目錄的 `ARCHIVE.md`」；`COMPONENT_MAP.md` 缺檔時先確認本檔目錄再建含〈六十秒進入狀況〉空殼後讀；「同一工作階段」改為「同一輪接手」（保留「換階段」指 §1）；(2) Online §0 明訂其他非空 `hooksPath` 不改成 `scripts/hooks`、`chmod` 失敗不中斷接手且不必每輪問使用者；環境自檢／保存現場地雷若獨立成新條目須先走待審下壓；(3) 劃清「為什麼這樣決定」進 `COMPONENT_MAP.md`、日誌「為何改」只留一行；§2.1 寫死待審達 2 筆軟性提醒不免除審閱，「不硬擋」管的是提交（LOCAL 為交接）而非跳過審閱開工；(4) 新增 §6〈對人訂正〉（只限本輪對話剛做的回答，已交接 commit／快照與已定案計畫仍走 §1 與 §2.1）；(5) 全文去贅字縮短上下文。
-- **2026-11-18 實測驅動之下一輪修憲審計結論與否決方案（未正式入憲，供下輪討論基準）**：
-  - **為何否決「新增第 4 份文件紀錄專案建議上下文＋進場讀檔提醒」**：①實測 `buswatch` `COMPONENT_MAP.md` 已達 `74.3 KB（29,175 Qwen tok）`、必讀三檔共 `42,010 tok`（搭 Claude Code `~21K` 底噪即達 `63K` 撞破 `64K`），等 AI 讀完檔才提醒已觸發 `PromptTooLongError` 來不及；②再加第 4 份必查文件違背 D13 三層分工、增加固定必讀稅且手寫估計很快過期；③本地 32GB 硬體限制屬運行環境差異，應放在本機啟動腳本（啟動前零 Token 掃描）而非綁死雲端開發通用憲法。
-  - **五項 TODO 修憲防呆邊界**：①**`COMPONENT_MAP.md` 防膨脹**：現行「永不封存」非禁壓縮，只因未寫上限與整理機制致 AI 只敢追加；改版需區分「失效歷史進 `ARCHIVE.md`」與「有效明細外移按需子檔如 `docs/`」、主檔保留核心紅線＋一句精確指路防多輪翻找反耗 Token，並同步檢視 §2.1 免審清單（僅豁免四檔時外移 `docs/` 會觸發待審阻塞）；②**Git 同步衝突（§2）**：禁於工作樹另存 `*.ours`/`*.theirs` 防 `[takeover]` 誤提交或外洩（改讀 Git `:1:`/`:2:`/`:3:` 或暫存 `/tmp/` 用完即刪），須明定 `LLM_MEMORY`/`COMPONENT_MAP` 合併保序、`pull --rebase` 改寫基準 hash 處理、`merge` 受 `pre-commit` 約束、量化門檻與禁擅自裁決業務/憲法衝突；③**`Micro-Loop`（D 區）**：純筆記倉佔多數且無建置迴圈，硬入 `AGENTS.md` 違 D13 並倍增工具呼叫 Token，宜作程式碼倉可選原則；④**`B-Step 2` 掃描對照表（D 區）**：掃描實況屬 `B-Step 4` 非 `B-Step 2`，且 `Playbook_Online.md` 已 `63.7 KB`（2 萬+ tok）不宜塞大表，真缺漏為 `B-Step 1`（L96）漏列檢查 `COMPONENT_MAP.md`；⑤**多 LLM 分化規則（E 區）**：工具專屬約束留外層轉接頭／啟動器，維持全域憲法本體極簡。
+- **2026-11-18 下版修憲候選方向（尚未升版入憲，詳見 `AGENTS下次要改的清單.md`）**：
+  - **已確認收入下版 TODO（待使用者通知開工）**：① `COMPONENT_MAP.md` 設 **16 KB** 門檻＋三向分流（失效歷史進 `ARCHIVE.md`、有效明細外移按需子檔如 `docs/`、主檔留核心紅線與一句精確指路；實測背景：`buswatch` 曾達 `74.3 KB / 29,175 Qwen tok`）並補寫入紀律（僅存已驗證事實與已定案決策，未定案討論不得寫成定論）；② §2.1 **反轉收緊免審為 3 檔**（`LLM_MEMORY.md`、`README.md`、`ARCHIVE.md`），將 `COMPONENT_MAP.md` 移出免審，防純聊天聊錯內容直接沉澱長期記憶無複核，並為瘦身把關；③ Online §0 接手自檢先確認 repo 存在 `scripts/hooks/` 再設 `core.hooksPath`，防空設造成假啟用；④ Online §2 新增 Git 同步衝突處理防呆規範（`:1:/:2:/:3:` 或 `/tmp/` 暫存合完刪、記憶檔保序、>3 檔／>3 處禁機械覆蓋、業務二選一／`AGENTS.md` 衝突停手問使用者）；⑤ 同步補齊 Playbook 4 處錯漏（`Step 1`/`B-Step 1`/模板 5 補 `COMPONENT_MAP.md`、模板 1 去舊 monorepo 名稱、Online 模板 2 修錯字）。
+  - **暫緩待議（尚未拍板，勿視為已否決）**：D 區 Micro-Loop／B-Step 2 掃描對照表、E 區多 LLM 分化規則、及第 4 份上下文估算檔。
 
 ---
 
@@ -80,6 +80,7 @@ Development_Learning_Notes/       ← .git 位於此層（monorepo 共用）
    - **C-Step 1 內文範例的版本號敘述**（歷史上 v10 升級時曾漏改 C-Step 1 第 154 行的「online 目前 v7」文字）。
 6. **`Playbook_LOCAL.md` 升級模板 2 同步陷阱**：LOCAL 版升 v5+ 導入 `COMPONENT_MAP.md` 三層架構與「同一輪接手」詞彙時，除了更新模板 1（`AGENTS.md`），模板 2（`LLM_MEMORY.md`）的書寫說明也必須同步對齊。
 7. **Git Bash (MSYS2) 路徑轉換與測項比對陷阱**：在 Windows Git Bash 下傳遞 `/tmp/...` 給 `git config` 會被 MSYS2 自動轉為 `C:/Users/.../AppData/Local/Temp/...`。撰寫 `run_hook_tests.sh` 第 12 節測試 `agent-hooks` 不覆寫時，應以 `*agent-hooks*` 萬用字元或相對路徑斷言，不可寫死 `/tmp/cursor-agent-hooks` 字串相等比對。
+8. **獨立倉拆分殘留環境實況（2026-11-18 核對）**：本倉自 `Development_Learning_Notes` 拆出為獨立 repo 後，尚缺 `scripts/hooks/` 與 `.gitattributes`（`core.hooksPath` 為空值，勿強設無效路徑）；另 `tests/run_e2e_playbook_tests.sh` L11–15/L39 仍寫死舊路徑 `$WORKSPACE_DIR/AI_AGENT_WorkFlow/src/...` 且呼叫 `python`（macOS 常為 `python3`），待下次開工整備一併修復。
 
 ---
 
