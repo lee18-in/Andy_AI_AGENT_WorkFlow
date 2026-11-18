@@ -3,10 +3,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-10-28 13:21 / 當時階段: maintain
+- 最後更新: 2026-11-18 16:01 / 當時階段: maintain
 - 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
 - 進行中任務: 本目錄已自 `AndyLee18_Personal_Resume` 搬到 `Andy_AI_AGENT_WorkFlow/UserPersonalizedMemory`；§6 十二項仍待使用者裁定
-- 阻塞點: `UPM.md` §6 十二項仍待使用者裁定；階段尚未宣告切到 build／maintain
+- 阻塞點: `UPM.md` §6 十二項仍待使用者裁定；階段尚未宣告切到 build／maintain；2026-10-28 13:21 待審下壓（基準 `07f3d1d..f575fc7`）：確認四檔內容與搬移前一致，且 §6 十二項仍未裁定。等待新 session／新工具審閱
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿)
 
@@ -35,6 +35,13 @@
 - [ ] 新記憶只追加對應章，禁止再整段貼上第二份規則
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-11-18 16:01 [maintain] 使用工具: Antigravity
+
+- 完成了什麼: 依使用者指示將本目錄 `AGENTS.md` 自 Online v12 整份覆蓋升級至 v13（無模板外自訂規則；覆蓋前 hash `74ca4da`）。為何改：同步全 12 專案憲法至 v13。
+- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: 13` 與 `Playbook-Variant: online`，全文與 `Andy_AI_AGENT_WorkFlow/AGENTS.md` 一致。
+- 下一個 agent 該做什麼: 本次改動需要審閱：對照 Online v13 模板確認條文一致且 A 區進行中任務未遭改寫；並於〈阻塞點〉續列前次待審。等待 `new session` 審閱。
+- 地雷警告: 無
 
 ### 2026-10-28 13:21 [maintain] 使用工具: Cursor Grok 4.7
 
