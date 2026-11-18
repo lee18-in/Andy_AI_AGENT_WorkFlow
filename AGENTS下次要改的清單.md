@@ -14,13 +14,13 @@
 
 1. **條文解析度優化＋去贅字**：只留無歧義 **What / When / Never**（規範、門檻、先後順序、紅線），刪除不影響語意之贅字與重複推導；合併 §0／§2／§2.1「第一件事」衝突。
 2. **技術術語純英文化**：無貼切中文之 AI／Git／CS 術語直寫純英文，禁中英混寫或括號轉譯；原有自然中文概念（階段、交接日誌、審閱、阻塞點、防膨脹）維持繁中。
-   - **統一術語表**：`bytes`、`hash`／`commit hash`、`working tree`、`session`／`new session`、`turn`、`token`、`Git index`、`conflict hunk`、`temp dir`、`.gitignore` 規則、`context`／`context window`、`micro-loop`、`adapter`／`launcher`、`code block`。
+   - **統一術語表**：`bytes`、`hash`／`commit hash`、`working tree`、`CWD`、`session`／`new session`、`turn`、`token`、`Git index`、`conflict hunk`、`temp dir`、`.gitignore` 規則、`context`／`context window`、`micro-loop`、`adapter`／`launcher`、`code block`。
 
 ### 要修正
 
-- **§0〈強制第一步〉＋〈環境自檢〉**（Online／LOCAL 對應同步；自檢僅 Online）｜定死單一「接手順序」；Online 先驗 repo 根目錄 `scripts/hooks/` 含 `pre-commit`／`commit-msg` 再設 `core.hooksPath`，缺目錄或腳本則**保留空值勿強設無效路徑**｜2A＋去贅字
-- **§2.1〈Review Loop〉**（Online／LOCAL 同步）｜免審縮為 **3 檔**（`LLM_MEMORY.md`、`README.md`、`ARCHIVE.md`），移出 `COMPONENT_MAP.md`；刪冗餘轉譯、`議案清單` 改 `計畫／提案`、`對話` 統一 `session`｜4＝M1＋純英文術語
-- **§1～§6 全憲法精簡**（Online／LOCAL 同步）｜刪除重複說明與無實義虛詞，統一 `commit hash`／`working tree`／`turn`／`commit-msg` 白名單對齊｜解析度＋去贅字
+- **§0〈強制第一步〉＋〈環境自檢〉**（Online／LOCAL 對應同步；自檢僅 Online）｜定死單一「接手順序」（Online 含髒樹保存）；Online 先驗 repo 根目錄 `scripts/hooks/` 含 `pre-commit`／`commit-msg` 再設 `core.hooksPath`，缺目錄或腳本則**保留空值勿強設無效路徑**；LOCAL 刪 §0 懸空引用 `（同 §4）`｜2A＋去贅字
+- **§2.1〈Review Loop〉**（Online／LOCAL 同步）｜免審縮為 **3 檔**（`LLM_MEMORY.md`、`README.md`、`ARCHIVE.md`），移出 `COMPONENT_MAP.md`；刪冗餘轉譯、`議案清單` 改 `計畫／提案`、`對話` 統一 `session`；保留觸發位置限定與 LOCAL 精確差異｜4＝M1＋純英文術語
+- **LOCAL §2、雙版 §3～§6 精簡與模板 2 術語同步**（Online／LOCAL 同步）｜刪除重複說明與無實義虛詞，統一 `commit hash`／`working tree`／`turn`／`.gitignore` 規則／`commit-msg` 白名單對齊（雙版 §3 維持原文）｜解析度＋去贅字
 - **`Step 1`、`B-Step 1` 與模板 1／2／5**（Online／LOCAL 同步）｜補列 `COMPONENT_MAP.md`；模板 1 存檔聲明去舊 monorepo 名稱（保留 `⚠️ 本檔為模板` 相容測試）；Online 模板 2 L356「總結封存」改「交接日誌」壓縮搬入｜5A
 
 ### 要新增
@@ -39,9 +39,9 @@
 ```markdown
 ## 0. 強制第一步
 
-動作前先讀**本檔所在目錄** `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`（認檔位不認 CWD，勿寫 `./`，防巢狀導入指錯上層）。
-接手順序：**讀三檔 → 環境自檢 → 有待審先審閱（§2.1）→ 覆蓋 `交接基準 commit`（§2）→ 開工**。完成段落須更新同一份 `LLM_MEMORY.md`〈交接日誌〉與〈目前狀態〉。
-- **環境自檢**：接手執行 `git config --get core.hooksPath`：為空且 repo 根目錄有 `scripts/hooks/`（含 `pre-commit`／`commit-msg`）時，執行 `git config core.hooksPath scripts/hooks` 與 `chmod +x scripts/hooks/*` 並記於〈地雷警告〉；**缺目錄或腳本則保留空值勿強設無效路徑**，改於〈地雷警告〉註記未裝 hook（獨立新條目須先走〈待審下壓保護〉）。已有他值（如 Cursor Cloud Agent 的 `agent-hooks`）勿覆寫；`chmod` 失敗不中斷接手，皆不必每輪問使用者。
+動作前先讀**本檔所在目錄** `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`（認檔位不認 `CWD`，勿寫 `./`，防巢狀導入指錯上層）。
+接手順序：**讀三檔 → 環境自檢 → 髒樹先保存（§2）→ 有待審先審閱（§2.1）→ 覆蓋 `交接基準 commit`（§2）→ 開工**。完成段落須更新同一份 `LLM_MEMORY.md`〈交接日誌〉與〈目前狀態〉。
+- **環境自檢**：接手執行 `git config --get core.hooksPath`：為空且 repo 根目錄有 `scripts/hooks/`（含 `pre-commit`／`commit-msg`）時，執行 `git config core.hooksPath scripts/hooks` 與 `chmod +x scripts/hooks/*` 並記於〈地雷警告〉；**缺目錄或腳本則保留空值勿強設無效路徑**，改於〈地雷警告〉註記未裝 hook（兩者若獨立新條目皆須先走〈待審下壓保護〉）。已有他值（如 Cursor Cloud Agent 的 `agent-hooks`）勿覆寫；`chmod` 失敗不中斷接手，皆不必每輪問使用者。
 
 ### 三檔分工（依衰減速度）
 
@@ -51,7 +51,7 @@
 | `LLM_MEMORY.md` | **會衰減**：狀態、下一步、交接流水帳 | 隨時間失效，會封存 |
 | `COMPONENT_MAP.md` | **不衰減**：結構與跨模組契約、決策／否決理由、環境條件、驗證台帳 | 長期有效，超標外移 |
 
-三份必讀，皆認本檔目錄（同 §4）。`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補），且**僅存已驗證事實與已定案決策，嚴禁寫入未驗證猜想與未定案討論**。確認本目錄無此檔後，建含〈六十秒進入狀況〉空殼再讀。
+三份必讀，皆認本檔目錄（同 §4）。`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補），且**僅存已驗證事實與已定案決策，嚴禁寫入未驗證猜想與未定案討論**。若本目錄確無此檔，建含〈六十秒進入狀況〉空殼再讀。
 
 > 不按主題切，防封存連帶丟失長期事實。
 
@@ -85,8 +85,9 @@
 ```
 
 **LOCAL 版 `AGENTS.md` §0 與 Online 版差異**（其餘逐字一致）：
-1. §0 開頭：`動作前先讀本檔所在目錄 LLM_MEMORY.md 與 COMPONENT_MAP.md（勿寫 ./，防指錯目錄）。接手順序：讀三檔 → 有待審先審閱（§2.1）→ 開工。完成段落須更新同一份 LLM_MEMORY.md〈交接日誌〉與〈目前狀態〉；交接歷程記於 _handover/，程序見 _handover/HOWTO.md。`（無環境自檢）。
-2. 〈交接日誌書寫規範〉變體差：`驗證方式:` 改「宣告機制已啟用須附實際輸出或檢查結果」；待審下壓改「（含〈地雷警告〉獨立新條目）」、「（含快照範圍）」。
+1. §0 開頭：`動作前先讀本檔所在目錄 LLM_MEMORY.md 與 COMPONENT_MAP.md（勿寫 ./，防指錯目錄）。接手順序：讀三檔 → 有待審先審閱（§2.1）→ 開工。完成段落須更新同一份 LLM_MEMORY.md〈交接日誌〉與〈目前狀態〉；交接歷程記於 _handover/，程序見 _handover/HOWTO.md。`（無環境自檢與髒樹保存）。
+2. 〈三檔分工〉下方：刪 `（同 §4）`（LOCAL §4 無巢狀管轄條文），寫為「三份必讀，皆認本檔目錄。」。
+3. 〈交接日誌書寫規範〉變體差：`驗證方式:` 改「宣告機制已啟用須附實際輸出或檢查結果」；待審下壓改「（含〈地雷警告〉獨立新條目）」、「（含快照範圍）」。
 
 ---
 
@@ -104,7 +105,7 @@
 ## 2. 交接協定（硬規則）
 
 - **覆蓋 `交接基準 commit`（先審後覆蓋）**：無待審或完成 §2.1 審閱後，將 `git log -1 --format='%h %s'` 輸出寫入〈目前狀態〉「交接基準 commit」覆蓋舊值；工作期間**不再更動**（HEAD 領先屬正常）。
-- **禁填本次 `commit hash`**：寫入即改 `hash` 屬自我指涉無解（見 `LLM_MEMORY.md` 註解）。
+- **禁填本次 `commit hash`**：寫入即改 `hash` 屬自我指涉無解（`--amend` 亦同）。
 - 基準 `hash` 失效（`rebase`／`amend`）時勿猜測還原，改用 `git log --oneline -10` 判範圍並記〈地雷警告〉。
 - 切換 agent 前須 commit（允許 WIP，見 §3）；接手僅依基準 commit ＋ `LLM_MEMORY.md` 起手，禁推測未記意圖。
 - 接手時 `working tree` 不乾淨：先以 `[takeover] WIP: 接手時發現未提交變更` commit 保存並記〈地雷警告〉再開工。
@@ -127,7 +128,7 @@
 - commit 異動 `LLM_MEMORY.md`、`README.md`、`ARCHIVE.md` 外之檔案（含程式、設定、`AGENTS.md`、`COMPONENT_MAP.md`、外移子檔、計畫／提案等），不加標籤或獨立欄位，於日誌「完成了什麼」寫明改了什麼與為何改（一行，決策理由進 `COMPONENT_MAP.md`），「下一個 agent 該做什麼」開頭寫「本次改動需要審閱：<檢查點／風險>」。
 - 純更新 `LLM_MEMORY.md`／`README.md`／`ARCHIVE.md` 免寫「需要審閱」。
 - **待審堆積提醒**：接手時未結「需要審閱」（含〈阻塞點〉）達 2 筆以上，開頭主動列出並問使用者當場簽結或開 `new session` 審閱，**不硬擋本次提交**；提醒不免除審閱，「不硬擋」僅指提交，禁跳過審閱開工。
-- 讀到「需要審閱」時，接手須先審閱：以 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動（單一 `new session` 可批次審多筆），務必於覆蓋基準欄前執行（§0／§2），核對：
+- 首筆日誌或〈阻塞點〉含未結「需要審閱」時，接手須先審閱：以 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動（單一 `new session` 可批次審多筆），務必於覆蓋基準欄前執行（§0／§2），核對：
   1. 是否符合架構與規則、未破壞既有邏輯。
   2. 聲稱做過之測試／驗證於日誌是否留有紀錄。
   - 通過：新條目記結論並自〈阻塞點〉移除，始得續做原工作。
@@ -140,8 +141,8 @@
 
 **LOCAL 版 §2.1 對齊差異**：
 - 第一點「commit」改「交接」，刪「不加標籤或獨立欄位」。
-- 第三點「提交」改「工作交接」／「交接」；第五點「提交」改「交接」。
-- 第四點審閱改「依 `_handover/HOWTO.md`〈二、比對兩份快照〉檢視上一手異動」，**保留**「**審閱結果須先列出『新增／刪除／修改』三類檔案清單**，再逐項說明，不得省略」。
+- 第三點「提交」改「工作交接」／「交接」；第五點「commit」改「交接」。
+- 第四點審閱改「依 `_handover/HOWTO.md`〈二、比對兩份快照〉檢視上一手異動」、**刪「，務必於覆蓋基準欄前執行（§0／§2）」**，並**保留**「**審閱結果須先列出『新增／刪除／修改』三類檔案清單**，再逐項說明，不得省略」。
 
 ---
 
@@ -164,11 +165,22 @@
 5. **升版同步檢查點**：
    - `Online.md`／`LOCAL.md`：文首版號、`Playbook-Version`（`13`／`7`）、`C-Step 1` 範例（Online L153／LOCAL L168）、〈版本紀錄〉。
    - 本倉：`AGENTS.md`、`README.md`（版號與 16 KB）、`COMPONENT_MAP.md`（§0／§1 版號、§2 定案 `D36` 並移出草案項、§4 補雙套件測試紀錄）、`LLM_MEMORY.md`（`P1` 改 3 檔、`P3`、`B2`、`E`、`D5`／`D34` 註記＋`D36`）。
+   - 測試：`tests/run_hook_tests.sh` 第 12 節新增「無 `scripts/hooks/` 或缺腳本時自檢保留空值、不誤設 `core.hooksPath`」對照測項（對應 2A／D32）。
 
 ---
 
-### 草案 6（§3～§6 去贅字＋純英文術語，Online／LOCAL 同步）
+### 草案 6（LOCAL §2、雙版 §3～§6 精簡與模板 2 術語同步）
 
+- **LOCAL §2 對應精簡**：
+  ```markdown
+  ## 2. 交接協定（硬規則）
+
+  - 結束段落或切換 agent 前須建交接快照；**依 `_handover/HOWTO.md` 執行，禁略步驟**，且建快照前須先更新 `LLM_MEMORY.md`（§0）。
+  - 接手僅依最新快照 ＋ `LLM_MEMORY.md`〈交接日誌〉起手，禁推測未記意圖。
+  - 禁手動建立、刪除或修改 `_handover/snapshots/` 既有快照（唯一還原點）。
+  - **不設快照保留上限**，禁自行刪舊快照；空間不足時於日誌提案待使用者裁定。
+  ```
+- **Online／LOCAL §3**：Online §3（`Commit 格式`）與 LOCAL §3（`階段標籤`）原文已足夠精煉，**維持原文不動**。
 - **Online §4 擬改為**：
   ```markdown
   ## 4. 邊界
@@ -190,21 +202,24 @@
   - 禁改 `_handover/HOWTO.md` 放寬交接要求；流程有誤於日誌提案待裁。
   - 本工作流無機制層硬擋，§2 靠自律；繞過會使歷程失真，無法審閱或回退。
   ```
-- **Online／LOCAL §5 擬改為**：
+- **Online §5 擬改為**（LOCAL 版於「程式碼慣例」後補「、快照額外排除項目」）：
   ```markdown
   ## 5. 專案技術脈絡
 
-  - 建置／測試指令、程式碼慣例（LOCAL 含快照額外排除項目）等實況一律記於本目錄 `COMPONENT_MAP.md`（見 §0），禁放會封存之 `LLM_MEMORY.md`。
+  - 建置／測試指令、程式碼慣例等實況一律記於本目錄 `COMPONENT_MAP.md`（見 §0）並隨實況更新，禁放會封存之 `LLM_MEMORY.md`。
   - 本檔為憲法，不記專案差異；各專案 `AGENTS.md` 條文完全一致。
   ```
-- **Online／LOCAL §6 擬改為**：
+- **Online §6 擬改為**（LOCAL 版「commit」改「快照」）：
   ```markdown
   ## 6. 對人訂正
 
-  - **限本輪 `turn` 剛做的回答**：使用者指證有誤且確認無異議時，簡短承認直接修正並繼續，禁耗 `token` 解釋上次為何做錯。
-  - 已交接 commit（LOCAL：快照）、已定案計畫仍走 §1 與 §2.1。
+  - **限當前 `turn` 剛做的回答**：使用者指證有誤且確認無異議時，簡短承認直接修正並繼續，禁耗 `token` 解釋上次為何做錯。
+  - 已交接 commit、已定案計畫仍走 §1 與 §2.1。
   ```
-- **Online／LOCAL 模板 2 同步**：註解（Online L345／LOCAL L349）之「同一輪接手」改「同一 `session`」（保留「換階段」指 §1）。
+- **Online／LOCAL 模板 2 術語同步**：
+  - Online L308：`禁止改填本次 commit 的雜湊` → `禁止改填本次 commit hash`
+  - Online L351：`凡宣告某機制或忽略規則已啟用` → `凡宣告某機制或 .gitignore 規則已啟用`
+  - Online L345／LOCAL L349：`同一輪接手` → `同一 session`（保留「換階段」指 §1）
 
 ---
 

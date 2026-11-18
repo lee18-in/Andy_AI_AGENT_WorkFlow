@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 15:27 / 當時階段: build
+- 最後更新: 2026-11-18 15:30 / 當時階段: build
 - 交接基準 commit: 7ceae3a [build] 精簡 v13/v7 草案贅字以節省 context，維持純草案不開工
-- 進行中任務: 已依 §2.1 審閱 `abb6175..7ceae3a`（極簡純英文術語版 v13/v7 修憲草案）：未動 `AGENTS.md`/`src/`/`tests/`、15:07 舊缺陷全修、16 處行號全對且體積減 20.1%，惟查出 4 項實質缺口，依 §2.1 判不通過不代改，待使用者裁示修訂。`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: `abb6175..7ceae3a` 修憲草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待使用者裁示修訂後再核准開工（詳 F 區 2026-11-18 15:27 條目）。
+- 進行中任務: 已依使用者裁示（「照你的方式改草案」）修補 `AGENTS下次要改的清單.md` 之 4 項實質缺口與 4 項優化建議（Online v13／LOCAL v7 極簡草案，含 LOCAL §2、雙版 §3～§6、模板 2 術語與 D32 測項檢查點）；尚未動 `AGENTS.md`／`src/`／`tests/`。`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（待 `new session` 審閱修訂版草案；未獲使用者明示前絕對不可開工）。
+- 已解除: ~~`abb6175..7ceae3a` 修憲草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-18 15:28 使用者裁示依 15:27 審閱結論與建議修訂草案，已完成存檔並維持先不開工。
 - 已解除: ~~`1900803..abb6175` 修憲草案條文待依審閱意見裁示／修訂~~ → 2026-11-18 15:19 使用者檢視審閱結論後採納「術語純英文化＋條文解析度優化」並指示先存草案勿開工，已改寫 `AGENTS下次要改的清單.md`。
 - 已解除: ~~2026-11-18 13:39 修憲邊界分析待審（`7bdf46b..1900803`）~~ → 2026-11-18 14:46 由新 session（Antigravity）依 `git diff 7bdf46b..1900803` 核對未動 `AGENTS.md`/`src/` 且條目事實相符，審閱通過結案。
 - 已解除: ~~2026-11-17 09:10 `AGENTS下次要改的清單.md` Git 衝突處理 TODO 待審（`74ca4da..7bdf46b`）~~ → 2026-11-18 13:26 由新 session（Antigravity）依 `git diff 74ca4da..7bdf46b` 核對與清單格式一致且未動 `AGENTS.md`/`src/`，審閱通過結案。
@@ -150,6 +151,13 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
+### 2026-11-18 15:30 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依使用者 15:28 裁示「照你的方式改草案」，修訂 `AGENTS下次要改的清單.md` 補齊 15:27 所列 4 缺口＋4 優化（LOCAL §2.1 修正、Online §2 自足補 `--amend`、LOCAL §0 刪 `同 §4`、§2.1 補首筆／阻塞點限定、草案 6 補 LOCAL §2／雙版 §3 定位／模板 2 L308/L351 術語、§0 補髒樹保存、§5 補隨實況更新、§6 改當前 `turn`、草案 5 補 D32 測項），並壓縮 10-28 兩筆舊日誌入〈G〉；未動 `AGENTS.md`/`src/`/`tests/`。為何改：補齊雙版一致定稿。
+- 驗證方式: `git diff 7ceae3a -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 18 行號全對、8 區塊零舊詞、Online 12906B→10328B（-20.0%）、本筆 `<1200B`、F 區 `<10KB`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 7ceae3a..HEAD` 核對 `AGENTS下次要改的清單.md` 4 缺口＋4 優化雙版一致，未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session` 審閱，禁擅自開工。
+- 地雷警告: 無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
+
 ### 2026-11-18 15:27 [build] 使用工具: Antigravity
 
 - 完成了什麼: 依 §2.1 審閱 `abb6175..7ceae3a`（極簡純英文術語版 v13/v7 草案）：(1) 核對通過：未動 `AGENTS.md`/`src/`/`tests/`、15:07 舊缺陷全修、16 處行號全對、Online 體積減 20.1%；(2) **§2.1 結論：不通過（不代改），須修 4 項缺口**：① LOCAL §2.1 漏刪「覆蓋基準欄」且第五點「提交」與 `commit` 錯位；② Online §2「見 `LLM_MEMORY.md` 註解」懸空且失 `--amend`、LOCAL §0 懸空引用「同 §4」；③ §2.1 第四點刪位置限定恐誤觸舊條目；④ 草案 6 標題寫 §3～§6 卻漏 LOCAL §2/§3 及 Online 模板 2 L308/L351 術語。為何改：依 §2.1 留審查結論並走下壓。
@@ -199,20 +207,6 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - 下一個 agent 該做什麼: 本次改動需要審閱：確認四檔與搬移前一致，且沒有改到 `src/`。該目錄 §6 仍待使用者裁定，不要代裁。
 - 地雷警告: 本倉庫是從舊 monorepo 拆出的，更早交接日誌裡的 commit 雜湊屬於拆分前歷史。
 
-### 2026-10-28 11:10 [build] 使用工具: Antigravity
-
-- 完成了什麼: (1) 依 §2.1 審結 `AGENTS下次要改的清單.md` 九條並覆蓋交接基準為 `b5d72fa`；(2) 依使用者指示升版為 `AGENTS.md`（v12）、`AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6），同步更新本目錄 `README.md`、`COMPONENT_MAP.md`（含 D35）、清空清單，並壓縮〈B5〉與 09-12～09-14 舊日誌入〈G〉；(3) 依 Grok 審閱結論與使用者「直接改進 v12 不要進版」指示，將 §0「為何改僅留一行」及「`COMPONENT_MAP.md` 開頭須有〈六十秒進入狀況〉（缺則補上）」直接併入 Online v12／LOCAL v6（不遞增版號），並於 11:08 獲 Grok 複審確認補上的兩句審閱完畢結案。
-- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS；`AGENTS.md`（v12）與 Online 模板 1 正文逐行一致。
-- 下一個 agent 該做什麼: Online v12／LOCAL v6 已審閱通過結案，無待審阻塞。後續可推進 D 區未完成項（建置微迴圈規範或 B-Step 2 掃描對照表）。
-- 地雷警告: 無。
-
-### 2026-10-28 10:28 [build] 使用工具: Cursor Grok 4.7
-
-- 完成了什麼: 新增 `AGENTS下次要改的清單.md`（九條，同對話初審後改寫）。未改 `AGENTS.md` 與 `src/`。要點在清單：刪贅字排後、`ARCHIVE` 改認檔案位置、缺地圖先確認目錄再建空殼、為何改劃界、同一輪接手、對人訂正只限本輪回答、hooksPath 僅 online、新地雷條目先下壓、兩筆以上只多問一句且 LOCAL 分開寫。
-- 驗證方式: `git diff -- AI_AGENT_WorkFlow/AGENTS.md` 無輸出；`git config --get core.hooksPath` 為 `scripts/hooks`。未動 `src/`，未跑測試。
-- 下一個 agent 該做什麼: 本次改動需要審閱：清單九條是否與憲法及 Online／LOCAL 差異一致（對人訂正範圍、LOCAL「不硬擋交接」）。審過前不要改憲法與 `src/`。
-- 地雷警告: 無。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -226,8 +220,9 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 > - 09-12 全機稽核 12 repo `hooksPath` 為空與 `.gitignore` 引號失效，建立 `憲法候選議題-宣告未驗證.md` 提出 D29～D33，並發現 VoltMatch v10 分岔。
 > - 09-14 將 VoltMatch 之 v10（`COMPONENT_MAP.md` 三層架構、10KB 門檻、單筆 1200B 上限）回移植至本專案 `AGENTS.md` 與 `AI_AGENT_Playbook_Online.md`。
 > - 10-22 完成 Online v11／LOCAL v5 升級（D29～D34）與雙測試套件 40/40、9/9 驗證結案；不衰減決策與地雷已全數收錄於 B 區 D1–D35 與 [`COMPONENT_MAP.md`](file:///C:/git/Development_Learning_Notes/AI_AGENT_WorkFlow/COMPONENT_MAP.md)。
-> 2026-11-18 壓縮 2026-10-20～10-22 三筆已結案舊日誌：
+> 2026-11-18 壓縮 2026-10-20～10-28 五筆已結案舊日誌：
 > - 10-20 新增 `LLM_Skills/PLAYBOOK.md`（收錄 pstack v0.15.29 與 TencentDB Agent Memory 四欄表；該資料夾無獨立 `AGENTS.md`，歸本目錄管轄，10-22 已審結）。
 > - 10-22 〈B5〉v11 提案初審與正式升版 Online v11／LOCAL v5（40/40、9/9 PASS，使用者於 11:05 簽結）；永久決策已存 B 區與 `COMPONENT_MAP.md`。
+> - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；永久決策與驗證已存 `COMPONENT_MAP.md` §2／§4。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
