@@ -19,7 +19,7 @@
 ### 要修正
 
 - **§0〈強制第一步〉＋〈環境自檢〉**（Online／LOCAL 對應同步；自檢僅 Online）｜定死單一「接手順序」（Online 含髒樹保存）；Online 先驗 repo 根目錄 `scripts/hooks/` 含 `pre-commit`／`commit-msg` 再設 `core.hooksPath`，缺目錄或腳本則**保留空值勿強設無效路徑**；LOCAL 刪 §0 懸空引用 `（同 §4）`｜2A＋去贅字
-- **§2.1〈Review Loop〉**（Online／LOCAL 同步）｜免審縮為 **3 檔**（`LLM_MEMORY.md`、`README.md`、`ARCHIVE.md`），移出 `COMPONENT_MAP.md`；刪冗餘轉譯、`議案清單` 改 `計畫／提案`、`對話` 統一 `session`；保留觸發位置限定與 LOCAL 精確差異｜4＝M1＋純英文術語
+- **§2.1〈Review Loop〉**（Online／LOCAL 同步）｜免審縮為 **3 檔**（`LLM_MEMORY.md`、`README.md`、`ARCHIVE.md`），移出 `COMPONENT_MAP.md`；刪冗餘轉譯、`議案清單` 改 `計畫／提案`、`對話` 統一 `session`；保留觸發位置限定與 LOCAL 精確差異；新增**需人類決議時須詳述待決內容、建議參考選項與優缺點分析**（日誌仍守 1200 `bytes`）｜4＝M1＋純英文術語＋決議呈現規範
 - **LOCAL §2、雙版 §3～§6 精簡與模板 2 術語同步**（Online／LOCAL 同步）｜刪除重複說明與無實義虛詞，統一 `commit hash`／`working tree`／`turn`／`.gitignore` 規則／`commit-msg` 白名單對齊（雙版 §3 維持原文）｜解析度＋去贅字
 - **`Step 1`、`B-Step 1` 與模板 1／2／5**（Online／LOCAL 同步）｜補列 `COMPONENT_MAP.md`；模板 1 存檔聲明去舊 monorepo 名稱（保留 `⚠️ 本檔為模板` 相容測試）；Online 模板 2 L356「總結封存」改「交接日誌」壓縮搬入｜5A
 
@@ -133,6 +133,7 @@
   2. 聲稱做過之測試／驗證於日誌是否留有紀錄。
   - 通過：新條目記結論並自〈阻塞點〉移除，始得續做原工作。
   - 不通過：禁自改上一手內容，僅於日誌記問題並停手待裁。
+  - **需人類決議時**：回覆使用者須**詳述待決內容**、提供**建議參考選項**並附各選項**優缺點分析**（日誌仍守 1200 `bytes` 僅記摘要）。
 - **禁左手審右手**：寫「需要審閱」之 agent 嚴禁在同一 `session` 自審剛交異動；無他工具或 `new session` 時，commit 後**停手**，寫「等待 `new session`／新工具審閱」並提醒使用者另開（可同工具，須獨立起手）。
 - **雙軌結案**：
   * **使用者簽結（事後）**：使用者明示「我看過，結案」（或同義語），記時間與「使用者已審閱結案」並自〈阻塞點〉移除，效力同 `new session` 通過。
