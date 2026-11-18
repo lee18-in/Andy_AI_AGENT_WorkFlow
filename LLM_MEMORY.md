@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 15:58 / 當時階段: build
+- 最後更新: 2026-11-18 16:02 / 當時階段: build
 - 交接基準 commit: 2823b5e [build] 草案 §2.1 增列審查模式需人類決議之詳述、建議選項與優缺點分析規範
-- 進行中任務: 已完成 Online v13／LOCAL v7 升版、`AGENTS.md` 同步、獨立倉整備（`scripts/hooks/`、`.gitattributes`、`core.hooksPath=scripts/hooks`、`tests/run_e2e_playbook_tests.sh` 修復）與 `tests/run_hook_tests.sh` 第 12 節防空設測試（44/44、9/9 PASS），待 `new session` 審閱並接續全 12 專案憲法升級。`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（本筆 Online v13／LOCAL v7 升版與獨立倉整備「需要審閱」；另全 12 專案展開升級見 F 區紀錄）。
+- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md`（含 `UserPersonalizedMemory/` 與其餘 11 倉）Online v13 憲法升級與個別 commit（均未 push）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: `2823b5e..f575fc7` Online v13／LOCAL v7 升版與獨立倉整備「需要審閱」（基準 `2823b5e..HEAD` 另含 `UserPersonalizedMemory/` 升級 `f2a1058`）。等待 `new session` 審閱。
 - 已解除: ~~2026-11-18 15:32 修訂版修憲草案待審（`7ceae3a..2823b5e`）~~ → 2026-11-18 15:37 由新 session（Antigravity）依 `git diff 7ceae3a..2823b5e` 逐項核對通過結案（維持純草案未開工）。
 - 已解除: ~~`abb6175..7ceae3a` 修憲草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-18 15:28 使用者裁示依 15:27 審閱結論與建議修訂草案，已完成存檔並維持先不開工。
 - 已解除: ~~`1900803..abb6175` 修憲草案條文待依審閱意見裁示／修訂~~ → 2026-11-18 15:19 使用者檢視審閱結論後採納「術語純英文化＋條文解析度優化」並指示先存草案勿開工，已改寫 `AGENTS下次要改的清單.md`。
@@ -152,6 +152,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-18 16:02 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依「並升級全 12 專案的憲法」指示完成剩餘 34 處（全 12 倉共 35 處）`AGENTS.md` 覆蓋為 Online v13，均保留原有 `進行中任務`、依 §2/§0 守「先審後覆蓋」與待審下壓保護，並通過各倉 `pre-commit`/`commit-msg` commit（`UserPersonalizedMemory` `f2a1058`、其餘 11 倉見〈驗證方式〉；`f575fc7` 待審依下壓抄入〈阻塞點〉）。為何改：全機同步 v13 憲法。
+- 驗證方式: `python3` 驗全 35/35 處 `AGENTS.md` 與本倉逐位元組一致；12 倉 commit 均退出碼 0；`sh tests/run_hook_tests.sh`（44/44 PASS）、`sh tests/run_e2e_playbook_tests.sh`（9/9 PASS）。
+- 下一個 agent 該做什麼: 等待 `new session` 依 `git diff 2823b5e..HEAD` 批次審閱本倉 v13／v7 升版、獨立倉整備及 `UserPersonalizedMemory/` 升級；其餘 11 倉各留 `new session` 待審。
+- 地雷警告: `Development_Learning_Notes/CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 原未追蹤已留存未動；6 倉 `COMPONENT_MAP.md` >16KB 另報使用者；12 倉皆未 push。
 
 ### 2026-11-18 15:58 [build] 使用工具: Antigravity
 
