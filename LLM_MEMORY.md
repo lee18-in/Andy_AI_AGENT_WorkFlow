@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-18 13:26 / 當時階段: build
+- 最後更新: 2026-11-18 13:39 / 當時階段: build
 - 交接基準 commit: 7bdf46b [build] 審結 07f3d1d..74ca4da 並補入 Git 同步衝突處理規範 TODO
-- 進行中任務: 已依 §2.1 審結 `74ca4da..7bdf46b`（`UserPersonalizedMemory/` §6 仍待使用者裁定），並於 `AGENTS下次要改的清單.md` 與〈C〉新增 `COMPONENT_MAP.md` 容量上限與定期壓縮分流 TODO。D 區微迴圈、B-Step 2 仍未做。
+- 進行中任務: 已依 §2.1 審結 `74ca4da..7bdf46b`（`UserPersonalizedMemory/` §6 仍待使用者裁定）；已將實測分析後之 5 項修憲防呆結論寫入 `COMPONENT_MAP.md` §2 與 `AGENTS下次要改的清單.md`，待新對話據以定案下版 Playbook 改動。
 - 阻塞點: 無。
 - 已解除: ~~2026-11-17 09:10 `AGENTS下次要改的清單.md` Git 衝突處理 TODO 待審（`74ca4da..7bdf46b`）~~ → 2026-11-18 13:26 由新 session（Antigravity）依 `git diff 74ca4da..7bdf46b` 核對與清單格式一致且未動 `AGENTS.md`/`src/`，審閱通過結案。
 - 已解除: ~~2026-10-28 13:21 `UserPersonalizedMemory/` 搬移待審閱（`07f3d1d..74ca4da`）~~ → 2026-11-17 09:10 由新 session（Antigravity）比對 `AndyLee18_Personal_Resume@3505c03~1` 確認四檔一致且未動 `src/`，審閱通過結案。
@@ -117,8 +117,8 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## C. 短期目標（本週）
 
-- [ ] 新增 `COMPONENT_MAP.md` 容量上限與定期壓縮／按需外移規範（已記於 `AGENTS下次要改的清單.md`，待下次改版同步進 Online／LOCAL §0）
-- [ ] 新增「同步 Git 任務時自動處理衝突；若遇大量衝突先保留另存，經 LLM 讀過後合併」規範（已記於 `AGENTS下次要改的清單.md`，待下次改版進 Online 版 §2）
+- [ ] 依實證審計定案下版修憲清單（已完整收錄於 `AGENTS下次要改的清單.md` 與 `COMPONENT_MAP.md` §2：§0 `COMPONENT_MAP` 容量上限與不混 `ARCHIVE.md` 規範、§2 Git 衝突防呆、修正 `B-Step 1` 漏列，及裁定 D/E 區取捨）
+- [ ] 新增「同步 Git 任務時自動處理衝突；若遇大量衝突先保留另存，經 LLM 讀過後合併」規範（已記於 `AGENTS下次要改的清單.md` 並補 4 項防呆條件，待下次改版進 Online 版 §2）
 - [x] 重構 AGENTS.md（改為正常專案邏輯）
 - [x] 建立 LLM_MEMORY.md（替代 PLAYBOOK_MEMORY.md）
 - [x] 更新 README.md（說明雙層結構）
@@ -134,14 +134,14 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 - [x] 修正 Online 版兩個致命 bug (B1 Merge/Revert 白名單 / B2 巢狀管轄)
 - [x] 評估並回寫本地版缺陷至 Online 版
 - [x] 修復模板 2「最新 commit」欄位自我指涉死結（更名為交接基準 commit）
-- [ ] 引入建置微迴圈 (Micro-Loop) 規範
-- [ ] 補充 Playbook B-Step 2 掃描對照表
+- [ ] 引入建置微迴圈 (Micro-Loop) 規範（⚠️ 11-18 審計：恐干擾純筆記倉並增 Token，待裁定降為程式碼倉可選守則或捨棄）
+- [ ] 補充 Playbook B-Step 2 掃描對照表（⚠️ 11-18 審計：掃描在 `B-Step 4` 非 `2` 且導入檔已 63.7 KB，改修正 `B-Step 1` 漏列 `COMPONENT_MAP.md`）
 
 ---
 
 ## E. 長期目標
 
-- [ ] 支援多 LLM 生態的分化規則
+- [ ] 支援多 LLM 生態的分化規則（⚠️ 11-18 審計：專屬限制宜放轉接頭／啟動器，勿寫進全倉統一之 `AGENTS.md`）
 - [x] Playbook 版本管理與相容性檢查（Online v12 / LOCAL v6）
 - [ ] 累積典型專案導入套案
 
@@ -149,12 +149,12 @@ Development_Learning_Notes/       ← .git 在這一層(整個 monorepo 共用)
 
 ## F. 交接日誌
 
-### 2026-11-18 13:26 [build] 使用工具: Antigravity
+### 2026-11-18 13:39 [build] 使用工具: Antigravity
 
-- 完成了什麼: (1) 依 §2.1 審結 `74ca4da..7bdf46b`（核對清單增補與記憶更新且未動 `AGENTS.md`/`src/`）**通過**；(2) 依使用者指示於 `AGENTS下次要改的清單.md`〈要新增〉與本檔〈C〉補入 `COMPONENT_MAP.md` 容量上限（12～16 KB）與定期壓縮按需外移 TODO（Online／LOCAL §0）。為何改：省接手 Token、減緩雲端限流並避免本地爆窗。
-- 驗證方式: `git diff 74ca4da..7bdf46b`、`git diff -- AGENTS.md src/` 無輸出、`/usr/bin/python3` 驗本筆 `<1200B`／F 區 `<10KB`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `AGENTS下次要改的清單.md` 新增 `COMPONENT_MAP.md` 防膨脹 TODO 與雙版對齊範圍（未動 `AGENTS.md` 與 `src/`）。等待新 session／新工具審閱；後續依使用者指示排入 Playbook 改版。
-- 地雷警告: 本獨立倉尚未建置 `scripts/hooks/`（`core.hooksPath` 空值），改 `src/` 須依 `COMPONENT_MAP.md` 自律跑兩套測試。
+- 完成了什麼: (1) 依 §2.1 審結 `74ca4da..7bdf46b` **通過**；(2) 將本輪針對憲法與全部 TODO 之 5 項實測審計結論分流寫入 `COMPONENT_MAP.md` §2（永不封存誤區、否決第 4 份上下文檔與 5 項設計邊界）與 `AGENTS下次要改的清單.md`（修正 `B-Step 1` 漏列、釐清 D/E 區取捨、強化 `§2` 衝突與 `§0` `COMPONENT_MAP` 分流防呆條件），並同步標註於〈C/D/E〉。為何改：保留完整脈絡供新對話直接接手修憲。
+- 驗證方式: `git diff 74ca4da..7bdf46b`、`/usr/bin/python3` 驗 Qwen 分詞與本筆 `<1200B`／F 區 `<10KB`、`git diff -- AGENTS.md src/` 無輸出。
+- 下一個 agent 該做什麼: 本次改動需要審閱：批次核對 `7bdf46b..HEAD`（`AGENTS下次要改的清單.md`、`COMPONENT_MAP.md`、`LLM_MEMORY.md`）之修憲邊界分析後，依使用者裁定推進下版 Playbook。等待新 session 審閱。
+- 地雷警告: 本獨立倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），改 `src/` 須自律跑兩套測試；本輪未 push，維持本地領先 `origin/main`。
 
 ### 2026-11-17 09:10 [build] 使用工具: Antigravity
 
