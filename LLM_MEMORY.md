@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-20 16:42 / 當時階段: build
+- 最後更新: 2026-11-20 16:50 / 當時階段: build
 - 交接基準 commit: 79f4d71 [build] 收錄 NEON 自提議案（#1～#8 省 token 與去冗餘）進待修憲清單
 - 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md`（含 `UserPersonalizedMemory/` 與其餘 11 倉）Online v13 憲法升級與個別 commit（均未 push）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（`2823b5e..4c18594` 已於 2026-11-18 19:39 由使用者簽結；`UserPersonalizedMemory/` §6 仍待使用者裁定，全 12 倉皆待使用者指示是否 push）。
+- 阻塞點: (1) `79f4d71..4be2cc1` Online v14／LOCAL v8 定稿草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱**不通過**，尚有 4 項實質缺口（`subagent` 後門、`/clear` 語意歧義、漏列 8 處模板／Playbook 同步與 §5 錯指、實測行數誤報）待使用者裁示／修訂；(2) `UserPersonalizedMemory/` §6 仍待使用者裁定，全 12 倉皆待使用者指示是否 push。
 - 已解除: ~~2026-11-20 14:16 待修憲清單新增（人類決議全域極簡編號化＋`[NEON 自提議案 #1～#8]`）、C/D/E 清理與 F→G 壓縮待審（`f173421..79f4d71`）~~ → 2026-11-20 16:27 由新 session（Antigravity）依 `git diff f173421..79f4d71` 逐項核對通過結案。
 - 已解除: ~~`2823b5e..4c18594` Online v13／LOCAL v7 升版、獨立倉整備與記憶壓縮待審~~ → 使用者於 2026-11-18 19:39 明示「我看過結案」，依 §2.1 正式簽結並將交接基準覆蓋為 `4c18594`。
 - 已解除: ~~2026-11-18 15:32 修訂版修憲草案待審（`7ceae3a..2823b5e`）~~ → 2026-11-18 15:37 由新 session（Antigravity）依 `git diff 7ceae3a..2823b5e` 逐項核對通過結案（維持純草案未開工）。
@@ -142,6 +142,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-20 16:50 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依 §2.1 審閱 `79f4d71..4be2cc1`（v14／v8 定稿草案），結論：**不通過**（禁自改，留基準 `79f4d71` 並下壓入〈阻塞點〉）。未動 `AGENTS.md`/`src/`/`tests/`，但有 4 缺口：(1) §2.1「同 `context` 之 `subagent`」開獨立 `context` 代審後門；(2) `/clear`「換模型或重讀三檔」`或` 字歧義；(3) `4be2cc1` 誤刪同步註記，漏模板 2／`HOWTO.md`／Playbook 8 處衝突與 §5 錯指；(4) L29／L149 誤報 Online `82 行`（實 `86 行`）。另 3 潤飾詳回覆。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff 79f4d71..HEAD --name-only` 僅清單與本檔；`python3` 驗 Online `10112 B`/`86 行`、LOCAL `7981 B`/`82 行`、8 處錯指、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 停手待使用者裁示 4 缺口與 3 潤飾修法，拍板後再修草案送新審（純改本檔免審；未獲明示禁動憲法／`src/`／`tests/`）。
+- 地雷警告: 全 12 倉未 push；基準留 `79f4d71`。
 
 ### 2026-11-20 16:42 [build] 使用工具: Antigravity
 
