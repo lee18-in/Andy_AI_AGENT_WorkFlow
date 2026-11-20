@@ -147,9 +147,9 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ### 2026-11-20 16:59 [build] 使用工具: Antigravity
 
-- 完成了什麼: 依拍板全採 `1A`～`7A`＋`A2`＋`C1`：(1) `git rm AGENTS下次要改的清單.md`，拆為常駐 `修憲提案.md` 與一次性 `修憲草案.md`（升版審結後 `git rm`），同步更新 `COMPONENT_MAP.md` §1、`README.md` 與本檔〈B2/C〉；(2) `修憲草案.md` 補齊 7 項修訂（封 `subagent` 後門、消 `/clear` 歧義、補 §3 同步清單、更正雙版行數、改「唯讀」、補「缺則補」、§2 衝突三列點）；覆蓋基準 `d5db417`，未動憲法／`src/`／`tests/`。為何改：補齊審閱缺口並分離提案與草案生命週期。
-- 驗證方式: `git diff d5db417..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 Online `10131 B`/`89 行`、LOCAL `7997 B`/`82 行`、§3 22 處行號引用全符、雙版對齊、`COMPONENT_MAP` `<16 KB`、F 區 `<10 KB`、本筆 `<1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff d5db417..HEAD` 核對 `修憲提案.md`、`修憲草案.md`（`1A`～`7A`、雙版一致與 §3 同步清單）及 `COMPONENT_MAP.md`／`README.md` 改名同步，且未動 `AGENTS.md`/`src/`/`tests/`。等待新模型審閱與明示開工。
+- 完成了什麼: 依拍板採納 `1A`～`7A`＋`A2`＋`C1`：(1) 移除 `AGENTS下次要改的清單.md`，拆為常駐 `修憲提案.md` 與一次性 `修憲草案.md`（升版後 `git rm`），同步 `COMPONENT_MAP.md` §1、`README.md` 與本檔〈B2/C〉；(2) `修憲草案.md` 補 7 項修訂（禁 `subagent`、消 `/clear` 歧義、§3 同步清單、雙版行數、改唯讀、補缺則補、§2 三列點）；覆蓋基準 `d5db417`，未動憲法／`src/`／`tests/`。為何改：補缺口並分離提案／草案。
+- 驗證方式: `git diff d5db417..HEAD -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10131 B`/`89 行`、LOCAL `7997 B`/`82 行`、§3 22 處行號全符、`COMPONENT_MAP` `<16 KB`、F 區 `<10 KB`、本筆 `<1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff d5db417..HEAD` 核對 `修憲提案.md`、`修憲草案.md`（`1A`～`7A`、雙版一致、§3 清單）與 `COMPONENT_MAP.md`/`README.md` 同步，未動 `AGENTS.md`/`src/`/`tests/`。等待新模型審閱與明示開工。
 - 地雷警告: 全 12 倉未 push；依 §2.1 本 `session` 禁自審。
 
 ### 2026-11-20 16:50 [build] 使用工具: Antigravity
