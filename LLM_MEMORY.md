@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-20 13:56 / 當時階段: build
+- 最後更新: 2026-11-20 13:57 / 當時階段: build
 - 交接基準 commit: f173421 [build] 依 §2.1 記錄使用者簽結並更新交接基準與記憶
 - 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md`（含 `UserPersonalizedMemory/` 與其餘 11 倉）Online v13 憲法升級與個別 commit（均未 push）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 阻塞點: 無（`2823b5e..4c18594` 已於 2026-11-18 19:39 由使用者簽結；`UserPersonalizedMemory/` §6 仍待使用者裁定，全 12 倉皆待使用者指示是否 push）。
@@ -123,7 +123,7 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## C. 短期目標（本週）
 
-- （無）
+- [ ] 擴充「需人類使用者決議事項」規範至全域（不限 §2.1 審查模式）：凡需人類決議時，須主動提供數個可決議方向簡述與預期／想像優缺點說明（已收錄於 `AGENTS下次要改的清單.md`，待下次修憲）
 
 ---
 
@@ -141,6 +141,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-20 13:57 [build] 使用工具: Antigravity
+
+- 完成了什麼: 於 `AGENTS下次要改的清單.md`〈要修正〉與本檔〈C〉新增待修憲項：將 §2.1「需人類決議時」規範擴充為全域規則（凡需人類決議事項皆須主動提供可決議方向簡述與預期／想像優缺點，雙版同步）；同步壓縮 11-18 15:07～15:32 四筆舊日誌入〈G〉。為何改：涵蓋非審閱情境人類決議並控管 F 區 `< 10 KB`。
+- 驗證方式: `git diff --name-only` 僅含該清單與 `LLM_MEMORY.md`；`python3` 驗 F 區 `< 10 KB`、本筆 `< 1200 B`、時序遞減、基準 `f173421`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff f173421..HEAD` 核對清單格式與 §2.1 關聯、C/D/E 清理與 F→G 壓縮無遺失不衰減知識，且未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session` 審閱（或使用者簽結）。
+- 地雷警告: 本倉未 push；依 §2.1 本 session 禁自審剛交異動。
 
 ### 2026-11-20 13:56 [build] 使用工具: Antigravity
 
@@ -177,34 +184,6 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 - 下一個 agent 該做什麼: 待使用者明示開工後方依 `AGENTS下次要改的清單.md`（含草案 5 #5）執行升版與雙套件實跑；未獲明示前禁動 `AGENTS.md`／`src/`／`tests/`。
 - 地雷警告: 本獨立倉無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
 
-### 2026-11-18 15:32 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依使用者裁示修訂 `AGENTS下次要改的清單.md`：(1) 補齊 15:27 審閱 4 缺口＋4 優化（LOCAL §2.1／§0／§2、Online §2 自足、`§2.1` 位置限定、§0 髒樹保存、§5／§6、模板 2 術語、D32 測項）；(2) 依 15:32 指示於雙版 §2.1 增列「需人類決議時須詳述待決內容、建議參考選項與優缺點分析（日誌仍守 1200B）」；並壓縮 10-28 兩筆舊日誌入〈G〉；未動 `AGENTS.md`/`src/`/`tests/`。為何改：補齊雙版一致與審查決議呈現規範。
-- 驗證方式: `git diff 7ceae3a -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 18 行號、8 區塊零舊詞、Online 12906B→10510B（-18.6%）、本筆 `<1200B`、F 區 `<10KB`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 7ceae3a..HEAD` 核對 `AGENTS下次要改的清單.md` 4 缺口＋4 優化及 §2.1 人類決議條文雙版一致，未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session` 審閱，禁擅自開工。
-- 地雷警告: 無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
-
-### 2026-11-18 15:27 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依 §2.1 審閱 `abb6175..7ceae3a`（極簡純英文術語版 v13/v7 草案）：(1) 核對通過：未動 `AGENTS.md`/`src/`/`tests/`、15:07 舊缺陷全修、16 處行號全對、Online 體積減 20.1%；(2) **§2.1 結論：不通過（不代改），須修 4 項缺口**：① LOCAL §2.1 漏刪「覆蓋基準欄」且第五點「提交」與 `commit` 錯位；② Online §2「見 `LLM_MEMORY.md` 註解」懸空且失 `--amend`、LOCAL §0 懸空引用「同 §4」；③ §2.1 第四點刪位置限定恐誤觸舊條目；④ 草案 6 標題寫 §3～§6 卻漏 LOCAL §2/§3 及 Online 模板 2 L308/L351 術語。為何改：依 §2.1 留審查結論並走下壓。
-- 驗證方式: `git diff abb6175..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 16 行號、術語、體積（12906B→10307B）、本筆 `<1200B`、F 區 `<10KB`。
-- 下一個 agent 該做什麼: 等使用者依 15:27 意見裁示修訂 `AGENTS下次要改的清單.md`（禁開工；依 §2.1 禁代改）。
-- 地雷警告: 無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
-
-### 2026-11-18 15:21 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依使用者檢視 15:07 審閱結論後的拍板（「先存草案、絕對不要動工」＋「去贅字省 `context`」），將 AI/Git 術語純英文化、高解析度紅線修補（草案 2/3/4/5）與 §0～§6 無損精簡完整改寫為 `AGENTS下次要改的清單.md`（延後／擱置項置底）；未動 `AGENTS.md`/`src/`/`tests/`。為何改：固化極簡定稿供複核與日後開工。
-- 驗證方式: `git diff abb6175..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗草案條文零語意缺損、本筆 `<1200B`、F 區 `<10KB`、時序遞減。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff abb6175..HEAD` 核對 `AGENTS下次要改的清單.md`（草案 1～6）去贅字未損及任何硬規則／邊界、雙版一致、術語純英文化，且未動 `AGENTS.md`／`src/`／`tests/`。未獲使用者明示前絕對不要開工。
-- 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push；使用者明令先存草案絕對不要動工。
-
-### 2026-11-18 15:07 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依 §2.1 審閱 `1900803..abb6175`（v13/v7 修憲逐字草案）：(1) 核對 4 檢查點均符：未動 `AGENTS.md`/`src/`/`tests/`、草案 1/4 雙版一致、草案 5 所引 11 處行號全對、項目 6/7 置底未作定論；(2) **§2.1 結論：暫不通過直接入憲，待使用者裁示修訂**——草案 2「勿設空路徑」語意反指且未檢腳本存在；草案 3 隱含小衝突可 `--ours`/`--theirs`、漏 `Merge` 白名單、缺 A 區階段／基準合併與 `$TEMP`；草案 5 #5 漏同步 `COMPONENT_MAP.md` 與 `LLM_MEMORY.md`（`P1`）。為何改：依 §2.1 留存審查結論不代改。
-- 驗證方式: `git diff 1900803..abb6175`（`-- AGENTS.md src/ tests/` 無輸出）；`python3` 核對 Online/LOCAL 11 處行號、本筆 `<1200B`、F 區 `<10KB`。
-- 下一個 agent 該做什麼: 等待使用者依本次審閱意見裁示修訂草案 2/3/5 或通知開工；依 §2.1 不通過不得自行修改上一手草案。
-- 地雷警告: 本倉尚無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -223,5 +202,7 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 > - 10-22 〈B5〉v11 提案初審與正式升版 Online v11／LOCAL v5（40/40、9/9 PASS，使用者於 11:05 簽結）；永久決策已存 B 區與 `COMPONENT_MAP.md`。
 > - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；同日整夾搬入 `UserPersonalizedMemory/`（四檔已比對一致，`UPM.md` §6 待裁；見 `COMPONENT_MAP.md` §1）。
 > - 11-17～11-18 15:01 整理 Git 衝突 TODO 與五項修憲邊界審計，產出 Online v13／LOCAL v7 初版逐字草案並審結後落實為 D36（詳 `COMPONENT_MAP.md` §2）。
+> 2026-11-20 壓縮 2026-11-18 15:07～15:32 四筆已結案草案審查／修訂舊日誌：
+> - 11-18 15:07～15:32 經兩輪獨立審閱（`1900803..abb6175`、`abb6175..7ceae3a`）修補草案 2/3/5 及 4 缺口＋4 優化、術語純英文化並於 §2.1 增列審查人類決議規範，已於 15:37 終審通過並落實為 Online v13／LOCAL v7（D36，詳 `COMPONENT_MAP.md` §2）。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
