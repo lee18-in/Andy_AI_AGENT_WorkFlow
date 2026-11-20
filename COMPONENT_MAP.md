@@ -28,7 +28,8 @@ Andy_AI_AGENT_WorkFlow/             ← 獨立 git 倉庫（自 Development_Lear
 ├── LLM_MEMORY.md                   ← 狀態與交接流水帳（會衰減）
 ├── COMPONENT_MAP.md                ← 長期知識庫（不衰減，本檔）
 ├── ARCHIVE.md                      ← 歷史封存庫（不在強制閱讀清單）
-├── AGENTS下次要改的清單.md         ← 下次憲法與 Playbook 改動收集籃
+├── 修憲提案.md                     ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃
+├── 修憲草案.md                     ← 一次性：已拍板逐字草案與開工同步清單（升版審結後 git rm）
 ├── UserPersonalizedMemory/         ← 使用者個人化記憶（獨立子工作流；正本 UPM.md）
 ├── LLM_Skills/PLAYBOOK.md          ← 外部 LLM 工具／技能／記憶架構參考目錄（pstack、TencentDB 等）
 ├── 憲法候選議題-宣告未驗證.md      ← 2026-09-12 全機稽核事證材料（D29～D33 原始提案）

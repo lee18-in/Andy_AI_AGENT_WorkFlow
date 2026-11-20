@@ -65,7 +65,8 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── LLM_MEMORY.md               ← 本專案進度與交接日誌（會衰減層）⭐ 重要
 ├── COMPONENT_MAP.md            ← 專案結構、核心決策、地雷與驗證台帳（不衰減層）⭐ 重要
 ├── ARCHIVE.md                  ← 歷史封存庫（不在強制閱讀清單）
-├── AGENTS下次要改的清單.md     ← 下次憲法與 Playbook 改動收集籃
+├── 修憲提案.md                 ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃
+├── 修憲草案.md                 ← 一次性：已拍板逐字草案與開工同步清單（升版審結後移除）
 ├── 憲法候選議題-宣告未驗證.md  ← 已結案事證材料：四起「宣告已生效卻從未驗證」事故與 D29~D33 提案
 ├── UserPersonalizedMemory/     ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
 │   ├── UPM.md                  ← 使用者長期記憶正本
