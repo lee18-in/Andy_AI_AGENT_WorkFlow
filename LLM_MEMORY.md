@@ -148,10 +148,10 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ### 2026-11-20 17:05 [build] 使用工具: Antigravity (Gemini 4 Argon)
 
-- 完成了什麼: (1) 依 §2.1 審結 `d5db417..92ece6c`（拆分 `修憲提案.md`／`修憲草案.md` 與 Online v14／LOCAL v8 修訂定稿）**通過**，覆蓋交接基準為 `92ece6c`：`1A`～`7A` 全數到位（禁 `subagent` 代審、`/clear` 清空 `context` 重讀三檔獨立起手消歧義、補「缺則補」、統一「唯讀」、Online §2 留三列點、雙版 `10131 B`/89 行與 `7997 B`/82 行相符），§3 22 處行號與現有檔案逐行吻合，且未動 `AGENTS.md`/`src/`/`tests/`；(2) 依 §0 防膨脹將 11-18 15:37～19:39 四筆已結案舊日誌壓縮入〈G〉（D36 與整備知識已存 `COMPONENT_MAP.md` §2～§4）。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff d5db417..92ece6c -- AGENTS.md src/ tests/` 空；`python3` 驗雙版行數／位元組、§3 22 處行號全符、`COMPONENT_MAP.md` `< 16 KB`、F 區 `< 10 KB`、本筆 `< 1200 B`。
-- 下一個 agent 該做什麼: 等待使用者明示開工後，依 `修憲草案.md` §2 與 §3 執行 Online v14／LOCAL v8 升版及雙測試套件驗證（純更新 `LLM_MEMORY.md` 免審；未獲明示前禁動 `AGENTS.md`/`src/`/`tests/`）。
-- 地雷警告: 全 12 倉皆未 push；正式升版並審結後須執行 `git rm 修憲草案.md`。
+- 完成了什麼: (1) 依 §2.1 審結 `d5db417..92ece6c`（拆 `修憲提案.md`／`修憲草案.md` 與 Online v14／LOCAL v8 定稿）**通過**，覆蓋交接基準為 `92ece6c`：`1A`～`7A` 全到位（禁 `subagent` 代審、`/clear` 清空 `context` 重讀三檔消歧義、補「缺則補」、改「唯讀」、§2 留三列點、雙版 `10131 B`/89 行與 `7997 B`/82 行），§3 22 處行號全吻合且未動憲法／`src/`／`tests/`；(2) 依 §0 壓縮 11-18 四筆舊日誌入〈G〉（D36 已存 `COMPONENT_MAP.md`）。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff d5db417..92ece6c -- AGENTS.md src/ tests/` 空；`python3` 驗雙版行數／位元組、§3 22 處行號、`COMPONENT_MAP.md` `< 16 KB`、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 待使用者明示開工後，依 `修憲草案.md` §2／§3 執行 Online v14／LOCAL v8 升版與雙套件驗證（純更新 `LLM_MEMORY.md` 免審；未獲明示禁動 `AGENTS.md`/`src/`/`tests/`）。
+- 地雷警告: 全 12 倉未 push；升版審結後須 `git rm 修憲草案.md`。
 
 ### 2026-11-20 16:59 [build] 使用工具: Antigravity
 
