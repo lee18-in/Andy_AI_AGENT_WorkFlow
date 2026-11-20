@@ -148,10 +148,10 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ### 2026-11-20 17:05 [build] 使用工具: Antigravity (Gemini 4 Argon)
 
-- 完成了什麼: 依 §2.1 審結 `d5db417..92ece6c`（拆分 `修憲提案.md`／`修憲草案.md` 與 Online v14／LOCAL v8 修訂定稿）**通過**，覆蓋交接基準為 `92ece6c`：(1) `1A`～`7A` 全數到位（全面禁 `subagent` 代審、`/clear` 清空 `context` 後重讀三檔獨立起手消歧義、補齊「缺則補」、統一「唯讀」、Online §2 保留三列點、雙版 `10131 B`/89 行與 `7997 B`/82 行精確相符）；(2) §3 同步清單 22 處行號與現有檔案逐行吻合；(3) `COMPONENT_MAP.md`/`README.md`/`LLM_MEMORY.md` 雙檔分工描述一致，且未動 `AGENTS.md`/`src/`/`tests/`。
-- 驗證方式: `git config --get core.hooksPath` 為 `scripts/hooks`；`git diff d5db417..92ece6c -- AGENTS.md src/ tests/` 無輸出；`python3` 實測雙版行數／位元組、核對 `Online.md`/`LOCAL.md`/`README.md`/`run_e2e_playbook_tests.sh` 22 處行號全符、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 完成了什麼: (1) 依 §2.1 審結 `d5db417..92ece6c`（拆分 `修憲提案.md`／`修憲草案.md` 與 Online v14／LOCAL v8 修訂定稿）**通過**，覆蓋交接基準為 `92ece6c`：`1A`～`7A` 全數到位（禁 `subagent` 代審、`/clear` 清空 `context` 重讀三檔獨立起手消歧義、補「缺則補」、統一「唯讀」、Online §2 留三列點、雙版 `10131 B`/89 行與 `7997 B`/82 行相符），§3 22 處行號與現有檔案逐行吻合，且未動 `AGENTS.md`/`src/`/`tests/`；(2) 依 §0 防膨脹將 11-18 15:37～19:39 四筆已結案舊日誌壓縮入〈G〉（D36 與整備知識已存 `COMPONENT_MAP.md` §2～§4）。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff d5db417..92ece6c -- AGENTS.md src/ tests/` 空；`python3` 驗雙版行數／位元組、§3 22 處行號全符、`COMPONENT_MAP.md` `< 16 KB`、F 區 `< 10 KB`、本筆 `< 1200 B`。
 - 下一個 agent 該做什麼: 等待使用者明示開工後，依 `修憲草案.md` §2 與 §3 執行 Online v14／LOCAL v8 升版及雙測試套件驗證（純更新 `LLM_MEMORY.md` 免審；未獲明示前禁動 `AGENTS.md`/`src/`/`tests/`）。
-- 地雷警告: 全 12 倉皆未 push；正式升版並審結後須記得 `git rm 修憲草案.md`。
+- 地雷警告: 全 12 倉皆未 push；正式升版並審結後須執行 `git rm 修憲草案.md`。
 
 ### 2026-11-20 16:59 [build] 使用工具: Antigravity
 
@@ -188,34 +188,6 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 - 下一個 agent 該做什麼: 等待使用者對待修憲項目、其餘 11 倉 `git push` 或 `UserPersonalizedMemory/` §6 裁定之進一步指示（純更新 `LLM_MEMORY.md`，依 §2.1 免審）。
 - 地雷警告: 本倉本次 commit 未 push；其餘 11 倉 push 狀態與 `Development_Learning_Notes/CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 仍依前手紀錄待使用者確認。
 
-### 2026-11-18 19:39 [build] 使用工具: Antigravity
-
-- 完成了什麼: 使用者於 2026-11-18 19:39 明示「我看過結案」，依 §2.1 正式簽結 `2823b5e..4c18594`（Online v13／LOCAL v7 升版、獨立倉整備、`UserPersonalizedMemory/` v13 升級與本檔防膨脹壓縮），自〈阻塞點〉移入〈已解除〉並覆蓋 `交接基準 commit` 為 `4c18594`。
-- 驗證方式: `git diff --name-only` 僅動 `LLM_MEMORY.md`；〈F. 交接日誌〉`< 10 KB`、本筆 `< 1200 B`。
-- 下一個 agent 該做什麼: 等待使用者確認是否執行全 12 倉 `git push`，或承接 `UserPersonalizedMemory/` §6 裁定與各倉既有待決項（無新待審）。
-- 地雷警告: 12 倉目前皆未 push；`Development_Learning_Notes/CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 仍未追蹤留存。
-
-### 2026-11-18 16:02 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依「並升級全 12 專案的憲法」指示完成剩餘 34 處（全 12 倉共 35 處）`AGENTS.md` 覆蓋為 Online v13，均保留原有 `進行中任務`、依 §2/§0 守「先審後覆蓋」與待審下壓保護，並通過各倉 `pre-commit`/`commit-msg` commit（`UserPersonalizedMemory` `f2a1058`、其餘 11 倉見〈驗證方式〉；`f575fc7` 待審依下壓抄入〈阻塞點〉）。為何改：全機同步 v13 憲法。
-- 驗證方式: `python3` 驗全 35/35 處 `AGENTS.md` 與本倉逐位元組一致；12 倉 commit 均退出碼 0；`sh tests/run_hook_tests.sh`（44/44 PASS）、`sh tests/run_e2e_playbook_tests.sh`（9/9 PASS）。
-- 下一個 agent 該做什麼: 等待 `new session` 依 `git diff 2823b5e..HEAD` 批次審閱本倉 v13／v7 升版、獨立倉整備及 `UserPersonalizedMemory/` 升級；其餘 11 倉各留 `new session` 待審。
-- 地雷警告: `Development_Learning_Notes/CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 原未追蹤已留存未動；6 倉 `COMPONENT_MAP.md` >16KB 另報使用者；12 倉皆未 push。
-
-### 2026-11-18 15:58 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依「開工」指示完成 Online v13／LOCAL v7 升版與獨立倉整備：(1) 升版 `Online.md`（v13）、`LOCAL.md`（v7）、`AGENTS.md`（v13）、`README.md`、`COMPONENT_MAP.md`（D36）並清空清單；(2) 安裝 `scripts/hooks/`、`.gitattributes` 並啟用 `core.hooksPath=scripts/hooks`；(3) `run_hook_tests.sh` 補防空設測項、`run_e2e_playbook_tests.sh` 修為 `python3`／`SELF_DIR` 可攜版；(4) 壓縮 10-28／11-17 舊日誌入〈G〉。為何改：落實 D36（詳 `COMPONENT_MAP.md` §2）。
-- 驗證方式: `sh tests/run_hook_tests.sh`（44/44 PASS）；`sh tests/run_e2e_playbook_tests.sh`（9/9 PASS）；`git config --get core.hooksPath` 輸出 `scripts/hooks`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 2823b5e..HEAD` 核對雙 Playbook、`AGENTS.md`、`tests/`、`scripts/hooks/` 及 `.gitattributes`。等待 `new session` 審閱。
-- 地雷警告: 本倉已啟用 `scripts/hooks`；其餘 11 倉尚有待審及 `Development_Learning_Notes` 未追蹤檔；未 push。
-
-### 2026-11-18 15:37 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依 §2.1 審結 `7ceae3a..2823b5e` `AGENTS下次要改的清單.md`（Online v13／LOCAL v7 純草案）**通過**，覆蓋交接基準為 `2823b5e`：(1) 4 缺口＋4 優化全補齊且雙版一致；(2) §2.1「需人類決議時詳述待決內容、建議參考選項與優缺點分析（日誌守 1200B）」雙版一致；(3) 15 處行號與體積相符，10-28 壓縮項已存 `COMPONENT_MAP.md`，未動 `AGENTS.md`／`src/`／`tests/`。為何改：新 `session` 審查結案。
-- 驗證方式: `git diff 7ceae3a..HEAD -- AGENTS.md src/ tests/` 無輸出；`python3` 驗 15 行號全符、術語無誤、Online 12906B→10487B、本筆 `<1200B`、F 區 `<10KB`；`git config --get core.hooksPath` 空值且無 `scripts/`。
-- 下一個 agent 該做什麼: 待使用者明示開工後方依 `AGENTS下次要改的清單.md`（含草案 5 #5）執行升版與雙套件實跑；未獲明示前禁動 `AGENTS.md`／`src/`／`tests/`。
-- 地雷警告: 本獨立倉無 `scripts/hooks/`（`core.hooksPath` 空值），勿強設無效路徑；未 push。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -234,7 +206,8 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 > - 10-22 〈B5〉v11 提案初審與正式升版 Online v11／LOCAL v5（40/40、9/9 PASS，使用者於 11:05 簽結）；永久決策已存 B 區與 `COMPONENT_MAP.md`。
 > - 10-28 九條修憲清單審結並正式升版 Online v12／LOCAL v6（D35；40/40、9/9 PASS，Grok 初審＋複審結案）；同日整夾搬入 `UserPersonalizedMemory/`（四檔已比對一致，`UPM.md` §6 待裁；見 `COMPONENT_MAP.md` §1）。
 > - 11-17～11-18 15:01 整理 Git 衝突 TODO 與五項修憲邊界審計，產出 Online v13／LOCAL v7 初版逐字草案並審結後落實為 D36（詳 `COMPONENT_MAP.md` §2）。
-> 2026-11-20 壓縮 2026-11-18 15:07～15:32 四筆已結案草案審查／修訂舊日誌：
-> - 11-18 15:07～15:32 經兩輪獨立審閱（`1900803..abb6175`、`abb6175..7ceae3a`）修補草案 2/3/5 及 4 缺口＋4 優化、術語純英文化並於 §2.1 增列審查人類決議規範，已於 15:37 終審通過並落實為 Online v13／LOCAL v7（D36，詳 `COMPONENT_MAP.md` §2）。
+> 2026-11-20 壓縮 2026-11-18 15:07～19:39 八筆已結案舊日誌：
+> - 11-18 15:07～15:37 經兩輪獨立審閱修補草案 2/3/5 及 4 缺口＋4 優化、術語純英文化與 §2.1 人類決議規範，終審通過 `7ceae3a..2823b5e`。
+> - 11-18 15:58～19:39 完成本倉 Online v13／LOCAL v7 升版、獨立倉 `scripts/hooks/`＋`.gitattributes` 整備、雙測試套件（44/44、9/9 PASS）及全 12 倉共 35 處 `AGENTS.md` Online v13 同步 commit，並由使用者簽結 `2823b5e..4c18594`（D36 與整備細節已存 `COMPONENT_MAP.md` §2～§4）。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
