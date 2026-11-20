@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-20 16:35 / 當時階段: build
+- 最後更新: 2026-11-20 16:42 / 當時階段: build
 - 交接基準 commit: 79f4d71 [build] 收錄 NEON 自提議案（#1～#8 省 token 與去冗餘）進待修憲清單
 - 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md`（含 `UserPersonalizedMemory/` 與其餘 11 倉）Online v13 憲法升級與個別 commit（均未 push）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 阻塞點: 無（`2823b5e..4c18594` 已於 2026-11-18 19:39 由使用者簽結；`UserPersonalizedMemory/` §6 仍待使用者裁定，全 12 倉皆待使用者指示是否 push）。
@@ -124,7 +124,7 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## C. 短期目標（本週）
 
-- [ ] 審閱並裁定 `AGENTS下次要改的清單.md` 之 Online v14／LOCAL v8 修憲草案（`0A`/`1A`/`2A`/`5A` 含清掉 §0 三檔分工表格並併入 §5/`6A 前半`/`8A`）及 `[Argon 提案 #1～#4]`（原 `NEON #3/#4/#6 後半/#7` 折衷與守紅線提案），待獲准開工後執行升版
+- [ ] 審閱 `AGENTS下次要改的清單.md` 之 Online v14／LOCAL v8 完整定稿草案（含原 6 項獲准草案＋使用者拍板之 `Argon #1～#4`：`1A` 純問答免自檢交接、`2A` Git 衝突原地濃縮、`3` `/clear` 清空 `context` 換模型視同 `new session` 並禁同 `context` `subagent` 代審、`4A` 保留五檔頂端編碼聲明），待獲准開工後執行升版
 
 ---
 
@@ -143,12 +143,12 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## F. 交接日誌
 
-### 2026-11-20 16:35 [build] 使用工具: Antigravity
+### 2026-11-20 16:42 [build] 使用工具: Antigravity
 
-- 完成了什麼: (1) 依 §2.1 審結 `f173421..79f4d71` 通過並覆蓋基準為 `79f4d71`（`cc4057e`）；(2) 依指示將「強烈贊成＆贊成」6 項（`0A`/`1A`/`2A`/`5A` 清掉 §0 表格並併入 §5/`6A 前半`/`8A`）寫成 `AGENTS下次要改的清單.md` Online v14／LOCAL v8 草案並清掉舊清單，其餘 4 項改列 `[Argon 提案 #1～#4]`（待裁）；未動 `AGENTS.md`/`src/`/`tests/`。為何改：固化 v14/v8 草案並分流待裁項。
-- 驗證方式: `git diff 79f4d71..HEAD --name-only` 僅含該清單與 `LLM_MEMORY.md`；`python3` 驗 Online v14 草案 `9985 B`（85 行）、F 區 `< 10 KB`、本筆 `< 1200 B`、時序遞減。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 79f4d71..HEAD` 核對 `AGENTS下次要改的清單.md` 之 v14／v8 草案（清掉 §0 表格、併入 §5、遞補新 §5）無損紅線、`[Argon 提案 #1～#4]` 清晰，且未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session` 審閱與使用者裁示（禁擅自開工）。
-- 地雷警告: 全 12 倉皆未 push；依 §2.1 本 `session` 禁自審剛交異動。
+- 完成了什麼: (1) 依 §2.1 審結 `f173421..79f4d71` 通過並覆蓋基準為 `79f4d71`（`cc4057e`）；(2) 依決議將獲准 6 項（`0A`/`1A`/`2A`/`5A` 清 §0 表併 §5/`6A 前半`/`8A`）及 `Argon #1～#4` 裁定（`1A` 純問答免自檢交接、`2A` 衝突濃縮、`3` `/clear` 換模型視同 `new session` 且禁同 `context` `subagent` 代審、`4A` 留編碼聲明）整併入 `AGENTS下次要改的清單.md` v14／v8 草案；未動 `AGENTS.md`/`src/`/`tests/`。為何改：完成 v14/v8 定稿草案。
+- 驗證方式: `git diff 79f4d71..HEAD --name-only` 僅含該清單與 `LLM_MEMORY.md`；`python3` 驗 Online v14 草案 `10112 B`（82 行）、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 79f4d71..HEAD` 核對 `AGENTS下次要改的清單.md` v14／v8 草案（含 `/clear` 換模型視同 `new session` 等 9 項）雙版一致無損紅線，未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session`（或 `/clear` 換模型）審閱與明示開工。
+- 地雷警告: 全 12 倉皆未 push；依 §2.1 本 `session` 禁自審。
 
 ### 2026-11-20 14:16 [build] 使用工具: Antigravity
 
