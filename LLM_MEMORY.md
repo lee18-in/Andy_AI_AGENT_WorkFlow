@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-20 17:05 / 當時階段: build
-- 交接基準 commit: 92ece6c [build] 精簡首筆交接日誌至 1200 bytes 以內
-- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md`（含 `UserPersonalizedMemory/` 與其餘 11 倉）Online v13 憲法升級與個別 commit（均未 push）；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）已審閱通過待命開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（`修憲草案.md` Online v14／LOCAL v8 定稿已審結通過，待使用者明示開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定，全 12 倉皆待使用者指示是否 push）。
+- 最後更新: 2026-11-21 16:28 / 當時階段: build
+- 交接基準 commit: 5c12646 [build] 精簡首筆審閱結案日誌至 1200 bytes 以內
+- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md` Online v13 憲法升級與雙機全 12 倉遠端同步推送；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）已審閱通過待命開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（`修憲草案.md` Online v14／LOCAL v8 定稿已審結通過，待使用者明示開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定）。
 - 已解除: ~~2026-11-20 16:59 雙檔拆改（`修憲提案.md`／`修憲草案.md`）與 Online v14／LOCAL v8 修訂定稿草案待審（`d5db417..92ece6c`）~~ → 2026-11-20 17:05 由新模型（Gemini 4 Argon）依 `git diff d5db417..92ece6c` 逐項核對 `1A`～`7A`、§3 22 處同步行號與雙檔分工全數無誤，審閱通過結案。
 - 已解除: ~~`79f4d71..4be2cc1` Online v14／LOCAL v8 定稿草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-20 16:57 使用者拍板全部採納建議（`1A`～`7A`＋`A2` 拆為 `修憲提案.md`／`修憲草案.md`＋`C1` 先存草案），已完成修訂並另待新模型審閱。
 - 已解除: ~~2026-11-20 14:16 待修憲清單新增（人類決議全域極簡編號化＋`[NEON 自提議案 #1～#8]`）、C/D/E 清理與 F→G 壓縮待審（`f173421..79f4d71`）~~ → 2026-11-20 16:27 由新 session（Antigravity）依 `git diff f173421..79f4d71` 逐項核對通過結案。
@@ -145,6 +145,20 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-21 16:28 [build] 使用工具: Antigravity (Gemini 4 Argon)
+
+- 完成了什麼: 依「幫我全推」完成 `/Users/leeandy/Github` 全 12 倉遠端同步：(1) `taiwan_web_cam` Rebase `e1f3a7b` 並推送 `04f8b9e`（`3ba8492`）；(2) `Development_Learning_Notes` Rebase `d552504` 並推送 `c26f607`（`064fe6f`）；(3) 本倉 Merge `db38d2a`（保留 09:37 日誌與本機 `0f248bd..5c12646` 14 筆修憲草案審結紀錄）後推送 `origin/main`；覆蓋交接基準為 `5c12646`。
+- 驗證方式: 全 12 倉 `git status -sb` 均與 `origin/main` 同步（無 `ahead`/`behind`）；`python3` 驗本檔無衝突標記、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 待使用者明示開工後，依 `修憲草案.md` §2／§3 執行 Online v14／LOCAL v8 升版與雙套件驗證（純更新 `LLM_MEMORY.md` 免審；未獲明示禁動 `AGENTS.md`/`src/`/`tests/`）。
+- 地雷警告: 升版審結後須 `git rm 修憲草案.md`；`CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 為既有刻意保留之未追蹤檔，勿誤加。
+
+### 2026-11-21 09:37 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依「全推」盤點 `/home/winbug3/GitHub/` 全 12 倉：(1) 推送 `Development_Learning_Notes` `c829a25..d552504` 至 `origin/main`；(2) 其餘 10 倉（含 `buswatch` 雙分支與 3 倉 tag）原已同步，本倉記錄後同步推送；(3) `taiwan_web_cam` 無本機待推提交、落後遠端 `3de418e`（未推未拉）；覆蓋基準 `f173421`。
+- 驗證方式: 12 倉 `git push --dry-run`、3 倉 `--tags`、`buswatch --all` 核對；`Development_Learning_Notes` `push` 輸出 `c829a25..d552504 main -> main`；`core.hooksPath=scripts/hooks`；F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 待指示是否拉取 `taiwan_web_cam`（`86533ca`→`3de418e`），或續辦 `UserPersonalizedMemory/` §6 裁定（純更新 `LLM_MEMORY.md`，無新待審）。
+- 地雷警告: 接手自檢本倉原 `core.hooksPath` 空，已設 `scripts/hooks` 並 `chmod +x`；`taiwan_web_cam` 落後未拉；`buswatch` 有未追蹤 `data/*.log`、`Development_Learning_Notes` 有 `web/__pycache__/`；不動 `~/github/`。
 
 ### 2026-11-20 17:05 [build] 使用工具: Antigravity (Gemini 4 Argon)
 
