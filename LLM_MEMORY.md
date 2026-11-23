@@ -148,9 +148,9 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ### 2026-11-23 16:46 [build] 使用工具: Antigravity
 
-- 完成了什麼: 依使用者決議（12 行政區稽核 `2A`/`4A`/`5A` 併入 v14 重審，`2B`/`3B` 不改），修訂 `修憲草案.md`（Online v14／LOCAL v8）：①Online §2 `[takeover]` 限本目錄、§2.1 審閱改 `git diff <基準>..HEAD -- <本目錄>`；②Online §4 明訂 CI Bot 純資料檔豁免（不動 `pre-commit`）；③雙版 §0 補 `LLM_MEMORY.md` 整檔 16 KB 防膨脹，§3 同步清單補 L316、`README`/本檔與 `scripts/check_hooks.sh`。覆蓋基準 `53c14fd`，並將 11-20 13:56/14:16 兩筆已結日誌壓入〈G〉。為何改：補齊跨 12 倉實測缺口並一次升版。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff 53c14fd..HEAD -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10749 B`/90 行、LOCAL `8244 B`/83 行、§3 行號全吻合、F 區 `< 10 KB`、本筆 `< 1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 53c14fd..HEAD` 核對 `修憲草案.md` 12 項定案、雙版逐字稿（`2A`/`4A`/`5A`）、§3 同步行號無誤且未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session`（或 `/clear`）重審。
+- 完成了什麼: 依決議將 12 行政區稽核 `2A`/`4A`/`5A` 併入 `修憲草案.md`（Online v14／LOCAL v8；`2B`/`3B` 不改）：①Online §2 `[takeover]` 限本目錄、§2.1 改 `git diff <基準>..HEAD -- <本目錄>`；②Online §4 明訂 CI Bot 純資料檔豁免（不動 hook）；③雙版 §0 補 `LLM_MEMORY` 整檔 16 KB 防膨脹，§3 補 L316、`README`/本檔與 `scripts/check_hooks.sh`。覆蓋基準 `53c14fd`，壓縮 11-20 13:56/14:16 入〈G〉。為何改：補跨區缺口一次升版。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff 53c14fd..HEAD -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10749 B`/90 行、LOCAL `8244 B`/83 行、§3 行號吻合、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 53c14fd..HEAD` 核對 `修憲草案.md`（12 項定案、`2A`/`4A`/`5A` 雙版一致、§3 行號）且未動憲法／`src/`／`tests/`。等待 `new session`（或 `/clear`）重審。
 - 地雷警告: 僅本地提交未 `push`；依 §2.1 本 `session` 禁自審；未獲明示禁動憲法／`src/`／`tests/`。
 
 ### 2026-11-21 16:28 [build] 使用工具: Antigravity (Gemini 4 Argon)
