@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-21 16:28 / 當時階段: build
-- 交接基準 commit: 5c12646 [build] 精簡首筆審閱結案日誌至 1200 bytes 以內
-- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及全 12 專案共 35 處 `AGENTS.md` Online v13 憲法升級與雙機全 12 倉遠端同步推送；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）已審閱通過待命開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（`修憲草案.md` Online v14／LOCAL v8 定稿已審結通過，待使用者明示開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定）。
+- 最後更新: 2026-11-23 16:46 / 當時階段: build
+- 交接基準 commit: 53c14fd [build] 合併遠端 db38d2a 並記錄 Mac 全 12 倉同步推送結果
+- 進行中任務: 已完成 Online v13／LOCAL v7 升版、全 12 倉（35 處）v13 同步推送與跨 12 行政區實測稽核；`修憲草案.md`（Online v14／LOCAL v8）已併入 `2A`／`4A`／`5A` 重訂，待新 `session` 重審通過後開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: `2026-11-23 16:46` `修憲草案.md` 併入 `2A`／`4A`／`5A`（Online v14／LOCAL v8 重訂版）待新 `session`（或 `/clear`）重審（`53c14fd..HEAD`）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 已解除: ~~2026-11-20 16:59 雙檔拆改（`修憲提案.md`／`修憲草案.md`）與 Online v14／LOCAL v8 修訂定稿草案待審（`d5db417..92ece6c`）~~ → 2026-11-20 17:05 由新模型（Gemini 4 Argon）依 `git diff d5db417..92ece6c` 逐項核對 `1A`～`7A`、§3 22 處同步行號與雙檔分工全數無誤，審閱通過結案。
 - 已解除: ~~`79f4d71..4be2cc1` Online v14／LOCAL v8 定稿草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-20 16:57 使用者拍板全部採納建議（`1A`～`7A`＋`A2` 拆為 `修憲提案.md`／`修憲草案.md`＋`C1` 先存草案），已完成修訂並另待新模型審閱。
 - 已解除: ~~2026-11-20 14:16 待修憲清單新增（人類決議全域極簡編號化＋`[NEON 自提議案 #1～#8]`）、C/D/E 清理與 F→G 壓縮待審（`f173421..79f4d71`）~~ → 2026-11-20 16:27 由新 session（Antigravity）依 `git diff f173421..79f4d71` 逐項核對通過結案。
@@ -127,7 +127,7 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## C. 短期目標（本週）
 
-- [ ] 待使用者明示開工後，依已審結之 `修憲草案.md`（Online v14／LOCAL v8 定稿與 §3 同步清單）執行升版、實跑雙測試套件，並於升版審結後 `git rm 修憲草案.md`
+- [ ] 待新 `session` 重審通過 `修憲草案.md`（含 `2A`／`4A`／`5A`）並獲使用者明示開工後，依 §3 同步清單執行 Online v14／LOCAL v8 升版、新增 `scripts/check_hooks.sh`、實跑雙測試套件，並於升版審結後 `git rm 修憲草案.md`
 
 ---
 
@@ -145,6 +145,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-23 16:46 [build] 使用工具: Antigravity
+
+- 完成了什麼: 依使用者決議（12 行政區稽核 `2A`/`4A`/`5A` 併入 v14 重審，`2B`/`3B` 不改），修訂 `修憲草案.md`（Online v14／LOCAL v8）：①Online §2 `[takeover]` 限本目錄、§2.1 審閱改 `git diff <基準>..HEAD -- <本目錄>`；②Online §4 明訂 CI Bot 純資料檔豁免（不動 `pre-commit`）；③雙版 §0 補 `LLM_MEMORY.md` 整檔 16 KB 防膨脹，§3 同步清單補 L316、`README`/本檔與 `scripts/check_hooks.sh`。覆蓋基準 `53c14fd`，並將 11-20 13:56/14:16 兩筆已結日誌壓入〈G〉。為何改：補齊跨 12 倉實測缺口並一次升版。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff 53c14fd..HEAD -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10749 B`/90 行、LOCAL `8244 B`/83 行、§3 行號全吻合、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 53c14fd..HEAD` 核對 `修憲草案.md` 12 項定案、雙版逐字稿（`2A`/`4A`/`5A`）、§3 同步行號無誤且未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session`（或 `/clear`）重審。
+- 地雷警告: 僅本地提交未 `push`；依 §2.1 本 `session` 禁自審；未獲明示禁動憲法／`src/`／`tests/`。
 
 ### 2026-11-21 16:28 [build] 使用工具: Antigravity (Gemini 4 Argon)
 
@@ -188,20 +195,6 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 - 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 79f4d71..HEAD` 核對 `AGENTS下次要改的清單.md` v14／v8 草案（含 `/clear` 換模型視同 `new session` 等 9 項）雙版一致無損紅線，未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session`（或 `/clear` 換模型）審閱與明示開工。
 - 地雷警告: 全 12 倉皆未 push；依 §2.1 本 `session` 禁自審。
 
-### 2026-11-20 14:16 [build] 使用工具: Antigravity
-
-- 完成了什麼: 於 `AGENTS下次要改的清單.md`〈要修正〉與本檔〈C〉新增兩類待修憲項：(1) §2.1「需人類決議時」改全域＋逐條與選項編號、先簡後詳（點名編號再展開）；(2) `[NEON 自提議案 #1～#8]`（待裁）2026 年底憲法省 token 與去冗餘提案；並壓縮 11-18 15:07～15:32 四筆舊日誌入〈G〉。為何改：收斂下次修憲點子並控管 F 區 `< 10 KB`。
-- 驗證方式: `git diff --name-only` 僅含該清單與 `LLM_MEMORY.md`；`python3` 驗 F 區 `< 10 KB`、本筆 `< 1200 B`、時序遞減、基準 `f173421`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff f173421..HEAD` 核對清單新增條目（含 `[NEON 自提議案 #1～#8]` 待裁標註）、C/D/E 清理與 F→G 壓縮無遺失不衰減知識，且未動 `AGENTS.md`/`src/`/`tests/`。等待 `new session` 審閱（或使用者簽結）。
-- 地雷警告: 本倉未 push；依 §2.1 本 session 禁自審剛交異動。
-
-### 2026-11-20 13:56 [build] 使用工具: Antigravity
-
-- 完成了什麼: 依使用者指示清理本檔〈C/D/E〉目標清單（TODO）：清除 12 項已完成（`- [x]`）及 1 項非修憲未完成項目（`累積典型專案導入套案`），僅保留 3 項待修憲項目（D 區 `build micro-loop` 規範、`B-Step 2` 掃描對照表；E 區多 LLM 生態分化規則）；並覆蓋 `交接基準 commit` 為 `f173421`。確認 `AGENTS下次要改的清單.md` 原已清空，未異動其他檔案。
-- 驗證方式: `git config --get core.hooksPath` 輸出 `scripts/hooks`；`git diff --name-only` 僅含 `LLM_MEMORY.md`；`python3` 驗〈F. 交接日誌〉`< 10 KB`、本筆 `< 1200 B`、時序遞減且 C/D/E 僅存 3 項待修憲。
-- 下一個 agent 該做什麼: 等待使用者對待修憲項目、其餘 11 倉 `git push` 或 `UserPersonalizedMemory/` §6 裁定之進一步指示（純更新 `LLM_MEMORY.md`，依 §2.1 免審）。
-- 地雷警告: 本倉本次 commit 未 push；其餘 11 倉 push 狀態與 `Development_Learning_Notes/CLI_IDE_Setting/SSH 斷線後保持 LLM 運作.md` 仍依前手紀錄待使用者確認。
-
 ---
 
 ## G. 已封存結論（已搬遷）
@@ -223,5 +216,8 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 > 2026-11-20 壓縮 2026-11-18 15:07～19:39 八筆已結案舊日誌：
 > - 11-18 15:07～15:37 經兩輪獨立審閱修補草案 2/3/5 及 4 缺口＋4 優化、術語純英文化與 §2.1 人類決議規範，終審通過 `7ceae3a..2823b5e`。
 > - 11-18 15:58～19:39 完成本倉 Online v13／LOCAL v7 升版、獨立倉 `scripts/hooks/`＋`.gitattributes` 整備、雙測試套件（44/44、9/9 PASS）及全 12 倉共 35 處 `AGENTS.md` Online v13 同步 commit，並由使用者簽結 `2823b5e..4c18594`（D36 與整備細節已存 `COMPONENT_MAP.md` §2～§4）。
+
+> 2026-11-23 壓縮 2026-11-20 13:56～14:16 兩筆已結案舊日誌：
+> - 11-20 13:56～14:16 清理〈C/D/E〉已完成項並收斂人類決議編號化與 `[NEON 自提議案 #1～#8]`（16:27 審結，後續定稿見 `修憲草案.md`）。
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
