@@ -22,11 +22,11 @@
 
 `src/` 底下的檔案為 **可複製交付的成品**，依目標專案用不用 git 分為兩份：
 
-1. **`src/AI_AGENT_Playbook_Online.md`** — 線上版（目前 **v14**），適用**有在用 git** 的專案
-   - 交接歷程靠 git commit，Review Loop 用 `git diff <交接基準 commit>..HEAD`，約束層是 Git Hook（`pre-commit` + `commit-msg`）與 §0 接手環境自檢。
+1. **`src/AI_AGENT_Playbook_Online.md`** — 線上版（目前 **v15**），適用**有在用 git** 的專案
+   - 交接歷程靠 git commit，Review Loop 用 `git diff <交接基準 commit>..HEAD -- <本 dir>`，約束層是 Git Hook（`pre-commit` + `commit-msg`）與 §0 接手環境自檢。
    - 專案有沒有接 GitHub 遠端都適用——遠端相關條文都是禁止性質，沒有遠端時不會觸發。
 
-2. **`src/AI_AGENT_Playbook_LOCAL.md`** — 本地版（目前 **v8**），適用**完全不用 git** 的小專案
+2. **`src/AI_AGENT_Playbook_LOCAL.md`** — 本地版（目前 **v9**），適用**完全不用 git** 的小專案
    - 交接歷程靠 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾，操作程序與審閱比對規範於 `_handover/HOWTO.md`，無腳本與執行環境依賴。
    - 整個專案目錄壓縮起來就是完整交接（含全部歷程），不需要帳號、不需要網路。
    - 適用情境：不值得為它開一個 repo 的小東西。快照是整包複製，不適合大專案或含大量二進位檔的專案。
@@ -56,10 +56,12 @@
 
 ```
 AI_AGENT_WorkFlow/              ← 開發專案本身
-├── .gitattributes                ← 鎖定 scripts/hooks/* text eol=lf
-├── scripts/hooks/                ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
+├── .gitattributes                ← 鎖定 scripts/hooks/* 與 scripts/check_hooks.sh text eol=lf
+├── scripts/
+│   ├── hooks/                    ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
+│   └── check_hooks.sh            ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
 ├── README.md                   ← 你在這（說明雙層結構）
-├── AGENTS.md                   ← 本專案工作規則（Online v14）
+├── AGENTS.md                   ← 本專案工作規則（Online v15）
 ├── CLAUDE.md                   ← @./AGENTS.md
 ├── GEMINI.md                   ← @./AGENTS.md
 ├── LLM_MEMORY.md               ← 本專案進度與交接日誌（會衰減層）⭐ 重要
@@ -79,8 +81,8 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 │   ├── run_e2e_playbook_tests.sh    ← 兩份 Playbook 導入流程端對端測試（9 項情境）
 │   └── extract_template.py          ← 自 Playbook 抽取模板供測試使用
 └── src/
-    ├── AI_AGENT_Playbook_Online.md  ← 【交付物】線上版：目標專案有用 git（v14）⭐
-    └── AI_AGENT_Playbook_LOCAL.md   ← 【交付物】本地版：目標專案完全不用 git（v8）⭐
+    ├── AI_AGENT_Playbook_Online.md  ← 【交付物】線上版：目標專案有用 git（v15）⭐
+    └── AI_AGENT_Playbook_LOCAL.md   ← 【交付物】本地版：目標專案完全不用 git（v9）⭐
 ```
 
 ---
@@ -98,7 +100,7 @@ Agent 權限跟著階段走。階段由**人類使用者**宣告，agent 不自�
 ### 依衰減速度切分的三層記憶與防膨脹設計
 
 - `AGENTS.md`（不變的規則）、`LLM_MEMORY.md`（會衰減的狀態與事件流水帳）、`COMPONENT_MAP.md`（不衰減的決策、契約與地雷）。
-- 交接日誌超過 10 KB 時壓縮舊條目至〈已封存結論〉或 `ARCHIVE.md`；`COMPONENT_MAP.md` 超過 16 KB 時依失效歷史／有效明細／核心契約三向分流，不衰減核心知識永不遺失。
+- 交接日誌超過 10 KB 時壓縮舊條目至〈已封存結論〉或 `ARCHIVE.md`；`LLM_MEMORY.md` 整檔超過 16 KB 時清理已解除紀錄、外移／封存過期規劃區並去重；`COMPONENT_MAP.md` 超過 16 KB 時依失效歷史／有效明細／核心契約三向分流，不衰減核心知識永不遺失。
 
 ### 交接協定
 

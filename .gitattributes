@@ -1,1 +1,2 @@
 scripts/hooks/* text eol=lf
+scripts/check_hooks.sh text eol=lf

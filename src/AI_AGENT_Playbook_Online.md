@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v14**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
+> Playbook 版本：**v15**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_LOCAL.md` 比大小。
 >
@@ -52,10 +52,15 @@
   * 刪除開頭「⚠️ 本檔為模板」那一行（導入後即為正式生效版），但**保留** `<!-- Playbook-Version: N -->` 與 `<!-- Playbook-Variant: online -->` 這**兩行**，未來版本升級判定要靠它們（前者判新舊、後者判變體，缺一都會讓分支 C 誤判）。
   * 除上述外原文逐字寫入，不填寫、不增刪任何內容——AGENTS.md 是憲法，每個專案的條文必須一模一樣；專案技術脈絡與不衰減知識一律記載於 `COMPONENT_MAP.md`（見 A-Step 3）。
 
-#### A-Step 2. 建立 CLAUDE.md 與 GEMINI.md（轉接頭）
+#### A-Step 2. 建立 CLAUDE.md 與 GEMINI.md（多 LLM 工具入口轉接頭）
 
-- 建立這兩個檔案，內容僅一行：`@./AGENTS.md`
-* 註：`@` import 語法目前確認在 Claude Code 有效；Codex 原生就會讀 `AGENTS.md`，這兩個轉接頭對它是多餘但無害。其他工具若不支援 `@` import，請改為把 `AGENTS.md` 全文複製進對應檔案，並在 `COMPONENT_MAP.md` 記一筆。
+- 建立 `CLAUDE.md` 與 `GEMINI.md`，內容僅一行：`@./AGENTS.md`
+* **多工具入口對照與分化邊界**：
+  * 原生讀取 `AGENTS.md`：Codex、Antigravity（轉接頭對其多餘但無害）。
+  * `@./AGENTS.md` 轉接頭：Claude Code（`CLAUDE.md`）、Gemini CLI（`GEMINI.md`）。
+  * Cursor：依專案需求放 `.cursor/rules/` 規則引用。
+  * 不支援 `@` import 工具：將 `AGENTS.md` 全文同步複製至其對應入口檔，並記於 `COMPONENT_MAP.md`。
+  * **本地小視窗或 CLI 外掛限制**：一律放啟動 script 或工具限定轉接頭外掛，**禁改各倉 `AGENTS.md`**；轉接頭亦禁覆寫或放寬憲法紅線（衝突從 `AGENTS.md`，見 §4）。
 
 #### A-Step 3. 建立 LLM_MEMORY.md（狀態層）與 COMPONENT_MAP.md（不衰減層）
 
@@ -103,10 +108,11 @@
   * 舊 `AGENTS.md` 若有 §5「專案技術脈絡」已填寫的值（v2 之前的版本寫在這裡），原值照搬到 `COMPONENT_MAP.md`（作法見 B-Step 4）。
   * 若含有模板以外的自訂規則：git 版的安全網是版本歷史本身——只要覆蓋前的 `AGENTS.md` 已經 commit 過（既有專案通常本來就是），舊內容永遠可以用 `git show <hash>:AGENTS.md` 找回，不需要另外複製一份存檔。仍要在 `LLM_MEMORY.md`〈交接日誌〉本次條目摘錄這些即將被移除的規則重點，並記下 hash 方便日後查找——**hash 取 `git log -1 --format='%h' -- AGENTS.md`（最後一次動到 `AGENTS.md` 的那筆），不是隨手抓 HEAD**，這樣日後 `git show <hash>:AGENTS.md` 一定拿得到被覆蓋前的版本。若覆蓋前的 `AGENTS.md` 剛建立、尚未 commit 過（此指令會沒有輸出），先提醒使用者 commit 一次再繼續，避免舊內容連 git 歷史都沒有。驗收回報時提醒使用者檢視。但不因此改為合併，覆蓋照做。
 
-#### B-Step 3. CLAUDE.md 與 GEMINI.md（轉接頭）
+#### B-Step 3. CLAUDE.md 與 GEMINI.md（多 LLM 工具入口轉接頭）
 
 - 不存在 → 建立，內容僅一行：`@./AGENTS.md`
 * 已存在且有實質內容 → 先把內容搬進 `COMPONENT_MAP.md`（或使用者指定的段落），經使用者確認後再改成單行 import。
+* **多工具入口與本地小視窗分化**：原生讀 `AGENTS.md`（Codex/Antigravity）、`@./AGENTS.md` 轉接頭（Claude Code `CLAUDE.md`/Gemini CLI `GEMINI.md`）、Cursor（`.cursor/rules/`）；不支援 `@` import 工具全文同步並記於 `COMPONENT_MAP.md`。本地小視窗或 CLI 外掛限制一律放啟動 script 或轉接頭外掛，**禁改各倉 `AGENTS.md`**，轉接頭禁覆寫/放寬憲法紅線（§4）。
 
 #### B-Step 4. LLM_MEMORY.md（狀態層）與 COMPONENT_MAP.md（不衰減層）
 
@@ -120,7 +126,17 @@
   * 只在〈交接日誌〉最上方追加一筆條目記錄本次導入做了什麼（含 B-Step 2 覆蓋 `AGENTS.md` 時摘錄的舊自訂規則，若有）。
 * 兩種情況都要建立或更新同目錄的 `COMPONENT_MAP.md`（記載〈六十秒進入狀況〉、專案技術脈絡、長期決策與環境地雷）：
   * 優先填入 B-Step 2 自舊 `AGENTS.md` §5 或既有 `LLM_MEMORY.md` 舊 E 區搬遷來的原值（若有）。
-  * 仍空缺的欄位，掃描專案實況（如 `package.json` / `Makefile` / `pyproject.toml` / CI 設定等）補填建置指令、測試指令、程式碼慣例。
+  * 仍空缺的欄位，依下表掃描專案實況補填建置指令、測試指令、程式碼慣例（純筆記/文件專案無下述檔則填「無」；填入前皆須**讀檔或實測確認**）：
+
+| 偵測檔 | 常見 build / test 指令（須讀檔或實測確認） |
+|---|---|
+| `package.json` | 讀 `scripts`（如 `npm run build` / `npm test`） |
+| `pyproject.toml` / `requirements.txt` | `pytest` / `ruff` / `python -m unittest` |
+| `Makefile` / `CMakeLists.txt` | 讀 target（如 `make` / `make test` / `ctest`） |
+| `Cargo.toml` | `cargo build` / `cargo test` |
+| `go.mod` | `go build ./...` / `go test ./...` |
+| `.github/workflows/*.yml` | 讀 CI steps 確認實際 build / test 指令 |
+
   * 既有 `COMPONENT_MAP.md` 已填的值保留不動。
 
 #### B-Step 5. README.md（人類向文件）
@@ -150,7 +166,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **online** 變體，只能用來升級同樣標記為 `online` 的專案。
   * 若標記為 `local` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（online＝commit／`git diff`／Git Hook；local＝`_handover/` 快照資料夾），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是本地版，請改用 `AI_AGENT_Playbook_LOCAL.md`。
   * 若**沒有** `Playbook-Variant` 標記（v6 以前導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是 commit 還是快照資料夾來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v14、local 目前 v8），`local v8` 不是「比 online v14 舊」，兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v15、local 目前 v9），`local v9` 不是「比 online v15 舊」，兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
 
@@ -183,9 +199,9 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 14 -->
+<!-- Playbook-Version: 15 -->
 <!-- Playbook-Variant: online -->
-# AGENTS.md — 所有 AI agent 的最高指令
+# AGENTS.md — AI agent 最高指令
 
 > - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
@@ -193,87 +209,90 @@
 
 ## 0. 強制第一步
 
-動作前先讀**本檔所在目錄** `LLM_MEMORY.md` 與 `COMPONENT_MAP.md`（認檔位不認 `CWD`，勿寫 `./`，防巢狀導入指錯上層）。**純唯讀問答且不改檔時，讀畢三檔即可回答，免跑環境自檢、免覆蓋交接基準與免寫日誌**；涉及改檔、§2.1 審閱或開工時，接手順序：**讀三檔 → 環境自檢 → 髒樹先保存（§2）→ 有待審先審閱（§2.1）→ 覆蓋 `交接基準 commit`（§2）→ 開工**，完成段落須更新同一份 `LLM_MEMORY.md`〈交接日誌〉與〈目前狀態〉。
-- **環境自檢**：接手執行 `git config --get core.hooksPath`：為空且 repo 根目錄有 `scripts/hooks/`（含 `pre-commit`／`commit-msg`）時，執行 `git config core.hooksPath scripts/hooks` 與 `chmod +x scripts/hooks/*` 並記於〈地雷警告〉；**缺目錄或腳本則保留空值勿強設無效路徑**，改於〈地雷警告〉註記未裝 hook（兩者若獨立新條目皆須先走〈待審下壓保護〉）。已有他值（如 Cursor Cloud Agent 的 `agent-hooks`）勿覆寫；`chmod` 失敗不中斷接手，皆不必每輪問使用者。
+動作前先讀**本檔 dir** `LLM_MEMORY.md`、`COMPONENT_MAP.md`（認 file 位置不認 CWD，禁寫 `./` 防指錯上層）。**純唯讀問答不改 file，讀畢三檔即答，免自檢/覆蓋基準/寫 log**；改 file、§2.1 review 或開工走序：**讀三檔 → 環境自檢 → 髒樹先保存(§2) → 有待審先審閱(§2.1) → 覆蓋 `交接基準 commit`(§2) → 開工**，完工更新同 `LLM_MEMORY.md`〈交接日誌〉、〈目前狀態〉。
+- **環境自檢**：接手跑 `git config --get core.hooksPath`：空且 repo 根有 `scripts/hooks/`（含 `pre-commit`/`commit-msg`）則設 `git config core.hooksPath scripts/hooks` 並 `chmod +x scripts/hooks/*`，記〈地雷警告〉；**缺 dir/script 留空勿強設**，〈地雷警告〉註未裝 hook（獨立新條目須先走〈待審下壓保護〉）。已有他值（如 `agent-hooks`）勿覆寫；`chmod` 失敗不中斷，免每輪問 user。
 
 ### 三檔分工
 
-- `AGENTS.md`（本檔）：不變憲法，不記專案差異，各專案條文完全一致。
-- `LLM_MEMORY.md`（會衰減）：狀態、下一步、交接流水帳；隨時間封存，禁放技術脈絡等長期實況。
-- `COMPONENT_MAP.md`（不衰減）：開頭須有〈六十秒進入狀況〉（缺則補；缺檔則於本檔目錄建空殼再讀），存結構與跨模組契約、建置／測試指令與程式碼慣例（隨實況更新）、決策／否決理由、環境條件、驗證台帳；**僅存已驗證事實與已定案決策，嚴禁寫入未驗證猜想與未定案討論**。
+- `AGENTS.md`（本檔）：不變憲法，各 repo 一致，不記專案差異。
+- `LLM_MEMORY.md`（會衰減）：狀態、下一步、交接 log；隨時間封存，禁放長期技術實況。
+- `COMPONENT_MAP.md`（不衰減）：開頭須有〈六十秒進入狀況〉（缺則補；無檔則本 dir 建空殼再讀），存結構/跨模組契約、build/test 指令與 code 慣例（隨實況更新）、決策/否決理由、環境條件、驗證台帳；**僅存已驗證事實與已定案決策，禁寫猜想與未定案討論**。
+- **精省原則**：三檔與 log 採電報體省 context/token——去贅字、助詞、空泛動詞(進行/執行)與純語法量詞，專有/常見詞(單 token 原詞如 code/test/config/script/path/data/file/dir/log/review/user)直寫原文免強翻繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。
 
 ### 防膨脹維護
 
-- **〈交接日誌〉超過 10 KB 時**（計 `bytes`，非筆數）：先確認不衰減知識已入 `COMPONENT_MAP.md`（漏分流者須補萃取，禁丟棄），再將最舊條目壓縮入〈已封存結論〉至低於門檻；〈已封存結論〉過長整段搬至同目錄 `ARCHIVE.md`（非必讀，需要才查）。
-- **`COMPONENT_MAP.md` 超過 16 KB 時**：分流至門檻以下（核心紅線與契約不為湊字數硬刪）：
-  * **失效／被取代歷史**（舊架構、過期台帳）→ 移入同目錄 `ARCHIVE.md`。
-  * **有效冗長明細**（長表、大規格、長驗證紀錄）→ 外移同目錄按需子檔（如 `docs/`），**嚴禁混入 `ARCHIVE.md`**。
-  * **主檔必留**：〈六十秒進入狀況〉、核心契約與紅線、外移子檔指路（路徑＋範圍）；禁刪成模糊結論或拆碎。
-- **不綁階段**：任何階段發現超標皆須順手處理。
+- **〈交接日誌〉> 10 KB**(計 bytes)：先確認不衰減知識已入 `COMPONENT_MAP.md`（漏補萃取，禁丟棄），壓最舊條目入〈已封存結論〉至門檻下；〈已封存結論〉過長整段搬同 dir `ARCHIVE.md`（非必讀，按需查）。
+- **`LLM_MEMORY.md` 整檔 > 16 KB**：清 A 區已解除舊紀錄、外移/封存過期 B 區至同 dir `ARCHIVE.md` 或按需子檔，去重與 `COMPONENT_MAP.md` 重疊項（禁刪未結待審與進行中紅線）。
+- **`COMPONENT_MAP.md` > 16 KB**：分流至門檻下（核心紅線/契約不為湊字硬刪）：
+  * **失效/被取代歷史**（舊架構、過期台帳）→ 同 dir `ARCHIVE.md`。
+  * **有效冗長明細**（長表、大 spec、長驗證紀錄）→ 同 dir 按需子檔（如 `docs/`），**禁混 `ARCHIVE.md`**。
+  * **主檔必留**：〈六十秒進入狀況〉、核心契約與紅線、外移子檔指路(path＋範圍)；禁刪模糊或拆碎。
+- **不綁階段**：任一階段超標皆須順手處理。
 
 ### 交接日誌書寫規範
 
-- **寫入分流（優先於以下各條）**：日誌只記事件（完成了什麼、驗證方式、下一步、地雷警告）；不衰減知識（決策理由、失敗方案、驗證方法、環境條件、跨次踩坑）**當場寫進 `COMPONENT_MAP.md`**，日誌「為何改」只留一行指路。
-- **必填 `驗證方式:`**：未驗證明寫「未驗證」；宣告機制或 `.gitignore` 規則已啟用須附實測輸出（如 `git check-ignore -v`）。
-- **單筆上限約 1200 `bytes`**。
-- **待審下壓保護**：追加前（含環境自檢或保存現場〈地雷警告〉獨立新條目），原首筆若含未結「需要審閱」，須先抄入 A 區〈阻塞點〉（含基準 `commit` 範圍）。
-- **時序與防併發**：時間戳取自本輪系統 `metadata`（須含本機時分，否則用指令；禁推算），須晚於首筆並維持全份日誌時序遞減；多 agent 併發、拉取遠端或 `edit` 匹配失敗時，追加前須先重讀 `LLM_MEMORY.md`。
-- 同 `session` 連續小改更新首筆即可；換手、換階段（§1）或重大進度／阻塞才新增。
-- 「下一個 agent 該做什麼」須寫可執行下一步，禁套話；無則寫「無」。
+- **寫入分流（最優先）**：log 僅記事件（完成了什麼/驗證方式/下一步/地雷警告）；不衰減知識（決策理由/失敗方案/驗證方法/環境條件/跨次踩坑）**當場入 `COMPONENT_MAP.md`**，log「為何改」限 1 行指路。
+- **必填 `驗證方式:`**：未驗證明寫「未驗證」；宣告機制或 `.gitignore` 生效須附實測輸出（如 `git check-ignore -v`）。
+- **單筆上限約 1200 bytes**；標題 `### YYYY-MM-DD HH:MM [階段] <工具>`。
+- **待審下壓保護**：追加前（含環境自檢或保存現場〈地雷警告〉獨立新條目），原首筆含未結「需要審閱」須先抄入 A 區〈阻塞點〉（含基準 commit 範圍）。
+- **時序與防併發**：時間戳取本輪系統 metadata（須含本機時分，否則用指令；禁推算），晚於首筆並維持全份遞減；多 agent 併發、拉遠端或 `edit` 匹配失敗先重讀 `LLM_MEMORY.md`。
+- 同 session 連續小改更新首筆；換手、換階段(§1)或重大進度/阻塞才新增。
+- 「下一個 agent 該做什麼」須具體可執行，禁套話；無則寫「無」。
 
-## 1. 階段分工（依 `LLM_MEMORY.md`〈目前狀態〉執行，不越權）
+## 1. 階段分工（依 `LLM_MEMORY.md`〈目前狀態〉，不越權）
 
-權限跟階段走，無關工具／模型；階段僅使用者可切換，agent 禁自切。
+權限跟階段走，無關工具/模型；僅 user 可切換，agent 禁自切。
 
-- **規劃 [plan]**：只產出／修訂純文字架構與計畫進 `LLM_MEMORY.md`；未標〈已定案〉禁改程式碼。
-- **建置 [build]**：依〈已定案〉計畫實作；禁重寫計畫，有問題於日誌留言並停該項。
-- **維運 [maintain]**：`debug`、小修、看門狗與監控優化；禁動架構，需動時於日誌提案待使用者決定是否退回 `[plan]`。
+- **規劃 [plan]**：僅產出/修訂純文字架構與計畫進 `LLM_MEMORY.md`；未標〈已定案〉禁改 code。
+- **建置 [build]**：依〈已定案〉計畫小步實作（有 build/test 指令每步改完即驗，禁堆大段未驗變更）；禁重寫計畫，有問題留言並停該項。
+- **維運 [maintain]**：debug、小修、看門狗與監控優化；禁動架構，需動則 log 提案待 user 決定是否退 `[plan]`。
 
 ## 2. 交接協定（硬規則）
 
-- **覆蓋 `交接基準 commit`（先審後覆蓋）**：無待審或完成 §2.1 審閱後，將 `git log -1 --format='%h %s'` 輸出寫入〈目前狀態〉「交接基準 commit」覆蓋舊值；工作期間**不再更動**（HEAD 領先屬正常），**嚴禁改填本次 `commit hash` 或 `--amend` 後之 `hash`**。
-- 基準 `hash` 失效（`rebase`／`amend`）時勿猜測還原，改用 `git log --oneline -10` 判範圍並記〈地雷警告〉。
-- 切換 agent 前須 commit（允許 WIP，見 §3）；接手僅依基準 commit ＋ `LLM_MEMORY.md` 起手，禁推測未記意圖。
-- 接手時 `working tree` 不乾淨：先以 `[takeover] WIP: 接手時發現未提交變更` commit 保存並記〈地雷警告〉再開工。
-- **同步衝突**：無歧義小衝突可自動語意合併；**禁對含雙方異動之檔案用 `--ours`／`--theirs` 機械覆蓋**（尤以 `> 3` 檔或單檔 `> 3` `conflict hunk`／語意交錯時，須先讀雙方 `context` 再語意合併並於日誌記下方式與驗證）：
-  * **對照／暫存**：優先讀 `Git index`（`git show :1:/:2:/:3:<path>`），另存限放系統 `temp dir`（`/tmp/`、`$TEMP`）合完即刪，**禁留 `working tree`**。
-  * **記憶檔**：`LLM_MEMORY.md` 留雙方日誌依時間降序重排（未結待審下壓入〈阻塞點〉）、〈目前階段〉衝突問使用者、〈交接基準 commit〉留接手原值；`COMPONENT_MAP.md` 留雙方有效條目去重。
-  * **方式／紅線**：優先 `merge`（受 `pre-commit` 與 `commit-msg` 白名單／§3 約束），`rebase` 致基準失效走前述退路；涉**業務二選一**或 **`AGENTS.md` 衝突**停手列差異問使用者，未經指示仍禁 `push`。
-- 未經使用者明示：禁 `push`、`force-push`、改動遠端分支。
+- **覆蓋 `交接基準 commit`(先審後覆蓋)**：無待審或完成 §2.1 review，將 `git log -1 --format='%h %s'` 覆寫〈目前狀態〉「交接基準 commit」；工作期**不再動**（HEAD 領先正常），**禁改填本次或 `--amend` 後 hash**。
+- 基準 hash 失效(`rebase`/`amend`)勿猜還原，改用 `git log --oneline -10` 判範圍記〈地雷警告〉。
+- 換 agent 前須 commit（允許 WIP，§3）；接手僅依基準 commit＋`LLM_MEMORY.md` 起手，禁推測未記意圖。
+- 接手 working tree 不乾淨：**僅就本 dir 未提交變更**先以 `[takeover] WIP: 接手時發現未提交變更` commit 保存記〈地雷警告〉再開工；跨 dir 髒檔/untracked file 禁越界納入(§4)，記〈地雷警告〉逐檔 `git add`。
+- **同步衝突**：無歧義小衝突自動語意合併；**禁對含雙方異動 file 用 `--ours`/`--theirs` 機械覆蓋**（`> 3` file 或單 file `> 3` conflict hunk/語意交錯，先讀雙方 context 再語意合併並記方式與驗證）：
+  * **對照/暫存**：優先讀 Git index（`git show :1:/:2:/:3:<path>`），另存限系統 temp dir（`/tmp/`、`$TEMP`）合完即刪，**禁留 working tree**。
+  * **記憶檔**：`LLM_MEMORY.md` 留雙方 log 降序重排（未結待審下壓〈阻塞點〉）、〈目前階段〉衝突問 user、〈交接基準 commit〉留接手原值；`COMPONENT_MAP.md` 留雙方有效條目去重。
+  * **方式/紅線**：優先 `merge`（受 `pre-commit`/`commit-msg` 白名單與 §3 約束），`rebase` 致基準失效走前退路；涉**業務二選一**或 **`AGENTS.md` 衝突**停手列差異問 user，未指示禁 `push`。
+- 未經 user 明示：禁 `push`、`force-push`、改遠端 branch。
 
 ### 2.1 Review Loop
 
-- commit 異動 `LLM_MEMORY.md`、`README.md`、`ARCHIVE.md` 以外之檔案（含程式、設定、`AGENTS.md`、`COMPONENT_MAP.md`、外移子檔、計畫／提案等；純更新此 3 檔免審），不加標籤或獨立欄位，於日誌「完成了什麼」寫明改了什麼與為何改（一行），「下一個 agent 該做什麼」開頭寫「本次改動需要審閱：<檢查點／風險>」。
-- **待審堆積提醒**：接手時未結「需要審閱」（含〈阻塞點〉）達 2 筆以上，開頭主動列出並問使用者當場簽結或開 `new session`（含 `/clear` 清空 `context`）審閱，**不硬擋本次提交**；提醒不免除審閱，「不硬擋」僅指提交，禁跳過審閱開工。
-- 首筆日誌或〈阻塞點〉含未結「需要審閱」時，接手須先審閱：以 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動（單一 `new session` 可批次審多筆），務必於覆蓋基準欄前執行（§0／§2），核對：
-  1. 是否符合架構與規則、未破壞既有邏輯。
-  2. 聲稱做過之測試／驗證於日誌是否留有紀錄。
-  - 通過：新條目記結論並自〈阻塞點〉移除，始得續做原工作。
-  - 不通過：禁自改上一手內容，僅於日誌記問題並停手待裁（需人類決議時依 §5 呈現）。
-- **禁左手審右手**：寫「需要審閱」之 agent 嚴禁在**未清空之同一 `context`** 自審剛交異動（亦禁派 `subagent` 代審）；commit 後須**停手**，寫「等待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱」——凡經 `/clear` 完全清空 `context`（非 `/compact`）後重讀三檔獨立起手者，視同 `new session`。
+- commit 異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file（含 code/config/`AGENTS.md`/`COMPONENT_MAP.md`/外移子檔/計畫/提案；純更新此 3 檔免審），不加標籤或獨立欄，log「完成了什麼」寫改什麼與為何改(1 行)，「下一個 agent 該做什麼」開頭寫「本次改動需要審閱：<檢查點/風險>」。
+- **待審堆積提醒**：接手未結「需要審閱」（含〈阻塞點〉）`>= 2` 筆，開頭列出問 user 當場簽結或開 new session（含 `/clear` 清空 context）review，**不硬擋本次 commit**；提醒不免除 review，「不硬擋」僅指 commit，禁跳過 review 開工。
+- 首筆 log 或〈阻塞點〉含未結「需要審閱」，接手先 review：`git diff <交接基準 commit>..HEAD -- <本 dir>`（repo 根可省 path）檢視前手異動（單 new session 可批次 review 多筆），必於覆蓋基準前執行(§0/§2)，核對：
+  1. 符合架構與規則、未破既有邏輯。
+  2. log 留有所稱 test/驗證紀錄。
+  - 通過：新條目記結論移出〈阻塞點〉，始得續做原工作。
+  - 不通過：禁自改前手內容，僅記問題停手待裁（需人類決議依 §5）。
+- **禁左手審右手**：寫「需要審閱」agent 嚴禁於**未清空同 context** 自審剛交異動（亦禁派 subagent 代審）；commit 後**停手**，寫「等待 new session（或 `/clear` 清空 context，建議換模型）審閱」——經 `/clear` 完全清空 context（非 `/compact`）重讀三檔獨立起手視同 new session。
 - **雙軌結案**：
-  * **使用者簽結（事後）**：使用者明示「我看過，結案」（或同義語），記時間與「使用者已審閱結案」並自〈阻塞點〉移除，效力同 `new session` 通過。
-  * **使用者豁免（事前）**：使用者明示「本次不需審閱」，記「使用者於 `<時間>` 明示豁免本次審閱」後可直接續做；agent 禁自行豁免。
+  * **user 簽結(事後)**：明示「我看過，結案」（或同義語），記時間與「使用者已審閱結案」移出〈阻塞點〉，效力同 new session 通過。
+  * **user 豁免(事前)**：明示「本次不需審閱」，記「使用者於 `<時間>` 明示豁免本次審閱」即續做；agent 禁自豁免。
 
 ## 3. Commit 格式
 
 `[階段] 動作簡述` 例：`[build] WIP: ADC 濾波參數化，尚缺單元測試`
-階段標籤：`[plan]` `[build]` `[maintain]`，交接特例 `[takeover]`（見 §2）。
+階段標籤：`[plan]` `[build]` `[maintain]`，交接特例 `[takeover]`(§2)。
 
 ## 4. 邊界
 
-- **作用範圍限本檔目錄及其子目錄**（巢狀時皆以本目錄為準）：
-  * 規則衝突從本檔，不依上層改變做法。
-  * **禁改上層 `AGENTS.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`**，禁將本目錄日誌寫入上層，各自獨立交接。
-  * 上層可讀（理解 `context`）；需動本目錄外檔案須先報請使用者同意。
+- **作用限本檔 dir 及子 dir**（巢狀以本 dir 為準）：
+  * 規則衝突從本檔，不依上層改做法。
+  * **禁改上層 `AGENTS.md`/`LLM_MEMORY.md`/`COMPONENT_MAP.md`**，禁將本 dir log 寫入上層，各自獨立交接。
+  * 上層可讀（理解 context）；動本 dir 外 file 須先報請 user 同意。
 - `README.md` 為人類向文件，禁寫規劃、狀態、待辦。
-- 未經使用者明示禁改本檔（`AGENTS.md`）。
-- commit 受 `scripts/hooks/` 硬擋檢查，禁 `--no-verify` 略過（未裝 hook 見 §0 自檢）。
+- 未經 user 明示禁改本檔(`AGENTS.md`)。
+- 工具入口轉接頭（`CLAUDE.md`/`GEMINI.md` 等）僅引用(`@./AGENTS.md`)或外掛工具限定 config，禁覆寫/放寬本檔規則（衝突從本檔）。
+- commit 受 `scripts/hooks/` 硬擋檢查，禁 `--no-verify` 略過（未裝 hook 見 §0）；僅排程/CI Bot 純更新專案已宣告產出 data file（如 `public/health.json`）免改 `LLM_MEMORY.md`（禁混改 code/config，agent 禁自豁免）。
 
 ## 5. 對人決議與訂正
 
-- **需人類決議時（全域適用）**：凡待決事項須**逐條編號（`1.` `2.`…）且選項編號（`1A` `1B`…）**，僅簡述待決點、建議方向與極簡優缺點；待使用者依編號拍板，或點名編號後再展開該條細節（日誌仍守 1200 `bytes` 僅記摘要）。
-- **對人訂正（限當前 `turn` 剛做的回答）**：使用者指證有誤且無異議時，簡短承認直接修正並繼續，禁耗 `token` 解釋；已交接 commit、已定案計畫仍走 §1 與 §2.1。
+- **需人類決議（全域）**：待決項須**逐條編號(`1.` `2.`…)且選項編號(`1A` `1B`…)**，僅簡述待決點、建議與極簡優缺點；待拍板或點名編號再展開細節（log 守 1200 bytes 僅記摘要）。
+- **對人訂正（限本 turn 剛答）**：user 指證有誤且無異議，簡短承認直修繼續，禁耗 token 解釋；已交接 commit、已定案計畫仍走 §1/§2.1。
 ```
 
 ### 模板 2：LLM_MEMORY.md
@@ -291,14 +310,6 @@
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: <一句話>
 - 阻塞點: <無 / 描述>
-
-<!-- 「交接基準 commit」填寫說明:
-     接手時填入當下 HEAD,語意為「我接手時專案停在哪」,工作期間不再更動。
-     不要試圖改填本次即將產生的 commit hash——本欄位寫進 LLM_MEMORY.md 的時間點
-     必然早於本次 commit 產生(hash 由完整內容算出,含這個欄位本身),
-     要求填本次 hash 在數學上不可能正確。
-     固定不動還有一個好處:下一手用 `git diff <交接基準 commit>..HEAD` 就能一次看完
-     前一手做的所有 commit,不是只看得到最後一筆。 -->
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -321,20 +332,7 @@
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
-<!-- 新條目寫法(規則見 AGENTS.md〈交接日誌書寫規範〉):
-1. 確認插入位置在目前最上方那筆之上,時間戳需晚於它；多 agent 併發、拉取遠端或 edit 匹配失敗時先重新讀取本檔。
-2. 若原最上方條目含未結案之「需要審閱」,先抄入 A 區〈阻塞點〉再插入新條目。
-3. 時間戳取自本輪系統 metadata（須含本機時分，否則用指令）,禁止推算。
-4. 同一 session 的連續小修改,更新最上方那筆即可,不必新增。
-5. 複製下方結構,插入在本註解下方:
-
-### YYYY-MM-DD HH:MM [plan / build / maintain 擇一] 使用工具: <agent 名稱>
-
-- 完成了什麼:
-- 驗證方式: (未驗證須明寫「未驗證」；凡宣告某機制或 .gitignore 規則已啟用，須附實際指令輸出)
-- 下一個 agent 該做什麼: (具體可執行,禁止套話;無則寫「無」;若本次改動符合 AGENTS.md §2.1 Review Loop 觸發條件,開頭先寫「本次改動需要審閱:<檢查點>」)
-- 地雷警告: 無
--->
+<!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -570,3 +568,11 @@ fi
   2. **§0 純唯讀免自檢與免交接、省工具呼叫與併原 §5**：純唯讀問答且不改檔時，讀畢三檔即可回答，免跑環境自檢、免覆蓋交接基準與免寫日誌（涉及改檔、§2.1 審閱或開工才走完整接手順序）；時間戳優先取自本輪系統 `metadata`（須含本機時分，否則用指令；禁推算）；改為多 agent 併發、拉取遠端或 `edit` 匹配失敗時才先重讀 `LLM_MEMORY.md`；清掉〈三檔分工〉Markdown 表格並併入原 §5〈專案技術脈絡〉（保留「（隨實況更新）」與「缺則補」）。
   3. **§2 與 §2.1 精簡防洞**：§2〈同步衝突〉原地濃縮並維持三子列點（守住單檔整份覆蓋自足，零紅線遺失）；§2.1 合併正反重複之 3 檔免審條文，明訂 `/clear` 完全清空 `context`（非 `/compact`）重讀三檔獨立起手視同 `new session`，並全面禁止派 `subagent` 代審剛交異動（守住 D8）。
   4. **§4 與模板 2 同步對齊**：精簡 §4 Hook 敘述；模板 2 註解同步對齊按需重讀、`metadata` 時間戳與檔尾引用（改為 `見 AGENTS.md §0`）；五檔頂端英文 UTF-8／繁中編碼聲明維持不刪。
+
+* **v15**（2026-11-24）：Monorepo 巢狀限 dir、排程/CI Bot 純 data file 邊界、`LLM_MEMORY.md` 整檔 16 KB 防膨脹、Build Micro-Loop、`B-Step 4` 掃描對照表、多 LLM 生態分化＋轉接頭紅線、全文電報體精省＋單 token 原詞＋去裝飾標記，及模板 2 去重複註解與短標題。**升級時 `AGENTS.md` 需整份覆蓋。**
+  1. **Monorepo 巢狀限 dir（§2/§2.1）**：§2 `[takeover]` 限**僅就本 dir 未提交變更**保存（跨 dir 髒檔/untracked file 禁越界納入，改記〈地雷警告〉逐檔 `git add`）；§2.1 review 改 `git diff <交接基準 commit>..HEAD -- <本 dir>`（repo 根可省 path）。
+  2. **排程／CI Bot 純 data file 邊界（§4，不動模板 6 Hook）**：§4 末條明訂僅排程／CI Bot 純更新專案已宣告產出 data file（如 `public/health.json`）免改 `LLM_MEMORY.md`（禁混改 code/config，agent 禁自豁免）；`scripts/hooks/pre-commit` 不動，守住 D7 零後門。
+  3. **`LLM_MEMORY.md` 整檔 16 KB 防膨脹＋母本 `scripts/check_hooks.sh`（§0）**：§0〈防膨脹維護〉增 `LLM_MEMORY.md` 整檔 `> 16 KB` 清 A 區已解除舊紀錄、外移/封存過期 B 區至 `ARCHIVE.md` 或按需子檔並去重（禁刪未結待審與紅線）；母本新增跨倉 `core.hooksPath` 健檢工具 `scripts/check_hooks.sh`（不進模板 6，預設唯讀、`--fix` 僅修空值倉不覆寫他值）。
+  4. **Build Micro-Loop（§1 `[build]`）**：明訂「小步實作（有 build/test 指令每步改完即驗，禁堆大段未驗變更）」，純筆記倉無指令則零干擾。
+  5. **Playbook `B-Step 4` 掃描對照表與多 LLM 生態分化（`A-Step 2`/`B-Step 3`/`B-Step 4`/§4）**：`B-Step 4` 補 6 列常見專案偵測與 build/test 指令速查表（純筆記填「無」，須讀檔或實測確認）；§4 補工具入口轉接頭禁覆寫/放寬憲法紅線，`A-Step 2`/`B-Step 3` 補 Codex/Antigravity/Claude Code/Gemini CLI/Cursor 與本地小視窗外掛分化指引（守 D12/D13 各倉 `AGENTS.md` 一致）。
+  6. **全文電報體精省＋單 token 原詞＋模板 2 去重複註解**：§0〈三檔分工〉明訂精省原則（去贅字、助詞、空泛動詞與純語法量詞；單 token 常見原詞直寫原文；禁省物理單位、否定強制字、量化門檻與契約錨點），全文去多餘反引號與過密粗體（含 8 項新規後僅 `10,219 B`）；模板 2 刪 20+ 行重複教學註解改留 1 行格式索引，日誌標題省 `使用工具:` 改 `### YYYY-MM-DD HH:MM [階段] <工具>`。
