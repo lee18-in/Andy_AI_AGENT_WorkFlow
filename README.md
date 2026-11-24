@@ -22,11 +22,11 @@
 
 `src/` 底下的檔案為 **可複製交付的成品**，依目標專案用不用 git 分為兩份：
 
-1. **`src/AI_AGENT_Playbook_Online.md`** — 線上版（目前 **v13**），適用**有在用 git** 的專案
+1. **`src/AI_AGENT_Playbook_Online.md`** — 線上版（目前 **v14**），適用**有在用 git** 的專案
    - 交接歷程靠 git commit，Review Loop 用 `git diff <交接基準 commit>..HEAD`，約束層是 Git Hook（`pre-commit` + `commit-msg`）與 §0 接手環境自檢。
    - 專案有沒有接 GitHub 遠端都適用——遠端相關條文都是禁止性質，沒有遠端時不會觸發。
 
-2. **`src/AI_AGENT_Playbook_LOCAL.md`** — 本地版（目前 **v7**），適用**完全不用 git** 的小專案
+2. **`src/AI_AGENT_Playbook_LOCAL.md`** — 本地版（目前 **v8**），適用**完全不用 git** 的小專案
    - 交接歷程靠 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾，操作程序與審閱比對規範於 `_handover/HOWTO.md`，無腳本與執行環境依賴。
    - 整個專案目錄壓縮起來就是完整交接（含全部歷程），不需要帳號、不需要網路。
    - 適用情境：不值得為它開一個 repo 的小東西。快照是整包複製，不適合大專案或含大量二進位檔的專案。
@@ -59,14 +59,13 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── .gitattributes                ← 鎖定 scripts/hooks/* text eol=lf
 ├── scripts/hooks/                ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
 ├── README.md                   ← 你在這（說明雙層結構）
-├── AGENTS.md                   ← 本專案工作規則（Online v13）
+├── AGENTS.md                   ← 本專案工作規則（Online v14）
 ├── CLAUDE.md                   ← @./AGENTS.md
 ├── GEMINI.md                   ← @./AGENTS.md
 ├── LLM_MEMORY.md               ← 本專案進度與交接日誌（會衰減層）⭐ 重要
 ├── COMPONENT_MAP.md            ← 專案結構、核心決策、地雷與驗證台帳（不衰減層）⭐ 重要
 ├── ARCHIVE.md                  ← 歷史封存庫（不在強制閱讀清單）
 ├── 修憲提案.md                 ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃
-├── 修憲草案.md                 ← 一次性：已拍板逐字草案與開工同步清單（升版審結後移除）
 ├── 憲法候選議題-宣告未驗證.md  ← 已結案事證材料：四起「宣告已生效卻從未驗證」事故與 D29~D33 提案
 ├── UserPersonalizedMemory/     ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
 │   ├── UPM.md                  ← 使用者長期記憶正本
@@ -80,8 +79,8 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 │   ├── run_e2e_playbook_tests.sh    ← 兩份 Playbook 導入流程端對端測試（9 項情境）
 │   └── extract_template.py          ← 自 Playbook 抽取模板供測試使用
 └── src/
-    ├── AI_AGENT_Playbook_Online.md  ← 【交付物】線上版：目標專案有用 git（v13）⭐
-    └── AI_AGENT_Playbook_LOCAL.md   ← 【交付物】本地版：目標專案完全不用 git（v7）⭐
+    ├── AI_AGENT_Playbook_Online.md  ← 【交付物】線上版：目標專案有用 git（v14）⭐
+    └── AI_AGENT_Playbook_LOCAL.md   ← 【交付物】本地版：目標專案完全不用 git（v8）⭐
 ```
 
 ---

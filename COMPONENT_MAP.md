@@ -6,8 +6,8 @@
 
 - **專案定位**：開發並維護多 AI Agent 交接工作流（Playbook），本身亦以自我實踐（dogfooding）方式運行。
 - **核心交付物**（位於 `src/`）：
-  - `src/AI_AGENT_Playbook_Online.md`：適用於使用 Git 的專案（目前 **v13**）。
-  - `src/AI_AGENT_Playbook_LOCAL.md`：適用於完全不用 Git 的純資料夾專案（目前 **v7**）。
+  - `src/AI_AGENT_Playbook_Online.md`：適用於使用 Git 的專案（目前 **v14**）。
+  - `src/AI_AGENT_Playbook_LOCAL.md`：適用於完全不用 Git 的純資料夾專案（目前 **v8**）。
 - **建置指令**：無（純文件與測試腳本專案）。
 - **測試指令**（於 repo 根目錄 `Andy_AI_AGENT_WorkFlow/` 執行）：
   - `sh tests/run_hook_tests.sh`（模板 6 兩支 Git Hook、前提缺失自檢與防空設共 44 項情境）
@@ -23,13 +23,12 @@ Andy_AI_AGENT_WorkFlow/             ← 獨立 git 倉庫（自 Development_Lear
 ├── .gitattributes                  ← 鎖定 scripts/hooks/* text eol=lf 防 Linux dash CRLF 死鎖
 ├── scripts/hooks/pre-commit        ← 依模板 6 原文安裝：自動往上找成對 AGENTS.md + LLM_MEMORY.md
 ├── scripts/hooks/commit-msg        ← 依模板 6 原文安裝：檢查 [plan|build|maintain|takeover] 與白名單
-├── AGENTS.md                       ← 規則層（不變，目前 Online v13）
+├── AGENTS.md                       ← 規則層（不變，目前 Online v14）
 ├── CLAUDE.md / GEMINI.md           ← @./AGENTS.md 轉接頭
 ├── LLM_MEMORY.md                   ← 狀態與交接流水帳（會衰減）
 ├── COMPONENT_MAP.md                ← 長期知識庫（不衰減，本檔）
 ├── ARCHIVE.md                      ← 歷史封存庫（不在強制閱讀清單）
 ├── 修憲提案.md                     ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃
-├── 修憲草案.md                     ← 一次性：已拍板逐字草案與開工同步清單（升版審結後 git rm）
 ├── UserPersonalizedMemory/         ← 使用者個人化記憶（獨立子工作流；正本 UPM.md）
 ├── LLM_Skills/PLAYBOOK.md          ← 外部 LLM 工具／技能／記憶架構參考目錄（pstack、TencentDB 等）
 ├── 憲法候選議題-宣告未驗證.md      ← 2026-09-12 全機稽核事證材料（D29～D33 原始提案）
@@ -44,7 +43,7 @@ Andy_AI_AGENT_WorkFlow/             ← 獨立 git 倉庫（自 Development_Lear
 
 ---
 
-## 2. 核心決策與否決理由（D1～D36 已定案）
+## 2. 核心決策與否決理由（D1～D37 已定案）
 
 - **D1～D4（專案結構）**：外層本身採用標準 `AGENTS.md` + `LLM_MEMORY.md` 正常開發專案結構，移除獨立 `NewProject/`，單一 Playbook 入口涵蓋分支 A（全新）／B（既有防禦導入）／C（版本升級）。
 - **D5～D10（Review Loop 與 Git Hooks）**：
@@ -62,6 +61,7 @@ Andy_AI_AGENT_WorkFlow/             ← 獨立 git 倉庫（自 Development_Lear
 - **D29～D34（v11／LOCAL v5 接手自檢、必填驗證與雙軌結案）**：§0 接手自檢 `core.hooksPath`（D29，取代否決之 D31 狀態欄）；交接日誌必填 `驗證方式:` 與長期地雷分流 `COMPONENT_MAP.md`（D30）；`run_hook_tests.sh` 補前提缺失對照測試（D32，測試若自造前提即無法保證生產環境前提成立）；否決跨專案通用陷阱清單（D33）；§2.1 增列使用者簽結、批次審閱、待審達 2 筆軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審（D34）。
 - **D35（v12／LOCAL v6 語意邊界精煉、對人訂正與去贅字）**：(1) §0 `ARCHIVE.md` 改為「本檔所在目錄的 `ARCHIVE.md`」；`COMPONENT_MAP.md` 缺檔時先確認本檔目錄再建含〈六十秒進入狀況〉空殼後讀；「同一工作階段」改為「同一輪接手」（保留「換階段」指 §1）；(2) Online §0 明訂其他非空 `hooksPath` 不改成 `scripts/hooks`、`chmod` 失敗不中斷接手且不必每輪問使用者；環境自檢／保存現場地雷若獨立成新條目須先走待審下壓；(3) 劃清「為什麼這樣決定」進 `COMPONENT_MAP.md`、日誌「為何改」只留一行；§2.1 寫死待審達 2 筆軟性提醒不免除審閱，「不硬擋」管的是提交（LOCAL 為交接）而非跳過審閱開工；(4) 新增 §6〈對人訂正〉（只限本輪對話剛做的回答，已交接 commit／快照與已定案計畫仍走 §1 與 §2.1）；(5) 全文去贅字縮短上下文。
 - **D36（Online v13／LOCAL v7：16 KB 三向分流、免審收緊 3 檔、審查人類決議規範、環境防空設、Git 同步衝突防呆與純英文術語精簡）**：(1) §0 定死單一接手順序（讀三檔 → 環境自檢 → 髒樹先保存 → 有待審先審閱 → 覆蓋 `交接基準 commit` → 開工），並於 `COMPONENT_MAP.md` 設寫入紀律（僅存已驗證事實與已定案決策）與 **16 KB** 三向分流（失效歷史進 `ARCHIVE.md`、有效明細外移按需子檔如 `docs/`、主檔留核心紅線＋指路；背景：`buswatch` 實測達 `74.3 KB`）；(2) Online §0 環境自檢先驗 repo 根目錄存在 `scripts/hooks/`（含兩支腳本）再設 `core.hooksPath`，缺目錄／腳本則保留空值勿強設；(3) Online §2 新增 Git 同步衝突防呆（禁對含雙方異動檔案 `--ours`/`--theirs` 機械覆蓋；讀 `Git index` 或系統 `temp dir` 合完即刪禁留 `working tree`；記憶檔合併順序；業務二選一或 `AGENTS.md` 衝突停手問使用者）；(4) §2.1 移出 `COMPONENT_MAP.md` 改為僅 3 檔免審，且需人類決議時回覆須詳述待決內容、建議參考選項與優缺點分析（日誌守 `1200 bytes`）；(5) 補齊 `Step 1`/`B-Step 1`/模板 1、2、5 錯漏，全憲法技術術語純英文化與去贅字（Online 體積 12906B→10487B），`tests/run_hook_tests.sh` 第 12 節補防空設測項。
+- **D37（Online v14／LOCAL v8：全域決議極簡編號化、純唯讀免交接、省工具回合、`§2.1` `/clear`＋禁 `subagent` 代審與併原 §5）**：(1) 原 §2.1 人類決議規範升為全域新 **§5〈對人決議與訂正〉**（原 §6 單行化併入），強制逐條編號（`1.` `2.`…）與選項編號（`1A` `1B`…）、僅簡述待決點／建議／極簡優缺點，待點名再展開細節；(2) §0 明訂純唯讀問答且不改檔時讀畢三檔即答，免自檢／免覆蓋基準／免寫日誌（LOCAL 免快照／日誌），涉及改檔、§2.1 審閱或開工才走完整順序；(3) 時間戳改優先取自本輪系統 `metadata`（須含本機時分，否則用指令；禁推算），`LLM_MEMORY.md` 改為多 agent 併發、拉取遠端或 `edit` 匹配失敗時才先重讀，清掉〈三檔分工〉表並併原 §5（保留「（隨實況更新）」與「缺則補」；修 LOCAL 標題錯字 `三份`→`三檔`）；(4) Online §2〈同步衝突〉原地濃縮留三子列點（不外移子檔，守 D12 單檔自足）；§2.1 合併重複 3 檔免審條文，明訂 `/clear` 完全清空 `context`（非 `/compact`）重讀三檔獨立起手視同 `new session`，並全面禁止派 `subagent` 代審（守 D8）；(5) 否決刪除五檔頂端英文 UTF-8／繁中編碼標記（防 Cursor 重複偵測退化）；同步精簡 §4、模板 2／6 與 C-Step 1。
 - **暫緩待議（2026-11-18 裁示，未入 v13／v7、勿視為已否決）**：D 區 `build micro-loop`／`B-Step 2` 掃描對照表、E 區多 LLM 分化規則、及第 4 份 `context window` 估算檔。
 
 ---
@@ -93,3 +93,4 @@ Andy_AI_AGENT_WorkFlow/             ← 獨立 git 倉庫（自 Development_Lear
 | 2026-10-22 | Online v11／LOCAL v5 正式寫入與端對端驗收 | 產出第 11 版 `AGENTS.md`，同步更新 `AI_AGENT_Playbook_Online.md`（v11）、`AI_AGENT_Playbook_LOCAL.md`（v5）與 `tests/run_hook_tests.sh`（新增第 12 節），實跑雙套件 | 40/40 PASS、9/9 PASS |
 | 2026-10-28 | Online v12／LOCAL v6 升版與目錄全文件同步驗收 | 審結 `AGENTS下次要改的清單.md` 九條後，依使用者指示升版為 `AGENTS.md`（v12）、`AI_AGENT_Playbook_Online.md`（v12）、`AI_AGENT_Playbook_LOCAL.md`（v6），同步更新本目錄 `README.md`、`COMPONENT_MAP.md`、`LLM_MEMORY.md`、清空清單並實跑雙測試套件 | `run_hook_tests.sh` 40/40 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS（Online v11→v12、LOCAL v5→v6 升級與守衛全數通過） |
 | 2026-11-18 | Online v13／LOCAL v7 升版、D32 防空設測試與獨立倉整備驗收 | macOS arm64 實跑 `sh tests/run_hook_tests.sh` 與 `sh tests/run_e2e_playbook_tests.sh`，並啟用本倉 `core.hooksPath=scripts/hooks` 與 `.gitattributes` | `run_hook_tests.sh` 44/44 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS（Online v12→v13、LOCAL v6→v7 升級與變體守衛全數通過） |
+| 2026-11-24 | Online v14／LOCAL v8 升版、模板同步與雙套件驗收 | macOS arm64 實跑 `sh tests/run_hook_tests.sh` 與 `sh tests/run_e2e_playbook_tests.sh`，並以 `python3` 核對雙版模板 1 與 `AGENTS.md` 逐位元組一致 | `run_hook_tests.sh` 44/44 PASS、`run_e2e_playbook_tests.sh` 9/9 PASS（Online 10,191 B／89 行、LOCAL 8,057 B／82 行，v13→v14 與 v7→v8 全數通過） |

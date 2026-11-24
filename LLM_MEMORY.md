@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-24 13:51 / 當時階段: build
-- 交接基準 commit: c29c36b [build] 依複審拍板 1A～5A 修訂 Online v14/LOCAL v8 草案與提案並壓縮舊日誌
-- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及雙機全 12 倉遠端同步推送；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）及 `修憲提案.md` 11-24 複審修訂已由新模型（Gemini 4 Argon）審閱通過待命開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（`修憲草案.md` Online v14／LOCAL v8 修訂版已審結通過，待使用者明示開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定）。
+- 最後更新: 2026-11-24 14:00 / 當時階段: build
+- 交接基準 commit: 13de58e [build] 審閱通過 53c14fd..c29c36b Online v14/LOCAL v8 複審修訂草案並覆蓋交接基準
+- 進行中任務: 已完成 Online v14／LOCAL v8 正式升版、雙測試套件驗證及同次 `git rm 修憲草案.md`，續行全 12 倉（35 處 `AGENTS.md`）Online v14 憲法同步佈署；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 本筆 Online v14／LOCAL v8 升版待審（基準 `13de58e..HEAD`）；`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 已解除: ~~2026-11-24 13:47 複審修訂 `修憲草案.md`／`修憲提案.md`（`1A`～`5A`＋`6A`）與 F→G 壓縮待審（`53c14fd..c29c36b`）~~ → 2026-11-24 13:51 由新模型（Gemini 4 Argon）依 `git diff 53c14fd..c29c36b` 逐項核對 `1A`～`5A`＋`6A`、雙版體積／行數、§3 全數行號與 F→G 壓縮無誤，審閱通過結案。
 - 已解除: ~~2026-11-20 16:59 雙檔拆改（`修憲提案.md`／`修憲草案.md`）與 Online v14／LOCAL v8 修訂定稿草案待審（`d5db417..92ece6c`）~~ → 2026-11-20 17:05 由新模型（Gemini 4 Argon）依 `git diff d5db417..92ece6c` 逐項核對 `1A`～`7A`、§3 22 處同步行號與雙檔分工全數無誤，審閱通過結案。
 - 已解除: ~~`79f4d71..4be2cc1` Online v14／LOCAL v8 定稿草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-20 16:57 使用者拍板全部採納建議（`1A`～`7A`＋`A2` 拆為 `修憲提案.md`／`修憲草案.md`＋`C1` 先存草案），已完成修訂並另待新模型審閱。
@@ -74,6 +74,7 @@
 | D34 | §2.1 雙軌結案（使用者簽結）、批次審閱、待審堆積軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審（D36 移出 `COMPONENT_MAP.md`） | 解決使用者看過卻因未開新 session 導致待審無限堆積與下壓漏審問題 | 已定案（v11 / LOCAL v5） |
 | D35 | §0 路徑／空殼／同一輪接手／非空 `hooksPath`／地雷下壓、§2.1 為何改劃界與軟性提醒寫死、新增 §6〈對人訂正〉及全文去贅字 | 修補 v11 實戰發現之 8 項語意邊界死角並縮減每次讀憲法的上下文 Token 成本 | 已定案（v12 / LOCAL v6） |
 | D36 | §0 單一接手順序、`COMPONENT_MAP.md` 16 KB 三向分流＋寫入紀律、環境防空設、§2 Git 衝突防呆、§2.1 收斂 3 檔免審＋人類決議詳述、導入補齊與純英文術語精簡 | 防止知識庫膨脹與聊天錯沉澱、消除 hook 空設與大衝突覆蓋風險，並降低憲法 `context` 成本 | 已定案（v13 / LOCAL v7） |
+| D37 | 全域人類決議極簡編號化（新 §5 併原 §6）、§0 純唯讀免交接與 `metadata` 時間戳／按需重讀／清表併原 §5、§2 衝突濃縮、§2.1 `/clear` 視同 `new session` 且禁 `subagent` 代審、保留五檔編碼聲明 | 降低問答與工具回合浪費、封死 `subagent` 代審後門並統一決議互動格式 | 已定案（v14 / LOCAL v8） |
 
 ### B2. 文件結構
 
@@ -83,21 +84,20 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ├── scripts/hooks/pre-commit      ← 模板 6 原文安裝：自動找成對 AGENTS.md + LLM_MEMORY.md 判定管轄
 ├── scripts/hooks/commit-msg      ← 模板 6 原文安裝：檢查 commit 標籤格式與 Merge/Revert 白名單
 ├── README.md                     ← 說明專案結構與兩份交付 Playbook
-├── AGENTS.md                     ← 本專案工作規則（Online v13）
+├── AGENTS.md                     ← 本專案工作規則（Online v14）
 ├── CLAUDE.md                     ← @./AGENTS.md
 ├── GEMINI.md                     ← @./AGENTS.md
 ├── LLM_MEMORY.md                 ← 本專案進度與記憶（會衰減層）← 你在這
 ├── COMPONENT_MAP.md              ← 長期知識庫（不衰減層）
 ├── ARCHIVE.md                    ← 歷史過時/久遠記憶封存庫
 ├── 修憲提案.md                   ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃（目前清空）
-├── 修憲草案.md                   ← 一次性：已拍板 Online v14／LOCAL v8 逐字草案與同步清單（升版當次 commit 一併 git rm）
 ├── 憲法候選議題-宣告未驗證.md     ← 已結案事證材料（D29～D33）
 ├── UserPersonalizedMemory/       ← 使用者個人化記憶（2026-10-28 自 AndyLee18_Personal_Resume 搬入）
 ├── LLM_Skills/PLAYBOOK.md        ← 外部 LLM 工具／技能／記憶架構參考目錄
 ├── tests/                        ← 回歸測試與端對端導入測試套件
 └── src/
-    ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git（v13）
-    └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git（v7）
+    ├── AI_AGENT_Playbook_Online.md ← 【交付物】線上版：目標專案有用 git（v14）
+    └── AI_AGENT_Playbook_LOCAL.md  ← 【交付物】本地版：目標專案完全不用 git（v8）
 ```
 
 ### B3. 已定案設計細節
@@ -105,15 +105,15 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 #### P1. Review Loop（交接日誌審閱提示）— 已定案
 - **觸發時機**：異動到 `LLM_MEMORY.md`、`README.md`、`ARCHIVE.md` 以外的檔案（含 `COMPONENT_MAP.md` 與外移子檔）時觸發。
 - **標記方式**：直接在〈交接日誌〉本筆條目的「完成了什麼」寫清楚改了什麼、為何改（僅留一行，「為什麼這樣決定」進 `COMPONENT_MAP.md`）；並在「下一個 agent 該做什麼」開頭明確寫「本次改動需要審閱：<具體要檢查什麼/風險點>」。
-- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點（單一 `new session` 可一次批次審結多筆待審）；需人類決議時須詳述待決內容、提供建議參考選項並附優缺點分析。
-- **禁止左手審右手** (D8)：寫下待審閱的同一 `session` 不得審閱自己剛寫的異動；支援使用者事後簽結與事前豁免雙軌結案（D34）。
+- **接手 agent 義務**：讀到「需要審閱」時，先扮演 Code Reviewer，用 `git diff <交接基準 commit>..HEAD` 檢視上一手完整異動並核對檢查點（單一 `new session` 可一次批次審結多筆）；需人類決議時依 §5 採逐條／選項編號極簡呈現。
+- **禁止左手審右手** (D8)：嚴禁在未清空之同一 `context` 自審剛交異動（亦禁派 `subagent` 代審）；`/clear` 完全清空 `context`（非 `/compact`）重讀三檔獨立起手視同 `new session`；支援使用者事後簽結與事前豁免雙軌結案（D34）。
 
 #### P2. Git Hooks 強制約束 — 已定案
 - `commit-msg` hook：驗證 commit 訊息符合 `[plan/build/maintain/takeover]` 格式（放行 `Merge/Revert/fixup!/squash!`）。
 - `pre-commit` hook：檢查 staged 檔案是否包含管轄的 `LLM_MEMORY.md`，沒有則硬擋；搭配 §0 接手環境自檢 `core.hooksPath`（D29/D35/D36 防空設）。
 
 #### P3. Playbook 版本化（分支C）— 已定案
-- 版本號整數 (Online目前 v13 / LOCAL目前 v7)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
+- 版本號整數 (Online目前 v14 / LOCAL目前 v8)，`<!-- Playbook-Version: N -->` 嵌在模板1第一行。
 - 分支 C 依版本紀錄升級，`AGENTS.md` 走覆蓋制，`LLM_MEMORY.md` 只追加不改寫。
 
 ### B4. 專案技術脈絡（建置／測試指令）
@@ -128,7 +128,8 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## C. 短期目標（本週）
 
-- [ ] 待使用者明示開工後，依已審結之 `修憲草案.md`（Online v14／LOCAL v8 定稿與 §3 同步清單）執行升版、實跑雙測試套件，並於升版當次 commit 一併 `git rm 修憲草案.md` 及清除三檔目錄樹殘留行
+- [x] 依已審結之 `修憲草案.md`（Online v14／LOCAL v8 定稿與 §3 同步清單）執行升版、實跑雙測試套件，並於升版當次 commit 一併 `git rm 修憲草案.md` 及清除三檔目錄樹殘留行
+- [ ] 完成全 12 倉（35 處 `AGENTS.md`）Online v14 同步佈署並待 `new session`／使用者審結
 
 ---
 
@@ -146,6 +147,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-24 14:00 [build] 使用工具: Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依「開工 14版修憲」覆蓋基準 `13de58e` 並依審結版 `修憲草案.md` 完成升版：(1) 覆蓋根目錄 `AGENTS.md` 為 Online v14（`10,191 B`/89 行）；(2) 升級 `src/AI_AGENT_Playbook_Online.md`（v14）與 `src/AI_AGENT_Playbook_LOCAL.md`（v8，`8,057 B`/82 行），同步 C-Step 1、模板 1/2/6、任務說明 #3 與版本紀錄；(3) 同步 `README.md`、`COMPONENT_MAP.md`（D37＋§4 台帳）、`tests/run_e2e_playbook_tests.sh` 與本檔（D37／檔尾引用），同次 `git rm 修憲草案.md` 並清三檔目錄樹。為何改：落實 D37（詳 `COMPONENT_MAP.md` §2）。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗 `AGENTS.md` 與雙版模板 1 逐位元組吻合草案；`sh tests/run_hook_tests.sh` 44/44 PASS；`sh tests/run_e2e_playbook_tests.sh` 9/9 PASS；`COMPONENT_MAP.md` `<16 KB`、F 區 `<10 KB`、本筆 `<1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 13de58e..HEAD` 核對 Online v14／LOCAL v8 全文、§3 同步項、D37 台帳與 `git rm 修憲草案.md`。等待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱。
+- 地雷警告: 本倉未 push；同輪接續全 12 倉佈署，依 §2.1 本 `context` 禁自審。
 
 ### 2026-11-24 13:51 [build] 使用工具: Antigravity (Gemini 4 Argon)
 
@@ -213,4 +221,4 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 > 2026-11-24 壓縮 2026-11-20 13:56～16:50 四筆已結案舊日誌：
 > - 11-20 13:56～16:50 清理 C/D/E 目標僅留 3 項待議（已存 `COMPONENT_MAP.md` §2）、匯整人類決議極簡編號化與 NEON/Argon 提案成 v14／v8 初版定稿草案，初審 `79f4d71..4be2cc1` 抓出 4 缺口（均已於 16:59 修補並於 17:05 拆檔審結）。
 
-<!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0 與 §5）。 -->
+<!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
