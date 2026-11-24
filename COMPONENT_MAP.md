@@ -12,7 +12,9 @@
 - **測試指令**（於 repo 根目錄 `Andy_AI_AGENT_WorkFlow/` 執行）：
   - `sh tests/run_hook_tests.sh`（模板 6 兩支 Git Hook、前提缺失自檢與防空設共 44 項情境）
   - `sh tests/run_e2e_playbook_tests.sh`（兩份 Playbook 分支 A／B／C 端對端導入 9 項情境）
-- **黃金鐵律**：改動 `src/` 任一份 Playbook 後，commit 前必跑上述兩套測試並將結果寫入交接日誌；`AGENTS.md` 為憲法，未經使用者明示或宣告 `plan` 定案前禁止修改。
+- **黃金鐵律**：
+  1. 改動 `src/` 任一份 Playbook 後，commit 前必跑上述兩套測試並將結果寫入交接日誌；`AGENTS.md` 為憲法，未經使用者明示或宣告 `plan` 定案前禁止修改。
+  2. **精省寫作鐵律**：撰寫或修訂憲法（`AGENTS.md`）、記憶（`LLM_MEMORY.md`／`COMPONENT_MAP.md`）與交接日誌一切以省 `context`／`token` 為主——不影響語意、邏輯與紅線之贅字、助詞、客套皆不寫；專有／常見技術與流程名詞（單 token 原詞如 `code`/`test`/`config`/`script`/`path`/`data`/`file`/`dir`/`commit`/`diff`/`review`/`hook` 等）直接寫原文，不強制翻繁中，禁因本流程製造冗餘 `context`。
 
 ---
 

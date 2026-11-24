@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-24 14:40 / 當時階段: build
+- 最後更新: 2026-11-24 14:49 / 當時階段: build
 - 交接基準 commit: 5943b9a [maintain] 修復 merge commit a420960 誤入之 LLM_MEMORY.md 衝突標記並完成雙機日誌語意合併
-- 進行中任務: Online v14／LOCAL v8 升版、全 12 倉佈署與推送已由使用者簽結；Online v15／LOCAL v9 `修憲草案.md`（6 項整合規劃）已獲使用者拍板 `1A`／`2A`／`3A` 定案，待獨立 `new session`（或 `/clear`）審閱通過後開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: `5943b9a..HEAD` Online v15／LOCAL v9 定稿 `修憲草案.md`（6 項已拍板 `1A`／`2A`／`3A`）待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 進行中任務: Online v14／LOCAL v8 升版、全 12 倉佈署與推送已由使用者簽結；Online v15／LOCAL v9 `修憲草案.md`（7 項定案，含精省原則與全文去贅字壓縮）已定稿，待獨立 `new session`（或 `/clear`）審閱通過後開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: `5943b9a..HEAD` Online v15／LOCAL v9 定稿 `修憲草案.md`（7 項）、`COMPONENT_MAP.md` §0 與 `修憲提案.md` 精省寫作鐵律待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱；`UserPersonalizedMemory/` §6 仍待使用者裁定。
 - 已解除: ~~`13de58e..5943b9a` Online v14／LOCAL v8 升版、`UserPersonalizedMemory/` 合併與 `修憲提案.md` 轉存待審~~ → 使用者於 2026-11-24 14:31 明示 `2B` 簽結結案，已覆蓋交接基準為 `5943b9a`。
 - 已解除: ~~2026-11-24 13:47 複審修訂 `修憲草案.md`／`修憲提案.md`（`1A`～`5A`＋`6A`）與 F→G 壓縮待審（`53c14fd..c29c36b`）~~ → 2026-11-24 13:51 由新模型（Gemini 4 Argon）依 `git diff 53c14fd..c29c36b` 逐項核對 `1A`～`5A`＋`6A`、雙版體積／行數、§3 全數行號與 F→G 壓縮無誤，審閱通過結案。
 - 已解除: ~~2026-11-20 16:59 雙檔拆改（`修憲提案.md`／`修憲草案.md`）與 Online v14／LOCAL v8 修訂定稿草案待審（`d5db417..92ece6c`）~~ → 2026-11-20 17:05 由新模型（Gemini 4 Argon）依 `git diff d5db417..92ece6c` 逐項核對 `1A`～`7A`、§3 22 處同步行號與雙檔分工全數無誤，審閱通過結案。
@@ -150,12 +150,12 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## F. 交接日誌
 
-### 2026-11-24 14:40 [build] 使用工具: Antigravity (Gemini 4 Neon)
+### 2026-11-24 14:49 [build] 使用工具: Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: (1) 使用者 `14:31` 簽結 `13de58e..5943b9a`（使用者已審閱結案，覆蓋基準 `5943b9a`）；(2) 依 `1B` 及 `14:40` `1A`/`2A`/`3A` 定稿 Online v15／LOCAL v9 `修憲草案.md`（6 項：限目錄、CI 純資料、整檔 16 KB＋`check_hooks.sh`、§1 微迴圈、`B-Step 4` 表、§4 轉接頭＋多 LLM 分化），清 `修憲提案.md`、更新〈C/D/E〉並壓 `11-21 09:37` 入〈G〉；未動憲法／`src/`／`tests/`。為何改：收斂 v15 定稿。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `11,071 B`/91 行、LOCAL `8,566 B`/84 行、§3 行號全符、F 區 `<10 KB`、本筆 `<1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 5943b9a..HEAD` 核對已拍板 `1A`/`2A`/`3A` 之 `修憲草案.md`、`修憲提案.md` 與壓縮無誤且未動憲法／`src/`／`tests/`。等待 `new session`（或 `/clear`，建議換模型）審閱。
-- 地雷警告: 未 push；本 `context` 禁自審；未獲明示禁動憲法／`src/`／`tests/`。
+- 完成了什麼: (1) 使用者 `14:31` 簽結 `13de58e..5943b9a`（使用者已審閱結案，基準 `5943b9a`）；(2) 依 `1B`/`1A`～`3A` 與 `14:45`/`14:48` 精省＋單 token 原詞指令定稿 v15／v9 `修憲草案.md`（7 項，詳草案§1），補 `COMPONENT_MAP.md` §0 與 `修憲提案.md` 鐵律，清提案、壓 `11-21 09:37` 入〈G〉；未動 `AGENTS.md`/`src/`/`tests/`。為何改：定稿 v15 並固化省 token 原則。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10,547 B`/92 行、LOCAL `8,230 B`/85 行、§3 行號全符、`COMPONENT_MAP` `14,909 B`、F 區 `<10 KB`、本筆 `<1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 5943b9a..HEAD` 核對 `修憲草案.md`（7 項壓縮與單 token 原詞無損紅線、§3 行號）、`COMPONENT_MAP.md` §0、`修憲提案.md` 與壓縮，未動憲法／`src/`／`tests/`。等待 `new session`（或 `/clear`，建議換模型）審閱。
+- 地雷警告: 未 push；本 `context` 禁自審；未明示禁動憲法／`src/`／`tests/`。
 
 ### 2026-11-24 14:28 [build] 使用工具: Antigravity (Gemini 4 Neon)
 
