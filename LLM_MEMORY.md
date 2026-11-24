@@ -5,10 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-24 13:47 / 當時階段: build
-- 交接基準 commit: 53c14fd [build] 合併遠端 db38d2a 並記錄 Mac 全 12 倉同步推送結果
-- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及雙機全 12 倉遠端同步推送；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）已依 11-24 複審拍板 `1A`～`5A`＋`6A` 修訂完成，待新審／簽結與明示開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
-- 阻塞點: 無（11-24 複審修訂之 `修憲草案.md`／`修憲提案.md` 待新 session 審閱或簽結後再開工；`UserPersonalizedMemory/` §6 仍待使用者裁定）。
+- 最後更新: 2026-11-24 13:51 / 當時階段: build
+- 交接基準 commit: c29c36b [build] 依複審拍板 1A～5A 修訂 Online v14/LOCAL v8 草案與提案並壓縮舊日誌
+- 進行中任務: 已完成 Online v13／LOCAL v7 升版、獨立倉整備及雙機全 12 倉遠端同步推送；`修憲草案.md`（Online v14／LOCAL v8 定稿與同步清單）及 `修憲提案.md` 11-24 複審修訂已由新模型（Gemini 4 Argon）審閱通過待命開工；`UserPersonalizedMemory/` §6 仍待使用者裁定。
+- 阻塞點: 無（`修憲草案.md` Online v14／LOCAL v8 修訂版已審結通過，待使用者明示開工升版；`UserPersonalizedMemory/` §6 仍待使用者裁定）。
+- 已解除: ~~2026-11-24 13:47 複審修訂 `修憲草案.md`／`修憲提案.md`（`1A`～`5A`＋`6A`）與 F→G 壓縮待審（`53c14fd..c29c36b`）~~ → 2026-11-24 13:51 由新模型（Gemini 4 Argon）依 `git diff 53c14fd..c29c36b` 逐項核對 `1A`～`5A`＋`6A`、雙版體積／行數、§3 全數行號與 F→G 壓縮無誤，審閱通過結案。
 - 已解除: ~~2026-11-20 16:59 雙檔拆改（`修憲提案.md`／`修憲草案.md`）與 Online v14／LOCAL v8 修訂定稿草案待審（`d5db417..92ece6c`）~~ → 2026-11-20 17:05 由新模型（Gemini 4 Argon）依 `git diff d5db417..92ece6c` 逐項核對 `1A`～`7A`、§3 22 處同步行號與雙檔分工全數無誤，審閱通過結案。
 - 已解除: ~~`79f4d71..4be2cc1` Online v14／LOCAL v8 定稿草案（`AGENTS下次要改的清單.md`）依 §2.1 審閱不通過，尚有 4 項實質缺口待裁示／修訂~~ → 2026-11-20 16:57 使用者拍板全部採納建議（`1A`～`7A`＋`A2` 拆為 `修憲提案.md`／`修憲草案.md`＋`C1` 先存草案），已完成修訂並另待新模型審閱。
 - 已解除: ~~2026-11-20 14:16 待修憲清單新增（人類決議全域極簡編號化＋`[NEON 自提議案 #1～#8]`）、C/D/E 清理與 F→G 壓縮待審（`f173421..79f4d71`）~~ → 2026-11-20 16:27 由新 session（Antigravity）依 `git diff f173421..79f4d71` 逐項核對通過結案。
@@ -127,7 +128,7 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 
 ## C. 短期目標（本週）
 
-- [ ] 待新審／簽結與明示開工後，依修訂版 `修憲草案.md`（Online v14／LOCAL v8 定稿與 §3 同步清單）執行升版、實跑雙測試套件，並於升版當次 commit 一併 `git rm 修憲草案.md` 及清除三檔目錄樹殘留行
+- [ ] 待使用者明示開工後，依已審結之 `修憲草案.md`（Online v14／LOCAL v8 定稿與 §3 同步清單）執行升版、實跑雙測試套件，並於升版當次 commit 一併 `git rm 修憲草案.md` 及清除三檔目錄樹殘留行
 
 ---
 
@@ -145,6 +146,13 @@ Andy_AI_AGENT_WorkFlow/           ← 獨立 git 倉庫（自 Development_Learni
 ---
 
 ## F. 交接日誌
+
+### 2026-11-24 13:51 [build] 使用工具: Antigravity (Gemini 4 Argon)
+
+- 完成了什麼: 依 §2.1 審結 `53c14fd..c29c36b`（`修憲草案.md`／`修憲提案.md` 複審修訂 `1A`～`5A`＋`6A` 與 F→G 壓縮）**通過**，覆蓋交接基準為 `c29c36b`：確認 §0 明訂 `§2.1 審閱`、補本輪系統 `metadata`（須含本機時分，否則用指令）與 `（隨實況更新）`、§2.1 排除 `/compact` 去重、§3 補 Online L153 後半句並改升版同次 `git rm` 與清三檔目錄樹；F→G 壓縮 4 筆舊日誌無遺失知識，未動憲法／`src/`／`tests/`。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff 53c14fd..c29c36b -- AGENTS.md src/ tests/` 空；`python3` 驗 Online `10191 B`/89 行、LOCAL `8057 B`/82 行、§3 行號全符、F 區 `< 10 KB`、本筆 `< 1200 B`。
+- 下一個 agent 該做什麼: 待使用者明示開工後，依 `修憲草案.md` §2／§3 執行 Online v14／LOCAL v8 升版、雙套件驗證及同次 `git rm 修憲草案.md`（純更新本檔免審；未獲明示禁動憲法／`src/`／`tests/`）。
+- 地雷警告: 本倉未 push；升版同次 commit 須 `git rm 修憲草案.md` 並清三檔目錄樹。
 
 ### 2026-11-24 13:47 [build] 使用工具: Antigravity (Gemini 4 Neon)
 
