@@ -3,7 +3,7 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-11-18 19:39 / 當時階段: maintain
+- 最後更新: 2026-11-24 14:05 / 當時階段: maintain
 - 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
 - 進行中任務: 本目錄已自 `AndyLee18_Personal_Resume` 搬到 `Andy_AI_AGENT_WorkFlow/UserPersonalizedMemory`；§6 十二項仍待使用者裁定
 - 阻塞點: `UPM.md` §6 十二項仍待使用者裁定；階段尚未宣告切到 build／maintain；2026-10-28 13:21 待審下壓（基準 `07f3d1d..f575fc7`）：確認四檔內容與搬移前一致，且 §6 十二項仍未裁定（2026-11-18 16:01 v13 升級已於 19:39 由使用者簽結）。等待新 session／新工具審閱
@@ -35,6 +35,13 @@
 - [ ] 新記憶只追加對應章，禁止再整段貼上第二份規則
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-11-24 14:05 [maintain] 使用工具: Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依使用者「12全區佈署」指示將本目錄 `AGENTS.md` 自 Online v13 整份覆蓋升級至 v14（無模板外自訂規則；覆蓋前 hash `f2a1058`）；保留原交接基準待審。為何改：全 12 倉同步 Online v14 憲法。
+- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: 14` 與 `Playbook-Variant: online`，全文 `10,191 B`/89 行與 `Andy_AI_AGENT_WorkFlow/AGENTS.md` 逐位元組一致。
+- 下一個 agent 該做什麼: 本次改動需要審閱：對照 Online v14 模板確認條文一致且 A 區進行中任務未遭改寫。等待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱。
+- 地雷警告: 未 push；依 §2.1 本 `context` 禁自審。
 
 ### 2026-11-18 19:39 [maintain] 使用工具: Antigravity
 
