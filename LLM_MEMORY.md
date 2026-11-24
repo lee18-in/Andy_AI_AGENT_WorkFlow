@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-24 15:21 / 當時階段: build
+- 最後更新: 2026-11-24 15:28 / 當時階段: build
 - 交接基準 commit: 10753a5 [build] 審閱通過 5943b9a..b17b095 Online v15/LOCAL v9 定稿草案與本倉精省瘦身並覆蓋交接基準
-- 進行中任務: Online v15/LOCAL v9 正式升版與 `scripts/check_hooks.sh` 實作完成（待審），同輪接續全 12 倉(35 處) Online v15 佈署；`UserPersonalizedMemory/` §6 待 user 裁定。
-- 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
+- 進行中任務: Online v15/LOCAL v9 正式升版(`48a03ae`)與全 12 倉(35 處) Online v15 佈署(`8c2bc6f` 及 11 倉，未 push)已完成，待 new session 審閱或 user 簽結；`UserPersonalizedMemory/` §6 待 user 裁定。
+- 阻塞點: `10753a5..48a03ae` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh` 與 `git rm 修憲草案.md` 待審（含 `8c2bc6f` `UPM/` 升 v15）；`UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `5943b9a..b17b095` Online v15/LOCAL v9 定稿 `修憲草案.md` 與本倉記憶/知識庫精省瘦身（2026-11-24 15:06 Gemini 4 Argon 審結）；2026-08-11～2026-11-24 歷史 22 條已完整封存至 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -24,8 +24,8 @@
 
 - [x] Online v14/LOCAL v8 升版、雙套件驗證、全 12 倉(35 處)佈署與雙機合併推送（user 2026-11-24 14:31 簽結）
 - [x] `修憲草案.md`(v15/v9 共 8 項)與本倉精省瘦身獨立審結（2026-11-24 15:06 Gemini 4 Argon 審閱通過）
-- [x] Online v15/LOCAL v9 正式升版、新增 `scripts/check_hooks.sh`、跑雙 test 並同次 `git rm 修憲草案.md`（待審）
-- [ ] 全 12 倉(35 處 `AGENTS.md`)同步佈署 Online v15 並整理超 16 KB 記憶檔（本輪接續執行）
+- [x] Online v15/LOCAL v9 正式升版、新增 `scripts/check_hooks.sh`、跑雙 test 並同次 `git rm 修憲草案.md`（`48a03ae`，待審）
+- [x] 全 12 倉(35 處 `AGENTS.md`)同步佈署 Online v15 並瘦身超 16 KB/10 KB 記憶檔（本地 commit 未 push，待審或 user 簽結）
 
 ## D. 中期目標
 
@@ -37,12 +37,19 @@
 
 ## F. 交接日誌
 
+### 2026-11-24 15:28 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 完成全 12 倉剩餘 34 處（共 35 處）`AGENTS.md` 升 Online v15 並逐倉本地 commit（未 push）：`UPM` `8c2bc6f`、`WorkSpace` `999993e`、`DLN` `0a59aa6`、`Fibonacci` `d59c0d7`、`PythonCPK` `90fcca7`、`Qrcode` `f20c7e3`、`VoltMatch` `6525e04`、`buswatch` `db93ab1`、`launcher` `c6d2e2a`、`my-uav` `45f59ed`、`rs232` `f3ed7be`、`webcam` `d8b53ff`；34 處均走待審下壓並守原基準；依 v15 §0 封存/外移 5 處超標記憶檔（`buswatch` 外移 B6 至 `docs/PHASE_TEST_PLANS_DRAFT.md` 並封 5 筆，`RobotJointModule`/`CLI_IDE_Setting`/`ESP-IR-TR` 封舊日誌入 `ARCHIVE.md`，`客戶HMI` 壓 4 筆入〈D〉）；`48a03ae` 入阻塞點並精簡 `15:21` `<1200 B`。
+- 驗證方式: `python3` 驗 35/35 處 `AGENTS.md` 一致(`10,219 B`/92 行)、35/35 記憶整檔 `<16 KB` 與日誌 `<10 KB`、12/12 倉 clean；`sh scripts/check_hooks.sh` 12/12 OK；本檔 F 區 `<10 KB`、整檔 `<16 KB`、本筆與 `15:21` 均 `<1200 B`。
+- 下一個 agent 該做什麼: 等待 new session（或 `/clear` 清空 context，建議換模型）依 `git diff 10753a5..HEAD -- .` 審閱 `48a03ae` 及 `8c2bc6f`；其餘 11 倉亦待審或 user 簽結。
+- 地雷警告: 全 12 倉均未 push；依 §2.1 本 context 禁自審。
+
 ### 2026-11-24 15:21 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 依「開工」覆蓋基準 `10753a5` 並依審結 `修憲草案.md` 完成 Online v15/LOCAL v9 正式升版：(1) 覆蓋 `AGENTS.md`(Online v15，`10,219 B`/92 行)；(2) 升級 `Playbook_Online.md`(v15) 與 `Playbook_LOCAL.md`(v9，`8,039 B`/85 行)，含 `A-Step 2`/`B-Step 3` 多 LLM 分化、`B-Step 4` 6 列掃描表、`C-Step 1` 版號、模板 1/2 與版本紀錄（模板 6 不動）；(3) 增 `scripts/check_hooks.sh`（配 `.gitattributes` LF）；(4) 同步 `README.md`、`COMPONENT_MAP.md`(D38＋台帳)、`修憲提案.md`、`run_e2e_playbook_tests.sh` 與本檔（壓 `11-23 16:46`～`11-24 13:51` 三筆入〈G〉），同次 `git rm 修憲草案.md`。為何改：落實 D38（見 `COMPONENT_MAP.md` §2）。
-- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗 `AGENTS.md` 與雙版模板 1 逐 byte 吻合草案；`run_hook_tests.sh` 44/44、`run_e2e_playbook_tests.sh` 9/9 PASS；`sh/dash/bash -n scripts/check_hooks.sh`、實掃 12 倉(OK=12)與 4 情境沙盒全過；`COMPONENT_MAP` `10,235 B`、F 區 `<10 KB`、本檔 `<16 KB`、本筆 `<1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 10753a5..HEAD -- .` 核對 Online v15/LOCAL v9 全文、§3 同步項、`scripts/check_hooks.sh`、D38 台帳與 `git rm 修憲草案.md`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 本倉未 push；同輪接續 12 倉佈署，本 context 禁自審。
+- 完成了什麼: 依「開工」覆蓋基準 `10753a5` 並依審結 `修憲草案.md` 完成 Online v15/LOCAL v9 正式升版：(1) 覆蓋 `AGENTS.md`(Online v15，`10,219 B`/92 行)；(2) 升 `Playbook_Online`(v15)/`Playbook_LOCAL`(v9，`8,039 B`/85 行)含多 LLM 分化、6 列掃描表、模板 1/2 與版本紀錄（模板 6 不動）；(3) 增 `scripts/check_hooks.sh`（`.gitattributes` LF）；(4) 同步 `README`/`COMPONENT_MAP`(D38)/`修憲提案`/`run_e2e_playbook_tests.sh` 與本檔（壓 3 筆入〈G〉），同次 `git rm 修憲草案.md`。為何改：落實 D38（見 `COMPONENT_MAP.md` §2）。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗 `AGENTS.md`/雙版模板 1 吻合草案；`run_hook_tests.sh` 44/44、`run_e2e_playbook_tests.sh` 9/9 PASS；`sh/dash/bash -n check_hooks.sh`、12 倉實掃 OK=12 與 4 情境沙盒全過；`COMPONENT_MAP` `10,235 B`、F `<10 KB`、本筆 `<1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 10753a5..HEAD -- .` 核對 v15/v9 全文、`scripts/check_hooks.sh`、D38 與 `git rm 修憲草案.md`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 未 push；同輪接續 12 倉佈署，本 context 禁自審。
 
 ### 2026-11-24 15:06 [build] Antigravity (Gemini 4 Argon)
 
