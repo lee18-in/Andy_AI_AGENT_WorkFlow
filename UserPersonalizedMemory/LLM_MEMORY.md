@@ -4,9 +4,9 @@
 
 - 目前階段: plan
 - 最後更新: 2026-11-24 14:05 / 當時階段: maintain
-- 交接基準 commit: 07f3d1d [build] 記錄 Grok 複審確認 v12 兩點補正結案
+- 交接基準 commit: 5d90e96 [build] 精簡首筆交接日誌至 1200 bytes 以內
 - 進行中任務: 本目錄已自 `AndyLee18_Personal_Resume` 搬到 `Andy_AI_AGENT_WorkFlow/UserPersonalizedMemory`；§6 十二項仍待使用者裁定
-- 阻塞點: `UPM.md` §6 十二項仍待使用者裁定；階段尚未宣告切到 build／maintain；2026-10-28 13:21 待審下壓（基準 `07f3d1d..f575fc7`）：確認四檔內容與搬移前一致，且 §6 十二項仍未裁定（2026-11-18 16:01 v13 升級已於 19:39 由使用者簽結）。等待新 session／新工具審閱
+- 阻塞點: `UPM.md` §6 十二項仍待使用者裁定；階段尚未宣告切到 build／maintain（2026-10-28 搬移待審已核對上層 11-17 審結紀錄並於 2026-11-23 同步銷案）；2026-11-23 17:00 待審下壓（基準 `5d90e96..4467760`）：核對新增 `CLAUDE.md`/`GEMINI.md` 為單行 `@./AGENTS.md` 且未動 `UPM.md` 與上層檔案。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿)
 
@@ -38,10 +38,17 @@
 
 ### 2026-11-24 14:05 [maintain] 使用工具: Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 依使用者「12全區佈署」指示將本目錄 `AGENTS.md` 自 Online v13 整份覆蓋升級至 v14（無模板外自訂規則；覆蓋前 hash `f2a1058`）；保留原交接基準待審。為何改：全 12 倉同步 Online v14 憲法。
+- 完成了什麼: 依使用者「12全區佈署」指示將本目錄 `AGENTS.md` 自 Online v13 整份覆蓋升級至 v14（無模板外自訂規則；覆蓋前 hash `f2a1058`）；併合遠端 `4467760`（轉接頭補齊與 10-28 搬移銷案），保留遠端基準 `5d90e96` 並下壓 11-23 待審。為何改：全 12 倉同步 Online v14 憲法。
 - 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: 14` 與 `Playbook-Variant: online`，全文 `10,191 B`/89 行與 `Andy_AI_AGENT_WorkFlow/AGENTS.md` 逐位元組一致。
 - 下一個 agent 該做什麼: 本次改動需要審閱：對照 Online v14 模板確認條文一致且 A 區進行中任務未遭改寫。等待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱。
 - 地雷警告: 未 push；依 §2.1 本 `context` 禁自審。
+
+### 2026-11-23 17:00 [plan] 使用工具: Antigravity
+
+- 完成了什麼: ①依上層 `LLM_MEMORY.md` L21（2026-11-17 09:10 已審結 `07f3d1d..74ca4da` 搬移四檔一致）並複核 `git diff 74ca4da..HEAD -- UserPersonalizedMemory/UPM.md` 無異動，正式銷案 10-28 搬移待審並覆蓋基準 `5d90e96`；②依使用者 2A 補建 `CLAUDE.md` 與 `GEMINI.md`（單行 `@./AGENTS.md`），未動 `UPM.md` 與階段。為何改：補齊轉接頭並清除重複殘留待審。
+- 驗證方式: `hooksPath=scripts/hooks`；`git show --stat 74ca4da -- UserPersonalizedMemory/` 與 `git diff 74ca4da..HEAD -- UserPersonalizedMemory/UPM.md` 無輸出；`python3` 驗本筆 `<1200 B`、C 區 `<10 KB`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核對新增 `CLAUDE.md`/`GEMINI.md` 為單行 `@./AGENTS.md`、未動 `UPM.md` 與上層檔案。等待 `new session` 審閱；並待使用者裁定 `UPM.md` §6 與階段。
+- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` 尚留搬移前「未追蹤」舊環境敘述（本次未改，留待後續整理）。
 
 ### 2026-11-18 19:39 [maintain] 使用工具: Antigravity
 
