@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-25 15:51 / 當時階段: build
+- 最後更新: 2026-11-25 15:55 / 當時階段: build
 - 交接基準 commit: f3a09a4 [build] 明訂提案免審於 README 與修憲提案並更新 ARCHIVE.md 檔頭索引方案
 - 進行中任務: `修憲提案.md` 現收 2 條 v16/LOCAL v10 候選（`ARCHIVE.md` 16 KB 檔頭索引＋`AGENTS.md` 改精簡英文分層語系 `1B`；純更新提案免審，待進草案一併審閱）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
 - 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
@@ -37,9 +37,9 @@
 
 ## F. 交接日誌
 
-### 2026-11-25 15:51 [build] Antigravity (Gemini 4 Neon)
+### 2026-11-25 15:55 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 覆蓋基準 `f3a09a4`；於 `修憲提案.md` 收錄第 2 條 v16/LOCAL v10 候選（分層語系 `1B`：僅 `AGENTS.md`＋雙版模板 1 改精簡英文，記憶／日誌維持「電報體繁中＋高頻原詞」，對人回覆與 `README` 繁中；含草案英繁分工、繁中錨點鎖死、檔頭分層鎖語系、`run_e2e_playbook_tests.sh` 斷言同步，記否決全英 `1C`）；壓 `11-24 14:28` 入〈G〉守 F `<10 KB`；未動憲法/`src/`/`tests/`/`COMPONENT_MAP.md`。為何改：憲法英文化兼顧省 token、遵從度與人審效率。
+- 完成了什麼: 覆蓋基準 `f3a09a4`；於 `修憲提案.md` 收錄第 2 條 v16/LOCAL v10 候選（分層語系 `1B`：僅 `AGENTS.md`＋雙版模板 1 改精簡英文，記憶／日誌／`README` 維持「電報體繁中＋高頻原詞」，對人回覆繁中；含草案英繁分工、繁中錨點鎖死、檔頭分層鎖語系、`run_e2e_playbook_tests.sh` 斷言同步，記否決全英 `1C`）；壓 `11-24 14:28` 入〈G〉守 F `<10 KB`；未動憲法/`src/`/`tests/`/`COMPONENT_MAP.md`。為何改：憲法英文化兼顧省 token、遵從度與人審效率。
 - 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/ COMPONENT_MAP.md` 空；`python3` 驗整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`；git hooks 放行。
 - 下一個 agent 該做什麼: 無待審阻塞（依 user `2026-11-25 15:36` 常設規則，純更新 `修憲提案.md` 免審，待進草案／升版再審）；續收 v16 提案、起草 `修憲草案.md` 或處理 `UPM/` §6。
 - 地雷警告: `7645871`、`f3a09a4` 與本筆未 push（§2 須 user 明示）；進草案或動憲法/`src/`/`COMPONENT_MAP.md` 仍守 §2.1。
