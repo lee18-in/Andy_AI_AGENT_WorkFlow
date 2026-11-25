@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-24 15:56 / 當時階段: build
-- 交接基準 commit: 77ffeef [build] 精簡 15:21 與 15:28 交接日誌條目至 1200 bytes 以內
-- 進行中任務: Online v15/LOCAL v9 升版與全 12 倉(35 處)佈署已於 2026-11-24 15:54 由 user 簽結，其餘 11 倉已推 `origin/main`、本倉隨本次 commit 推送；目前僅餘 `UserPersonalizedMemory/` §6 待 user 裁定。
+- 最後更新: 2026-11-25 13:46 / 當時階段: build
+- 交接基準 commit: da8e4c6 [build] 依 §2.1 記錄使用者簽結 Online v15/LOCAL v9 與全 12 倉佈署並覆蓋交接基準
+- 進行中任務: 已收錄 `ARCHIVE.md` 16 KB 門檻與 `scripts/search_archive.py` 提案至 `修憲提案.md`（待審）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
 - 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
@@ -36,6 +36,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-25 13:46 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 覆蓋基準 `da8e4c6`；依 user 拍板方向於 `修憲提案.md` 收錄 v16/LOCAL v10 候選提案（`ARCHIVE.md` 統一 16 KB 門檻、禁整檔載入、`> 16 KB` 提醒部署正本 `scripts/search_archive.py` 且禁自寫、LOCAL 僅收無腳本紅線，並記 `1A`/`1B` 與實測節奏）；順手壓 `11-24 14:00～14:07` 兩筆入〈G〉守 F `<10 KB`；未動 `AGENTS.md`/`src/`/`tests/`。為何改：收斂大檔 `ARCHIVE.md` 防爆 token 與選裝查詢腳本方案待 v16 拍板。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/ COMPONENT_MAP.md` 空；`python3` 驗整檔 `<16 KB`、F `<10 KB`、本筆 `<1200 B`；git hooks 驗過 commit。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff da8e4c6..HEAD -- .` 核對 `修憲提案.md` 條目、F→G 壓縮無遺漏且未誤動憲法/`src/`/`tests/`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 未 push（§2 須 user 明示）；依 §2.1 本 context 禁自審。
 
 ### 2026-11-24 15:56 [build] Antigravity (Gemini 4 Neon)
 
@@ -79,20 +86,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 13de58e..HEAD` 審閱 v14／v8 升版、`UPM/` 合併與 `修憲提案.md` 轉存。等待 `new session`（或 `/clear`）審閱。
 - 地雷警告: 本 `context` 禁自審；`2A`/`4A`/`5A` 留 `修憲提案.md` 待 v15。
 
-### 2026-11-24 14:07 [build] 使用工具: Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 完成全 12 倉剩餘 34 處（共 35 處）`AGENTS.md` 升 Online v14 並逐倉 commit（未 push）：`UPM` `f016a5b`、`WorkSpace` `3e2766c`、`DLN` `c0f809d`、`Fibonacci` `da4eda8`、`PythonCPK` `f23cddd`、`Qrcode` `b3ba39f`、`VoltMatch` `dfaabc8`、`buswatch` `2800bc0`、`launcher` `a4f0fad`、`my-uav` `6e5f08d`、`rs232` `b6f7ef8`、`webcam` `dbee16e`；`DLN` 根與 `buswatch` 走待審下壓並守原基準；`DLN/Linux` 與 `Qrcode` 補 `COMPONENT_MAP.md` 並同 `webcam` 壓縮日誌 `<10 KB`；`26746b8` 入阻塞點並精簡 14:00 `<1200 B`。
-- 驗證方式: `python3` 驗 35/35 處 `AGENTS.md` 一致（`10,191 B`）、33/33 份記憶日誌 `<10 KB`（最大 `9,673 B`）、12/12 倉 clean；F 區 `<10 KB`、本筆與 14:00 `<1200 B`。
-- 下一個 agent 該做什麼: 等待 `new session`（或 `/clear`，建議換模型）依 `git diff 13de58e..HEAD` 審閱 `26746b8` 與 `f016a5b`；其餘 11 倉亦待審或使用者簽結。
-- 地雷警告: 全 12 倉均未 push；依 §2.1 本 `context` 禁自審。
-
-### 2026-11-24 14:00 [build] 使用工具: Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依「開工 14版修憲」覆蓋基準 `13de58e` 並依審結版 `修憲草案.md` 升版：(1) 覆蓋 `AGENTS.md`（Online v14，`10,191 B`/89 行）；(2) 升級 `Playbook_Online.md`（v14）與 `Playbook_LOCAL.md`（v8，`8,057 B`/82 行）含 C-Step 1、模板 1/2/6、任務 #3 與版本紀錄；(3) 同步 `README.md`、`COMPONENT_MAP.md`（D37＋台帳）、`run_e2e_playbook_tests.sh` 與本檔，同次 `git rm 修憲草案.md` 清三檔目錄樹。為何改：落實 D37（見 `COMPONENT_MAP.md` §2）。
-- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗雙版模板 1 與 `AGENTS.md` 吻合草案；`run_hook_tests.sh` 44/44、`run_e2e_playbook_tests.sh` 9/9 PASS；`COMPONENT_MAP` `14,416 B`、F 區 `<10 KB`、本筆 `<1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：以 `git diff 13de58e..HEAD` 核對 Online v14／LOCAL v8 全文、§3 同步項、D37 台帳與 `git rm 修憲草案.md`。等待 `new session`（或 `/clear`）審閱。
-- 地雷警告: 本倉未 push；同輪接續 12 倉佈署，本 `context` 禁自審。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -102,5 +95,6 @@
 > - 09-12～10-22：全機稽核 `hooksPath` 空值與 `.gitignore` 引號失效(D29～D33)；v10 三層架構回移；升 v11/v5(D29～D34，40/40、9/9 PASS，11:05 簽結)；增 `LLM_Skills/PLAYBOOK.md`。
 > - 10-28～11-18：升 v12/v6(D35，Grok 初/複審結)；搬入 `UserPersonalizedMemory/`(§6 待裁)；五項邊界審計後升 v13/v7(D36)、補獨立倉 hook/`.gitattributes`、全 12 倉(35 處)同步(44/44、9/9 PASS，19:39 簽結)。
 > - 11-20～11-24 13:51：拆常駐 `修憲提案.md` 與一次性 `修憲草案.md`；另機 11-21 09:37 與本機 16:28 全 12 倉推同步；11-23 16:46 另機 `2A`/`4A`/`5A` 轉入 `修憲提案.md` 並於 D38 落地；11-24 13:47～13:51 v14/v8 草案複審修訂(`1A`～`6A`)經 Gemini 4 Argon 審結(`53c14fd..c29c36b`)。
+> - 11-24 14:00～14:07：升 Online v14/LOCAL v8(D37，`10,191 B`/`8,057 B`，44/44、9/9 PASS，同次 `git rm 修憲草案.md`)並佈署全 12 倉 35 處(`DLN/Linux`、`Qrcode` 補 `COMPONENT_MAP.md`)，14:31 簽結。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
