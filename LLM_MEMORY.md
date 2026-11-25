@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-25 13:46 / 當時階段: build
-- 交接基準 commit: da8e4c6 [build] 依 §2.1 記錄使用者簽結 Online v15/LOCAL v9 與全 12 倉佈署並覆蓋交接基準
-- 進行中任務: 已收錄 `ARCHIVE.md` 16 KB 門檻與 `scripts/search_archive.py` 提案至 `修憲提案.md`（待審）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
+- 最後更新: 2026-11-25 15:37 / 當時階段: build
+- 交接基準 commit: 7645871 [build] 收錄 ARCHIVE.md 16 KB 門檻與 search_archive.py 修憲提案
+- 進行中任務: `修憲提案.md` 已更新為 `ARCHIVE.md` 16 KB＋檔頭索引總表＋輕量唯讀 subagent 方案（user 明示提案免審，待進草案一併審閱）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
 - 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
-- 已解除: `10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
+- 已解除: `da8e4c6..7645871` `修憲提案.md` 初稿（2026-11-25 15:36 使用者明示提案免審結案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -36,6 +36,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-25 15:37 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user 於 `2026-11-25 15:36～15:37` 明示提案免審（進草案、修憲再審），結案並覆蓋基準 `7645871`、豁免本次提案審閱：(1) 將該規則寫入 `README.md` 最前與 `修憲提案.md`〈使用規則〉；(2) 更新 `修憲提案.md`：`ARCHIVE.md` 16 KB＋檔頭 `## 0. 索引總表`（4 欄、禁死行號、小模型只吐索引＋diff 零刪減）＋輕量唯讀 subagent（Online/LOCAL 同句，否決 `.py`/`ARCHIVE_INDEX.md`）；未動憲法/`src/`/`tests/`/`COMPONENT_MAP.md`。為何改：確立提案免審並定調大檔索引。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/ COMPONENT_MAP.md` 空；`python3` 驗整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`；git hooks 放行。
+- 下一個 agent 該做什麼: 無待審阻塞（user 明示提案免審）；續收 v16 提案、決定是否同步 `COMPONENT_MAP.md`、起草 `修憲草案.md` 或處理 `UPM/` §6。
+- 地雷警告: `7645871` 與本筆未 push；進草案或動憲法/`src/`/`COMPONENT_MAP.md` 仍守 §2.1。
 
 ### 2026-11-25 13:46 [build] Antigravity (Gemini 4 Neon)
 
