@@ -40,10 +40,10 @@
 
 ### 2026-11-26 09:26 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 覆蓋基準 `7bea1b3`；讀畢並複核上一手（Claude Opus 5.5，`24e91d5`～`7bea1b3`）對 v16/v10 `修憲草案.md` 之 4 項複審意見，**贊同採 `1A 2A 3A 4A`**（第 1 項補充：本機無 tokenizer，v16 含 1,614 英詞＋289 漢字絕非 ~2,150 tok，草案「實測」踩 D30 紅線；`cl100k` 類繁中 1.5～2 tok/字仍可省數百～1k+ tok，惟未真測禁寫精確數字）；壓 `11-24 15:28` 入〈G〉並順排〈G〉時序；未改草案／憲法／`src/`／`tests/`／`COMPONENT_MAP.md`。
-- 驗證方式: `hooksPath=scripts/hooks`；對照三檔與 `修憲草案.md` 核實 4 項；`python3` 確認無本地 tokenizer、v16 1,614 英詞/289 漢字（`o200k` 粗估 ~3.4k vs ~3.2k，`cl100k` ~4.8k vs ~3.4k）；驗整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；待 user 裁定 4 項（Claude/Neon 均推 `1A 2A 3A 4A`），採納則修 `修憲草案.md`（改後走 §2.1 再審或由 user 簽結/豁免），再待明示開工升版與拍板跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機。
-- 地雷警告: `24e91d5`～`7bea1b3` 與本筆未 push（§2 須 user 明示）；開工前禁改 `AGENTS.md`/`src/`/`tests/`。
+- 完成了什麼: 覆蓋基準 `7bea1b3`；複核上一手（Claude Opus 5.5，`24e91d5`～`7bea1b3`）對 v16/v10 `修憲草案.md` 4 項建議，**贊同 `1A 2A 3A 4A`**（補第 1 項：本機無 tokenizer，v16 1,614 英詞＋289 漢字絕非 ~2,150 tok，草案「實測」踩 D30；`cl100k` 類繁中 1.5～2 tok/字仍可省數百～1k+ tok，惟未實測禁寫數字）；壓 `11-24 15:28` 入〈G〉並順時序；未改草案/憲法/`src/`/`tests/`/`COMPONENT_MAP`。
+- 驗證方式: `hooksPath=scripts/hooks`；對照三檔與 `修憲草案.md` 核實 4 項；`python3` 驗無本地 tokenizer、v16 1,614 英詞/289 漢字（`o200k` 估 ~3.4k vs ~3.2k，`cl100k` ~4.8k vs ~3.4k）；整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`。
+- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；待 user 裁定 4 項（Claude/Neon 均推 `1A 2A 3A 4A`），採納則修草案走 §2.1 再審（或 user 簽結/豁免），再待明示升版與跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機。
+- 地雷警告: `24e91d5`～本筆未 push（須 user 明示）；開工前禁改 `AGENTS.md`/`src/`/`tests/`。
 
 ### 2026-11-26 09:22 [build] Antigravity (Claude Opus 5.5)
 
