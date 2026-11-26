@@ -26,7 +26,6 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
 ├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
-├── UserPersonalizedMemory/      ← 獨立子工作流（正本 UPM.md）
 ├── LLM_Skills/PLAYBOOK.md       ← 外部 LLM tool/skill/memory 參考
 ├── 憲法候選議題-宣告未驗證.md   ← 2026-09-12 全機稽核事證（D29～D33）
 ├── src/{AI_AGENT_Playbook_Online.md, AI_AGENT_Playbook_LOCAL.md}
@@ -48,7 +47,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D37(Online v14/LOCAL v8)**：原 §2.1 人類決議升為全域新 **§5〈對人決議與訂正〉**(併原 §6)，強制逐條(`1.`)與選項(`1A`)編號、先簡後詳；§0 純唯讀不改 file 免自檢/覆蓋基準/寫 log(LOCAL 免快照/log)，改檔/§2.1 review/開工走完整序；時間戳優先本輪系統 metadata(須含本機時分，否則用指令；禁推算)；併發/拉遠端/`edit` 失敗才重讀 `LLM_MEMORY.md`；清〈三檔分工〉表併原 §5(修 LOCAL `三份`→`三檔`)；§2 衝突原地濃縮留 3 列點守 D12；§2.1 合併重複 3 檔免審、明訂 `/clear` 完全清空 context(非 `/compact`)重讀三檔獨立起手視同 `new session` 且禁派 subagent 代審(守 D8)；否決刪五檔英文編碼聲明。
 - **D38(Online v15/LOCAL v9)**：(1) Monorepo 巢狀限 dir：§2 `[takeover]` 限本 dir 未提交變更（跨 dir 髒檔/untracked 禁越界，逐檔 `git add`），§2.1 review 改 `git diff <基準>..HEAD -- <本 dir>`；(2) §4 明訂排程/CI Bot 純更新已宣告產出 data file 免改 `LLM_MEMORY.md`（禁混改 code/config、agent 禁自豁免），`pre-commit` 不動守 D7 零後門；(3) §0 增 `LLM_MEMORY.md` 整檔 `> 16 KB` 防膨脹，母本增 `scripts/check_hooks.sh`（不進模板 6，唯讀/`--fix` 僅修空值倉）；(4) §1 `[build]` 增 Micro-Loop 小步實作即驗；(5) Playbook `B-Step 4` 補 6 列專案掃描對照表；(6) 多 LLM 分化：§4 補轉接頭禁覆寫/放寬紅線、`A-Step 2`/`B-Step 3` 補各工具入口與本地小視窗外掛指引，守 D12/D13 各倉 `AGENTS.md` 一致；(7) §0〈三檔分工〉明訂電報體精省＋單 token 原詞原則，全文去多餘反引號與過密粗體（Online `10,219 B`/92 行、LOCAL `8,039 B`/85 行）；(8) 模板 2 刪重複教學註解改留 1 行索引、日誌標題省 `使用工具:` 改 `### YYYY-MM-DD HH:MM [階段] <工具>`；維持不改五檔英文編碼聲明、全 12 倉版本齊一、§2.1 全檔一視同仁。
 - **D39(Online v16/LOCAL v10)**：(1) `ARCHIVE.md > 16 KB` 防膨脹（雙版 §0 獨立同句）：禁主 context 整檔載入，檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要` 禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行），先讀索引再局部讀，缺漏派輕量唯讀 subagent 兜底（無則搜尋）；雙版 `B-Step 4`/`C-Step 3` 補 4 欄規範、位置（英文編碼聲明與 `[!NOTE]` 後）及既有大檔唯讀小模型補建防呆（驗刪 0 行）；零新腳本/新檔、不動 §2.1 三檔免審，否決 `search_archive.py` 與獨立檔 `ARCHIVE_INDEX.md`；(2) 分層語系 `1B`（否決三檔全英 `1C`）：僅 `AGENTS.md`＋雙版模板 1 改精簡電報體英文以強化 `MUST`/`NEVER` 遵從度與英文規則精度（Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行；本機無實測 tokenizer，依 D30 禁列未實測省 token 數），檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定 UTF-8、對人回覆繁中、記憶/`README`/code 註解/log 維持電報體繁中＋高頻原詞，鎖死全數繁中欄位/觸發錨點與 Online §3 繁中範例，Online §4 採 `this file's dir prevails`，模板 2～6 不動。
-- **否決／待決**：第 4 份 context 估算檔已否決；`UserPersonalizedMemory/` §6 十二項仍待 user 裁定。
+- **否決／待決**：第 4 份 context 估算檔已否決（原 `UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
 
