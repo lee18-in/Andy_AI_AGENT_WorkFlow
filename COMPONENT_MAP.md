@@ -5,14 +5,14 @@
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook，自身 dogfooding。
-- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v15**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v9**)。
+- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v16**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v10**)。
 - **Build**：無（純文件＋test script）。
 - **Test**(repo 根執行)：
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢與防空設 44 測項）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook，commit 前必跑雙 test 並記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
-  2. **精省寫作鐵律**：憲法(`AGENTS.md`)、記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`)與 log 採電報體省 context/token——去贅字、助詞、空泛動詞(進行/執行)與純語法量詞；專有/常見詞(單 token 原詞如 code/test/config/script/path/data/file/dir/log/review/user)直寫原文免強翻繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。
+  2. **分層語系與精省鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（去贅字、助詞、空泛動詞與純語法量詞），對人回覆繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。
 
 ## 1. 結構與跨模組契約
 
@@ -22,7 +22,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
 ├── scripts/check_hooks.sh       ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
-├── AGENTS.md                    ← 規則層（Online v15）
+├── AGENTS.md                    ← 規則層（Online v16，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
 ├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
@@ -33,7 +33,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh}
 ```
 
-## 2. 核心決策與否決理由（D1～D38 已定案）
+## 2. 核心決策與否決理由（D1～D39 已定案）
 
 - **D1～D4(結構)**：外層即標準 `AGENTS.md`+`LLM_MEMORY.md`；移除 `NewProject/`，單入口涵蓋分支 A(全新)/B(防禦導入)/C(升級)。
 - **D5～D10(Review Loop & Hook)**：異動免審白名單外 file 觸發 review，日誌文字標「本次改動需要審閱」，不設額外 commit 標籤；禁同 context 左手審右手(D8)；`pre-commit` 缺管轄 `LLM_MEMORY.md` 硬擋零例外(D7)。
@@ -47,6 +47,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D36(Online v13/LOCAL v7)**：§0 定死單一接手順序、`COMPONENT_MAP.md` 僅存已驗證事實與已定案決策並設 **16 KB** 三向分流(失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線+指路；背景 `buswatch` 74.3 KB)；自檢先驗 `scripts/hooks/` 雙 script 存在防空設(補第 12 節測項)；§2 增 Git 同步衝突防呆(禁雙向異動 `--ours`/`--theirs`、讀 index 或 temp dir 合完即刪、記憶檔合併序、業務二選一/`AGENTS.md` 衝突停手問 user)；§2.1 移出 `COMPONENT_MAP.md` 縮為 3 檔免審並規範人類決議詳述；補 `Step 1`/`B-Step 1`/模板漏項與純英文術語(12906→10487 B)。
 - **D37(Online v14/LOCAL v8)**：原 §2.1 人類決議升為全域新 **§5〈對人決議與訂正〉**(併原 §6)，強制逐條(`1.`)與選項(`1A`)編號、先簡後詳；§0 純唯讀不改 file 免自檢/覆蓋基準/寫 log(LOCAL 免快照/log)，改檔/§2.1 review/開工走完整序；時間戳優先本輪系統 metadata(須含本機時分，否則用指令；禁推算)；併發/拉遠端/`edit` 失敗才重讀 `LLM_MEMORY.md`；清〈三檔分工〉表併原 §5(修 LOCAL `三份`→`三檔`)；§2 衝突原地濃縮留 3 列點守 D12；§2.1 合併重複 3 檔免審、明訂 `/clear` 完全清空 context(非 `/compact`)重讀三檔獨立起手視同 `new session` 且禁派 subagent 代審(守 D8)；否決刪五檔英文編碼聲明。
 - **D38(Online v15/LOCAL v9)**：(1) Monorepo 巢狀限 dir：§2 `[takeover]` 限本 dir 未提交變更（跨 dir 髒檔/untracked 禁越界，逐檔 `git add`），§2.1 review 改 `git diff <基準>..HEAD -- <本 dir>`；(2) §4 明訂排程/CI Bot 純更新已宣告產出 data file 免改 `LLM_MEMORY.md`（禁混改 code/config、agent 禁自豁免），`pre-commit` 不動守 D7 零後門；(3) §0 增 `LLM_MEMORY.md` 整檔 `> 16 KB` 防膨脹，母本增 `scripts/check_hooks.sh`（不進模板 6，唯讀/`--fix` 僅修空值倉）；(4) §1 `[build]` 增 Micro-Loop 小步實作即驗；(5) Playbook `B-Step 4` 補 6 列專案掃描對照表；(6) 多 LLM 分化：§4 補轉接頭禁覆寫/放寬紅線、`A-Step 2`/`B-Step 3` 補各工具入口與本地小視窗外掛指引，守 D12/D13 各倉 `AGENTS.md` 一致；(7) §0〈三檔分工〉明訂電報體精省＋單 token 原詞原則，全文去多餘反引號與過密粗體（Online `10,219 B`/92 行、LOCAL `8,039 B`/85 行）；(8) 模板 2 刪重複教學註解改留 1 行索引、日誌標題省 `使用工具:` 改 `### YYYY-MM-DD HH:MM [階段] <工具>`；維持不改五檔英文編碼聲明、全 12 倉版本齊一、§2.1 全檔一視同仁。
+- **D39(Online v16/LOCAL v10)**：(1) `ARCHIVE.md > 16 KB` 防膨脹（雙版 §0 獨立同句）：禁主 context 整檔載入，檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要` 禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行），先讀索引再局部讀，缺漏派輕量唯讀 subagent 兜底（無則搜尋）；雙版 `B-Step 4`/`C-Step 3` 補 4 欄規範、位置（英文編碼聲明與 `[!NOTE]` 後）及既有大檔唯讀小模型補建防呆（驗刪 0 行）；零新腳本/新檔、不動 §2.1 三檔免審，否決 `search_archive.py` 與獨立檔 `ARCHIVE_INDEX.md`；(2) 分層語系 `1B`（否決三檔全英 `1C`）：僅 `AGENTS.md`＋雙版模板 1 改精簡電報體英文以強化 `MUST`/`NEVER` 遵從度與英文規則精度（Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行；本機無實測 tokenizer，依 D30 禁列未實測省 token 數），檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定 UTF-8、對人回覆繁中、記憶/`README`/code 註解/log 維持電報體繁中＋高頻原詞，鎖死全數繁中欄位/觸發錨點與 Online §3 繁中範例，Online §4 採 `this file's dir prevails`，模板 2～6 不動。
 - **否決／待決**：第 4 份 context 估算檔已否決；`UserPersonalizedMemory/` §6 十二項仍待 user 裁定。
 
 ## 3. 環境隱性條件與跨專案地雷
@@ -71,3 +72,4 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 | 2026-11-18 | Online v13/LOCAL v7+獨立倉整備 | macOS arm64 雙套件+防空設 test | 44/44、9/9 PASS |
 | 2026-11-24 | Online v14/LOCAL v8 驗收 | macOS arm64 雙套件+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,191 B/89 行、LOCAL 8,057 B/82 行) |
 | 2026-11-24 | Online v15/LOCAL v9 驗收 | macOS arm64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,219 B/92 行、LOCAL 8,039 B/85 行) |
+| 2026-11-26 | Online v16/LOCAL v10 驗收 | Linux aarch64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，8 倉 hooks OK (Online 12,405 B/93 行、LOCAL 10,015 B/86 行) |

@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v9**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v10**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -154,6 +154,9 @@
 
   * **「快照額外排除項目」**：掃描專案，把體積大又可重建的產物列進去（如 `node_modules/`、`target/`、`Library/`、`build/`、`dist/`、`.venv/`、`__pycache__/`）。沒有就填「無」。
   * 既有 `COMPONENT_MAP.md` 已填的值保留不動。
+* 若專案已有 `ARCHIVE.md` 且超過 `16 KB`（或日後搬入封存內容達門檻），須於檔頭維護 `## 0. 索引總表`（置於檔頭英文編碼聲明及 `[!NOTE]` 說明區塊（若有）之後、首個封存章節之前，最新在最上；凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆順手於表頂補 1 行）：
+  * 4 欄格式：`<!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->`——(1) `YYYY-MM-DD[～MM-DD]` 填事件日（補舊檔缺年份）；(2) 2～5 個跨版本同義詞 `#標籤`（治用語漂移）；(3) 錨點取標題或首句獨特 15～25 字原文（禁記死行號，檔頭增行永不位移）；(4) `<= 40` 字極簡摘要（補 v9 日誌標題無主題盲區）。
+  * **既有大檔一次性補建防呆**：派輕量小模型（Flash／Haiku 等）**唯讀**整份 `ARCHIVE.md`，**僅輸出 `## 0. 索引總表` 文字塊，禁重寫原檔** → 僅插於前述檔頭位置 → 與最新快照比對驗**刪減行數為 `0`**，確保原內文零刪減。
 
 #### B-Step 5. README.md（人類向文件）
 
@@ -181,7 +184,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
   * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
   * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v9、online 目前 v15），兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v10、online 目前 v16），兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
@@ -198,6 +201,7 @@
 * 若使用者選了「AGENTS.md 整份覆蓋至最新版模板」→ 比照 B-Step 2「已存在」的做法：以最新模板 1 原文整份覆蓋，無例外欄位；覆蓋前先完成 B-Step 2 的兩件搬遷。
 * 其他選定項目，各自套用到目標專案對應檔案；若某項異動牽涉模板 6（`_handover/HOWTO.md`），比照 B-Step 6 處理。
 * 目標專案既有的 `LLM_MEMORY.md` 一律只在〈交接日誌〉追加，A 區既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。
+* 升級時若目標專案既有 `ARCHIVE.md > 16 KB` 且缺檔頭 `## 0. 索引總表`，依 `B-Step 4` 一次性補建防呆程序補建（與最新快照比對驗刪減行數為 `0`）。
 * 全部套用完後檢查 `Playbook-Version` 標記：若有做 AGENTS.md 整份覆蓋，模板第一行已自帶最新版本號；若使用者跳過了 AGENTS.md 更新，**不要**更新標記、維持原版本號，讓下次升級時 C-Step 1 仍會偵測到落後並再次列出清單。
 
 #### C-Step 4. 驗收回報
@@ -214,93 +218,94 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 9 -->
+<!-- Playbook-Version: 10 -->
 <!-- Playbook-Variant: local -->
-# AGENTS.md — AI agent 最高指令
+# AGENTS.md — Supreme Directives for AI Agents
 
-> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
+> - **Language and Encoding Standards**: All project files MUST use **UTF-8**. Reply to user in **Traditional Chinese (繁體中文)**. Write `LLM_MEMORY.md`, `COMPONENT_MAP.md`, `ARCHIVE.md`, `README.md`, code annotations, and handover logs in **telegraphic Traditional Chinese + high-frequency/single-token English terms** (NEVER drift memory/logs into pure English; `AGENTS.md` alone uses telegraphic English).
 
 > ⚠️ 本檔為模板：複製到實際專案並刪除此行後才生效；存於 Playbook 來源專案時僅為範本，規則不適用。
 
-## 0. 強制第一步
+## 0. Mandatory First Step
 
-動作前先讀**本檔 dir** `LLM_MEMORY.md`、`COMPONENT_MAP.md`（禁寫 `./` 防指錯 dir）。**純唯讀問答不改 file，讀畢三檔即答，免建快照/寫 log**；改 file、§2.1 review 或開工走序：**讀三檔 → 有待審先審閱(§2.1) → 開工**，完工更新同 `LLM_MEMORY.md`〈交接日誌〉、〈目前狀態〉；交接歷程存 `_handover/`，程序見 `_handover/HOWTO.md`。
+Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (NEVER use `./` to avoid wrong dir). **Read-only Q&A without file edits: answer after reading 3 files; skip snapshot and log**. For file edits, §2.1 review, or work execution, follow order: **Read 3 files -> Review pending (§2.1) -> Work**; on completion, update same `LLM_MEMORY.md`〈交接日誌〉and〈目前狀態〉. Handover history lives in `_handover/`; follow `_handover/HOWTO.md`.
 
-### 三檔分工
+### Three-File Division
 
-- `AGENTS.md`（本檔）：不變憲法，各專案一致，不記專案差異。
-- `LLM_MEMORY.md`（會衰減）：狀態、下一步、交接 log；隨時間封存，禁放長期技術實況。
-- `COMPONENT_MAP.md`（不衰減）：開頭須有〈六十秒進入狀況〉（缺則補；無檔則本 dir 建空殼再讀），存結構/跨模組契約、build/test 指令、code 慣例、快照額外排除項（隨實況更新）、決策/否決理由、環境條件、驗證台帳；**僅存已驗證事實與已定案決策，禁寫猜想與未定案討論**。
-- **精省原則**：三檔與 log 採電報體省 context/token——去贅字、助詞、空泛動詞(進行/執行)與純語法量詞，專有/常見詞(單 token 原詞如 code/test/config/script/path/data/file/dir/log/review/user)直寫原文免強翻繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。
+- `AGENTS.md` (this file): Immutable constitution, identical across projects; no project diffs.
+- `LLM_MEMORY.md` (decaying): Status, next steps, handover log; archived over time, NEVER store long-term tech facts.
+- `COMPONENT_MAP.md` (non-decaying): MUST start with〈六十秒進入狀況〉(add if missing; if file absent in this dir, create skeleton then read). Stores structure/cross-module contracts, build/test commands, code conventions, extra snapshot exclusions (update live), decisions/rejections, env conditions, verification ledger; **store ONLY verified facts and finalized decisions—NEVER speculations or unsettled discussions**.
+- **Telegraphic Principle**: Memory files, `README.md`, and logs use telegraphic Traditional Chinese to save context/tokens—strip filler words, particles, empty verbs (進行/執行), and grammatical classifiers; write common single-token English words (code/test/config/script/path/data/file/dir/log/review/user) directly without forced translation; **NEVER omit** physical units, negative/mandatory modals, quantitative thresholds, or contract anchors.
 
-### 防膨脹維護
+### Anti-Bloat Maintenance
 
-- **〈交接日誌〉> 10 KB**(計 bytes)：先確認不衰減知識已入 `COMPONENT_MAP.md`（漏補萃取，禁丟棄），壓最舊條目入〈已封存結論〉至門檻下；〈已封存結論〉過長整段搬同 dir `ARCHIVE.md`（非必讀，按需查）。
-- **`LLM_MEMORY.md` 整檔 > 16 KB**：清 A 區已解除舊紀錄、外移/封存過期 B 區至同 dir `ARCHIVE.md` 或按需子檔，去重與 `COMPONENT_MAP.md` 重疊項（禁刪未結待審與進行中紅線）。
-- **`COMPONENT_MAP.md` > 16 KB**：分流至門檻下（核心紅線/契約不為湊字硬刪）：
-  * **失效/被取代歷史**（舊架構、過期台帳）→ 同 dir `ARCHIVE.md`。
-  * **有效冗長明細**（長表、大 spec、長驗證紀錄）→ 同 dir 按需子檔（如 `docs/`），**禁混 `ARCHIVE.md`**。
-  * **主檔必留**：〈六十秒進入狀況〉、核心契約與紅線、外移子檔指路(path＋範圍)；禁刪模糊或拆碎。
-- **不綁階段**：任一階段超標皆須順手處理。
+- **〈交接日誌〉> 10 KB** (bytes): First confirm non-decaying knowledge is in `COMPONENT_MAP.md` (extract/backfill if missed, NEVER discard), then compress oldest entries into〈已封存結論〉below threshold; if〈已封存結論〉too long, move to same-dir `ARCHIVE.md` (optional read, check on demand).
+- **`LLM_MEMORY.md` full file > 16 KB**: Purge resolved Section A history, move/archive expired Section B to same-dir `ARCHIVE.md` or on-demand subfiles, deduplicate `COMPONENT_MAP.md` overlaps (NEVER delete unresolved reviews or active red lines).
+- **`COMPONENT_MAP.md` > 16 KB**: Route below threshold (NEVER delete core red lines/contracts to fit size):
+  * **Obsolete/superseded history** (old architectures, expired ledgers) -> same-dir `ARCHIVE.md`.
+  * **Active verbose details** (long tables, large specs, long verification logs) -> same-dir on-demand subfiles (e.g., `docs/`), **NEVER mix into `ARCHIVE.md`**.
+  * **Main file MUST retain**:〈六十秒進入狀況〉, core contracts & red lines, subfile pointers (path + scope); NEVER delete into vagueness or fragment.
+- **`ARCHIVE.md` > 16 KB**: **NEVER load full file into main context**; maintain top `## 0. 索引總表` (`日期｜#標籤｜錨點｜摘要`, no hardcoded line numbers; prepend 1 line on every move into `ARCHIVE.md` from any source, including `LLM_MEMORY.md`/`COMPONENT_MAP.md`). Read top index first then partial-read; if missing/uncertain, spawn lightweight read-only subagent for summary + line numbers, or search if no subagent.
+- **Stage-independent**: Handle any threshold breach immediately in any stage.
 
-### 交接日誌書寫規範
+### Handover Log Rules
 
-- **寫入分流（最優先）**：log 僅記事件（完成了什麼/驗證方式/下一步/地雷警告）；不衰減知識（決策理由/失敗方案/驗證方法/環境條件/跨次踩坑）**當場入 `COMPONENT_MAP.md`**，log「為何改」限 1 行指路。
-- **必填 `驗證方式:`**：未驗證明寫「未驗證」；宣告機制生效須附實際輸出或檢查結果。
-- **單筆上限約 1200 bytes**；標題 `### YYYY-MM-DD HH:MM [階段] <工具>`。
-- **待審下壓保護**：追加前（含〈地雷警告〉獨立新條目），原首筆含未結「需要審閱」須先抄入 A 區〈阻塞點〉（含快照範圍）。
-- **時序與防併發**：時間戳取本輪系統 metadata（須含本機時分，否則用指令；禁推算），晚於首筆並維持全份遞減；多 agent 併發或 `edit` 匹配失敗先重讀 `LLM_MEMORY.md`。
-- 同 session 連續小改更新首筆；換手、換階段(§1)或重大進度/阻塞才新增。
-- 「下一個 agent 該做什麼」須具體可執行，禁套話；無則寫「無」。
+- **Write Routing (Top Priority)**: Log events ONLY (`完成了什麼`/`驗證方式:`/`下一個 agent 該做什麼`/`地雷警告`); put non-decaying knowledge (decision rationale, failed approaches, verification methods, env conditions, recurring pitfalls) **immediately into `COMPONENT_MAP.md`**, keeping log "為何改" to a 1-line pointer.
+- **Mandatory `驗證方式:`**: Write `未驗證` if unverified; declaring a mechanism active requires actual output or check results.
+- **Max ~1200 bytes per entry**; title `### YYYY-MM-DD HH:MM [階段] <工具>`.
+- **Pending-Review Push-Down (〈待審下壓保護〉)**: Before prepending (including standalone〈地雷警告〉), if top entry has unresolved `需要審閱`, copy it into Section A〈阻塞點〉(with snapshot range) first.
+- **Ordering & Concurrency**: Use current-turn system metadata timestamp (MUST include local HH:MM, else run command; NEVER guess), newer than top entry and descending throughout; re-read `LLM_MEMORY.md` on multi-agent concurrency or `edit` match failure.
+- Update top entry for same-session minor edits; add new entry ONLY on handover, stage switch (§1), or major progress/blocker.
+- `下一個 agent 該做什麼` MUST be concrete and actionable (no boilerplate); write `無` if none.
 
-## 1. 階段分工（依 `LLM_MEMORY.md`〈目前狀態〉，不越權）
+## 1. Stage Division (Per `LLM_MEMORY.md`〈目前狀態〉; NEVER Exceed Authority)
 
-權限跟階段走，無關工具/模型；僅 user 可切換，agent 禁自切。
+Permissions follow stage regardless of tool/model; ONLY user may switch—agent NEVER self-switches.
 
-- **規劃 [plan]**：僅產出/修訂純文字架構與計畫進 `LLM_MEMORY.md`；未標〈已定案〉禁改 code。
-- **建置 [build]**：依〈已定案〉計畫小步實作（有 build/test 指令每步改完即驗，禁堆大段未驗變更）；禁重寫計畫，有問題留言並停該項。
-- **維運 [maintain]**：debug、小修、看門狗與監控優化；禁動架構，需動則 log 提案待 user 決定是否退 `[plan]`。
+- **Plan `[plan]`**: Write/revise plain-text architecture & plans in `LLM_MEMORY.md` ONLY; NEVER edit code unless marked〈已定案〉.
+- **Build `[build]`**: Implement〈已定案〉plan in small steps (if build/test commands exist, verify every step; NEVER stack large unverified edits); NEVER rewrite plan—if blocked, log and halt that item.
+- **Maintain `[maintain]`**: Debug, minor fixes, watchdog & monitoring tuning; NEVER alter architecture—if needed, propose in log for user to decide on reverting to `[plan]`.
 
-## 2. 交接協定（硬規則）
+## 2. Handover Protocol (Hard Rules)
 
-- 完工或換 agent 前須建交接快照；**依 `_handover/HOWTO.md` 執行，禁略步驟**，建快照前先更新 `LLM_MEMORY.md`(§0)。
-- 接手僅依最新快照＋`LLM_MEMORY.md`〈交接日誌〉起手，禁推測未記意圖。
-- 禁手動建/刪/改 `_handover/snapshots/` 既有快照（唯一還原點）。
-- **不設快照保留上限**，禁自刪舊快照；空間不足於 log 提案待裁。
+- MUST create a handover snapshot before finishing or switching agents; **follow `_handover/HOWTO.md` without skipping steps**, and update `LLM_MEMORY.md` (§0) before creating snapshot.
+- Start strictly from latest snapshot + `LLM_MEMORY.md`〈交接日誌〉; NEVER guess unlogged intent.
+- NEVER manually create, delete, or edit existing snapshots in `_handover/snapshots/` (sole restore points).
+- **No snapshot retention limit**: NEVER auto-delete old snapshots; if disk space is low, propose in log for ruling.
 
 ### 2.1 Review Loop
 
-- 交接異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file（含 code/config/`AGENTS.md`/`COMPONENT_MAP.md`/外移子檔/計畫/提案；純更新此 3 檔免審），log「完成了什麼」寫改什麼與為何改(1 行)，「下一個 agent 該做什麼」開頭寫「本次改動需要審閱：<檢查點/風險>」。
-- **待審堆積提醒**：接手未結「需要審閱」（含〈阻塞點〉）`>= 2` 筆，開頭列出問 user 當場簽結或開 new session（含 `/clear` 清空 context）review，**不硬擋本次交接**；提醒不免除 review，「不硬擋」僅指交接，禁跳過 review 開工。
-- 首筆 log 或〈阻塞點〉含未結「需要審閱」，接手先 review：依 `_handover/HOWTO.md`〈二、比對兩份快照〉檢視前手異動（單 new session 可批次 review 多筆），核對：
-  1. 符合架構與規則、未破既有邏輯。
-  2. log 留有所稱 test/驗證紀錄。
-  - **審閱結果須先列「新增/刪除/修改」三類 file 清單**，再逐項說明，不得省。
-  - 通過：新條目記結論移出〈阻塞點〉，始得續做原工作。
-  - 不通過：禁自改前手內容，僅記問題停手待裁（需人類決議依 §5）。
-- **禁左手審右手**：寫「需要審閱」agent 嚴禁於**未清空同 context** 自審剛交異動（亦禁派 subagent 代審）；交接後**停手**，寫「等待 new session（或 `/clear` 清空 context，建議換模型）審閱」——經 `/clear` 完全清空 context（非 `/compact`）重讀三檔獨立起手視同 new session。
-- **雙軌結案**：
-  * **user 簽結(事後)**：明示「我看過，結案」（或同義語），記時間與「使用者已審閱結案」移出〈阻塞點〉，效力同 new session 通過。
-  * **user 豁免(事前)**：明示「本次不需審閱」，記「使用者於 `<時間>` 明示豁免本次審閱」即續做；agent 禁自豁免。
+- Handovers modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`AGENTS.md`/`COMPONENT_MAP.md`/subfiles/plans/proposals; updating ONLY these 3 files is exempt): log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
+- **Backlog Reminder**: If unresolved `需要審閱` (including〈阻塞點〉) `>= 2` on takeover, list upfront and ask user to sign off now or open a new session (including `/clear` context wipe) for review, **without hard-blocking current handover**; reminder NEVER waives review ("not hard-blocking" applies ONLY to handover—NEVER skip review to start work).
+- If top log or〈阻塞點〉has unresolved `需要審閱`, review first on takeover: follow `_handover/HOWTO.md`〈二、比對兩份快照〉to inspect prior edits (single new session may batch-review multiple items), checking:
+  1. Fits architecture/rules without breaking existing logic.
+  2. Log contains claimed test/verification records.
+  - **Review output MUST list `「新增/刪除/修改」` file categories first** before item-by-item review—NEVER omit.
+  - **Pass**: Log conclusion in new entry, remove from〈阻塞點〉, then resume work.
+  - **Fail**: NEVER self-fix prior edits; log issues, halt, and await ruling (per §5 if human decision needed).
+- **No Self-Review**: Agent writing `需要審閱` MUST NEVER self-review its just-handed-over edits in **same uncleared context** (nor delegate review to subagent); **halt after handover** and write `等待 new session（或 /clear 清空 context，建議換模型）審閱`—full `/clear` context wipe (NOT `/compact`) + re-reading 3 files from scratch counts as new session.
+- **Dual-Track Closure**:
+  * **User Sign-Off (Post-hoc)**: User states "我看過，結案" (or equivalent) -> log time & `使用者已審閱結案`, remove from〈阻塞點〉(equals new-session pass).
+  * **User Exemption (Pre-hoc)**: User states "本次不需審閱" -> log `使用者於 <時間> 明示豁免本次審閱` and continue; agent NEVER self-exempts.
 
-## 3. 階段標籤
+## 3. Stage Tags
 
-`plan`/`build`/`maintain`，交接特例 `takeover`。
-標籤用於快照 dir 名與 `_META.txt`，格式見 `_handover/HOWTO.md`。
-`takeover` 僅 user 明示「先保存現場」時用，agent 禁自套用。
+`plan`/`build`/`maintain`, takeover exception `takeover`.
+Used in snapshot dir names and `_META.txt`; see `_handover/HOWTO.md` for format.
+Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVER self-applies.
 
-## 4. 邊界
+## 4. Boundaries
 
-- `README.md` 為人類向文件，禁寫規劃、狀態、待辦。
-- 未經 user 明示禁改本檔(`AGENTS.md`)；**例外**：分支 C 升級視為明示，由 Playbook 整份覆蓋。
-- 工具入口轉接頭（`CLAUDE.md`/`GEMINI.md` 等）僅引用(`@./AGENTS.md`)或外掛工具限定 config，禁覆寫/放寬本檔規則（衝突從本檔）。
-- 禁改 `_handover/HOWTO.md` 放寬交接要求；流程有誤於 log 提案待裁。
-- 本工作流無硬擋機制，§2 靠自律；繞過會使歷程失真，無法審閱或回退。
+- `README.md` is human-facing docs—NEVER write plans, status, or TODOs.
+- NEVER modify this file (`AGENTS.md`) without explicit user instruction; **Exception**: Branch C upgrade counts as explicit instruction for Playbook full-file overwrite.
+- Tool entry adapters (`CLAUDE.md`/`GEMINI.md`, etc.) ONLY reference `@./AGENTS.md` or tool-specific config—NEVER override/relax this file's rules (this file prevails).
+- NEVER edit `_handover/HOWTO.md` to relax handover requirements; if procedure has issues, propose in log for ruling.
+- This workflow has no mechanical hard-block; §2 relies on self-discipline—bypassing corrupts history and breaks review/rollback.
 
-## 5. 對人決議與訂正
+## 5. Human Decisions & Corrections
 
-- **需人類決議（全域）**：待決項須**逐條編號(`1.` `2.`…)且選項編號(`1A` `1B`…)**，僅簡述待決點、建議與極簡優缺點；待拍板或點名編號再展開細節（log 守 1200 bytes 僅記摘要）。
-- **對人訂正（限本 turn 剛答）**：user 指證有誤且無異議，簡短承認直修繼續，禁耗 token 解釋；已交接快照、已定案計畫仍走 §1/§2.1。
+- **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and ultra-short pros/cons; expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
+- **User Corrections (Current Turn's Just-Given Answer ONLY)**: If user flags an undisputed error, acknowledge briefly, fix directly, and continue—NEVER waste tokens explaining; snapshotted handovers and〈已定案〉plans still follow §1/§2.1.
 ```
 
 ### 模板 2：LLM_MEMORY.md
@@ -492,3 +497,7 @@
   2. **Build Micro-Loop（§1 `[build]`）**：明訂「小步實作（有 build/test 指令每步改完即驗，禁堆大段未驗變更）」，純筆記專案無指令則零干擾。
   3. **`B-Step 4` 掃描對照表與多 LLM 生態分化（`A-Step 2`/`B-Step 3`/`B-Step 4`/§4）**：`B-Step 4` 補 6 列常見專案偵測與 build/test 指令速查表（保留快照額外排除項目，純筆記填「無」，須讀檔或實測確認）；§4 補工具入口轉接頭禁覆寫/放寬憲法紅線，`A-Step 2`/`B-Step 3` 補多工具入口與本地小視窗外掛指引（守 D12/D13 各專案 `AGENTS.md` 一致）。
   4. **全文電報體精省＋單 token 原詞＋模板 2 去重複註解**：§0〈三檔分工〉明訂精省原則（去贅字、助詞、空泛動詞與純語法量詞；單 token 常見原詞直寫原文；禁省物理單位、否定強制字、量化門檻與契約錨點），全文去多餘反引號與過密粗體（含新增規則後僅 `8,039 B`）；模板 2 刪重複教學註解改留 1 行格式索引，日誌標題省 `使用工具:` 改 `### YYYY-MM-DD HH:MM [階段] <工具>`。
+
+* **v10**（2026-11-26）：對齊 Online v16 兩項定案（`ARCHIVE.md` 16 KB 防膨脹與檔頭索引機制、分層語系將 `AGENTS.md` 改精簡電報體英文）。**升級時 `AGENTS.md` 需整份覆蓋。**
+  1. **`ARCHIVE.md > 16 KB` 獨立防膨脹與檔頭 `## 0. 索引總表`（§0/`B-Step 4`/`C-Step 3`）**：§0〈Anti-Bloat Maintenance〉獨立增 `ARCHIVE.md > 16 KB` 條文（與 Online v16 同句）——禁主 context 整檔載入；檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要`，禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行）；先讀索引再局部讀，缺漏派輕量唯讀 subagent 回傳摘要＋行號（無 subagent 則搜尋定位）。`B-Step 4`/`C-Step 3` 補 4 欄規範、檔頭位置（英文編碼聲明與 `[!NOTE]` 之後）及既有大檔唯讀小模型一次性補建防呆（與最新快照比對驗刪 0 行）；零新腳本、零新檔、不動 §2.1 三檔免審白名單。
+  2. **分層語系 `1B`：`AGENTS.md` 全文改精簡電報體英文（模板 1）**：僅 `AGENTS.md` 改精簡電報體英文以強化 `MUST`/`NEVER` 強制指令遵從度與英文規則精度（`10,015 B`/86 行）；檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定全專案 UTF-8、對人回覆繁中、記憶檔/`README.md`/code 註解/log 維持「電報體繁中＋高頻/單 token 原詞」（防飄純英）；鎖死全數既有繁中欄位、章節、觸發錨點與快照比對項目；模板 2～6 維持不動。

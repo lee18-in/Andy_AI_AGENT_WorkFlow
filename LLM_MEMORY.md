@@ -5,20 +5,20 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 10:20 / 當時階段: build
-- 交接基準 commit: 9993f52 [build] 依上三手複審共識（1A 2A 3A 4A）修訂 Online v16/LOCAL v10 修憲草案
-- 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 已審結通過（`b51602c..9993f52`），待 user 明示開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 待裁定。
+- 最後更新: 2026-11-26 10:26 / 當時階段: build
+- 交接基準 commit: 7327add [build] 精簡 10:20 審結日誌至 1200 bytes 內
+- 進行中任務: Online v16／LOCAL v10 升版完工（同次 `git rm 修憲草案.md`），待 new session（或 `/clear`）審閱；跨倉同步佈署 Online v16（user 明示先升級，7 處 `>16 KB` `ARCHIVE.md` 索引交便宜模型另做）待審結後進行；`UserPersonalizedMemory/` §6 待裁。
 - 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `b51602c..9993f52` `修憲草案.md` `1A 2A 3A 4A`＋`B-Step 4` 位置修訂（2026-11-26 10:20 Claude Opus 5.5 審結通過）；`20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D38)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/check_hooks.sh`、`AGENTS.md` v15、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`修憲草案.md`、`UserPersonalizedMemory/`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v15),LOCAL(v9)}.md`。
+- **B1 核心決策(D1～D39)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/check_hooks.sh`、`AGENTS.md` v16、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`UserPersonalizedMemory/`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v16),LOCAL(v10)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現。
   - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md` 硬擋零例外，配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
-  - **P3 版本化(分支 C)**：整數版號（Online v15／LOCAL v9），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫。
+  - **P3 版本化(分支 C)**：整數版號（Online v16／LOCAL v10），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫。
 
 ## C. 短期目標
 
@@ -26,7 +26,8 @@
 - [x] `修憲草案.md`(v15/v9 共 8 項)與本倉精省瘦身獨立審結（2026-11-24 15:06 Gemini 4 Argon 審閱通過）
 - [x] Online v15/LOCAL v9 正式升版、新增 `scripts/check_hooks.sh`、跑雙 test 並同次 `git rm 修憲草案.md`（`48a03ae`，user 2026-11-24 15:54 簽結）
 - [x] 全 12 倉(35 處 `AGENTS.md`)同步佈署 Online v15、瘦身超標記憶檔並推送 `origin/main`（user 2026-11-24 15:54 簽結）
-- [ ] Online v16/LOCAL v10 `修憲草案.md` 審閱與正式升版
+- [x] Online v16/LOCAL v10 正式升版、雙 test/`check_hooks.sh` 驗證並同次 `git rm 修憲草案.md`（2026-11-26 完工，待審閱）
+- [ ] 全 12 倉同步佈署 Online v16（user 明示先升級，7 處 `>16 KB` `ARCHIVE.md` 索引留便宜模型另做）
 
 ## D. 中期目標
 
@@ -37,6 +38,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-26 10:26 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 覆蓋基準 `7327add`；依草案 §三升 Online v16/LOCAL v10（雙版文首、`B-Step 4`/`C-Step 3` 補 `ARCHIVE` 索引與防呆、`C-Step 1`、英文模板 1 留警告行、版本紀錄）、覆蓋根 `AGENTS.md`、同步 `COMPONENT_MAP`(D39/台帳)/`README`/`修憲提案`/e2e 註解、同次 `git rm 修憲草案.md`；壓 `11-25 15:55～23:34` 入〈G〉。為何改：落地 D39。
+- 驗證方式: `hooksPath=scripts/hooks`；`run_hook_tests.sh` 42/42 PASS（`ksh` SKIP 2）；`run_e2e_playbook_tests.sh` 9/9 PASS；`check_hooks.sh` 8/8 OK；`python3` 驗 Online(12,405 B/93 行)/LOCAL(10,015 B/86 行)逐 byte 符草案、`ARCHIVE` 同句、整檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7327add..HEAD -- .` 核雙版 Playbook、根 `AGENTS.md`、D39、`README`/`修憲提案`/`git rm 修憲草案.md`、F→G 無失真且無未實測 token 數。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: `24e91d5`～本筆未 push；禁自審；user 明示跨倉先升級、7 處 `>16 KB` `ARCHIVE` 索引交便宜模型做。
 
 ### 2026-11-26 10:20 [build] Antigravity (Claude Opus 5.5)
 
@@ -73,27 +81,6 @@
 - 下一個 agent 該做什麼: 待 user 裁定 4 項(採納則修 `修憲草案.md` 後需 new session 再審)；未裁定前禁開工升版。
 - 地雷警告: 本筆未 push。
 
-### 2026-11-25 23:34 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 審結 `20aa944..82ef9a0`（`修憲草案.md` v16/v10、`修憲提案.md` 移出、`LLM_MEMORY.md` 更新與推遠端）**通過**，覆蓋基準 `82ef9a0`：僅動 3 檔未觸憲法/`src/`/`tests/`/`COMPONENT_MAP`；英文逐字稿語意零漏、28 繁中錨點全留、`ARCHIVE.md` 16 KB 雙版一致、§3 行號與測試全符、`11-24 14:58` 壓縮零失真；壓 `11-24 15:06` 入〈G〉並依 user 明示推 `origin/main`。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --name-status 20aa944..82ef9a0` 僅 3 檔；`python3` 驗 Online `12,301 B`/92 行、LOCAL `9,915 B`/85 行、錨點缺 0、§3 全符、本檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`；`git push origin main` 成功。
-- 下一個 agent 該做什麼: 無待審阻塞；待 user 明示開工（並拍板跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機），依 `修憲草案.md` 升 v16/v10、跑雙 test/`check_hooks.sh`、同次 `git rm 修憲草案.md`（清 B2 與提案 L18）。
-- 地雷警告: 已依 user 明示推 `origin/main`；`B-Step 4` 索引位置宜註「英文編碼聲明（與 NOTE，若有）後」。
-
-### 2026-11-25 16:19 [build] Antigravity (Gemini 4 Argon)
-
-- 完成了什麼: 審結 `da8e4c6..20aa944` `修憲提案.md` 兩項提案並覆蓋基準 `20aa944`；建 Online v16/LOCAL v10 `修憲草案.md`（§1 摘要、§2 精簡英文 `AGENTS.md` 逐字稿 Online `12,301 B`/92 行與 LOCAL `9,915 B`/85 行並鎖死繁中錨點與檔頭語系、§3 同步清單），自 `修憲提案.md` 移出；壓 `11-24 14:58` 入〈G〉並依 user 指示 `git push origin main`。為何改：審提案定稿 v16/v10 草案並推遠端。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/ COMPONENT_MAP.md` 空；`python3` 驗 Online `12,301 B`/92 行、LOCAL `9,915 B`/85 行、本檔 `<16 KB`、F `<10 KB`、本筆 `<1200 B`；`git push origin main` 成功。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 20aa944..HEAD -- .` 核對 `修憲草案.md` 英文逐字稿錨點零缺漏、§3 行號無誤且未誤動憲法/`src/`/`tests/`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 已依 user 明示推 `origin/main`；本 context 禁自審；開工前禁改 `AGENTS.md`/`src/`/`tests/`。
-
-### 2026-11-25 15:55 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `f3a09a4`；於 `修憲提案.md` 收錄第 2 條 v16/LOCAL v10 候選（分層語系 `1B`：僅 `AGENTS.md`＋雙版模板 1 改精簡英文，記憶／日誌／`README` 維持「電報體繁中＋高頻原詞」，對人回覆繁中；含草案英繁分工、繁中錨點鎖死、檔頭分層鎖語系、`run_e2e_playbook_tests.sh` 斷言同步，記否決全英 `1C`）；壓 `11-24 14:28` 入〈G〉守 F `<10 KB`；未動憲法/`src/`/`tests/`/`COMPONENT_MAP.md`。為何改：憲法英文化兼顧省 token、遵從度與人審效率。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff -- AGENTS.md src/ tests/ COMPONENT_MAP.md` 空；`python3` 驗整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`；git hooks 放行。
-- 下一個 agent 該做什麼: 無待審阻塞（依 user `2026-11-25 15:36` 常設規則，純更新 `修憲提案.md` 免審，待進草案／升版再審）；續收 v16 提案、起草 `修憲草案.md` 或處理 `UPM/` §6。
-- 地雷警告: `7645871`、`f3a09a4` 與本筆未 push（§2 須 user 明示）；進草案或動憲法/`src/`/`COMPONENT_MAP.md` 仍守 §2.1。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -107,5 +94,6 @@
 > - 11-24 14:28～15:06：完成雙機語意合併與全 12 倉推送；定稿 v15/v9 `修憲草案.md`(8 項，電報體＋單 token 原詞＋去裝飾標記＋模板 2 去重複註解)並瘦身本倉(`5943b9a..b17b095`)，經 Gemini 4 Argon 審結通過。
 > - 11-24 15:21～15:56：升 Online v15/LOCAL v9(`48a03ae`，D38)、增 `check_hooks.sh`、同次 `git rm 修憲草案.md`(44/44、9/9 PASS)，佈署全 12 倉 35 處與瘦身 5 處超標記憶，15:54 user 簽結並推全 12 倉 `origin/main`。
 > - 11-25 13:46～15:37：user 明示純更新 `修憲提案.md` 免審（寫入 `README.md` 與 `修憲提案.md`，進草案/升版再審）；`ARCHIVE.md` 方案由初版 `search_archive.py` 收斂為 16 KB＋檔頭 `## 0. 索引總表`＋輕量唯讀 subagent 兜底（否決腳本與獨立索引檔）。
+> - 11-25 15:55～23:34：收錄分層語系 `1B` 至 `修憲提案.md`（否決全英 `1C`）；Argon 審結提案轉定稿 v16/v10 `修憲草案.md` 並推 `origin/main`；Neon 審結 `20aa944..82ef9a0` 通過並推遠端（建議 `B-Step 4` 補索引位置註記，已入 D39）。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->

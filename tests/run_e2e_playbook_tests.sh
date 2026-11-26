@@ -1,5 +1,5 @@
 #!/bin/sh
-# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本，目前 Online v15 & LOCAL v9)
+# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本，目前 Online v16 & LOCAL v10)
 # 模擬 Agent 貼入 Playbook 全文後，針對分支 A / B / C 及變體守衛的真實導入流程
 
 set -e
