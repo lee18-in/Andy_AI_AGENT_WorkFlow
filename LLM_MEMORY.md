@@ -40,7 +40,7 @@
 
 ### 2026-11-26 10:20 [build] Antigravity (Claude Opus 5.5)
 
-- 完成了什麼: 依 §2.1 審結 `b51602c..9993f52`（09:44 Gemini 4 Neon 修 `修憲草案.md`）**通過**，覆蓋基準 `9993f52`：`1A` 刪未實測 token 數、主因改 `MUST`/`NEVER` 遵從度、D39/版本紀錄禁寫省 token；`2A` Online §3 繁中範例並入錨點清單（LOCAL §3 無 commit 範例不適用）；`3A` 雙版 §0 獨立 `ARCHIVE.md > 16 KB` 條同句、蓋全搬入源；`4A` Online §4 改 `this file's dir prevails`（LOCAL v9 原無該條，不適用）；`B-Step 4` 位置註記雙版同步；F→G 壓 `11-25 13:46～15:37` 無失真。
+- 完成了什麼: 依 §2.1 審結 `b51602c..9993f52`（09:44 Neon 修草案）**通過**，覆蓋基準 `9993f52`：`1A` 刪未實測 token 數、主因改 `MUST`/`NEVER` 遵從度、D39/版本紀錄禁寫省 token；`2A` Online §3 繁中範例並入錨點清單（LOCAL §3 無 commit 範例不適用）；`3A` 雙版 §0 獨立 `ARCHIVE.md > 16 KB` 條同句、蓋全搬入源；`4A` Online §4 改 `this file's dir prevails`（LOCAL v9 原無該條，不適用）；`B-Step 4` 位置註記雙版同步；F→G 壓 `11-25 13:46～15:37` 無失真。
 - 驗證方式: `hooksPath=scripts/hooks`；`git diff --name-status` 僅 2 檔、禁區 diff `0` bytes；`python3` 實測逐字稿 Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行與草案宣稱相符；`grep` 無殘留 `nearest`/token 數；F `<10 KB`、整檔 `<16 KB`。
 - 下一個 agent 該做什麼: 無待審阻塞；待 user 明示開工，依 `修憲草案.md` §三升 v16/v10、跑雙 test＋`check_hooks.sh`、同次 `git rm 修憲草案.md`，並拍板跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機。
 - 地雷警告: `24e91d5`～本筆未 push（須 user 明示）。
