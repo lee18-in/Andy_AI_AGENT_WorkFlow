@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-25 23:34 / 當時階段: build
-- 交接基準 commit: 82ef9a0 [build] 依使用者指示更新推送紀錄並同步至遠端
-- 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 已審結通過，待 user 明示開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
-- 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
+- 最後更新: 2026-11-26 09:22 / 當時階段: build
+- 交接基準 commit: 9f54434 [build] 依使用者指示更新推送紀錄並同步至遠端
+- 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 已審結通過；11-26 09:22 Claude 複審提 4 項修訂建議待 user 裁定（見 F 首筆），裁定後再明示開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
+- 阻塞點: `修憲草案.md` 複審 4 項(1 token 數據、2 §3 commit 範例英文化、3 `ARCHIVE` 索引條款掛載範圍、4 §4 巢狀措辭)待 user 裁定；`UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -37,6 +37,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-26 09:22 [build] Antigravity (Claude Opus 5.5)
+
+- 完成了什麼: 應 user「審草案」獨立複審 `修憲草案.md`(v16/v10，前審 Neon 已通過)；覆蓋基準 `9f54434`；未改草案/憲法/`src/`/`tests/`。結論：英文逐字稿對 v15/v9 條文語意零漏、繁中錨點全留、§3 行號與 test 相容皆符；另提 4 項修訂建議：(1) §二 token「實測」實為估算，CJK≈1 tok/字、ASCII≈4 字/tok 粗估 v15≈3.1k vs v16≈3.15k、LOCAL 2.48k vs 2.54k，「淨省 ~1,350/1,080」不成立，不得入 D39；(2) §3 commit 範例改英文，語系檔頭未涵蓋 commit msg，易致英文 commit 漂移；(3) `ARCHIVE` 索引規則僅掛〈已封存結論〉搬遷句，`LLM_MEMORY`/`COMPONENT_MAP` 搬入未覆蓋；(4) §4「nearest dir」宜改「this file's dir prevails」。
+- 驗證方式: `hooksPath=scripts/hooks`；逐條對照 v15 根 `AGENTS.md` 與 LOCAL v9 模板 1；`grep` 確認 `src`/`tests`/hooks 無依賴已英譯之繁中標題；`python3` 粗估 token(無 tiktoken，未以真 tokenizer 實測)。
+- 下一個 agent 該做什麼: 待 user 裁定 4 項(採納則修 `修憲草案.md` 後需 new session 再審)；未裁定前禁開工升版。
+- 地雷警告: 本筆未 push。
 
 ### 2026-11-25 23:34 [build] Antigravity (Gemini 4 Neon)
 
@@ -87,13 +94,6 @@
 - 下一個 agent 該做什麼: 等待 new session（或 `/clear`，建議換模型）審 `git diff 10753a5..HEAD -- .`（`48a03ae`、`8c2bc6f`）；其餘 11 倉待審或簽結。
 - 地雷警告: 全 12 倉未 push；依 §2.1 本 context 禁自審。
 
-### 2026-11-24 15:21 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `10753a5` 依審結草案升 Online v15/LOCAL v9：(1) 覆蓋 `AGENTS.md`(v15，`10,219 B`/92 行)；(2) 升雙版 Playbook(v15/v9，`8,039 B`/85 行)含多 LLM 分化、6 列掃描表、模板 1/2 與版本紀錄（模板 6 不動）；(3) 增 `scripts/check_hooks.sh`（LF）；(4) 同步 `README`/`COMPONENT_MAP`(D38)/`修憲提案`/`run_e2e_playbook_tests.sh` 與本檔（壓 3 筆入〈G〉），同次 `git rm 修憲草案.md`。為何改：落實 D38（見 `COMPONENT_MAP.md` §2）。
-- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗雙版模板 1 與 `AGENTS.md` 吻合草案；雙套件 44/44、9/9 PASS；`sh/dash/bash -n check_hooks.sh`、實掃 12 倉 OK=12 與 4 情境沙盒過；`COMPONENT_MAP` `10,235 B`、F `<10 KB`、本筆 `<1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 10753a5..HEAD -- .` 核對 v15/v9、`check_hooks.sh`、D38 與 `git rm 修憲草案.md`。等待 new session（或 `/clear`）審閱。
-- 地雷警告: 未 push；同輪接續 12 倉佈署，本 context 禁自審。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -102,6 +102,7 @@
 > - 08-11～08-27：補五檔英文編碼聲明(v9/v4)；36/36、9/9 PASS；`src/Online/` 演練殘留已刪。
 > - 09-12～10-22：全機稽核 `hooksPath` 空值與 `.gitignore` 引號失效(D29～D33)；v10 三層架構回移；升 v11/v5(D29～D34，40/40、9/9 PASS，11:05 簽結)；增 `LLM_Skills/PLAYBOOK.md`。
 > - 10-28～11-18：升 v12/v6(D35，Grok 初/複審結)；搬入 `UserPersonalizedMemory/`(§6 待裁)；五項邊界審計後升 v13/v7(D36)、補獨立倉 hook/`.gitattributes`、全 12 倉(35 處)同步(44/44、9/9 PASS，19:39 簽結)。
+> - 11-24 15:21：依審結草案升 Online v15/LOCAL v9(`48a03ae`，D38)、增 `check_hooks.sh`、同次 `git rm 修憲草案.md`；雙套件 44/44、9/9 PASS(15:54 簽結)。
 > - 11-20～11-24 13:51：拆常駐 `修憲提案.md` 與一次性 `修憲草案.md`；另機 11-21 09:37 與本機 16:28 全 12 倉推同步；11-23 16:46 另機 `2A`/`4A`/`5A` 轉入 `修憲提案.md` 並於 D38 落地；11-24 13:47～13:51 v14/v8 草案複審修訂(`1A`～`6A`)經 Gemini 4 Argon 審結(`53c14fd..c29c36b`)。
 > - 11-24 14:00～14:07：升 Online v14/LOCAL v8(D37，`10,191 B`/`8,057 B`，44/44、9/9 PASS，同次 `git rm 修憲草案.md`)並佈署全 12 倉 35 處(`DLN/Linux`、`Qrcode` 補 `COMPONENT_MAP.md`)，14:31 簽結。
 > - 11-24 14:28～15:06：完成雙機語意合併與全 12 倉推送；定稿 v15/v9 `修憲草案.md`(8 項，電報體＋單 token 原詞＋去裝飾標記＋模板 2 去重複註解)並瘦身本倉(`5943b9a..b17b095`)，經 Gemini 4 Argon 審結通過。
