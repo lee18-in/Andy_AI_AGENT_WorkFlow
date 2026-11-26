@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 22:35 / 當時階段: build
-- 交接基準 commit: 9e98077 [build] 記錄使用者簽結移除 UserPersonalizedMemory/ 並覆蓋交接基準
-- 進行中任務: 已依 user `1A 2A 3B 4C` 裁定將 Skills 精簡為 2 包（`[套WF]`/`[全同步]`，移除重複之 `agent-handover-review` 並清本機 5 工具目錄 symlink）、修訂 `修憲提案.md`（僅留 `1A`），並將 `4C` 各 CLI `yolo` 入口遷入 `Development_Learning_Notes/CLI_IDE_Setting`；待新 session 審閱或 user 簽結。
+- 最後更新: 2026-11-26 23:01 / 當時階段: build
+- 交接基準 commit: 5708c3d [build] 依 1A 2A 3B 4C 裁定移除 agent-handover-review Skill 並收斂修憲提案
+- 進行中任務: 無；`9e98077..5708c3d`（D40 Skills 2 包＋四提案裁定）已於 23:01 new session 審結通過；未 `push`。
 - 阻塞點: 無
-- 已解除: `29cf203..36d0ca7` 移除已搬遷之 `UserPersonalizedMemory/`（2026-11-26 16:32 使用者已審閱結案）；`7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
+- 已解除: `9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；`29cf203..36d0ca7` 移除已搬遷之 `UserPersonalizedMemory/`（2026-11-26 16:32 使用者已審閱結案）；`7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -39,6 +39,13 @@
 
 ## F. 交接日誌
 
+### 2026-11-26 23:01 [build] Antigravity (Claude Opus 5.5)
+
+- 完成了什麼: 依 §2.1 審結 `9e98077..5708c3d`（22:35 Argon，4 commits）**通過**，覆蓋基準 `5708c3d`：2 Skill 守 §2（禁 force、`AGENTS.md`/`目前階段`/業務二選一硬停、merge 優先）與 §2.1（禁自審）；`agent-handover-review` 淨除（`ls-files` 0、僅 D40/README 否決註記）；`AGENTS.md`/`src/`/`tests/`/`scripts/hooks` diff 0 B；`4C` 已落 DLN `645c31f`。壓 `11-26 09:44～10:35` 入〈G〉。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3 OK；`install --status` 5 目錄 2 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；`workflow_scan .` AUDIT clean；`ls-files --eol` 5 script 皆 `i/lf w/lf`。
+- 下一個 agent 該做什麼: 無待審阻塞；非阻塞建議（待 user 裁）：`install_local_skills.sh` 遇同名非 symlink 實體 dir 會 `rm -rf`（install link 模式與 `--uninstall`），宜改跳過＋警告；`workflow_scan.py` `SKIP_DIRS` 含 `tests`/`skills` 恐漏同名子工作流。
+- 地雷警告: `a231658`～本筆未 `push`（須 user 明示）。
+
 ### 2026-11-26 22:35 [build] Antigravity (Gemini 4 Argon)
 
 - 完成了什麼: 覆蓋基準 `9e98077`；①建 `skills/`（`1B`＋`[套WF]`/`[全同步]`）、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，symlink 裝 5 目錄（不動 `AGENTS`/`src/`）；②依 user `1A 2A 3B 4C`：`git rm -r skills/agent-handover-review` 並清 5 目錄 symlink(`2A`)，`修憲提案` 留 `1A`(禁改模板 6 hooks)/刪 `3B`，`4C` 遷 `DLN/CLI_IDE_Setting`。為何改：落地 D40 與四提案裁定。
@@ -67,34 +74,6 @@
 - 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；本波已完全收工，後續僅剩 `UserPersonalizedMemory/` §6 待 user 裁定。
 - 地雷警告: 本筆未 push（須 user 明示）。
 
-### 2026-11-26 10:35 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: user 10:35 明示「我看過 同步8倉後推」：`7327add..b965a03`（v16/v10 升版與移除 `修憲草案.md`）使用者已審閱結案；全 8 倉含子目錄 35 處（含 `UPM/` `7b91499`，全 36 處齊一）升 Online v16（壓 3 處舊日誌、不動 9 處大 `ARCHIVE` 索引），覆蓋基準 `7b91499` 並全 8 倉推 `origin/main`（`996042d`/`611c967`/`63205d2`/`38ac50c`/`8d8635a`/`fdb97d2`/`8a3a517`＋本倉）。
-- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗全 36 處 `AGENTS.md` 逐 byte 一致(`12,405 B`/93 行)、全 35 處記憶 `<16 KB`/日誌 `<10 KB`/單筆 `<=1200 B`；全 8 倉 hooks 放行、`check_hooks.sh` 8/8 OK、`git push origin main` 全過；本檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；後續可續辦 `UserPersonalizedMemory/` §6 或檢視便宜模型補建 9 處大 `ARCHIVE` 索引。
-- 地雷警告: 全 8 倉已依 user 明示推送 `origin/main`；`buswatch` untracked `data/*.log` 與 `DLN/ESP-IR-TR/web/__pycache__/` 均未納入版控。
-
-### 2026-11-26 10:26 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `7327add`；依草案 §三升 Online v16/LOCAL v10（雙版文首/`B-Step 4`/`C-Step 1,3` 補 `ARCHIVE` 索引/英模板 1 留警告/版本紀錄）、覆蓋根 `AGENTS.md`、同步 `COMPONENT_MAP`(D39/台帳)/`README`/`修憲提案`/e2e 註解、同次 `git rm 修憲草案.md`；壓 `11-25 15:55～23:34` 入〈G〉。為何改：落地 D39。
-- 驗證方式: `hooksPath=scripts/hooks`；`run_hook_tests.sh` 42/42 PASS（`ksh` SKIP 2）；`run_e2e_playbook_tests.sh` 9/9 PASS；`check_hooks.sh` 8/8 OK；`python3` 驗 Online(12,405 B/93 行)/LOCAL(10,015 B/86 行)逐 byte 符草案、`ARCHIVE` 同句、整檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7327add..HEAD -- .` 核雙版 Playbook、根 `AGENTS.md`、D39、`README`/`修憲提案`/`git rm 修憲草案.md`、F→G 無失真且無未實測 token 數。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: `24e91d5`～本筆未 push；禁自審；user 明示跨倉先升級、7 處 `>16 KB` `ARCHIVE` 索引交便宜模型做。
-
-### 2026-11-26 10:20 [build] Antigravity (Claude Opus 5.5)
-
-- 完成了什麼: 依 §2.1 審結 `b51602c..9993f52`（09:44 Neon 修草案）**通過**，覆蓋基準 `9993f52`：`1A` 刪未實測 token 數、主因改 `MUST`/`NEVER` 遵從度、D39/版本紀錄禁寫省 token；`2A` Online §3 繁中範例並入錨點清單（LOCAL §3 無 commit 範例不適用）；`3A` 雙版 §0 獨立 `ARCHIVE.md > 16 KB` 條同句、蓋全搬入源；`4A` Online §4 改 `this file's dir prevails`（LOCAL v9 原無該條，不適用）；`B-Step 4` 位置註記雙版同步；F→G 壓 `11-25 13:46～15:37` 無失真。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --name-status` 僅 2 檔、禁區 diff `0` bytes；`python3` 實測逐字稿 Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行與草案宣稱相符；`grep` 無殘留 `nearest`/token 數；F `<10 KB`、整檔 `<16 KB`。
-- 下一個 agent 該做什麼: 無待審阻塞；待 user 明示開工，依 `修憲草案.md` §三升 v16/v10、跑雙 test＋`check_hooks.sh`、同次 `git rm 修憲草案.md`，並拍板跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機。
-- 地雷警告: `24e91d5`～本筆未 push（須 user 明示）。
-
-### 2026-11-26 09:44 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `b51602c`；依 user 指示按上三手共識（`1A 2A 3A 4A`＋`B-Step 4` 位置）修 `修憲草案.md`：`1A` 刪未實測 token 數，改以 `MUST`/`NEVER` 遵從度為主因並註 D39/版本紀錄禁寫省 token，L27 改實測體積（Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行）；`2A` §3 留繁中範例；`3A` 雙版 §0 獨立 `ARCHIVE.md > 16 KB` 條（同句、蓋全源）；`4A` §4 改 `this file's dir prevails`；補 `B-Step 4` 置編碼聲明與 `[!NOTE]` 後；壓 `11-25 13:46～15:37` 入〈G〉。為何改：守 D30 與語系/索引紅線。
-- 驗證方式: `hooksPath=scripts/hooks`；禁區 diff 空；`python3` 驗體積/錨點缺 0/無未實測 token 數/雙版同句/整檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b51602c..HEAD -- .` 核 `1A 2A 3A 4A`、`B-Step 4` 註記、錨點、F→G 無失真且未觸禁區。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: `24e91d5`～本筆未 push；禁自審；禁改 `AGENTS.md`/`src/`/`tests/`。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -110,5 +89,6 @@
 > - 11-25 13:46～15:37：user 明示純更新 `修憲提案.md` 免審（寫入 `README.md` 與 `修憲提案.md`，進草案/升版再審）；`ARCHIVE.md` 方案由初版 `search_archive.py` 收斂為 16 KB＋檔頭 `## 0. 索引總表`＋輕量唯讀 subagent 兜底（否決腳本與獨立索引檔）。
 > - 11-25 15:55～23:34：收錄分層語系 `1B` 至 `修憲提案.md`（否決全英 `1C`）；Argon 審結提案轉定稿 v16/v10 `修憲草案.md` 並推 `origin/main`；Neon 審結 `20aa944..82ef9a0` 通過並推遠端（建議 `B-Step 4` 補索引位置註記，已入 D39）。
 > - 11-26 09:22～09:29：Claude Opus 5.5、Gemini 4 Neon、Gemini 4 Argon 三方複審 `修憲草案.md` 均推 `1A 2A 3A 4A`（刪未實測 token 數守 D30、§3 留繁中範例、雙版 §0 拆 `ARCHIVE.md > 16 KB` 蓋全搬入源、§4 改 `this file's dir prevails`；見 D39）。
+> - 11-26 09:44～10:35：Neon 依 `1A 2A 3A 4A` 修草案，Opus 5.5 審結通過(`b51602c..9993f52`)；升 Online v16/LOCAL v10(D39，42/42、9/9 PASS，同次 `git rm 修憲草案.md`)，10:35 user 簽結並全 8 倉 36 處同步推 `origin/main`。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
