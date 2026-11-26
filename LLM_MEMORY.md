@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 17:06 / 當時階段: build
+- 最後更新: 2026-11-26 17:19 / 當時階段: build
 - 交接基準 commit: 9e98077 [build] 記錄使用者簽結移除 UserPersonalizedMemory/ 並覆蓋交接基準
 - 進行中任務: 已建置 3 個標準 Agent Skills（`[套WF]`/`[全同步]`/`[審]`）與同步／安裝腳本並完成本機 5 工具目錄 symlink 安裝；待新 session 審閱或 user 簽結。
 - 阻塞點: 無
@@ -39,9 +39,9 @@
 
 ## F. 交接日誌
 
-### 2026-11-26 17:06 [build] Antigravity (Gemini 4 Neon)
+### 2026-11-26 17:19 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 覆蓋基準 `9e98077`；依 user 拍板（`1B`＋`[套WF]`/`[全同步]`/`[審]`）建標準 `skills/` 三包、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，並 symlink 安裝至本機 5 工具目錄（不動 `AGENTS`/`src/`）。為何改：落地 D40 跨倉快調與公開基礎。
+- 完成了什麼: 覆蓋基準 `9e98077`；①依 user 拍板（`1B`＋`[套WF]`/`[全同步]`/`[審]`）建標準 `skills/` 三包、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，並 symlink 裝至本機 5 工具目錄（不動 `AGENTS`/`src/`）；②應 user 指示於 `修憲提案.md` 暫存統一各 CLI `yolo` 啟動入口備忘（純提案免審）。為何改：落地 D40 與暫記提案。
 - 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3 一致；`workflow_scan.py` 掃 35 目錄 OK；`install_local_skills --status` 5 目錄全 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；記憶全過門檻。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9e98077..HEAD -- .` 核 3 Skill 符 §2/§2.1、兩腳本安全、`AGENTS`/`src/` 0 異動與 D40。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；禁自審；掃出 `AndyLee18_WorkSpace/EnergyDissipation_S01P01B01` 仍 v12 且 `COMPONENT_MAP` >16 KB（未代改）。
