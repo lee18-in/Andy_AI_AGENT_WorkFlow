@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 10:26 / 當時階段: build
-- 交接基準 commit: 7327add [build] 精簡 10:20 審結日誌至 1200 bytes 內
-- 進行中任務: Online v16／LOCAL v10 升版完工（同次 `git rm 修憲草案.md`），待 new session（或 `/clear`）審閱；跨倉同步佈署 Online v16（user 明示先升級，7 處 `>16 KB` `ARCHIVE.md` 索引交便宜模型另做）待審結後進行；`UserPersonalizedMemory/` §6 待裁。
+- 最後更新: 2026-11-26 10:35 / 當時階段: build
+- 交接基準 commit: 7b91499 [maintain] 升級 UserPersonalizedMemory 憲法至 Online v16
+- 進行中任務: Online v16／LOCAL v10 升版與全 8 倉（36 處 `AGENTS.md`）同步佈署與推送已完工並由 user 簽結；9 處 `>16 KB` `ARCHIVE.md` 索引依 user 指示留便宜模型另做；`UserPersonalizedMemory/` §6 待裁。
 - 阻塞點: `UserPersonalizedMemory/` §6 待 user 裁定。
-- 已解除: `b51602c..9993f52` `修憲草案.md` `1A 2A 3A 4A`＋`B-Step 4` 位置修訂（2026-11-26 10:20 Claude Opus 5.5 審結通過）；`20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
+- 已解除: `7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；`b51602c..9993f52` `修憲草案.md` `1A 2A 3A 4A`＋`B-Step 4` 位置修訂（2026-11-26 10:20 Claude Opus 5.5 審結通過）；`20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -26,8 +26,8 @@
 - [x] `修憲草案.md`(v15/v9 共 8 項)與本倉精省瘦身獨立審結（2026-11-24 15:06 Gemini 4 Argon 審閱通過）
 - [x] Online v15/LOCAL v9 正式升版、新增 `scripts/check_hooks.sh`、跑雙 test 並同次 `git rm 修憲草案.md`（`48a03ae`，user 2026-11-24 15:54 簽結）
 - [x] 全 12 倉(35 處 `AGENTS.md`)同步佈署 Online v15、瘦身超標記憶檔並推送 `origin/main`（user 2026-11-24 15:54 簽結）
-- [x] Online v16/LOCAL v10 正式升版、雙 test/`check_hooks.sh` 驗證並同次 `git rm 修憲草案.md`（2026-11-26 完工，待審閱）
-- [ ] 全 12 倉同步佈署 Online v16（user 明示先升級，7 處 `>16 KB` `ARCHIVE.md` 索引留便宜模型另做）
+- [x] Online v16/LOCAL v10 正式升版、雙 test/`check_hooks.sh` 驗證並同次 `git rm 修憲草案.md`（2026-11-26 10:35 user 簽結）
+- [x] 全 8 倉（36 處 `AGENTS.md`，含 `AndyToolBox` 整併後所有子目錄）同步佈署 Online v16 並推送 `origin/main`（2026-11-26 完工；9 處 `>16 KB` `ARCHIVE.md` 索引依 user 指示留便宜模型另做）
 
 ## D. 中期目標
 
@@ -38,6 +38,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-26 10:35 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user 10:35 明示「我看過 同步8倉後推」：`7327add..b965a03`（v16/v10 升版與移除 `修憲草案.md`）使用者已審閱結案；全 8 倉含子目錄 35 處（含 `UPM/` `7b91499`，全 36 處齊一）升 Online v16（壓 3 處舊日誌、不動 9 處大 `ARCHIVE` 索引），覆蓋基準 `7b91499` 並全 8 倉推 `origin/main`（`996042d`/`611c967`/`63205d2`/`38ac50c`/`8d8635a`/`fdb97d2`/`8a3a517`＋本倉）。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3` 驗全 36 處 `AGENTS.md` 逐 byte 一致(`12,405 B`/93 行)、全 35 處記憶 `<16 KB`/日誌 `<10 KB`/單筆 `<=1200 B`；全 8 倉 hooks 放行、`check_hooks.sh` 8/8 OK、`git push origin main` 全過；本檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
+- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；後續可續辦 `UserPersonalizedMemory/` §6 或檢視便宜模型補建 9 處大 `ARCHIVE` 索引。
+- 地雷警告: 全 8 倉已依 user 明示推送 `origin/main`；`buswatch` untracked `data/*.log` 與 `DLN/ESP-IR-TR/web/__pycache__/` 均未納入版控。
 
 ### 2026-11-26 10:26 [build] Antigravity (Gemini 4 Neon)
 
