@@ -8,7 +8,7 @@
 - 最後更新: 2026-11-26 09:22 / 當時階段: build
 - 交接基準 commit: 9f54434 [build] 依使用者指示更新推送紀錄並同步至遠端
 - 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 已審結通過；11-26 09:22 Claude 複審提 4 項修訂建議待 user 裁定（見 F 首筆），裁定後再明示開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
-- 阻塞點: `修憲草案.md` 複審 4 項(1 token 數據、2 §3 commit 範例英文化、3 `ARCHIVE` 索引條款掛載範圍、4 §4 巢狀措辭)待 user 裁定；`UserPersonalizedMemory/` §6 待 user 裁定。
+- 阻塞點: `修憲草案.md` 複審 4 項待 user 裁定(建議 1A 2A 3A 4A；採納則修草案後 new session 再審)：1A 刪/標「估算」token 數據、改以 MUST/NEVER 遵從度為英文化理由，D39/版本紀錄禁寫省 token｜1B 真 tokenizer 實測再定；2A §3 範例留中文 `[build] WIP: ADC 濾波參數化，尚缺單元測試`｜2B 留英文範例＋檔頭明訂 commit msg 繁中；3A 雙版 §0 獨立「`ARCHIVE.md` > 16 KB」條，索引補行適用所有搬入來源(含 `LLM_MEMORY`/`COMPONENT_MAP`)｜3B 維持；4A Online §4 改 `this file's dir prevails`｜4B 維持；`UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
