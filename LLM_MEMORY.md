@@ -41,7 +41,7 @@
 
 ### 2026-11-26 10:26 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 覆蓋基準 `7327add`；依草案 §三升 Online v16/LOCAL v10（雙版文首、`B-Step 4`/`C-Step 3` 補 `ARCHIVE` 索引與防呆、`C-Step 1`、英文模板 1 留警告行、版本紀錄）、覆蓋根 `AGENTS.md`、同步 `COMPONENT_MAP`(D39/台帳)/`README`/`修憲提案`/e2e 註解、同次 `git rm 修憲草案.md`；壓 `11-25 15:55～23:34` 入〈G〉。為何改：落地 D39。
+- 完成了什麼: 覆蓋基準 `7327add`；依草案 §三升 Online v16/LOCAL v10（雙版文首/`B-Step 4`/`C-Step 1,3` 補 `ARCHIVE` 索引/英模板 1 留警告/版本紀錄）、覆蓋根 `AGENTS.md`、同步 `COMPONENT_MAP`(D39/台帳)/`README`/`修憲提案`/e2e 註解、同次 `git rm 修憲草案.md`；壓 `11-25 15:55～23:34` 入〈G〉。為何改：落地 D39。
 - 驗證方式: `hooksPath=scripts/hooks`；`run_hook_tests.sh` 42/42 PASS（`ksh` SKIP 2）；`run_e2e_playbook_tests.sh` 9/9 PASS；`check_hooks.sh` 8/8 OK；`python3` 驗 Online(12,405 B/93 行)/LOCAL(10,015 B/86 行)逐 byte 符草案、`ARCHIVE` 同句、整檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7327add..HEAD -- .` 核雙版 Playbook、根 `AGENTS.md`、D39、`README`/`修憲提案`/`git rm 修憲草案.md`、F→G 無失真且無未實測 token 數。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: `24e91d5`～本筆未 push；禁自審；user 明示跨倉先升級、7 處 `>16 KB` `ARCHIVE` 索引交便宜模型做。
