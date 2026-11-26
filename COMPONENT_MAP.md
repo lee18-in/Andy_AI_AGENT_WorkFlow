@@ -12,19 +12,19 @@
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
   - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
 - **黃金鐵律**：
-  1. 改 `src/` 任一 Playbook，commit 前必跑雙 test 並記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
+  1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑雙 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與精省鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（去贅字、助詞、空泛動詞與純語法量詞），對人回覆繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。
 
 ## 1. 結構與跨模組契約
 
 ```
 Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Notes 拆出）
-├── .gitattributes               ← scripts/hooks/* 與 scripts/check_hooks.sh text eol=lf（防 Linux dash CRLF 死鎖）
+├── .gitattributes               ← 鎖定全部 shell/Python script text eol=lf（防 Linux dash CRLF 死鎖）
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
-├── scripts/check_hooks.sh       ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
+├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
 ├── scripts/sync_skills.sh       ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗零漂移）
-├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機 Agent 全域目錄（預設 symlink，支援 --copy/--status/--uninstall）
+├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機 Agent 全域目錄（預設 symlink，防誤刪外來項＋孤兒清理，支援 --copy/--status/--uninstall/--force）
 ├── skills/{agent-workflow, agent-git-sync}/ ← 標準 Agent Skills（[套WF]/[全同步]）
 ├── AGENTS.md                    ← 規則層（Online v16，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
@@ -60,7 +60,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 2. **`core.hooksPath` 屬本機 `.git/config`**：不隨 `git clone` 同步，靠 §0 自檢根除靜默空轉。
 3. **POSIX sh LF 硬要求**：`.gitattributes` 須含 `scripts/hooks/* text eol=lf`，否則 Debian/Ubuntu `dash` 因 `#!/bin/sh\r` `exit 2` 死鎖。
 4. **Win PowerShell 跑 test**：預設無 `sh`，須用 Git Bash `sh.exe`。
-5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2 同步對齊。
+5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2 同步對齊，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）。
 6. **MSYS2 路徑轉換陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`，`run_hook_tests.sh` 第 12 節測 `agent-hooks` 不覆寫須用 `*agent-hooks*` 萬用字元。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 改 `SELF_DIR` 與 `python3` 可攜版。
 
@@ -78,3 +78,4 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 | 2026-11-24 | Online v15/LOCAL v9 驗收 | macOS arm64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,219 B/92 行、LOCAL 8,039 B/85 行) |
 | 2026-11-26 | Online v16/LOCAL v10 驗收 | Linux aarch64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，8 倉 hooks OK (Online 12,405 B/93 行、LOCAL 10,015 B/86 行) |
 | 2026-11-26 | D40 Skills 封裝與本機安裝 | `sync_skills.sh --check`+`workflow_scan.py`+`install_local_skills.sh`+雙套件 | 3/3 逐 byte 一致、掃 35 目錄抓出 `EnergyDissipation` v12、5 工具目錄 symlink OK、42/42 & 9/9 PASS |
+| 2026-11-26 | D40 複審修補（`1A 2A 3A 4A`） | 3 腳本沙盒實測+`sync_skills --check`+`sh/bash/dash -n`+雙套件 | `check_hooks` 單倉/無參 OK、`workflow_scan` 4 盲點與 `install_local_skills` 防誤刪/孤兒清理全過、42/42 & 9/9 PASS |

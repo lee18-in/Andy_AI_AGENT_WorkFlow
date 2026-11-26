@@ -20,21 +20,21 @@ Single smart entry point covering **onboarding (setup)**, **version upgrades**, 
 
 ## Step 1: Always Scan First (Deterministic Inventory)
 
-Run the bundled scanner on the target directory before reading full playbooks or editing files:
+Run the bundled scanner on the target directory before reading full playbooks or editing files (**all relative paths below—`./scripts/...` and `./references/...`—resolve relative to this skill's directory containing `SKILL.md`, NOT the target project's CWD**):
 
 ```sh
-python3 ./scripts/workflow_scan.py "<TARGET_DIR>"
+python3 <SKILL_DIR>/scripts/workflow_scan.py "<TARGET_DIR>"
 ```
 
-The scanner reports for each target (auto-expanding a parent folder containing multiple git repos, plus nested sub-workflows):
+The scanner reports for each target (auto-expanding a parent folder containing multiple git repos and/or LOCAL workflow dirs, plus nested sub-workflows):
 - **Mode**: `ONLINE` (git repo) vs `LOCAL` (no git)
-- **Action needed**: `SETUP` (missing `AGENTS.md`/`LLM_MEMORY.md`), `UPGRADE` (installed version < bundled latest), or `AUDIT` (already at latest)
+- **Action needed**: `SETUP` (missing `AGENTS.md`/`LLM_MEMORY.md`), `UPGRADE` (installed version < bundled latest), `AUDIT` (already at latest), or `MISMATCH` (`Playbook-Variant` conflicts with Git/LOCAL mode—**STOP and ask user; NEVER cross-variant upgrade**)
 - **Hooks**: `core.hooksPath` & `scripts/hooks/{pre-commit,commit-msg}` executable status
 - **Memory health**: `LLM_MEMORY.md` total (`<16 KB`) & log section (`<10 KB`), `COMPONENT_MAP.md` (`<16 KB`), `ARCHIVE.md` (`>16 KB` must have `## 0. 索引總表`)
 
 ## Step 2: Execute by Auto-Detected Action
 
-Use progressive disclosure: read **only** the playbook matching the target's variant (`./references/playbook-online.md` for Git repos; `./references/playbook-local.md` for non-Git directories).
+Use progressive disclosure: read **only** the playbook matching the target's variant (`<SKILL_DIR>/references/playbook-online.md` for Git repos; `<SKILL_DIR>/references/playbook-local.md` for non-Git directories).
 
 ### Case A: `SETUP` (Not Yet Onboarded)
 1. Determine Branch A (empty/new project) vs Branch B (existing project defensive onboarding) per the matching playbook.
@@ -44,13 +44,13 @@ Use progressive disclosure: read **only** the playbook matching the target's var
 ### Case B: `UPGRADE` (Outdated Playbook Version)
 1. Follow Branch C of the matching playbook strictly:
    - **NEVER overwrite `LLM_MEMORY.md` status/logs**—preserve all existing status, pending reviews, and history.
-   - Check if target `AGENTS.md` had custom rules outside the standard template; if none, record pre-overwrite hash (`git log -1 --format='%h' -- AGENTS.md`), then overwrite `AGENTS.md` byte-identically from the latest Template 1.
+   - Check if target `AGENTS.md` had custom rules outside the standard template; if none, record pre-overwrite reference (Online: `git log -1 --format='%h' -- AGENTS.md`; LOCAL: keep prior snapshot under `_handover/snapshots/`), then overwrite `AGENTS.md` byte-identically from the latest Template 1.
    - Apply Pending-Review Push-Down (`〈待審下壓保護〉`) before prepending the upgrade log entry, keeping original `交接基準 commit` if unresolved reviews exist.
-   - Verify byte-identity of `AGENTS.md`, `core.hooksPath`, and memory size thresholds (`<10 KB` log, `<16 KB` file, `<=1200 B` entry).
+   - Verify byte-identity of `AGENTS.md`, `core.hooksPath`, and memory size thresholds (`<10 KB` log, `<16 KB` `LLM_MEMORY.md`/`COMPONENT_MAP.md`, `ARCHIVE.md >16 KB` top index, `<=1200 B` entry).
 2. For multi-repo batch upgrades: process every detected repo/sub-workflow consistently, report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash).
 
 ### Case C: `AUDIT` (Already Latest Version)
-1. Run `./scripts/check_hooks.sh "<BASE_DIR>"` (read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
+1. Run `sh <SKILL_DIR>/scripts/check_hooks.sh "<TARGET_OR_BASE_DIR>"` (works on both a single Git repo and a multi-repo parent dir; read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
 2. Report any threshold breaches:
    - `LLM_MEMORY.md` log `>10 KB` or total `>16 KB`
    - `COMPONENT_MAP.md` `>16 KB`

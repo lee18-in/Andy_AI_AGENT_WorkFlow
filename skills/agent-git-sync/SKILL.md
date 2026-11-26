@@ -31,17 +31,17 @@ Support either the current repo (default) or every git repo under a specified pa
 2. Check `git status --short`:
    - If the working tree has unexpected uncommitted changes, **STOP** and report them (never discard, reset, or silently stash user edits).
    - If the user explicitly asked to commit current work + sync, commit strictly per `AGENTS.md` §3 + `LLM_MEMORY.md` first.
-3. Verify current branch has an upstream remote (`git rev-parse --abbrev-ref @{u}`).
+3. Resolve the current branch's upstream remote and branch (`git rev-parse --abbrev-ref @{u}`, e.g. `<remote>/<remote-branch>`).
 
 ## Step 2: Fetch & Compare
 
 ```sh
-git fetch --prune origin
+git fetch --prune "<remote>"
 git rev-list --left-right --count HEAD...@{u}
 ```
 
 - `0 0` (Up to date): Report already in sync; done.
-- `A 0` (Ahead only): Proceed directly to Step 4 (Push).
+- `A 0` (Ahead only): Proceed directly to Step 4 (Push, only if push is authorized).
 - `0 B` (Behind only): Run `git merge --ff-only @{u}` and report synced.
 - `A B` (Diverged): Proceed to Step 3.
 
@@ -60,15 +60,17 @@ Prefer `git merge @{u}` (preserves `交接基準 commit`; avoids rebase hash inv
    - **NEVER** blindly run `git checkout --ours` or `--theirs` on dual-modified files.
    - Inspect base/local/remote via Git index (`git show :1:<path>`, `:2:<path>`, `:3:<path>`). If temporary files are needed, use system temp dir (`/tmp/`, `$TEMP`) only and delete immediately after merge.
    - If `>3` files or a single file has `>3` interleaved conflict hunks, read full surrounding context on both sides before semantic merge, and log merge method + verification in `LLM_MEMORY.md`.
+   - Whenever conflict resolution modifies files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md`, update the governing dir's `LLM_MEMORY.md` (with `〈待審下壓保護〉`, `驗證方式:`, and `本次改動需要審閱` per `AGENTS.md` §2.1).
 4. **Verification Gate (Mandatory before push)**:
    - Run the project's build/test commands declared in `COMPONENT_MAP.md` §0 (if any).
    - Check memory size thresholds (`<10 KB` log, `<16 KB` total).
    - If **any** test fails or a hook rejects the commit → **HALT and report**; NEVER push failing code.
-   - Complete merge commit (`Merge ...` passes `commit-msg` whitelist; include `LLM_MEMORY.md` when required by `pre-commit`).
+   - Complete merge commit (`Merge ...` passes `commit-msg` whitelist; include governing `LLM_MEMORY.md` when required by `pre-commit`).
 
 ## Step 4: Push & Verify (Policy 1B)
 
-When Steps 1–3 complete cleanly with zero red-line stops and all checks/tests passing:
-1. Run `git push origin <current-branch>` (**NEVER** `--force` or `--force-with-lease`).
-2. Confirm `git status -sb` shows clean sync (`<branch>...origin/<branch>`).
-3. Report concise per-repo summary: commit range pushed, any semantic merges performed, verification results, and clean status.
+- **Push Authorization Guard**: Execute Step 4 **ONLY** when the user's trigger/instruction authorizes pushing (`[全同步]`, `推`, `[推]`, `我看過 推`, etc.). If the user requested pull/fetch/merge only (e.g. "先不要推"), **STOP** after Step 3 and report.
+- When authorized and Steps 1–3 complete cleanly with zero red-line stops and all checks/tests passing:
+  1. Run `git push "<remote>" "HEAD:<remote-branch>"` (**NEVER** `--force` or `--force-with-lease`).
+  2. Confirm `git status -sb` shows clean sync (`<branch>...<remote>/<remote-branch>`).
+  3. Report concise per-repo summary: commit range pushed, any semantic merges performed, verification results, and clean status.

@@ -24,8 +24,6 @@ SKIP_DIRS = {
     "build",
     ".next",
     "_handover",
-    "skills",
-    "tests",
 }
 
 RE_VER = re.compile(r"<!--\s*Playbook-Version:\s*(\d+)\s*-->")
@@ -154,13 +152,24 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
 
         if not agents.is_file() or not llm.is_file():
             action = "SETUP"
+        elif var in ("online", "local") and var != expected_var:
+            action = "MISMATCH"
         elif latest_ver is not None and (ver is None or ver < latest_ver):
             action = "UPGRADE"
         else:
             action = "AUDIT"
 
         issues = check_memory_health(d) if action != "SETUP" else []
-        if rel == "." and hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC"):
+        if action == "MISMATCH":
+            issues.insert(0, f"VARIANT_MISMATCH({var}!={expected_var})")
+        if (
+            rel == "."
+            and action != "SETUP"
+            and (
+                hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
+                or hooks_status.startswith("NO_HOOKS")
+            )
+        ):
             issues.insert(0, f"HOOKS={hooks_status}")
 
         ver_str = f"{var} v{ver}" if ver is not None else "none"
@@ -168,7 +177,7 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         issue_str = ", ".join(issues) if issues else "clean"
         hook_col = hooks_status if rel == "." else "inherit"
         lines.append(
-            f"  [{action:7s}] {label:42s} | cur={ver_str:11s} -> {target_str:10s} | hooks={hook_col:15s} | {issue_str}"
+            f"  [{action:8s}] {label:42s} | cur={ver_str:11s} -> {target_str:10s} | hooks={hook_col:15s} | {issue_str}"
         )
     return lines
 
@@ -191,25 +200,30 @@ def main() -> int:
         targets = [target]
     else:
         children = sorted(
-            p for p in target.iterdir() if p.is_dir() and (p / ".git").exists()
+            p
+            for p in target.iterdir()
+            if p.is_dir()
+            and p.name not in SKIP_DIRS
+            and ((p / ".git").exists() or (p / "AGENTS.md").is_file())
         )
         targets = children if children else [target]
 
     total = 0
-    counts = {"SETUP": 0, "UPGRADE": 0, "AUDIT": 0}
+    counts = {"SETUP": 0, "UPGRADE": 0, "AUDIT": 0, "MISMATCH": 0}
     for t in targets:
         rows = scan_repo_or_dir(t, latest)
         for row in rows:
             print(row)
             total += 1
             for k in counts:
-                if f"[{k:7s}]" in row:
+                if f"[{k:8s}]" in row:
                     counts[k] += 1
                     break
 
     print(
         f"--- Summary: {total} workflow dir(s) | "
-        f"SETUP={counts['SETUP']} | UPGRADE={counts['UPGRADE']} | AUDIT={counts['AUDIT']} ---"
+        f"SETUP={counts['SETUP']} | UPGRADE={counts['UPGRADE']} | "
+        f"AUDIT={counts['AUDIT']} | MISMATCH={counts['MISMATCH']} ---"
     )
     return 0
 

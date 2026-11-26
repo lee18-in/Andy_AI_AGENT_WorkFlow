@@ -74,12 +74,12 @@ sh scripts/install_local_skills.sh
 
 ```
 AI_AGENT_WorkFlow/              ← 開發專案本身
-├── .gitattributes                ← 鎖定 scripts/hooks/* 與 scripts/check_hooks.sh text eol=lf
+├── .gitattributes                ← 鎖定全部 shell／Python 腳本 text eol=lf
 ├── scripts/
 │   ├── hooks/                    ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
-│   ├── check_hooks.sh            ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
+│   ├── check_hooks.sh            ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
 │   ├── sync_skills.sh            ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗漂移）
-│   └── install_local_skills.sh   ← 一鍵安裝 skills/* 至本機各 Agent 全域目錄（預設 symlink）
+│   └── install_local_skills.sh   ← 一鍵安裝 skills/* 至本機各 Agent 全域目錄（預設 symlink，防誤刪外來項＋孤兒清理）
 ├── skills/                       ← 標準 Agent Skills（零私密內容，可跨工具載入）
 │   ├── agent-workflow/           ← [套WF] 智慧單入口（自動判導入／升級／健檢）
 │   └── agent-git-sync/           ← [全同步] / 推（雙向比對、§2 語意合併、驗證後推送）
