@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 09:22 / 當時階段: build
-- 交接基準 commit: 9f54434 [build] 依使用者指示更新推送紀錄並同步至遠端
-- 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 已審結通過；11-26 09:22 Claude 複審提 4 項修訂建議待 user 裁定（見 F 首筆），裁定後再明示開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 仍待 user 裁定。
-- 阻塞點: `修憲草案.md` 複審 4 項待 user 裁定(建議 1A 2A 3A 4A；採納則修草案後 new session 再審)：1A 刪/標「估算」token 數據、改以 MUST/NEVER 遵從度為英文化理由，D39/版本紀錄禁寫省 token｜1B 真 tokenizer 實測再定；2A §3 範例留中文 `[build] WIP: ADC 濾波參數化，尚缺單元測試`｜2B 留英文範例＋檔頭明訂 commit msg 繁中；3A 雙版 §0 獨立「`ARCHIVE.md` > 16 KB」條，索引補行適用所有搬入來源(含 `LLM_MEMORY`/`COMPONENT_MAP`)｜3B 維持；4A Online §4 改 `this file's dir prevails`｜4B 維持；`UserPersonalizedMemory/` §6 待 user 裁定。
+- 最後更新: 2026-11-26 09:26 / 當時階段: build
+- 交接基準 commit: 7bea1b3 [build] 交接阻塞點補記修憲草案複審 4 項選項與建議
+- 進行中任務: Online v16／LOCAL v10 `修憲草案.md` 待 user 裁定 4 項複審建議（11-26 09:22 Claude 提出、09:26 Gemini 4 Neon 複核贊同 `1A 2A 3A 4A`），裁定後依指示修草案或開工升版（開工前禁改 `AGENTS.md`/`src/`/`tests/`）；`UserPersonalizedMemory/` §6 待裁定。
+- 阻塞點: `修憲草案.md` 複審 4 項待 user 裁定(Claude/Neon 均建議 1A 2A 3A 4A；採納則修草案後 new session 再審)：1A 刪/標「估算」token 數據、改以 MUST/NEVER 遵從度為英文化理由，D39/版本紀錄禁寫省 token｜1B 真 tokenizer 實測再定；2A §3 範例留中文 `[build] WIP: ADC 濾波參數化，尚缺單元測試`｜2B 留英文範例＋檔頭明訂 commit msg 繁中；3A 雙版 §0 獨立「`ARCHIVE.md` > 16 KB」條，索引補行適用所有搬入來源(含 `LLM_MEMORY`/`COMPONENT_MAP`)｜3B 維持；4A Online §4 改 `this file's dir prevails`｜4B 維持；`UserPersonalizedMemory/` §6 待 user 裁定。
 - 已解除: `20aa944..82ef9a0` Online v16/LOCAL v10 `修憲草案.md`（2026-11-25 22:54 Gemini 4 Neon 審結通過）；`da8e4c6..20aa944` `修憲提案.md` 兩項提案（16:04 Argon 審結轉草案）；`10753a5..77ffeef` Online v15/LOCAL v9 升版、`scripts/check_hooks.sh`、`git rm 修憲草案.md`、`UPM/`(`8c2bc6f`) 與全 12 倉佈署（2026-11-24 15:54 使用者已審閱結案）；`5943b9a..b17b095` v15 草案與瘦身（15:06 Argon 審結）；08-11～11-24 歷史 22 條已封存 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -37,6 +37,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-26 09:26 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 覆蓋基準 `7bea1b3`；讀畢並複核上一手（Claude Opus 5.5，`24e91d5`～`7bea1b3`）對 v16/v10 `修憲草案.md` 之 4 項複審意見，**贊同採 `1A 2A 3A 4A`**（第 1 項補充：本機無 tokenizer，v16 含 1,614 英詞＋289 漢字絕非 ~2,150 tok，草案「實測」踩 D30 紅線；`cl100k` 類繁中 1.5～2 tok/字仍可省數百～1k+ tok，惟未真測禁寫精確數字）；壓 `11-24 15:28` 入〈G〉並順排〈G〉時序；未改草案／憲法／`src/`／`tests/`／`COMPONENT_MAP.md`。
+- 驗證方式: `hooksPath=scripts/hooks`；對照三檔與 `修憲草案.md` 核實 4 項；`python3` 確認無本地 tokenizer、v16 1,614 英詞/289 漢字（`o200k` 粗估 ~3.4k vs ~3.2k，`cl100k` ~4.8k vs ~3.4k）；驗整檔 `<16 KB`、F `<10 KB`、本筆 `<=1200 B`。
+- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；待 user 裁定 4 項（Claude/Neon 均推 `1A 2A 3A 4A`），採納則修 `修憲草案.md`（改後走 §2.1 再審或由 user 簽結/豁免），再待明示開工升版與拍板跨倉 7 處 `>16 KB` `ARCHIVE` 索引時機。
+- 地雷警告: `24e91d5`～`7bea1b3` 與本筆未 push（§2 須 user 明示）；開工前禁改 `AGENTS.md`/`src/`/`tests/`。
 
 ### 2026-11-26 09:22 [build] Antigravity (Claude Opus 5.5)
 
@@ -87,13 +94,6 @@
 - 下一個 agent 該做什麼: 無待審阻塞；若 user 指示則處理 `UserPersonalizedMemory/` §6 十二項裁定或新修憲提案。
 - 地雷警告: 其餘 11 倉與 `UPM/` 記憶檔內仍留 v15「待審」字樣（已於母倉 15:54 統一簽結，後續接手可逕參本條目銷案）；無其他待處理。
 
-### 2026-11-24 15:28 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 完成全 12 倉餘 34 處（共 35 處）升 Online v15 並本地 commit（未 push）：`UPM` `8c2bc6f`、`WorkSpace` `999993e`、`DLN` `0a59aa6`、`Fibonacci` `d59c0d7`、`PythonCPK` `90fcca7`、`Qrcode` `f20c7e3`、`VoltMatch` `6525e04`、`buswatch` `db93ab1`、`launcher` `c6d2e2a`、`my-uav` `45f59ed`、`rs232` `f3ed7be`、`webcam` `d8b53ff`；均待審下壓守原基準；依 v15 §0 瘦身 5 處超標記憶（`buswatch` 外移 B6＋封 5 筆，`RobotJoint`/`CLI_IDE`/`ESP-IR-TR` 封舊入 `ARCHIVE`，`客戶HMI` 壓 4 筆入〈D〉）；`48a03ae` 入阻塞點。
-- 驗證方式: `python3` 驗 35/35 `AGENTS.md` 一致(`10,219 B`/92 行)、35/35 記憶 `<16 KB`(最大 `15,275 B`) 與日誌 `<10 KB`(最大 `9,311 B`)、12/12 clean；`check_hooks.sh` 12/12 OK；F `<10 KB`、本筆與 `15:21` `<1200 B`。
-- 下一個 agent 該做什麼: 等待 new session（或 `/clear`，建議換模型）審 `git diff 10753a5..HEAD -- .`（`48a03ae`、`8c2bc6f`）；其餘 11 倉待審或簽結。
-- 地雷警告: 全 12 倉未 push；依 §2.1 本 context 禁自審。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -102,9 +102,9 @@
 > - 08-11～08-27：補五檔英文編碼聲明(v9/v4)；36/36、9/9 PASS；`src/Online/` 演練殘留已刪。
 > - 09-12～10-22：全機稽核 `hooksPath` 空值與 `.gitignore` 引號失效(D29～D33)；v10 三層架構回移；升 v11/v5(D29～D34，40/40、9/9 PASS，11:05 簽結)；增 `LLM_Skills/PLAYBOOK.md`。
 > - 10-28～11-18：升 v12/v6(D35，Grok 初/複審結)；搬入 `UserPersonalizedMemory/`(§6 待裁)；五項邊界審計後升 v13/v7(D36)、補獨立倉 hook/`.gitattributes`、全 12 倉(35 處)同步(44/44、9/9 PASS，19:39 簽結)。
-> - 11-24 15:21：依審結草案升 Online v15/LOCAL v9(`48a03ae`，D38)、增 `check_hooks.sh`、同次 `git rm 修憲草案.md`；雙套件 44/44、9/9 PASS(15:54 簽結)。
 > - 11-20～11-24 13:51：拆常駐 `修憲提案.md` 與一次性 `修憲草案.md`；另機 11-21 09:37 與本機 16:28 全 12 倉推同步；11-23 16:46 另機 `2A`/`4A`/`5A` 轉入 `修憲提案.md` 並於 D38 落地；11-24 13:47～13:51 v14/v8 草案複審修訂(`1A`～`6A`)經 Gemini 4 Argon 審結(`53c14fd..c29c36b`)。
 > - 11-24 14:00～14:07：升 Online v14/LOCAL v8(D37，`10,191 B`/`8,057 B`，44/44、9/9 PASS，同次 `git rm 修憲草案.md`)並佈署全 12 倉 35 處(`DLN/Linux`、`Qrcode` 補 `COMPONENT_MAP.md`)，14:31 簽結。
 > - 11-24 14:28～15:06：完成雙機語意合併與全 12 倉推送；定稿 v15/v9 `修憲草案.md`(8 項，電報體＋單 token 原詞＋去裝飾標記＋模板 2 去重複註解)並瘦身本倉(`5943b9a..b17b095`)，經 Gemini 4 Argon 審結通過。
+> - 11-24 15:21～15:28：升 Online v15/LOCAL v9(`48a03ae`，D38)、增 `check_hooks.sh`、同次 `git rm 修憲草案.md`(44/44、9/9 PASS)，並佈署全 12 倉 35 處與瘦身 5 處超標記憶(15:54 user 簽結)。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
