@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 23:01 / 當時階段: build
-- 交接基準 commit: 5708c3d [build] 依 1A 2A 3B 4C 裁定移除 agent-handover-review Skill 並收斂修憲提案
-- 進行中任務: 無；`9e98077..5708c3d`（D40 Skills 2 包＋四提案裁定）已於 23:01 new session 審結通過；未 `push`。
-- 阻塞點: 無
+- 最後更新: 2026-11-26 23:25 / 當時階段: build
+- 交接基準 commit: fd96653 [build] 審結上手 D40 Skills 封裝與四提案裁定並覆蓋交接基準
+- 進行中任務: 已獨立複審上兩手（`9e98077..5708c3d`＋`5708c3d..fd96653`），待 user 裁定 4 項修補建議（推 `1A 2A 3A 4A`）；未 `push`。
+- 阻塞點: 複審上兩手 4 項待 user 裁定（推 `1A 2A 3A 4A`）：1A 修 `check_hooks.sh` 單倉/無參假綠燈並同步 Skill｜1B 僅改 Skill；2A 修 `workflow_scan.py` 跨變體/`NO_HOOKS`/混夾/去 `SKIP_DIRS` `tests`/`skills`｜2B 僅調 `SKIP_DIRS`；3A `install_local_skills.sh` 防誤刪＋清孤兒 symlink｜3B 僅改 link/`--uninstall`；4A 併補 Skill `origin`/護欄與 `COMPONENT_MAP` 升版同步點｜4B 暫緩。
 - 已解除: `9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；`29cf203..36d0ca7` 移除已搬遷之 `UserPersonalizedMemory/`（2026-11-26 16:32 使用者已審閱結案）；`7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -38,6 +38,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-26 23:25 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 複審上兩手 `9e98077..5708c3d`（前 3 筆 Neon、末筆 Argon）與 `5708c3d..fd96653`（Opus 5.5），覆蓋基準 `fd96653`（僅改本檔免審）。兩手程序/禁區 0 B/F→G/DLN `645c31f` 均合規，實測揪 4 項待裁：(1)`skills/.../check_hooks.sh` 單倉 `.` 或無參掃 `0 倉` exit 0（假綠燈）；(2)`workflow_scan.py` 漏跨變體防呆、`NO_HOOKS` 印 `clean`、混夾漏 LOCAL、含 `tests`/`skills`；(3)`install_local_skills.sh` `--copy` 亦 `rm -rf`、未核 symlink 歸屬、不標壞鏈/不清孤兒；(4)Skill 寫死 `origin` 及 `COMPONENT_MAP` 升版點漏 `sync_skills.sh`。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3、`install --status` 5 目錄 2 LINK、`run_hook_tests` 42/42、`run_e2e` 9/9、`sh/bash/dash -n`、7 script LF；實測重現 `check_hooks.sh` `0 倉` 與 `/tmp` 重現 `workflow_scan.py` 3 盲點；記憶過門檻。
+- 下一個 agent 該做什麼: 待 user 裁〈阻塞點〉`1`～`4`（推 `1A 2A 3A 4A`）；裁定前不自修、不 `push`。
+- 地雷警告: `a231658`～本筆未 `push`（須 user 明示）。
 
 ### 2026-11-26 23:01 [build] Antigravity (Claude Opus 5.5)
 
