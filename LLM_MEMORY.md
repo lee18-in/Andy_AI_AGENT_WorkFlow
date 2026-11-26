@@ -5,16 +5,16 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 17:20 / 當時階段: build
+- 最後更新: 2026-11-26 22:35 / 當時階段: build
 - 交接基準 commit: 9e98077 [build] 記錄使用者簽結移除 UserPersonalizedMemory/ 並覆蓋交接基準
-- 進行中任務: 已建置 3 個標準 Agent Skills（`[套WF]`/`[全同步]`/`[審]`）與同步／安裝腳本並完成本機 5 工具目錄 symlink 安裝；待新 session 審閱或 user 簽結。
+- 進行中任務: 已依 user `1A 2A 3B 4C` 裁定將 Skills 精簡為 2 包（`[套WF]`/`[全同步]`，移除重複之 `agent-handover-review` 並清本機 5 工具目錄 symlink）、修訂 `修憲提案.md`（僅留 `1A`），並將 `4C` 各 CLI `yolo` 入口遷入 `Development_Learning_Notes/CLI_IDE_Setting`；待新 session 審閱或 user 簽結。
 - 阻塞點: 無
 - 已解除: `29cf203..36d0ca7` 移除已搬遷之 `UserPersonalizedMemory/`（2026-11-26 16:32 使用者已審閱結案）；`7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
 - **B1 核心決策(D1～D40)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-handover-review}/`、`AGENTS.md` v16、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v16),LOCAL(v10)}.md`。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`AGENTS.md` v16、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v16),LOCAL(v10)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現。
   - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md` 硬擋零例外，配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
@@ -39,11 +39,11 @@
 
 ## F. 交接日誌
 
-### 2026-11-26 17:20 [build] Antigravity (Gemini 4 Neon)
+### 2026-11-26 22:35 [build] Antigravity (Gemini 4 Argon)
 
-- 完成了什麼: 覆蓋基準 `9e98077`；①建標準 `skills/` 三包（`1B`＋`[套WF]`/`[全同步]`/`[審]`）、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，symlink 裝 5 工具目錄（不動 `AGENTS`/`src/`）；②於 `修憲提案.md` 補 4 項備忘（DCA/精簡審/公開倉/`yolo`；免審）。為何改：落地 D40 與記提案。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3；`workflow_scan.py` 掃 35 目錄 OK；`install_local_skills --status` 5 目錄全 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；記憶全過門檻。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9e98077..HEAD -- .` 核 3 Skill 符 §2/§2.1、兩腳本安全、`AGENTS`/`src/` 0 異動與 D40。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 完成了什麼: 覆蓋基準 `9e98077`；①建 `skills/`（`1B`＋`[套WF]`/`[全同步]`）、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，symlink 裝 5 目錄（不動 `AGENTS`/`src/`）；②依 user `1A 2A 3B 4C`：`git rm -r skills/agent-handover-review` 並清 5 目錄 symlink(`2A`)，`修憲提案` 留 `1A`(禁改模板 6 hooks)/刪 `3B`，`4C` 遷 `DLN/CLI_IDE_Setting`。為何改：落地 D40 與四提案裁定。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3；`install_local_skills --status` 5 目錄 2 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；記憶過門檻。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9e98077..HEAD -- .` 核 2 Skill 符 §2/§2.1、兩腳本安全、`agent-handover-review` 淨除、`AGENTS`/`src/` 0 異動與 D40。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；禁自審；掃出 `AndyLee18_WorkSpace/EnergyDissipation_S01P01B01` 仍 v12 且 `COMPONENT_MAP` >16 KB（未代改）。
 
 ### 2026-11-26 16:32 [build] Antigravity (Gemini 4 Neon)
