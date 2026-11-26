@@ -40,7 +40,22 @@
 
 ## 快速開始
 
-### 如果你要給別的專案導入 Playbook
+### 如果你要用 Skills 快速呼叫（免複製貼上 Playbook）
+
+在本倉根目錄執行本機安裝（自動偵測 Antigravity／Claude Code／Codex／Cursor 與 `~/.agents/skills` 建立 symlink）：
+
+```sh
+sh scripts/install_local_skills.sh
+```
+
+裝完後可在任何專案直接用快捷指令呼叫對應 Skill：
+- **`[套WF]`**（`agent-workflow`）：自動偵測並執行導入／升級／健檢（單倉或父目錄多倉）。
+- **`[審]`**（`agent-handover-review`）：依 §2.1 獨立批次審閱上幾手改動。
+- **`[全同步]`** / **`推`**（`agent-git-sync`）：本機↔雲端比對、依 §2 語意合併，驗證無紅線後直接推送（支援 `我看過 推` 先簽結再推）。
+
+> 升版改動 `src/` 後，執行 `sh scripts/sync_skills.sh` 即可同步更新 `skills/` 並驗證逐 byte 一致。
+
+### 如果你要給別的專案導入 Playbook（手動貼上）
 
 1. 先看目標專案用不用 git，選對應那份：用 git → `src/AI_AGENT_Playbook_Online.md`；不用 git → `src/AI_AGENT_Playbook_LOCAL.md`。
 2. 複製該檔全文。
@@ -62,7 +77,13 @@ AI_AGENT_WorkFlow/              ← 開發專案本身
 ├── .gitattributes                ← 鎖定 scripts/hooks/* 與 scripts/check_hooks.sh text eol=lf
 ├── scripts/
 │   ├── hooks/                    ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
-│   └── check_hooks.sh            ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
+│   ├── check_hooks.sh            ← 跨倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
+│   ├── sync_skills.sh            ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗漂移）
+│   └── install_local_skills.sh   ← 一鍵安裝 skills/* 至本機各 Agent 全域目錄（預設 symlink）
+├── skills/                       ← 標準 Agent Skills（零私密內容，可跨工具載入）
+│   ├── agent-workflow/           ← [套WF] 智慧單入口（自動判導入／升級／健檢）
+│   ├── agent-git-sync/           ← [全同步] / 推（雙向比對、§2 語意合併、驗證後推送）
+│   └── agent-handover-review/    ← [審] 獨立批次審閱上幾手（§2.1）
 ├── README.md                   ← 你在這（說明雙層結構）
 ├── AGENTS.md                   ← 本專案工作規則（Online v16）
 ├── CLAUDE.md                   ← @./AGENTS.md

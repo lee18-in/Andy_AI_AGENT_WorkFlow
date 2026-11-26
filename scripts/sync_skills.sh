@@ -1,0 +1,65 @@
+#!/bin/sh
+# 單向同步母倉 SSOT 至 skills/（避免雙份手動維護漂移）
+#
+# 用法：
+#   sh scripts/sync_skills.sh          # 自 src/ 與 scripts/ 同步進 skills/ 並驗逐 byte 一致
+#   sh scripts/sync_skills.sh --check  # 唯讀檢查是否已同步（未同步則回傳 1）
+
+set -eu
+
+CHECK_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --check) CHECK_ONLY=1 ;;
+    -h|--help)
+      echo "用法：sh scripts/sync_skills.sh [--check]"
+      exit 0
+      ;;
+    *)
+      echo "錯誤：未知參數 $arg" >&2
+      exit 2
+      ;;
+  esac
+done
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPO_ROOT=$(CDPATH= cd -- "$SELF_DIR/.." && pwd)
+
+sync_one() {
+  src="$REPO_ROOT/$1"
+  dst="$REPO_ROOT/$2"
+  exec_flag="${3:-0}"
+
+  if [ ! -f "$src" ]; then
+    echo "錯誤：來源檔不存在：$src" >&2
+    exit 2
+  fi
+
+  if [ "$CHECK_ONLY" -eq 1 ]; then
+    if [ ! -f "$dst" ] || ! cmp -s "$src" "$dst"; then
+      echo "[DRIFT] $2 與 $1 不一致（請執行 sh scripts/sync_skills.sh）" >&2
+      return 1
+    fi
+    echo "[OK]    $2 == $1"
+    return 0
+  fi
+
+  mkdir -p "$(dirname -- "$dst")"
+  cp "$src" "$dst"
+  if [ "$exec_flag" -eq 1 ]; then
+    chmod +x "$dst" 2>/dev/null || true
+  fi
+  cmp -s "$src" "$dst"
+  echo "[SYNC]  $1 -> $2 (byte-identical)"
+}
+
+FAILED=0
+sync_one "src/AI_AGENT_Playbook_Online.md" "skills/agent-workflow/references/playbook-online.md" 0 || FAILED=1
+sync_one "src/AI_AGENT_Playbook_LOCAL.md" "skills/agent-workflow/references/playbook-local.md" 0 || FAILED=1
+sync_one "scripts/check_hooks.sh" "skills/agent-workflow/scripts/check_hooks.sh" 1 || FAILED=1
+
+if [ "$CHECK_ONLY" -eq 0 ]; then
+  chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_scan.py" 2>/dev/null || true
+fi
+
+exit "$FAILED"

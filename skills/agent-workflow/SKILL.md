@@ -1,0 +1,65 @@
+---
+name: agent-workflow
+description: >-
+  Smart single-entry workflow manager for multi-agent handover projects
+  (AGENTS.md + LLM_MEMORY.md + COMPONENT_MAP.md). Auto-detects whether target
+  dir(s) need setup (Online/LOCAL Branch A/B), upgrade (Branch C), or audit
+  (hooksPath, memory size thresholds, ARCHIVE index). Trigger on user shorthands
+  like "[套WF]", "[套用WF]", "[WF]", "[工作流]", or requests to onboard,
+  upgrade, or audit the AI agent workflow on a single repo or workspace folder.
+---
+
+# Agent Workflow Manager (`[套WF]`)
+
+Single smart entry point covering **onboarding (setup)**, **version upgrades**, and **health audits** for single projects or multi-repo parent directories.
+
+## Quick Triggers
+
+- `[套WF]` / `[套用WF]` / `[WF]` / `[工作流]` (optional target path; defaults to current workspace root)
+- Any user request to onboard, upgrade, sync constitution versions across repos, or audit hooks / memory sizes.
+
+## Step 1: Always Scan First (Deterministic Inventory)
+
+Run the bundled scanner on the target directory before reading full playbooks or editing files:
+
+```sh
+python3 ./scripts/workflow_scan.py "<TARGET_DIR>"
+```
+
+The scanner reports for each target (auto-expanding a parent folder containing multiple git repos, plus nested sub-workflows):
+- **Mode**: `ONLINE` (git repo) vs `LOCAL` (no git)
+- **Action needed**: `SETUP` (missing `AGENTS.md`/`LLM_MEMORY.md`), `UPGRADE` (installed version < bundled latest), or `AUDIT` (already at latest)
+- **Hooks**: `core.hooksPath` & `scripts/hooks/{pre-commit,commit-msg}` executable status
+- **Memory health**: `LLM_MEMORY.md` total (`<16 KB`) & log section (`<10 KB`), `COMPONENT_MAP.md` (`<16 KB`), `ARCHIVE.md` (`>16 KB` must have `## 0. 索引總表`)
+
+## Step 2: Execute by Auto-Detected Action
+
+Use progressive disclosure: read **only** the playbook matching the target's variant (`./references/playbook-online.md` for Git repos; `./references/playbook-local.md` for non-Git directories).
+
+### Case A: `SETUP` (Not Yet Onboarded)
+1. Determine Branch A (empty/new project) vs Branch B (existing project defensive onboarding) per the matching playbook.
+2. Create `AGENTS.md`, tool entry adapters (`CLAUDE.md`, `GEMINI.md` containing `@./AGENTS.md`), `LLM_MEMORY.md`, `COMPONENT_MAP.md` (starting with `〈六十秒進入狀況〉`), and for Online repos: `.gitattributes` (LF for `scripts/hooks/*`) + `scripts/hooks/{pre-commit,commit-msg}` + `git config core.hooksPath scripts/hooks` + `chmod +x scripts/hooks/*`.
+3. Never overwrite existing project code or fabricate unverified facts in `COMPONENT_MAP.md`.
+
+### Case B: `UPGRADE` (Outdated Playbook Version)
+1. Follow Branch C of the matching playbook strictly:
+   - **NEVER overwrite `LLM_MEMORY.md` status/logs**—preserve all existing status, pending reviews, and history.
+   - Check if target `AGENTS.md` had custom rules outside the standard template; if none, record pre-overwrite hash (`git log -1 --format='%h' -- AGENTS.md`), then overwrite `AGENTS.md` byte-identically from the latest Template 1.
+   - Apply Pending-Review Push-Down (`〈待審下壓保護〉`) before prepending the upgrade log entry, keeping original `交接基準 commit` if unresolved reviews exist.
+   - Verify byte-identity of `AGENTS.md`, `core.hooksPath`, and memory size thresholds (`<10 KB` log, `<16 KB` file, `<=1200 B` entry).
+2. For multi-repo batch upgrades: process every detected repo/sub-workflow consistently, report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash).
+
+### Case C: `AUDIT` (Already Latest Version)
+1. Run `./scripts/check_hooks.sh "<BASE_DIR>"` (read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
+2. Report any threshold breaches:
+   - `LLM_MEMORY.md` log `>10 KB` or total `>16 KB`
+   - `COMPONENT_MAP.md` `>16 KB`
+   - `ARCHIVE.md` `>16 KB` missing top `## 0. 索引總表`
+3. Fix breaches only if user asks or within current stage authority; otherwise report actionable findings clearly.
+
+## Hard Safety Rails
+
+- **NEVER `git push`** unless the user explicitly asks in the same instruction (e.g., `[套WF] 推`).
+- **NEVER overwrite non-empty custom `core.hooksPath`** (e.g., `agent-hooks`).
+- **Respect nested boundaries**: each `AGENTS.md` + `LLM_MEMORY.md` pair hands over independently; never write a subdir's log into its parent's `LLM_MEMORY.md`.
+- **No self-review**: after committing non-exempt changes (`AGENTS.md`, hooks, `COMPONENT_MAP.md`), mark `本次改動需要審閱` per `AGENTS.md` §2.1 and halt for new-session review or user sign-off.
