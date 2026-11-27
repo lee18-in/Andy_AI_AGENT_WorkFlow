@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 10:17 / 當時階段: build
-- 交接基準 commit: 09b1dff [build] 記錄使用者審閱結案 Online v17／LOCAL v11 升版
-- 進行中任務: 本倉 Online v17／LOCAL v11 與 D40 Skills 已推送 `origin/main`，且全 8 倉 35 處（含 `EnergyDissipation_S01P01B01` v12→v17 與 `COMPONENT_MAP` 瘦身）已同步升至 Online v17 並推送 `origin/main`；目前無待辦。
+- 最後更新: 2026-11-27 10:21 / 當時階段: build
+- 交接基準 commit: 04ebd40 [build] 記錄全 8 倉 35 處同步升級 Online v17 並推送完成
+- 進行中任務: 已實作 `skills/agent-workflow/scripts/workflow_upgrade.py`（確定性 Online Branch C 升級器，降低弱模型 `[套WF]` 執行風險）並同步 `SKILL.md`/`sync_skills.sh`/`.gitattributes`/`README`/`COMPONENT_MAP`；不動憲法與 `src/`；待 new session 審閱。
 - 阻塞點: 無
 - 已解除: `31a516d..28ac620` Online v17／LOCAL v11 升版與 Skills SSOT 同步（2026-11-27 10:10 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 10:21 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 實作確定性升級腳本 `skills/agent-workflow/scripts/workflow_upgrade.py`（不動憲法與 `src/`）：預設 `--dry-run`、`--apply` 逐 byte 寫入模板 1、保 `目前階段`/`進行中任務`、自動待審下壓與基準判斷、寫前攔截 `HOLD:BLOAT/CUSTOM/DIRTY_AGENTS/LOCAL/MISMATCH/TIME_ORDER` 並印逐檔 `git add`；同步 `SKILL.md`/`sync_skills.sh`/`.gitattributes`/`README`/`COMPONENT_MAP`(D40)。為何改：讓便宜模型穩跑 `[套WF]`。
+- 驗證方式: `hooksPath=scripts/hooks`；禁區 0 B；`py_compile`、`sh/bash/dash -n`、`sync_skills --check` 3/3；`/tmp` 11 情境沙盒(含 Hook 提交/無根 monorepo/全類 `HOLD`)全過；全機 35 處 dry-run `UP_TO_DATE`；雙套件 42/42 & 9/9 PASS；記憶合規。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 04ebd40..HEAD -- .` 核 `workflow_upgrade.py` 邊界邏輯、`SKILL.md`/`sync_skills.sh`/`.gitattributes`/`README`/`COMPONENT_MAP` 及禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`；禁自審。
 
 ### 2026-11-27 10:17 [build] Antigravity (Gemini 4 Neon)
 

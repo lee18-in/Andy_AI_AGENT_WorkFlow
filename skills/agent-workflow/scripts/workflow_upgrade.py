@@ -1,0 +1,573 @@
+#!/usr/bin/env python3
+"""Deterministic Branch C upgrader for agent-workflow ([套WF]).
+
+Safely upgrades Online (Git) Playbook workflow directories to the latest
+bundled AGENTS.md Template 1 while strictly enforcing Branch C rules:
+  - Byte-identical AGENTS.md overwrite (auto-strips template notice line)
+  - Hard-holds on LOCAL dirs, variant mismatch, custom/uncommitted AGENTS.md
+  - Strict LLM_MEMORY.md preservation (never overwrites stage or active tasks)
+  - Pending-review push-down (<待審下壓保護>) and baseline preservation
+  - Pre-write anti-bloat gate (<10 KB log, <16 KB LLM_MEMORY/COMPONENT_MAP,
+    ARCHIVE.md >16 KB index check, <=1200 B log entry)
+  - Default dry-run mode; pass --apply to write files (never auto-commits/pushes)
+
+Exit codes:
+  0  All targets upgraded (or previewed ready) / already up-to-date, zero holds
+  2  CLI / environment error (invalid target or missing bundled playbook)
+  3  One or more targets held for manual/strong-model attention ([HOLD:*])
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "dist",
+    "build",
+    ".next",
+    "_handover",
+}
+
+RE_VER = re.compile(r"<!--\s*Playbook-Version:\s*(\d+)\s*-->")
+RE_VAR = re.compile(r"<!--\s*Playbook-Variant:\s*(\w+)\s*-->")
+RE_LOG_SEC = re.compile(
+    r"(^## [A-Z]\. 交接日誌.*?)(\n---|\n## [A-Z]\. |\Z)", re.M | re.S
+)
+RE_ARCHIVE_IDX = re.compile(r"^##\s*0\.\s*索引總表", re.M)
+RE_TOP_ENTRY = re.compile(r"(^### .+?)(?=\n### |\n---|\Z)", re.M | re.S)
+RE_ENTRY_DT = re.compile(r"^###\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})\b")
+
+STANDARD_H2_PREFIXES = (
+    "0. 強制第一步",
+    "0. Mandatory First Step",
+    "1. 階段分工",
+    "1. Stage Division",
+    "2. 交接協定",
+    "2. Handover Protocol",
+    "3. Commit 格式",
+    "3. Commit Format",
+    "4. 邊界",
+    "4. Boundaries",
+    "5. 專案技術脈絡",
+    "5. 對人決議與訂正",
+    "5. Human Decisions & Corrections",
+    "6. 對人訂正",
+)
+
+LLM_MAX_BYTES = 16384
+LOG_MAX_BYTES = 10240
+CMAP_MAX_BYTES = 16384
+ARCHIVE_MAX_BYTES = 16384
+ENTRY_MAX_BYTES = 1200
+
+
+def run_git(repo: Path, *args: str) -> tuple[int, str]:
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo), *args],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=False,
+        )
+        return res.returncode, res.stdout.strip()
+    except OSError:
+        return 1, ""
+
+
+def find_git_root(path: Path) -> Path | None:
+    for p in (path, *path.parents):
+        if (p / ".git").exists():
+            return p
+    return None
+
+
+def find_workflow_dirs(root: Path) -> list[Path]:
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        cur = Path(dirpath)
+        if "AGENTS.md" in filenames and "LLM_MEMORY.md" in filenames:
+            found.append(cur)
+    return found if found else [root]
+
+
+def extract_online_template(skill_dir: Path) -> tuple[bytes, int, int]:
+    pb_path = skill_dir / "references" / "playbook-online.md"
+    if not pb_path.is_file():
+        raise FileNotFoundError(f"Bundled playbook not found: {pb_path}")
+    text = pb_path.read_text(encoding="utf-8")
+    m = re.search(
+        r"### 模板 1：AGENTS\.md\n\n```markdown\n(.*?)\n```", text, re.S
+    )
+    if not m:
+        raise ValueError(f"Could not extract Template 1 from {pb_path}")
+
+    raw_t1 = m.group(1) + "\n"
+    out_lines: list[str] = []
+    skip_blank = False
+    for ln in raw_t1.splitlines(keepends=True):
+        if "⚠️ 本檔為模板" in ln:
+            skip_blank = True
+            continue
+        if skip_blank and ln.strip() == "":
+            skip_blank = False
+            continue
+        skip_blank = False
+        out_lines.append(ln)
+
+    final_text = "".join(out_lines)
+    m_ver = RE_VER.search(final_text[:512])
+    m_var = RE_VAR.search(final_text[:512])
+    if not m_ver or not m_var or m_var.group(1).lower() != "online":
+        raise ValueError("Extracted Template 1 missing online version/variant markers")
+
+    return (
+        final_text.encode("utf-8"),
+        int(m_ver.group(1)),
+        len(final_text.splitlines()),
+    )
+
+
+def detect_custom_agents(old_bytes: bytes, old_text: str) -> str | None:
+    if len(old_bytes) < 4000 or len(old_bytes) > 18000:
+        return f"size={len(old_bytes)}B outside standard range (4000-18000B)"
+
+    headings = re.findall(r"^##\s+(.+?)\s*$", old_text, re.M)
+    if not headings:
+        return "no standard ## headings found"
+
+    for h in headings:
+        if not any(h.startswith(p) for p in STANDARD_H2_PREFIXES):
+            return f"non-standard heading '## {h}'"
+
+    m_s5 = re.search(
+        r"^##\s+5\.\s*專案技術脈絡.*?(?=^##\s+|\Z)", old_text, re.M | re.S
+    )
+    if m_s5:
+        body = m_s5.group(0)
+        if "COMPONENT_MAP.md" not in body and "LLM_MEMORY.md" not in body:
+            return "legacy §5 may contain un-migrated project context"
+
+    return None
+
+
+def summarize_pending_review(top_txt: str, old_ver: int) -> str:
+    if re.search(r"(Playbook|憲法|AGENTS\.md).{0,24}(升|覆蓋|v\d+)", top_txt):
+        return f"v{old_ver} 升級待審下壓"
+    m = re.search(r"本次改動需要審閱[：:]\s*(.+)", top_txt)
+    if m:
+        snippet = m.group(1).strip()
+        snippet = re.sub(r"等待.*$", "", snippet).strip(" 。；;")
+        if len(snippet) > 80:
+            snippet = snippet[:77] + "..."
+        return f"待審下壓：{snippet}" if snippet else "待審下壓"
+    return "待審下壓"
+
+
+def check_auxiliary_bloat(wf_dir: Path) -> list[str]:
+    issues: list[str] = []
+    cmap = wf_dir / "COMPONENT_MAP.md"
+    if cmap.is_file():
+        cb = cmap.stat().st_size
+        if cb >= CMAP_MAX_BYTES:
+            issues.append(f"COMPONENT_MAP={cb}B(>=16KB)")
+    arch = wf_dir / "ARCHIVE.md"
+    if arch.is_file():
+        ab = arch.stat().st_size
+        if ab >= ARCHIVE_MAX_BYTES:
+            head = arch.read_text(encoding="utf-8", errors="replace")[:4096]
+            if not RE_ARCHIVE_IDX.search(head):
+                issues.append(f"ARCHIVE={ab}B(NO_INDEX)")
+    return issues
+
+
+def process_dir(
+    wf_dir: Path,
+    git_root: Path | None,
+    template_bytes: bytes,
+    latest_ver: int,
+    latest_lines: int,
+    args: argparse.Namespace,
+    now_str: str,
+) -> tuple[str, str, str, list[str]]:
+    """Return (status_code, label, detail, modified_rel_paths)."""
+    if git_root is not None:
+        rel = "." if wf_dir == git_root else str(wf_dir.relative_to(git_root))
+        label = git_root.name if rel == "." else f"{git_root.name}/{rel}"
+    else:
+        rel = "."
+        label = wf_dir.name
+
+    agents_path = wf_dir / "AGENTS.md"
+    llm_path = wf_dir / "LLM_MEMORY.md"
+
+    if git_root is None:
+        return (
+            "HOLD:LOCAL",
+            label,
+            "LOCAL dir requires manual pre-upgrade snapshot under _handover/snapshots/ first",
+            [],
+        )
+
+    if not agents_path.is_file() or not llm_path.is_file():
+        return ("HOLD:SETUP", label, "missing AGENTS.md or LLM_MEMORY.md (use Branch A/B)", [])
+
+    old_bytes = agents_path.read_bytes()
+    old_text = old_bytes.decode("utf-8", errors="replace")
+    head = old_text[:512]
+    m_ver = RE_VER.search(head)
+    m_var = RE_VAR.search(head)
+
+    if not m_ver:
+        return ("HOLD:NOT_PLAYBOOK", label, "AGENTS.md lacks Playbook-Version (use Branch B)", [])
+
+    if not m_var:
+        return ("HOLD:NO_VARIANT", label, "missing Playbook-Variant (pre-v6; confirm with user)", [])
+
+    old_var = m_var.group(1).lower()
+    if old_var != "online":
+        return (
+            "HOLD:MISMATCH",
+            label,
+            f"variant={old_var} conflicts with Git repo (NEVER cross-variant upgrade)",
+            [],
+        )
+
+    old_ver = int(m_ver.group(1))
+    if old_ver >= latest_ver:
+        if old_bytes == template_bytes:
+            return ("UP_TO_DATE", label, f"online v{old_ver} (byte-identical)", [])
+        return (
+            "HOLD:DRIFT",
+            label,
+            f"already marked v{old_ver} but bytes differ from bundled template ({len(old_bytes)}B vs {len(template_bytes)}B)",
+            [],
+        )
+
+    a_rel = "AGENTS.md" if rel == "." else f"{rel}/AGENTS.md"
+    llm_rel = "LLM_MEMORY.md" if rel == "." else f"{rel}/LLM_MEMORY.md"
+
+    rc_st, a_status = run_git(git_root, "status", "--porcelain", "--", a_rel)
+    rc_ah, a_hash = run_git(git_root, "log", "-1", "--format=%h", "--", a_rel)
+    if rc_st != 0 or a_status or rc_ah != 0 or not a_hash:
+        return (
+            "HOLD:DIRTY_AGENTS",
+            label,
+            "AGENTS.md is uncommitted or untracked (commit first so git history preserves pre-overwrite version)",
+            [],
+        )
+
+    if not args.force_overwrite_custom:
+        custom_reason = detect_custom_agents(old_bytes, old_text)
+        if custom_reason:
+            return (
+                "HOLD:CUSTOM",
+                label,
+                f"possible custom AGENTS.md ({custom_reason}); inspect or pass --force-overwrite-custom",
+                [],
+            )
+
+    llm_text = llm_path.read_text(encoding="utf-8")
+    m_log = RE_LOG_SEC.search(llm_text)
+    m_upd = re.search(r"^(- 最後更新:\s*)(.*)$", llm_text, re.M)
+    m_base = re.search(r"^(- 交接基準 commit:\s*)(.*)$", llm_text, re.M)
+    m_blk = re.search(r"^(- 阻塞點:\s*)(.*)$", llm_text, re.M)
+    if not (m_log and m_upd and m_base and m_blk):
+        return (
+            "HOLD:MEM_FORMAT",
+            label,
+            "LLM_MEMORY.md missing required section/fields (最後更新/交接基準 commit/阻塞點/交接日誌)",
+            [],
+        )
+
+    log_sec = m_log.group(1)
+    top_m = RE_TOP_ENTRY.search(log_sec)
+    top_txt = top_m.group(1) if top_m else ""
+    top_hdr = top_txt.splitlines()[0] if top_txt else ""
+    m_dt = RE_ENTRY_DT.match(top_hdr)
+    if m_dt and now_str <= m_dt.group(1):
+        return (
+            "HOLD:TIME_ORDER",
+            label,
+            f"system time {now_str} <= top log timestamp {m_dt.group(1)}",
+            [],
+        )
+
+    rc_hd, repo_head = run_git(git_root, "log", "-1", "--format=%h %s")
+    if rc_hd != 0 or not repo_head:
+        return ("HOLD:NO_COMMIT", label, "repo has no commits yet", [])
+    repo_head_short = repo_head.split()[0]
+
+    blk_val = m_blk.group(2).strip()
+    top_rev = "需要審閱" in top_txt
+    blk_rev = (
+        ("需要審閱" in blk_val)
+        or ("審閱不通過" in blk_val)
+        or ("待審" in blk_val and not blk_val.startswith("無"))
+    )
+    has_unresolved = top_rev or blk_rev
+
+    cur_base_val = m_base.group(2).strip()
+    m_bhash = re.match(r"([0-9a-f]{7,12})\b", cur_base_val)
+    base_short = m_bhash.group(1) if m_bhash else repo_head_short
+    path_suffix = "" if rel == "." else f" -- {rel}"
+
+    new_llm = llm_text
+    new_llm = re.sub(
+        r"^(- 最後更新:\s*).*$",
+        lambda m: f"{m.group(1)}{now_str} / 當時階段: maintain",
+        new_llm,
+        count=1,
+        flags=re.M,
+    )
+
+    if not has_unresolved:
+        new_llm = re.sub(
+            r"^(- 交接基準 commit:\s*).*$",
+            lambda m: m.group(1) + repo_head,
+            new_llm,
+            count=1,
+            flags=re.M,
+        )
+        diff_base = repo_head_short
+        base_note = f"無待審已覆蓋交接基準為 `{repo_head_short}`"
+    else:
+        diff_base = base_short
+        base_note = "守原交接基準"
+
+    if top_rev:
+        top_dt = m_dt.group(1) if m_dt else "前筆"
+        summary = summarize_pending_review(top_txt, old_ver)
+        push_item = f"{top_dt} {summary}（基準 `{diff_base}..HEAD{path_suffix}`）"
+        if blk_val.startswith("無"):
+            new_blk = push_item
+        else:
+            new_blk = f"{blk_val}；{push_item}"
+        new_llm = re.sub(
+            r"^(- 阻塞點:\s*).*$",
+            lambda m: m.group(1) + new_blk,
+            new_llm,
+            count=1,
+            flags=re.M,
+        )
+        push_note = f"；原首筆待審依 §0 下壓入〈阻塞點〉並{base_note}"
+    else:
+        push_note = f"；{base_note}"
+
+    _, repo_st = run_git(git_root, "status", "--porcelain")
+    has_untracked = any(ln.startswith("?? ") for ln in repo_st.splitlines())
+    untracked_warn = "；工作樹既有 untracked 檔未納入" if has_untracked else ""
+
+    entry = (
+        f"### {now_str} [maintain] {args.tool}\n\n"
+        f"- 完成了什麼: {args.reason}，將本 dir `AGENTS.md` 自 Online v{old_ver} 整份覆蓋升至 v{latest_ver}（無模板外自訂規則；覆蓋前 hash `{a_hash}`）{push_note}。為何改：同步 Online v{latest_ver} 憲法。\n"
+        f"- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: {latest_ver}`/`Playbook-Variant: online`，全文 `{len(template_bytes):,} B`/{latest_lines} 行與 bundled 模板逐 byte 一致；日誌 `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`。\n"
+        f"- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff {diff_base}..HEAD{path_suffix}` 核對 Online v{latest_ver} 條文一致且 A 區進行中任務未改寫。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。\n"
+        f"- 地雷警告: 依 §2.1 本 context 禁自審；未經 user 明示不 push{untracked_warn}。\n"
+    )
+    entry_b = len(entry.encode("utf-8"))
+    if entry_b > ENTRY_MAX_BYTES:
+        return (
+            "HOLD:BLOAT",
+            label,
+            f"generated log entry {entry_b}B > {ENTRY_MAX_BYTES}B (shorten --reason/--tool)",
+            [],
+        )
+
+    m_log2 = RE_LOG_SEC.search(new_llm)
+    assert m_log2 is not None
+    ls_start = m_log2.start(1)
+    ls_txt = m_log2.group(1)
+    m_first = re.search(r"^### ", ls_txt, re.M)
+    if m_first:
+        ins_pos = ls_start + m_first.start()
+        new_llm = new_llm[:ins_pos] + entry + "\n" + new_llm[ins_pos:]
+    else:
+        ins_pos = m_log2.end(1)
+        new_llm = new_llm[:ins_pos] + "\n\n" + entry + new_llm[ins_pos:]
+
+    proj_llm_b = len(new_llm.encode("utf-8"))
+    m_log3 = RE_LOG_SEC.search(new_llm)
+    assert m_log3 is not None
+    proj_log_b = len(m_log3.group(1).encode("utf-8"))
+
+    bloat_issues = check_auxiliary_bloat(wf_dir)
+    if proj_llm_b >= LLM_MAX_BYTES:
+        bloat_issues.insert(0, f"LLM_MEMORY={proj_llm_b}B(>=16KB)")
+    if proj_log_b >= LOG_MAX_BYTES:
+        bloat_issues.insert(0, f"LOG={proj_log_b}B(>=10KB)")
+
+    if bloat_issues and not args.allow_bloat:
+        return (
+            "HOLD:BLOAT",
+            label,
+            "semantic trim/routing required first: " + ", ".join(bloat_issues),
+            [],
+        )
+
+    detail = (
+        f"online v{old_ver} -> v{latest_ver} | a_hash={a_hash} | "
+        f"base={'keep:'+diff_base if has_unresolved else 'set:'+diff_base} | "
+        f"push_down={'yes' if top_rev else 'no'} | "
+        f"llm={proj_llm_b}B log={proj_log_b}B entry={entry_b}B"
+    )
+    if bloat_issues:
+        detail += " | WARN_BLOAT=" + ",".join(bloat_issues)
+
+    if not args.apply:
+        return ("DRY-RUN", label, detail, [a_rel, llm_rel])
+
+    agents_path.write_bytes(template_bytes)
+    if agents_path.read_bytes() != template_bytes:
+        return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
+    llm_path.write_text(new_llm, encoding="utf-8")
+    return ("UPGRADED", label, detail, [a_rel, llm_rel])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Deterministic Branch C Online Playbook upgrader for [套WF]."
+    )
+    parser.add_argument(
+        "target",
+        nargs="?",
+        default=".",
+        help="Target repo, nested workflow dir, or parent workspace dir (default: CWD)",
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write upgrades to disk (omit for safe --dry-run preview)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview planned upgrades without modifying files (default)",
+    )
+    parser.add_argument(
+        "--tool",
+        default="Agent",
+        help="Tool/model label for handover log title (default: Agent)",
+    )
+    parser.add_argument(
+        "--reason",
+        default="依 [套WF] 執行 Branch C 升級",
+        help="Short reason recorded in handover log (keep concise)",
+    )
+    parser.add_argument(
+        "--force-overwrite-custom",
+        action="store_true",
+        help="Allow overwriting AGENTS.md flagged by custom-rule heuristic",
+    )
+    parser.add_argument(
+        "--allow-bloat",
+        action="store_true",
+        help="Apply even if memory thresholds are breached (for immediate manual trim)",
+    )
+    parser.add_argument(
+        "--now",
+        default="",
+        help="Override local timestamp YYYY-MM-DD HH:MM (testing only)",
+    )
+    args = parser.parse_args()
+    if args.apply and args.dry_run:
+        print("ERROR: cannot combine --apply and --dry-run", file=sys.stderr)
+        return 2
+
+    target = Path(args.target).resolve()
+    if not target.is_dir():
+        print(f"ERROR: directory not found: {target}", file=sys.stderr)
+        return 2
+
+    skill_dir = Path(__file__).resolve().parent.parent
+    try:
+        template_bytes, latest_ver, latest_lines = extract_online_template(skill_dir)
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.now:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", args.now):
+            print("ERROR: --now must match 'YYYY-MM-DD HH:MM'", file=sys.stderr)
+            return 2
+        now_str = args.now
+    else:
+        now_str = _dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    mode_str = "APPLY" if args.apply else "DRY-RUN"
+    print(
+        f"=== Agent Workflow Upgrader ({mode_str}) | Target: {target} | "
+        f"Bundled Online: v{latest_ver} ({len(template_bytes)}B/{latest_lines}L) ==="
+    )
+
+    if (target / ".git").exists() or (target / "AGENTS.md").is_file():
+        roots = [target]
+    else:
+        children = sorted(
+            p
+            for p in target.iterdir()
+            if p.is_dir()
+            and p.name not in SKIP_DIRS
+            and ((p / ".git").exists() or (p / "AGENTS.md").is_file())
+        )
+        roots = children if children else [target]
+
+    counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0}
+    repo_files: dict[Path, list[str]] = {}
+
+    for root in roots:
+        git_root = find_git_root(root)
+        wf_dirs = find_workflow_dirs(root)
+        for wf_dir in wf_dirs:
+            status, label, detail, rel_files = process_dir(
+                wf_dir,
+                git_root,
+                template_bytes,
+                latest_ver,
+                latest_lines,
+                args,
+                now_str,
+            )
+            print(f"  [{status:17s}] {label:42s} | {detail}")
+            if status.startswith("HOLD:"):
+                counts["HOLD"] += 1
+            else:
+                counts[status] += 1
+            if rel_files and git_root is not None:
+                repo_files.setdefault(git_root, []).extend(rel_files)
+
+    print(
+        f"--- Summary ({mode_str}): UPGRADED={counts['UPGRADED']} | "
+        f"DRY-RUN={counts['DRY-RUN']} | UP_TO_DATE={counts['UP_TO_DATE']} | "
+        f"HOLD={counts['HOLD']} ---"
+    )
+
+    if args.apply and repo_files:
+        print("\nSafe per-repo staging commands (NEVER use 'git add -A'):")
+        for rpath, files in repo_files.items():
+            uniq = sorted(set(files))
+            quoted = " ".join(shlex.quote(f) for f in uniq)
+            print(f"  git -C {shlex.quote(str(rpath))} add -- {quoted}")
+            print(
+                f"  git -C {shlex.quote(str(rpath))} commit -m "
+                f"{shlex.quote(f'[maintain] 升級 AI agent 工作流憲法至 Online v{latest_ver}')}"
+            )
+
+    return 3 if counts["HOLD"] > 0 else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

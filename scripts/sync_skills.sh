@@ -60,6 +60,7 @@ sync_one "scripts/check_hooks.sh" "skills/agent-workflow/scripts/check_hooks.sh"
 
 if [ "$CHECK_ONLY" -eq 0 ]; then
   chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_scan.py" 2>/dev/null || true
+  chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_upgrade.py" 2>/dev/null || true
 fi
 
 exit "$FAILED"

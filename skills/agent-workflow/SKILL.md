@@ -42,12 +42,19 @@ Use progressive disclosure: read **only** the playbook matching the target's var
 3. Never overwrite existing project code or fabricate unverified facts in `COMPONENT_MAP.md`.
 
 ### Case B: `UPGRADE` (Outdated Playbook Version)
-1. Follow Branch C of the matching playbook strictly:
+1. **For Online/Git targets (preferred — deterministic & low-model-safe)**: Run the bundled upgrader in preview mode first, then apply:
+   ```sh
+   python3 <SKILL_DIR>/scripts/workflow_upgrade.py "<TARGET_DIR>" --dry-run
+   python3 <SKILL_DIR>/scripts/workflow_upgrade.py "<TARGET_DIR>" --apply --tool "<YOUR_TOOL_NAME>"
+   ```
+   - The script automatically enforces byte-identical `AGENTS.md` overwrite, pre-overwrite hash logging, strict `LLM_MEMORY.md` preservation, Pending-Review Push-Down (`〈待審下壓保護〉`), baseline preservation, and memory threshold gates (`<10 KB` log, `<16 KB` `LLM_MEMORY.md`/`COMPONENT_MAP.md`, `ARCHIVE.md >16 KB` index, `<=1200 B` entry).
+   - **Any `[HOLD:*]` output** (e.g., `HOLD:BLOAT`, `HOLD:CUSTOM`, `HOLD:DIRTY_AGENTS`, `HOLD:LOCAL`, `HOLD:MISMATCH`) is intentionally skipped untouched: handle semantic trimming/routing, custom rule migration, or LOCAL pre-upgrade snapshots per Branch C of the matching playbook before re-running `--apply`.
+   - Stage **only** the exact file paths printed by the script (NEVER `git add -A`) before committing.
+2. **For LOCAL targets or manual Branch C fallback**: Read `<SKILL_DIR>/references/playbook-local.md` (or `playbook-online.md`) Branch C strictly:
    - **NEVER overwrite `LLM_MEMORY.md` status/logs**—preserve all existing status, pending reviews, and history.
-   - Check if target `AGENTS.md` had custom rules outside the standard template; if none, record pre-overwrite reference (Online: `git log -1 --format='%h' -- AGENTS.md`; LOCAL: keep prior snapshot under `_handover/snapshots/`), then overwrite `AGENTS.md` byte-identically from the latest Template 1.
-   - Apply Pending-Review Push-Down (`〈待審下壓保護〉`) before prepending the upgrade log entry, keeping original `交接基準 commit` if unresolved reviews exist.
-   - Verify byte-identity of `AGENTS.md`, `core.hooksPath`, and memory size thresholds (`<10 KB` log, `<16 KB` `LLM_MEMORY.md`/`COMPONENT_MAP.md`, `ARCHIVE.md >16 KB` top index, `<=1200 B` entry).
-2. For multi-repo batch upgrades: process every detected repo/sub-workflow consistently, report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash).
+   - Check if target `AGENTS.md` had custom rules outside the standard template; record pre-overwrite reference (Online: `git log -1 --format='%h' -- AGENTS.md`; LOCAL: create pre-upgrade snapshot under `_handover/snapshots/` first), then overwrite `AGENTS.md` byte-identically from Template 1.
+   - Apply Pending-Review Push-Down (`〈待審下壓保護〉`), keeping original `交接基準 commit` if unresolved reviews exist, and verify memory size thresholds.
+3. For multi-repo batch upgrades: report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash, and any `[HOLD:*]` items).
 
 ### Case C: `AUDIT` (Already Latest Version)
 1. For Online/Git targets (skip for pure LOCAL directories), run `sh <SKILL_DIR>/scripts/check_hooks.sh "<TARGET_OR_BASE_DIR>"` (works on a single Git repo, nested subdir, or multi-repo parent dir; read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).

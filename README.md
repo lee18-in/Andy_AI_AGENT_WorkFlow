@@ -66,7 +66,7 @@ Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直�
 
 全域安裝只是把「自動安裝／升級器」放進 AI 工具技能庫，**不會自動往你的新資料夾塞檔案**。當你打開任何新工作資料夾或既有專案，直接在 AI 對話框輸入：
 
-- **`[套WF]`**（`agent-workflow`）：AI 會先跑 `workflow_scan.py` 掃描目標目錄（單倉、巢狀子工作流或父目錄多倉），並依結果自動在該工作資料夾**建立或升級實體 `AGENTS.md`、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md` 與 Git Hooks（或 `_handover/` 快照）**。生出實體檔後，該專案即 **100% 獨立自足**（推到沒裝 Skill 的電腦也照常運作）。
+- **`[套WF]`**（`agent-workflow`）：AI 會先跑 `workflow_scan.py` 掃描目標目錄（單倉、巢狀子工作流或父目錄多倉），並依結果自動在該工作資料夾**建立或以 `workflow_upgrade.py` 確定性升級實體 `AGENTS.md`、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md` 與 Git Hooks（或 `_handover/` 快照）**（遇超標瘦身／客製憲法／LOCAL 快照自動 `[HOLD:*]` 交人工處理）。生出實體檔後，該專案即 **100% 獨立自足**（推到沒裝 Skill 的電腦也照常運作）。
 - **`[全同步]`** / **`推`**（`agent-git-sync`）：本機↔雲端比對、依 §2 語意合併，驗證無紅線後直接推送（支援 `我看過 推` 先簽結再推）。
 - *(註：`[審]` 直接由各倉常駐 `AGENTS.md` §2.1 處理，不另包 Skill 以免重複佔用每輪清單 token。)*
 
