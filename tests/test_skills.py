@@ -120,6 +120,9 @@ class InstallerTests(Sandbox):
             (self.target / 'demo').symlink_to(self.skill, target_is_directory=True)
         except OSError as exc:
             self.skipTest(f'OS 不允許 symlink: {exc}')
+        result = self.install('--link')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.target / 'demo').is_symlink())
         self.assertEqual(self.install('--copy').returncode, 0)
         self.assertFalse((self.target / 'demo').is_symlink())
         self.assertEqual(self.install('--uninstall').returncode, 0)
@@ -165,6 +168,50 @@ class InstallerTests(Sandbox):
         (self.skill / 'SKILL.md').unlink()
         self.assertEqual(self.install('--uninstall').returncode, 0)
         self.assertFalse((self.target / 'demo').exists())
+
+    def install_with_shim(self, shim):
+        return command([shell_path(), '-c',
+                        'shim=$(cd "$1" && pwd); PATH="$shim:$PATH"; export PATH; sh "$2" --target "$3"',
+                        'fixture', shim, self.source / 'scripts/install.sh', self.target])
+
+    def test_permanent_no_symlink_install_update_status_uninstall(self):
+        # 不依 OS 權限；固定模擬權限拒絕與 MSYS2 深複製兩條 fallback。
+        shim = self.base / 'shim'
+        shim.mkdir()
+        for behavior in ('exit 1', 'shift; cp -R "$1" "$2"'):
+            with self.subTest(behavior=behavior):
+                (shim / 'ln').write_text('#!/bin/sh\n' + behavior + '\n')
+                (shim / 'ln').chmod(0o755)
+                result = self.install_with_shim(shim)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('[COPIED]', result.stdout)
+                self.assertTrue((self.target / 'demo/.agent-workflow-source').is_file())
+                self.assertFalse((self.target / 'demo').is_symlink())
+                (self.skill / 'SKILL.md').write_text('updated content')
+                (self.target / 'demo/obsolete').write_text('old')
+                result = self.install_with_shim(shim)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((self.target / 'demo/SKILL.md').read_text(), 'updated content')
+                self.assertFalse((self.target / 'demo/obsolete').exists())
+                self.assertIn('[COPY]', self.install('--status').stdout)
+                self.assertEqual(self.install('--uninstall').returncode, 0)
+                self.assertFalse((self.target / 'demo').exists())
+                self.assertTrue((self.skill / 'SKILL.md').exists())
+                self.assertEqual(list(self.target.glob('.agent-install.*')), [])
+
+    def test_link_denied_and_copy_failed_preserves_old_install(self):
+        self.assertEqual(self.install('--copy').returncode, 0)
+        (self.target / 'demo/keep').write_text('old install')
+        shim = self.base / 'shim'
+        shim.mkdir()
+        for name in ('ln', 'cp'):
+            (shim / name).write_text('#!/bin/sh\nexit 91\n')
+            (shim / name).chmod(0o755)
+        result = self.install_with_shim(shim)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.target / 'demo/keep').read_text(), 'old install')
+        self.assertTrue((self.target / 'demo/.agent-workflow-source').is_file())
+        self.assertEqual(list(self.target.glob('.agent-install.*')), [])
 
 
 class ScannerTests(Sandbox):

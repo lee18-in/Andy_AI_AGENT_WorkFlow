@@ -5,15 +5,15 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:05 / 當時階段: build
-- 交接基準 commit: 825f7ba [build] 記錄推送完成並保留草案與 Skills 待審
-- 進行中任務: `32a20e0..825f7ba`（v18/v12 雙版修憲草案＋九項 Skills 修補）已於 Linux 複審通過並補齊 27/27 全測（含 2 項 symlink test）；待 user 決定是否先修 `workflow_upgrade.py` 下壓尾端空白小瑕疵，或直接正式升版 Online v18／LOCAL v12。
-- 阻塞點: 無
+- 最後更新: 2026-11-27 14:16 / 當時階段: build
+- 交接基準 commit: 802b0e5 [build] 精簡複審日誌條目至 1200B 內
+- 進行中任務: 已同步 Linux 至 `802b0e5`，核上一手 review 紀錄通過。依 user 定案 D43，永久無 symlink 權限為正式支援環境；補預設 fallback 全流程 test 與失敗保舊。草案尚未正式升版；下壓尾端空白為既有非阻塞小項，本輪未改。
+- 阻塞點: 本次改動需要審閱：`802b0e5..HEAD` installer 暫存試建／fallback 保舊、永久無權限 test、D43 與文件。原草案／九項修補已由 Linux 審結；原生 symlink test 在無權限電腦可 SKIP，不阻擋副本驗收。
 - 已解除: Linux 複審 `32a20e0..825f7ba`（`50a6bb3` 雙版修憲草案＋`c08df8a` 九項 Skills 修補與 27 項 test＋`825f7ba` 推送紀錄）全部通過；歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D42)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B1 核心決策(D1～D43)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
 - **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`AGENTS.md` v17、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v17),LOCAL(v11)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現（純缺陷禁假優缺點，D41）。
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 14:16 [build] Codex
+
+- 完成了什麼: fetch／ff 同步 `825f7ba..802b0e5`，核上一手兩筆純 memory diff 通過；Linux 已審結原草案／九項修補，未自審舊 code。依 user D43 修 installer：先暫存試建 link，無權限則備妥受管副本才替換；補永久拒絕／MSYS2 深複製之安裝→更新→status→卸載與雙失敗保舊 test；README／runtime 對齊正式支援情境。
+- 驗證方式: 上一手 Linux 紀錄 27/27（含原 symlink 兩項）、42/42、9/9；本輪 Windows 29 tests：27 PASS、2 原生 symlink SKIP；永久無權限全流程與雙失敗保舊均 PASS；sh 語法、SSOT 3/3、diff --check 通過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核 `802b0e5..HEAD` 暫存替換與 D43；有權限 Linux 跑最新版 test 驗 link 成功分支。草案已審結，正式升版待 user 指示。
+- 地雷警告: 原生 symlink SKIP 不等於 PASS，副本模式獨立驗收；COMPONENT_MAP 距 16 KB 僅餘約 178 B。等待 new session（或 /clear 清空 context）審閱；依本輪同步授權推 main 供換機測。
 
 ### 2026-11-27 14:05 [build] Antigravity (Gemini 4 Neon)
 

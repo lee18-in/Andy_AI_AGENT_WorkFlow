@@ -38,7 +38,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh}
 ```
 
-## 2. 核心決策與否決理由（D1～D42 已定案）
+## 2. 核心決策與否決理由（D1～D43 已定案）
 
 - **D1～D4(結構)**：外層即標準 `AGENTS.md`+`LLM_MEMORY.md`；移除 `NewProject/`，單入口涵蓋分支 A(全新)/B(防禦導入)/C(升級)。
 - **D5～D10(Review Loop & Hook)**：異動免審白名單外 file 觸發 review，日誌文字標「本次改動需要審閱」，不設額外 commit 標籤；禁同 context 左手審右手(D8)；`pre-commit` 缺管轄 `LLM_MEMORY.md` 硬擋零例外(D7)。
@@ -56,6 +56,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D40(標準 Agent Skills 封裝與快捷詞)**：不改動憲法與 `src/`，於本倉新增開放標準 `skills/`（英文精簡 `SKILL.md`），收斂為 2 個不可取代之 Skill：`agent-workflow`(`[套WF]` 單入口＋`workflow_scan.py` 掃描＋`workflow_upgrade.py` 確定性 Online Branch C 升級器：預設 `--dry-run`、`--apply` 逐 byte 覆蓋/下壓待審/防超標 `[HOLD:BLOAT/CUSTOM/DIRTY_AGENTS/LOCAL/MISMATCH]` 並輸出逐檔 `git add`，供低階便宜模型安全執行)、`agent-git-sync`(`[全同步]`/`推` 含 `我看過 推` 先簽結，採 `1B` 策略：依 §2 語意合併＋測試過關即直推，遇業務二選一/`AGENTS.md` 衝突/測試失敗硬停)；**否決並移除 `agent-handover-review`(`[審]`)**（依 user `2A` 裁定：避免與每輪必載之 `AGENTS.md` §2.1 雙份維護及多佔每輪清單 token）；以 `scripts/sync_skills.sh` 守 SSOT 零漂移（棄跨 OS Git symlink），`scripts/install_local_skills.sh` 安裝至本機全域工具目錄（Antigravity/Claude/Codex/Cursor/`~/.agents/skills`，支援 symlink 隨 `git pull` 自動更新、`--copy` 受管副本、`--target` 單夾與公開倉 `npx skills add <owner>/Andy_AI_AGENT_WorkFlow -g`）。**兩階段自足與省 token 機制**：(1)全域僅裝安裝器，於目標資料夾喊 `[套WF]` 才寫入實體 `AGENTS.md`/記憶檔/Hooks，寫入後專案 100% 獨立自足；(2)`AUDIT` 僅讀精簡 `SKILL.md` 免載整份 Playbook、`workflow_scan.py` 單次呼叫省多輪摸索重送、`SETUP`/`UPGRADE` 按需局部讀取免首輪釘死整包模板於 User Prompt。
 - **D41(Online v17/LOCAL v11)**：(1)雙版 §5〈Human Decisions〉同句明訂：純缺陷直陳修法，禁將「零改動／不改檔（zero change）」列為優點、禁將「寫／改 code 或 script」算作缺點，僅真實取捨或增加每輪常駐必讀 context/token 成本列缺點（留 `ultra-short`）；(2)§1 `[build]` 補 PDCA Act 閉環（維持三階段不動 `commit-msg`）：驗證失敗追根因並固化重複踩坑入專案 test/script 與 `COMPONENT_MAP.md`（Online 禁改 `scripts/hooks/*`、LOCAL 禁放寬 `_handover/HOWTO.md`），受阻停手該項、設計/前提誤於 log 提議退 `[plan]` 交 user 裁定（Online `12,791 B`/93L、LOCAL `10,404 B`/86L）。
 - **D42(user 核准 Skills 實務例外，不改憲法全文)**：(1)`[套WF]` 帶待審可升級（僅動骨架不動 code；必守原基準＋完整下壓待審＋提醒供批次審；§0／§2.1 開工字面例外）；(2)語意 merge 解完且測過，依 user `推` 可帶待審直推換 OS 測（`push`≠審結；必保 `需要審閱` 與原基準並推完停手；未解紅線／測敗仍問 user；§2.1 停手字面例外）；(3)`workflow_upgrade` 直覆最新版（因 `AGENTS.md` 全英文禁手改，留原 Git hash 供查；Branch C 自動摘錄例外，手動仍守原規範）。
+- **D43(無 symlink 權限)**：永久無權限為正式支援環境；受管副本須支援安裝／更新／移除，不要求升權；原生連結 SKIP 不阻擋副本驗收。方法見 `docs/skills-runtime.md`。
 - **否決／待決**：第 4 份 context 估算檔已否決（原 `UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷

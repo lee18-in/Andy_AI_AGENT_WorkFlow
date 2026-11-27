@@ -53,7 +53,7 @@ Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直�
   sh scripts/install_local_skills.sh
   ```
   - 自動偵測本機 Antigravity（`~/.gemini/config/skills`）、Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、Cursor（`~/.cursor/skills`）與 `~/.agents/skills` 建立 symlink；日後本倉升版只要 `git pull`（或喊 `[全同步]`），全機所有工作資料夾呼叫的 Skill 即自動同步最新版。
-  - 無 symlink 權限環境（如部分 Windows 設定）可改用複製模式：`sh scripts/install_local_skills.sh --copy`。
+  - 永久無 symlink 權限也是正式支援環境，無須升權或改公司政策。預設安裝失敗時自動改用受管副本，也可直接用 `sh scripts/install_local_skills.sh --copy`；來源更新後重跑安裝即可更新，`--status` 顯示 `[COPY]`，`--uninstall` 正常移除。副本／連結都先備妥再替換，安裝失敗保留舊內容。
 - **方式 B（GitHub 公開倉一行指令安裝／單一工作資料夾安裝）**：
   ```sh
   # 透過開放 Agent Skills CLI 全域安裝（加 -g）或僅裝入當前工作資料夾

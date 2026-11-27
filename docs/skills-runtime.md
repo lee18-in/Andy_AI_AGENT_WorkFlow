@@ -3,7 +3,8 @@
 ## 目前契約
 
 - 來源決議：`COMPONENT_MAP.md` D42；九項裁定詳 `docs/skills-logic-audit-2026-11-27.md`。本檔描述落地行為；歷史審計保留。
-- Installer：任何 prune／remove 前檢實體 target 與 `skills/` 來源是否相同或互為祖先；`--force` 不得略過。受管 symlink 刪連結本體；`--copy` 先建暫存副本、完成後替換，copy 失敗保留舊安裝；替換失敗嘗試還原，還原失敗保留 recovery path。
+- Installer：任何 prune／remove 前檢實體 target 與 `skills/` 來源是否相同或互為祖先；`--force` 不得略過。受管 symlink 刪連結本體；link／copy 均先在暫存備妥、完成後替換。symlink 無權限或 MSYS2 靜默深複製均改用受管副本；copy 失敗保留舊安裝，替換失敗嘗試還原，還原失敗保留 recovery path。
+- 永久無 symlink 權限屬正式支援情境，不要求升權；複製安裝／更新／status／卸載須全過。原生 symlink 專屬 test 可因環境 SKIP，但不得以此跳過無權限 fallback 驗收，也不將 SKIP 當 PASS。使用者拉取來源後重跑 installer 更新副本。
 - Scanner／upgrader：逐工作流目錄求最近 Git root，辨識巢狀獨立 repo／`.git` file；staging 按 repo 分開。同 repo 混合階段不猜 commit tag，回報需依管轄分批 stage／commit。
 - 自動 Online 升級：D42 允許直覆已提交舊憲法，記錄原 Git hash，不再宣稱「無模板外自訂規則」。異常大小、上古 §5 未搬遷仍 HOLD；相同／較新版正文漂移仍 HOLD。舊 `--force-overwrite-custom` 僅保留 CLI 相容，不略過異常防呆。
 - Memory：解析完整多行阻塞欄；前筆待審全文縮排保留於阻塞點，保原基準；無合法 hash 格式則 HOLD、不猜。保留任務、階段與 CRLF；新增 log 太大仍 HOLD、不截短待審。console 顯示 `PENDING_REVIEW`。
@@ -23,4 +24,7 @@ sh scripts/sync_skills.sh --check
 
 - Skills test 使用 temp Git repo 與假安裝目錄，不碰真實全域安裝或 remote；Python test 禁產生 repo 內 `__pycache__`。
 - 覆蓋：重疊／force 保護、copy 失敗保舊／卸載／孤兒、symlink 重裝與 alias、LOCAL 外層＋Online 子 repo、各 repo hooks、dry-run、階段與補件、完整多行待審、異常基準、文案／舊 hash、既有 hook／config、缺 map、同版修復、dirty／bloat HOLD、CRLF、巢狀 staging、子目錄不越界。
-- 2026-11-27 Windows Python 3.13＋Git Bash：27 tests，25 PASS、2 SKIP；symlink 建立遭 WinError 1314，兩項須到有權限 Windows 或 Unix 重驗。Git Sync 為指令型 Skill，流程經靜態分支核對，未實際 fetch／merge／push。
+- 2026-11-27 原 27 測項：Windows Python 3.13＋Git Bash 25 PASS、2 原生 symlink SKIP（WinError 1314）；Linux 上一手 `25cf060` 記錄 27/27 PASS、0 SKIP，已補齊原兩項。此 Linux 結果屬本輪 fallback 改動前版本。
+- 無權限 test 固定模擬 `ln` 拒絕及回成功但深複製，驗預設安裝→更新→status→卸載；另驗 `ln` 與 `cp` 均失敗時保舊。不依賴測試機是否有 symlink 權限，兩條 fallback 都必跑。
+- 2026-11-27 D43 Windows 驗收：29 tests，27 PASS、2 原生 symlink SKIP；永久無權限副本模式通過。新增 link 暫存替換成功分支仍待有權限環境驗證，無須要求無權限電腦補權限。
+- Git Sync 為指令型 Skill，流程經靜態分支核對；既有 main 已實際 fetch／push，未實測 remote 分歧 merge。

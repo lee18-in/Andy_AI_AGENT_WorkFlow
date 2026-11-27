@@ -94,14 +94,8 @@ remove_entry() {
   fi
 }
 
-# 完成 copy 後才替換；失敗保留原安裝，暫存僅在已驗證 target 內。
-copy_install() (
-  guard_path "$target_root" || exit 1
-  [ -L "$dest" ] || guard_path "$dest" || exit 1
-  _tmp=$(mktemp -d "$target_root/.agent-install.XXXXXX") || exit 1
-  trap 'rm -rf -- "$_tmp"' EXIT
-  cp -R "$skill_dir" "$_tmp/new" || exit 1
-  printf '%s\n' "$skill_dir" > "$_tmp/new/$MARKER"
+# 呼叫者先備妥 $_tmp/new；替換失敗還原，失敗備份不得清除。
+replace_install() {
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     mv -- "$dest" "$_tmp/old" || exit 1
   fi
@@ -110,6 +104,29 @@ copy_install() (
       mv -- "$_tmp/old" "$dest" || { trap - EXIT; echo "[RECOVERY] $_tmp/old" >&2; }
     fi
     exit 1
+  fi
+}
+
+# symlink 可能永遠無權限；先在暫存試建，成功或 copy 備妥才換舊安裝。
+install_prepared() (
+  guard_path "$target_root" || exit 1
+  [ -L "$dest" ] || guard_path "$dest" || exit 1
+  _tmp=$(mktemp -d "$target_root/.agent-install.XXXXXX") || exit 1
+  trap 'rm -rf -- "$_tmp"' EXIT
+  if [ "$MODE" = "link" ] && ln -s "$skill_dir" "$_tmp/new" 2>/dev/null && [ -L "$_tmp/new" ]; then
+    replace_install
+    printf '   [LINKED]  %-24s -> %s\n' "$name" "$skill_dir"
+  else
+    # MSYS2 ln 可能回傳成功但實際深複製；清掉探測產物，重新備妥受管副本。
+    rm -rf -- "$_tmp/new"
+    cp -R "$skill_dir" "$_tmp/new" || exit 1
+    printf '%s\n' "$skill_dir" > "$_tmp/new/$MARKER"
+    replace_install
+    if [ "$MODE" = "link" ]; then
+      printf '   [COPIED]  %-24s -> %s (symlink unavailable; managed copy supported)\n' "$name" "$skill_dir"
+    else
+      printf '   [COPIED]  %-24s -> %s\n' "$name" "$skill_dir"
+    fi
   fi
 )
 
@@ -269,20 +286,7 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
           continue
         fi
 
-        if [ "$MODE" = "link" ]; then
-          if [ -d "$dest" ] && [ ! -L "$dest" ]; then
-            remove_entry "$dest"
-          fi
-          if ln -sfn "$skill_dir" "$dest" 2>/dev/null && [ -L "$dest" ]; then
-            printf '   [LINKED]  %-24s -> %s\n' "$name" "$skill_dir"
-          else
-            copy_install
-            printf '   [COPIED]  %-24s -> %s (symlink unsupported; fallback managed copy)\n' "$name" "$skill_dir"
-          fi
-        else
-          copy_install
-          printf '   [COPIED]  %-24s -> %s\n' "$name" "$skill_dir"
-        fi
+        install_prepared
         ;;
     esac
   done
