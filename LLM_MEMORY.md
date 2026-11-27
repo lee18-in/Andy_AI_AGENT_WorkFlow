@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:58 / 當時階段: build
+- 最後更新: 2026-11-27 14:01 / 當時階段: build
 - 交接基準 commit: 32a20e0 [build] 交接省 token 與白話回覆修憲建議
-- 進行中任務: 依 user 明示續作完成九項 Skills 修補、專屬 test 與說明；草案 v18／v12 尚未正式升版；未 push。實作契約見 `docs/skills-runtime.md`。
+- 進行中任務: 九項 Skills 修補與草案已依 user「推」同步至 origin/main（code 至 `c08df8a`）；草案 v18／v12 尚未正式升版，兩項待審保留。實作契約見 `docs/skills-runtime.md`。
 - 阻塞點: 本次改動需要審閱（保原基準 `32a20e0..HEAD`）：1. `50a6bb3` 雙版白話修憲草案；2. 本輪 Skills code／指令／測試與 memory 更新。草案未自審或豁免。Windows 無建立 symlink 權限，2 項 test SKIP，須有權限環境重驗。
 - 已解除: 本輪複審 `b64b39f..f2971b4` 文件通過：D42 例外、symlink unlink、既有 hook 保護與台帳分流已補齊；不代表 Skills code 已修／驗收。歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 14:01 [build] Codex
+
+- 完成了什麼: 依 user「推」與本倉 agent-git-sync 流程 fetch／比對／push；`e70e196..c08df8a` 共 11 commits 已推 origin/main，無 merge；本筆 memory 隨後提交同步。
+- 驗證方式: hooksPath=scripts/hooks、tree/index clean；fetch 後 ahead 11／behind 0；沿用本 session `c08df8a` 測試結果（Skills 25 PASS＋2 SKIP、hooks 42/42、E2E 9/9、SSOT 3/3，受測內容未再改）；push 成功，status `main...origin/main`、左右計數 0/0。
+- 下一個 agent 該做什麼: new session 審 `32a20e0..HEAD` 草案與九項 Skills 修補；有 symlink 權限環境補驗 2 項 SKIP；通過後正式升版。
+- 地雷警告: push 不等於審結；保留 A 區兩項待審與原基準，禁本 context 自審。
 
 ### 2026-11-27 13:58 [build] Codex
 
