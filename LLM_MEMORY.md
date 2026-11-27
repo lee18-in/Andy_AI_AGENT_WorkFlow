@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 10:21 / 當時階段: build
+- 最後更新: 2026-11-27 10:53 / 當時階段: build
 - 交接基準 commit: 04ebd40 [build] 記錄全 8 倉 35 處同步升級 Online v17 並推送完成
-- 進行中任務: 已實作 `skills/agent-workflow/scripts/workflow_upgrade.py`（確定性 Online Branch C 升級器，降低弱模型 `[套WF]` 執行風險）並同步 `SKILL.md`/`sync_skills.sh`/`.gitattributes`/`README`/`COMPONENT_MAP`；不動憲法與 `src/`；待 new session 審閱。
-- 阻塞點: 無
+- 進行中任務: 已實作 `skills/agent-workflow/scripts/workflow_upgrade.py` 並補齊 `workflow_upgrade.py`/`workflow_scan.py`/`SKILL.md` Windows 跨平台修補（不動憲法與 `src/`）；累積 `04ebd40..HEAD`（2 commits）待 new session 一次批次審閱。
+- 阻塞點: 2026-11-27 10:21 待審下壓（基準 `04ebd40..0b74cdd`）：核 `workflow_upgrade.py` 邊界邏輯、`SKILL.md`/`sync_skills.sh`/`.gitattributes`/`README`/`COMPONENT_MAP` 及禁區 0 B（與本次 10:53 Windows 修補可於單一 new session 批次審結）。
 - 已解除: `31a516d..28ac620` Online v17／LOCAL v11 升版與 Skills SSOT 同步（2026-11-27 10:10 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 10:53 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 指示累積修補 `workflow_upgrade.py`/`workflow_scan.py`/`SKILL.md` Windows 跨平台缺陷（守原基準 `04ebd40` 並下壓 `10:21` 入〈阻塞點〉）：(1) 路徑改 `.as_posix()`；(2) `run_git` 加 `-c core.quotePath=false`/UTF-8＋stdio UTF-8；(3) `UP_TO_DATE` 容忍 CRLF 並保留 `LLM_MEMORY` 原換行；(4) Win 指令改 `list2cmdline` 雙引號；(5) `SKILL.md` 補 Win `python`/Git Bash 註記。為何改：確保 Win/Linux/macOS 通用。
+- 驗證方式: `hooksPath=scripts/hooks`；禁區 `04ebd40..HEAD` 0 B；AST 過、`sync_skills --check` 3/3；`/tmp` 驗 CRLF 等效/保留、中文空白子目錄、Win/POSIX 引號全過；全機 35 處 scan/dry-run clean；記憶合規。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 04ebd40..HEAD -- .` 一次批次審閱 `0b74cdd` 與本筆 Windows 跨平台修補及禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`（領先 2 commits）；禁自審。
 
 ### 2026-11-27 10:21 [build] Antigravity (Gemini 4 Neon)
 

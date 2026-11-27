@@ -20,7 +20,7 @@ Single smart entry point covering **onboarding (setup)**, **version upgrades**, 
 
 ## Step 1: Always Scan First (Deterministic Inventory)
 
-Run the bundled scanner on the target directory before reading full playbooks or editing files (**all relative paths below—`./scripts/...` and `./references/...`—resolve relative to this skill's directory containing `SKILL.md`, NOT the target project's CWD**):
+Run the bundled scanner on the target directory before reading full playbooks or editing files (**all relative paths below—`./scripts/...` and `./references/...`—resolve relative to this skill's directory containing `SKILL.md`, NOT the target project's CWD**; on Windows use `python` if `python3` is unavailable, and run `.sh` scripts via Git Bash):
 
 ```sh
 python3 <SKILL_DIR>/scripts/workflow_scan.py "<TARGET_DIR>"

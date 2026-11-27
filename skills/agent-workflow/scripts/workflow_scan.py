@@ -37,10 +37,12 @@ RE_ARCHIVE_IDX = re.compile(r"^##\s*0\.\s*索引總表", re.M)
 def run_git(repo: Path, *args: str) -> str:
     try:
         res = subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         return res.stdout.strip()
@@ -162,10 +164,10 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
 
     for d in wf_dirs:
         if git_root is not None:
-            rel_git = "." if d == git_root else str(d.relative_to(git_root))
+            rel_git = "." if d == git_root else d.relative_to(git_root).as_posix()
             label = git_root.name if rel_git == "." else f"{git_root.name}/{rel_git}"
         else:
-            rel = "." if d == target else str(d.relative_to(target))
+            rel = "." if d == target else d.relative_to(target).as_posix()
             label = target.name if rel == "." else f"{target.name}/{rel}"
         agents = d / "AGENTS.md"
         llm = d / "LLM_MEMORY.md"
@@ -205,6 +207,12 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
     skill_dir = Path(__file__).resolve().parent.parent
     latest = read_latest_versions(skill_dir)
     target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()

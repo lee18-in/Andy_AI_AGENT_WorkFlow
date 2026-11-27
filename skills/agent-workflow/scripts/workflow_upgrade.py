@@ -76,15 +76,32 @@ ENTRY_MAX_BYTES = 1200
 def run_git(repo: Path, *args: str) -> tuple[int, str]:
     try:
         res = subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         return res.returncode, res.stdout.strip()
     except OSError:
         return 1, ""
+
+
+def format_cmd(argv: list[str]) -> str:
+    if os.name == "nt":
+        return subprocess.list2cmdline(argv)
+    return " ".join(shlex.quote(a) for a in argv)
+
+
+def configure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
 
 
 def find_git_root(path: Path) -> Path | None:
@@ -205,7 +222,7 @@ def process_dir(
 ) -> tuple[str, str, str, list[str]]:
     """Return (status_code, label, detail, modified_rel_paths)."""
     if git_root is not None:
-        rel = "." if wf_dir == git_root else str(wf_dir.relative_to(git_root))
+        rel = "." if wf_dir == git_root else wf_dir.relative_to(git_root).as_posix()
         label = git_root.name if rel == "." else f"{git_root.name}/{rel}"
     else:
         rel = "."
@@ -248,8 +265,9 @@ def process_dir(
 
     old_ver = int(m_ver.group(1))
     if old_ver >= latest_ver:
-        if old_bytes == template_bytes:
-            return ("UP_TO_DATE", label, f"online v{old_ver} (byte-identical)", [])
+        if old_bytes.replace(b"\r\n", b"\n") == template_bytes:
+            eol_tag = "byte-identical" if old_bytes == template_bytes else "CRLF-equivalent"
+            return ("UP_TO_DATE", label, f"online v{old_ver} ({eol_tag})", [])
         return (
             "HOLD:DRIFT",
             label,
@@ -280,7 +298,9 @@ def process_dir(
                 [],
             )
 
-    llm_text = llm_path.read_text(encoding="utf-8")
+    llm_raw_orig = llm_path.read_bytes()
+    orig_crlf = b"\r\n" in llm_raw_orig
+    llm_text = llm_raw_orig.decode("utf-8").replace("\r\n", "\n")
     m_log = RE_LOG_SEC.search(llm_text)
     m_upd = re.search(r"^(- 最後更新:\s*)(.*)$", llm_text, re.M)
     m_base = re.search(r"^(- 交接基準 commit:\s*)(.*)$", llm_text, re.M)
@@ -399,10 +419,12 @@ def process_dir(
         ins_pos = m_log2.end(1)
         new_llm = new_llm[:ins_pos] + "\n\n" + entry + new_llm[ins_pos:]
 
-    proj_llm_b = len(new_llm.encode("utf-8"))
+    out_llm_text = new_llm.replace("\n", "\r\n") if orig_crlf else new_llm
+    proj_llm_b = len(out_llm_text.encode("utf-8"))
     m_log3 = RE_LOG_SEC.search(new_llm)
     assert m_log3 is not None
-    proj_log_b = len(m_log3.group(1).encode("utf-8"))
+    log_out = m_log3.group(1).replace("\n", "\r\n") if orig_crlf else m_log3.group(1)
+    proj_log_b = len(log_out.encode("utf-8"))
 
     bloat_issues = check_auxiliary_bloat(wf_dir)
     if proj_llm_b >= LLM_MAX_BYTES:
@@ -433,11 +455,12 @@ def process_dir(
     agents_path.write_bytes(template_bytes)
     if agents_path.read_bytes() != template_bytes:
         return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
-    llm_path.write_text(new_llm, encoding="utf-8")
+    llm_path.write_bytes(out_llm_text.encode("utf-8"))
     return ("UPGRADED", label, detail, [a_rel, llm_rel])
 
 
 def main() -> int:
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Deterministic Branch C Online Playbook upgrader for [套WF]."
     )
@@ -559,11 +582,19 @@ def main() -> int:
         print("\nSafe per-repo staging commands (NEVER use 'git add -A'):")
         for rpath, files in repo_files.items():
             uniq = sorted(set(files))
-            quoted = " ".join(shlex.quote(f) for f in uniq)
-            print(f"  git -C {shlex.quote(str(rpath))} add -- {quoted}")
+            print("  " + format_cmd(["git", "-C", str(rpath), "add", "--", *uniq]))
             print(
-                f"  git -C {shlex.quote(str(rpath))} commit -m "
-                f"{shlex.quote(f'[maintain] 升級 AI agent 工作流憲法至 Online v{latest_ver}')}"
+                "  "
+                + format_cmd(
+                    [
+                        "git",
+                        "-C",
+                        str(rpath),
+                        "commit",
+                        "-m",
+                        f"[maintain] 升級 AI agent 工作流憲法至 Online v{latest_ver}",
+                    ]
+                )
             )
 
     return 3 if counts["HOLD"] > 0 else 0
