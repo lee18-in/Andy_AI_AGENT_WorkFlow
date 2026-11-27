@@ -145,24 +145,23 @@ def find_workflow_dirs(root: Path) -> list[Path]:
 
 
 def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
-    git_root = find_git_root(target)
-    is_git = git_root is not None
-    expected_var = "online" if is_git else "local"
-    latest_ver = latest.get(expected_var)
-    hooks_status = check_hooks(git_root) if git_root is not None else "LOCAL"
-    root_has_workflow = (
-        git_root is not None
-        and (git_root / "AGENTS.md").is_file()
-        and (git_root / "LLM_MEMORY.md").is_file()
-    )
-    hooks_bad = git_root is not None and (
-        hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
-        or hooks_status.startswith("NO_HOOKS")
-    )
     wf_dirs = find_workflow_dirs(target)
     lines: list[str] = []
 
     for d in wf_dirs:
+        git_root = find_git_root(d)
+        expected_var = "online" if git_root is not None else "local"
+        latest_ver = latest.get(expected_var)
+        hooks_status = check_hooks(git_root) if git_root is not None else "LOCAL"
+        root_has_workflow = (
+            git_root is not None
+            and (git_root / "AGENTS.md").is_file()
+            and (git_root / "LLM_MEMORY.md").is_file()
+        )
+        hooks_bad = git_root is not None and (
+            hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
+            or hooks_status.startswith("NO_HOOKS")
+        )
         if git_root is not None:
             rel_git = "." if d == git_root else d.relative_to(git_root).as_posix()
             label = git_root.name if rel_git == "." else f"{git_root.name}/{rel_git}"

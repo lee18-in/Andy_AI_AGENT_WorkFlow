@@ -49,6 +49,69 @@ if [ ! -d "$SKILLS_SRC" ]; then
   echo "錯誤：找不到 $SKILLS_SRC" >&2
   exit 2
 fi
+SKILLS_SRC=$(CDPATH= cd -P -- "$SKILLS_SRC" && pwd -P)
+
+# 解析父目錄；不存在的尾端逐層接回，不追蹤待 unlink 的 symlink。
+canonical_dir() (
+  _path=$1
+  _tail=""
+  while [ ! -d "$_path" ]; do
+    [ ! -e "$_path" ] && [ ! -L "$_path" ] || exit 1
+    _tail="/$(basename -- "$_path")$_tail"
+    _parent=$(dirname -- "$_path")
+    [ "$_parent" != "$_path" ] || exit 1
+    _path=$_parent
+  done
+  _base=$(CDPATH= cd -P -- "$_path" && pwd -P) || exit 1
+  # 拒絕未存在路徑中的 ..，避免字串比較漏判。
+  case "$_tail/" in */../*|*/./*) exit 1 ;; esac
+  printf '%s%s\n' "${_base%/}" "$_tail"
+)
+
+guard_path() (
+  if [ -f "$1" ] && [ ! -L "$1" ]; then
+    _candidate="$(canonical_dir "$(dirname -- "$1")")/$(basename -- "$1")"
+  else
+    _candidate=$(canonical_dir "$1") || { echo "[HOLD:PATH] $1" >&2; exit 1; }
+  fi
+  _source=$SKILLS_SRC
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      _candidate=$(printf '%s' "$_candidate" | tr '[:upper:]' '[:lower:]')
+      _source=$(printf '%s' "$_source" | tr '[:upper:]' '[:lower:]') ;;
+  esac
+  case "$_candidate/" in "$_source/"*) echo "[HOLD:OVERLAP] $1" >&2; exit 1 ;; esac
+  case "$_source/" in "$_candidate/"*) echo "[HOLD:OVERLAP] $1" >&2; exit 1 ;; esac
+)
+
+remove_entry() {
+  guard_path "$(dirname -- "$1")" || return 1
+  if [ -L "$1" ]; then
+    rm -f -- "$1"
+  else
+    guard_path "$1" || return 1
+    rm -rf -- "$1"
+  fi
+}
+
+# 完成 copy 後才替換；失敗保留原安裝，暫存僅在已驗證 target 內。
+copy_install() (
+  guard_path "$target_root" || exit 1
+  [ -L "$dest" ] || guard_path "$dest" || exit 1
+  _tmp=$(mktemp -d "$target_root/.agent-install.XXXXXX") || exit 1
+  trap 'rm -rf -- "$_tmp"' EXIT
+  cp -R "$skill_dir" "$_tmp/new" || exit 1
+  printf '%s\n' "$skill_dir" > "$_tmp/new/$MARKER"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mv -- "$dest" "$_tmp/old" || exit 1
+  fi
+  if ! mv -- "$_tmp/new" "$dest"; then
+    if [ -e "$_tmp/old" ] || [ -L "$_tmp/old" ]; then
+      mv -- "$_tmp/old" "$dest" || { trap - EXIT; echo "[RECOVERY] $_tmp/old" >&2; }
+    fi
+    exit 1
+  fi
+)
 
 is_repo_path() {
   case "$1" in
@@ -79,7 +142,7 @@ scan_orphans() {
       if is_repo_path "$_lnk" && [ ! -f "$_lnk/SKILL.md" ]; then
         _oname=$(basename -- "$_entry")
         if [ "$_mode" = "prune" ]; then
-          rm -f "$_entry"
+          remove_entry "$_entry"
           printf '   [PRUNED]  %-24s (orphan symlink -> %s)\n' "$_oname" "$_lnk"
         else
           printf '   [ORPHAN]  %-24s -> %s (removed from repo; re-run install/--uninstall)\n' "$_oname" "$_lnk"
@@ -90,7 +153,7 @@ scan_orphans() {
       if [ ! -f "$_src/SKILL.md" ]; then
         _oname=$(basename -- "$_entry")
         if [ "$_mode" = "prune" ]; then
-          rm -rf "$_entry"
+          remove_entry "$_entry"
           printf '   [PRUNED]  %-24s (orphan managed copy)\n' "$_oname"
         else
           printf '   [ORPHAN]  %-24s (managed copy removed from repo; re-run install/--uninstall)\n' "$_oname"
@@ -134,6 +197,7 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
   echo "-> Target: $target_root"
 
   if [ "$ACTION" = "install" ] || [ "$ACTION" = "uninstall" ]; then
+    guard_path "$target_root"
     scan_orphans "$target_root" "prune"
   fi
 
@@ -168,21 +232,21 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
         if [ -L "$dest" ]; then
           link_to=$(readlink "$dest")
           if is_repo_path "$link_to" || [ "$FORCE" -eq 1 ]; then
-            rm -f "$dest"
+            remove_entry "$dest"
             printf '   [REMOVED] %-24s (symlink)\n' "$name"
           else
             printf '   [WARN]    %-24s skipped (external symlink -> %s; use --force)\n' "$name" "$link_to"
           fi
         elif [ -d "$dest" ]; then
           if is_managed_copy "$dest" || [ "$FORCE" -eq 1 ]; then
-            rm -rf "$dest"
+            remove_entry "$dest"
             printf '   [REMOVED] %-24s (directory)\n' "$name"
           else
             printf '   [WARN]    %-24s skipped (unmanaged directory; use --force)\n' "$name"
           fi
         elif [ -e "$dest" ]; then
           if [ "$FORCE" -eq 1 ]; then
-            rm -f "$dest"
+            remove_entry "$dest"
             printf '   [REMOVED] %-24s (file)\n' "$name"
           else
             printf '   [WARN]    %-24s skipped (unmanaged file; use --force)\n' "$name"
@@ -207,20 +271,16 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
 
         if [ "$MODE" = "link" ]; then
           if [ -d "$dest" ] && [ ! -L "$dest" ]; then
-            rm -rf "$dest"
+            remove_entry "$dest"
           fi
           if ln -sfn "$skill_dir" "$dest" 2>/dev/null && [ -L "$dest" ]; then
             printf '   [LINKED]  %-24s -> %s\n' "$name" "$skill_dir"
           else
-            rm -rf "$dest"
-            cp -R "$skill_dir" "$dest"
-            printf '%s\n' "$skill_dir" > "$dest/$MARKER"
+            copy_install
             printf '   [COPIED]  %-24s -> %s (symlink unsupported; fallback managed copy)\n' "$name" "$skill_dir"
           fi
         else
-          rm -rf "$dest"
-          cp -R "$skill_dir" "$dest"
-          printf '%s\n' "$skill_dir" > "$dest/$MARKER"
+          copy_install
           printf '   [COPIED]  %-24s -> %s\n' "$name" "$skill_dir"
         fi
         ;;

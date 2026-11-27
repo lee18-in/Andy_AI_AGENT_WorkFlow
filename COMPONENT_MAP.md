@@ -7,11 +7,12 @@
 - **定位**：開發維護多 AI agent 交接 Playbook，自身 dogfooding。
 - **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v17**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v11**)。
 - **Build**：無（純文件＋test script）。
-- **Skills 審計事證**：`docs/skills-logic-audit-2026-11-27.md`（基準 `714894c`；9 項缺陷與 user 定案，含 Codex 3 項補強；例外見 D42，待複審開修）。
+- **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢與防空設 44 測項）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
   - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
+  - `python tests/test_skills.py -v`（installer／scan／upgrade temp 回歸；無 symlink 權限時 2 項 SKIP）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑雙 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與精省鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（去贅字、助詞、空泛動詞與純語法量詞），對人回覆繁中；**禁省**物理單位、否定強制字、量化門檻與契約錨點。

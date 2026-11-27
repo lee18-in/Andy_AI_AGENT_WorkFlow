@@ -66,8 +66,8 @@ Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直�
 
 全域安裝只是把「自動安裝／升級器」放進 AI 工具技能庫，**不會自動往你的新資料夾塞檔案**。當你打開任何新工作資料夾或既有專案，直接在 AI 對話框輸入：
 
-- **`[套WF]`**（`agent-workflow`）：AI 會先跑 `workflow_scan.py` 掃描目標目錄（單倉、巢狀子工作流或父目錄多倉），並依結果自動在該工作資料夾**建立或以 `workflow_upgrade.py` 確定性升級實體 `AGENTS.md`、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md` 與 Git Hooks（或 `_handover/` 快照）**（遇超標瘦身／客製憲法／LOCAL 快照自動 `[HOLD:*]` 交人工處理）。生出實體檔後，該專案即 **100% 獨立自足**（推到沒裝 Skill 的電腦也照常運作）。
-- **`[全同步]`** / **`推`**（`agent-git-sync`）：本機↔雲端比對、依 §2 語意合併，驗證無紅線後直接推送（支援 `我看過 推` 先簽結再推）。
+- **`[套WF]`**（`agent-workflow`）：先掃描單倉、巢狀工作流或多倉。新專案依 Playbook 建立完整配套；Online 舊專案由 `workflow_upgrade.py` 覆蓋憲法、保留任務／階段／待審基準，補缺漏入口檔與 repo 根 hooks／LF 設定。既有自訂檔與 hooksPath 保留；預設 `.git/hooks` 有腳本則警告、不切換路徑。缺 `COMPONENT_MAP.md` 僅回報，交 AI 依專案實況補建；子目錄操作不越界補 parent。超標、未提交憲法、上古脈絡或 LOCAL 快照需求以 `[HOLD:*]` 回報。配套確認完整後，專案可在未安裝 Skill 的電腦獨立運作。
+- **`[全同步]`** / **`推`**（`agent-git-sync`）：先保存管轄內未提交變更，再處理明示簽結與同步。每條 push 路徑都要有目前版本的驗證證據；依 D42，語意合併測過後可帶待審推送，推完停手。推送不代表審閱結案。
 - *(註：`[審]` 直接由各倉常駐 `AGENTS.md` §2.1 處理，不另包 Skill 以免重複佔用每輪清單 token。)*
 
 #### 3. 為什麼用 `[套WF]` 比手動貼上 Playbook 更省 Token？

@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:43 / 當時階段: build
+- 最後更新: 2026-11-27 13:58 / 當時階段: build
 - 交接基準 commit: 32a20e0 [build] 交接省 token 與白話回覆修憲建議
-- 進行中任務: 依 user「直接改草案」建立 `修憲草案.md`（Online v18／LOCAL v12 全文＋同步清單），納入省 token／白話回覆規則；尚未正式升版，Skills code 未修、未 push。
-- 阻塞點: 本次改動需要審閱：`32a20e0..HEAD` 核雙版草案僅改版號、§0 電報體適用範圍、§5 Plain Replies 與優缺點措辭；正式升版待草案審結。
+- 進行中任務: 依 user 明示續作完成九項 Skills 修補、專屬 test 與說明；草案 v18／v12 尚未正式升版；未 push。實作契約見 `docs/skills-runtime.md`。
+- 阻塞點: 本次改動需要審閱（保原基準 `32a20e0..HEAD`）：1. `50a6bb3` 雙版白話修憲草案；2. 本輪 Skills code／指令／測試與 memory 更新。草案未自審或豁免。Windows 無建立 symlink 權限，2 項 test SKIP，須有權限環境重驗。
 - 已解除: 本輪複審 `b64b39f..f2971b4` 文件通過：D42 例外、symlink unlink、既有 hook 保護與台帳分流已補齊；不代表 Skills code 已修／驗收。歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -41,40 +41,19 @@
 
 ## F. 交接日誌
 
+### 2026-11-27 13:58 [build] Codex
+
+- 完成了什麼: 依 user「SKILLS 的程式碼也要改／接著做」完成九項定案：來源重疊保護／copy 保舊、多行待審完整保留、階段與最近 Git root、配套補建與既有 hooks 保護；同步簽結順序／共用驗證／D42 推送例外。新增 27 項 test、runtime 說明；Online C-Step 4 階段例子與 bundled 同步；壓已結 13:19～13:36 入 G。為何改見 `docs/skills-runtime.md`。
+- 驗證方式: hooksPath=scripts/hooks；Skills 25 PASS＋2 SKIP（WinError 1314）；hooks 42/42、E2E 9/9、SSOT 3/3；scan clean、upgrade dry-run UP_TO_DATE／WARN=none、sh 語法／diff --check／記憶大小通過。Git Sync 靜態核分支，未實跑 remote。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核 `32a20e0..HEAD` 草案與九項修補／OS 限制；有 symlink 權限環境跑 `python tests/test_skills.py -v`；通過後再正式升版草案。
+- 地雷警告: user 明示續作，保留草案待審與原基準；未改 AGENTS.md／scripts/hooks，未 push。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+
 ### 2026-11-27 13:43 [build] Codex
 
 - 完成了什麼: 複審上一手 `b64b39f..f2971b4` 文件通過，清待審並覆蓋基準 `32a20e0`。依 user 指示將 13:40 交接建議寫成 `修憲草案.md` 雙版全文：省 output token、自然繁中、結論先行、必要影響／下一步；保留背景／因果，禁電報體套對人回覆，優缺點改白話。草案含正式升版同步清單。
 - 驗證方式: hooksPath=scripts/hooks、接手 clean；上一手 diff／3 項補強／台帳搬移核對通過，SSOT 3/3、scan v17 clean；草案逐版逆轉預定變更與母本相等、UTF-8／大小／diff --check 通過；未跑 code test（未改實作／母本）。
 - 下一個 agent 該做什麼: 本次改動需要審閱：核 `32a20e0..HEAD` 草案範圍與雙版一致；通過後依清單正式升版。Skills 9 項修補另案，尚未實作。
 - 地雷警告: 本輪僅草案與 memory；未改現行憲法／母本、未 push。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-
-### 2026-11-27 13:36 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 採納 Codex `fc6a4c6` 複審三點並修訂裁定文件（保基準 `b64b39f`，未動 code）：(1)`COMPONENT_MAP.md` D42 明訂為 user 核准 Skills 例外（涵蓋 `#2`/`#3`/`#5`）；(2)`docs/skills-logic-audit-2026-11-27.md` 補 `#1` 僅解析 `target_root`＋受管 symlink `unlink`、`#9` 必先檢 `.git/hooks/` 非 `.sample` 腳本；(3)搬 11-26 舊台帳 3 列入 `ARCHIVE.md`、壓 11:26～11:37 入〈G〉。為何改：解三項阻塞並控記憶 `<16 KB`。
-- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` v17 clean；`COMPONENT_MAP`/`LLM_MEMORY`/`ARCHIVE` 皆 `<16 KB`、日誌 `<10 KB`、本筆 `<=1200 B`；`git diff --check` PASS。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 複審 D42、9 項定案與 3 點補強及台帳封存；通過後再開修 Skills。等待 new session（Codex，或 `/clear` 清空 context）審閱。
-- 地雷警告: 僅修文件與記憶，未修 Skills code、未 `push`；禁自審。
-
-### 2026-11-27 13:31 [build] Codex
-
-- 完成了什麼: 批次審 `b64b39f..55414c4` 不通過；保護兩筆待審／原基準。D42 與 #2 須明訂相對現行條文例外；#9 空 hooksPath 仍可能有有效 `.git/hooks`，啟用新路徑會停用原 hook；#1 全解析 dest 會擋合法受管 symlink，須區分 unlink。壓縮已解除 A 歷史、移除已入 G／map 的 11:09 重複 log。
-- 驗證方式: hooksPath=scripts/hooks、接手 clean；完整 diff 僅 3 文件、diff --check PASS、scan v17 clean、SSOT 3/3；對照 §0／§2.1、Branch B/C 與 installer；未跑 code test（僅 memory）。
-- 下一個 agent 該做什麼: 等 user 裁定 3 項，再修裁定文件並交 new session 複審；未通過前勿開修 Skills。
-- 地雷警告: 未改上一手文件／code，未 push；首次 Python stdin 中文遭 PowerShell 編碼替換，未匹配寫入；已改 patch 寫入並核 UTF-8 diff。
-
-### 2026-11-27 13:28 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 指示於 `docs/skills-logic-audit-2026-11-27.md` 補註 9 項缺陷＋測試補洞之 user 逐條裁定與實務意見（`#1/#4/#7`/Skills 測試全修、`#2` 直蓋＋實話文案、`#3/#5` 依 D42、`#6` 2A、`#8` 3A、`#9` 4B），並依 §0 下壓 `13:19` 待審入〈阻塞點〉且保留基準 `b64b39f`。為何改：完整交接 user 裁定供 Codex 複審。
-- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` 驗 v17 clean；確認 `LLM_MEMORY.md` `<16 KB`、日誌 `<10 KB`、本筆 `<=1200 B`；未動 code／`AGENTS.md`／`src/`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 批次複審 `COMPONENT_MAP.md` D42（`f1aee1c`）與 `docs/skills-logic-audit-2026-11-27.md` user 裁定標註，確認各項定案於實作上無遺漏或矛盾；審結後再依定案開修。等待 new session（Codex，或 `/clear` 清空 context）審閱。
-- 地雷警告: 保留原基準 `b64b39f` 含兩筆待審（`f1aee1c`＋本筆）；`COMPONENT_MAP.md` `16,308 B` 下次增寫前必先分流；未 `push`；禁自審。
-
-### 2026-11-27 13:19 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 拍板於 `COMPONENT_MAP.md` 新增不衰減決策 **D42**（釐清 `[套WF]` 帶待審升級與語意 merge 後帶待審推送之跨 OS 邊界，對應審計 #3/#5），並同步更新 B1 索引與交接基準 `b64b39f`。為何改：定案記錄跨機實務規則，防日後重複爭論（見 `COMPONENT_MAP.md` D42）。
-- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` 驗 v17 clean 且 `COMPONENT_MAP.md`/`LLM_MEMORY.md` 均低於 16 KB、日誌 `<10 KB`、本筆 `<=1200 B`；未動 code／`AGENTS.md`／`src/`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 核對 `COMPONENT_MAP.md` D42 措辭精準、無違憲法紅線且大小 `<16 KB`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: `COMPONENT_MAP.md` 貼近 16 KB 上限，下次增寫必先分流；僅本地提交未 `push`；禁自審。
 
 ### 2026-11-27 11:51 [build] Antigravity (Gemini 4 Neon)
 
@@ -93,6 +72,8 @@
 ---
 
 ## G. 已封存結論（唯讀）
+
+> - 11-27 13:19～13:36：九項 Skills 裁定與 D42 經 Codex 複審補三點（例外定位、合法 symlink unlink、既有 hooks 保護），`f2971b4` 於 13:43 文件審結；SSOT 3/3、scan clean、diff／台帳搬移核對通過。決議見 COMPONENT_MAP D42 與 docs/skills-logic-audit-2026-11-27.md。
 
 > 2026-07-05～08-10 長日誌與 2026-08-11～11-24 A 區歷史已解除紀錄皆存同 dir `ARCHIVE.md`。
 > - 11-27 11:26～11:37：Windows 實機全套驗證並修補 3 相容缺陷（`run_e2e` `sys.argv`、`install_local_skills` Win fallback、`.gitattributes` `tests/*.{sh,py}` LF，`e70e196..36c9040`，`11:37` Argon 審結通過；長期事實存 `COMPONENT_MAP.md` §3/§4）。

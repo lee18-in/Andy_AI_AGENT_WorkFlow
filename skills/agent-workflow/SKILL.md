@@ -48,7 +48,9 @@ Use progressive disclosure: read **only** the playbook matching the target's var
    python3 <SKILL_DIR>/scripts/workflow_upgrade.py "<TARGET_DIR>" --apply --tool "<YOUR_TOOL_NAME>"
    ```
    - The script automatically enforces byte-identical `AGENTS.md` overwrite, pre-overwrite hash logging, strict `LLM_MEMORY.md` preservation, Pending-Review Push-Down (`〈待審下壓保護〉`), baseline preservation, and memory threshold gates (`<10 KB` log, `<16 KB` `LLM_MEMORY.md`/`COMPONENT_MAP.md`, `ARCHIVE.md >16 KB` index, `<=1200 B` entry).
-   - **Any `[HOLD:*]` output** (e.g., `HOLD:BLOAT`, `HOLD:CUSTOM`, `HOLD:DIRTY_AGENTS`, `HOLD:LOCAL`, `HOLD:MISMATCH`) is intentionally skipped untouched: handle semantic trimming/routing, custom rule migration, or LOCAL pre-upgrade snapshots per Branch C of the matching playbook before re-running `--apply`.
+   - **User-approved D42 exception**: automated Online upgrades may overwrite committed old templates without custom-rule summaries, and may proceed with pending review for workflow scaffolding only. Preserve the original baseline and complete pending entry (including multiline blockers), prominently warn, and leave review open. This is a narrow exception to ordinary §0/§2.1 work order and Branch C summaries; manual Branch B/C still follows the playbook. Abnormal size and unmigrated legacy §5 require manual handling; the legacy force flag cannot bypass these guards.
+   - The script retains the target's declared stage, resolves each workflow's nearest Git repo, and fills missing adapters and repo-root hooks/attributes. Existing adapters/hooks and non-empty hooksPath are preserved. Default `.git/hooks` with non-sample files prevents automatic hooksPath activation. Missing `COMPONENT_MAP.md` is reported, not fabricated. Child-only runs never write parent assets: handle reported root omissions separately within authorized scope. `UPGRADED` is not a claim of full health; inspect warnings and audit afterward.
+   - **Any `[HOLD:*]` output** requires attention before retrying. Preflight holds leave files untouched; `HOLD:WRITE_ERR` may mean partial filesystem writes and must be inspected. Handle memory routing, legacy context migration, or LOCAL snapshots as appropriate.
    - Stage **only** the exact file paths printed by the script (NEVER `git add -A`) before committing.
 2. **For LOCAL targets or manual Branch C fallback**: Read `<SKILL_DIR>/references/playbook-local.md` (or `playbook-online.md`) Branch C strictly:
    - **NEVER overwrite `LLM_MEMORY.md` status/logs**—preserve all existing status, pending reviews, and history.
@@ -62,7 +64,7 @@ Use progressive disclosure: read **only** the playbook matching the target's var
    - `LLM_MEMORY.md` log `>10 KB` or total `>16 KB`
    - `COMPONENT_MAP.md` `>16 KB`
    - `ARCHIVE.md` `>16 KB` missing top `## 0. 索引總表`
-3. Fix breaches only if user asks or within current stage authority; otherwise report actionable findings clearly.
+3. For missing Online scaffolding, preview then run the upgrader even at the latest version; it repairs missing assets without changing the version. Fix breaches only if user asks or within current stage authority; otherwise report actionable findings clearly. Before any empty-hooksPath fix, inspect effective default hooks with `git rev-parse --git-path hooks`; preserve existing non-sample hooks and report the conflict.
 
 ## Hard Safety Rails
 

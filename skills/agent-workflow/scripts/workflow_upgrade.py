@@ -4,7 +4,7 @@
 Safely upgrades Online (Git) Playbook workflow directories to the latest
 bundled AGENTS.md Template 1 while strictly enforcing Branch C rules:
   - Byte-identical AGENTS.md overwrite (auto-strips template notice line)
-  - Hard-holds on LOCAL dirs, variant mismatch, custom/uncommitted AGENTS.md
+  - 保留 LOCAL／變體／未提交防呆；依 D42 自動覆蓋，保留舊 Git hash
   - Strict LLM_MEMORY.md preservation (never overwrites stage or active tasks)
   - Pending-review push-down (<待審下壓保護>) and baseline preservation
   - Pre-write anti-bloat gate (<10 KB log, <16 KB LLM_MEMORY/COMPONENT_MAP,
@@ -48,23 +48,6 @@ RE_LOG_SEC = re.compile(
 RE_ARCHIVE_IDX = re.compile(r"^##\s*0\.\s*索引總表", re.M)
 RE_TOP_ENTRY = re.compile(r"(^### .+?)(?=\n### |\n---|\Z)", re.M | re.S)
 RE_ENTRY_DT = re.compile(r"^###\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})\b")
-
-STANDARD_H2_PREFIXES = (
-    "0. 強制第一步",
-    "0. Mandatory First Step",
-    "1. 階段分工",
-    "1. Stage Division",
-    "2. 交接協定",
-    "2. Handover Protocol",
-    "3. Commit 格式",
-    "3. Commit Format",
-    "4. 邊界",
-    "4. Boundaries",
-    "5. 專案技術脈絡",
-    "5. 對人決議與訂正",
-    "5. Human Decisions & Corrections",
-    "6. 對人訂正",
-)
 
 LLM_MAX_BYTES = 16384
 LOG_MAX_BYTES = 10240
@@ -162,14 +145,6 @@ def detect_custom_agents(old_bytes: bytes, old_text: str) -> str | None:
     if len(old_bytes) < 4000 or len(old_bytes) > 18000:
         return f"size={len(old_bytes)}B outside standard range (4000-18000B)"
 
-    headings = re.findall(r"^##\s+(.+?)\s*$", old_text, re.M)
-    if not headings:
-        return "no standard ## headings found"
-
-    for h in headings:
-        if not any(h.startswith(p) for p in STANDARD_H2_PREFIXES):
-            return f"non-standard heading '## {h}'"
-
     m_s5 = re.search(
         r"^##\s+5\.\s*專案技術脈絡.*?(?=^##\s+|\Z)", old_text, re.M | re.S
     )
@@ -179,19 +154,6 @@ def detect_custom_agents(old_bytes: bytes, old_text: str) -> str | None:
             return "legacy §5 may contain un-migrated project context"
 
     return None
-
-
-def summarize_pending_review(top_txt: str, old_ver: int) -> str:
-    if re.search(r"(Playbook|憲法|AGENTS\.md).{0,24}(升|覆蓋|v\d+)", top_txt):
-        return f"v{old_ver} 升級待審下壓"
-    m = re.search(r"本次改動需要審閱[：:]\s*(.+)", top_txt)
-    if m:
-        snippet = m.group(1).strip()
-        snippet = re.sub(r"等待.*$", "", snippet).strip(" 。；;")
-        if len(snippet) > 80:
-            snippet = snippet[:77] + "..."
-        return f"待審下壓：{snippet}" if snippet else "待審下壓"
-    return "待審下壓"
 
 
 def check_auxiliary_bloat(wf_dir: Path) -> list[str]:
@@ -211,6 +173,74 @@ def check_auxiliary_bloat(wf_dir: Path) -> list[str]:
     return issues
 
 
+def memory_field(text: str, name: str) -> re.Match | None:
+    # 只吃欄位內空白；保留縮排列點直到下一個頂層欄位／section。
+    return re.search(
+        rf"^(- {re.escape(name)}:[ \t]*)([^\n]*(?:\n(?!- |## |---)[^\n]*)*)",
+        text, re.M,
+    )
+
+
+def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], bool, list[str]]:
+    """先規劃缺件；dry-run、HOLD 不寫 file/config。"""
+    writes: dict[Path, bytes] = {}
+    warnings: list[str] = []
+    for name in ('CLAUDE.md', 'GEMINI.md'):
+        path = wf_dir / name
+        if not path.exists() and not path.is_symlink():
+            writes[path] = b'@./AGENTS.md\n'
+    if not (wf_dir / 'COMPONENT_MAP.md').is_file():
+        warnings.append('NO_COMPONENT_MAP')
+    # 子工作流不越界寫 parent；repo 根若有工作流，由根目錄那輪補件。
+    if wf_dir != git_root:
+        if not all((git_root / 'scripts/hooks' / n).is_file() for n in ('pre-commit', 'commit-msg')):
+            warnings.append('ROOT_HOOKS_MISSING:run_at_repo_root')
+        return writes, False, warnings
+
+    playbook = (Path(__file__).resolve().parent.parent / 'references/playbook-online.md').read_text(encoding='utf-8')
+    for name in ('pre-commit', 'commit-msg'):
+        path = git_root / 'scripts/hooks' / name
+        if not path.exists() and not path.is_symlink():
+            match = re.search(r'`scripts/hooks/' + name + r'`[：:]\s*\n+```(?:sh|bash)?\n(.*?)```', playbook, re.S)
+            if not match:
+                raise ValueError(f'missing bundled hook: {name}')
+            writes[path] = match.group(1).encode('utf-8')
+    attrs = git_root / '.gitattributes'
+    rule = 'scripts/hooks/* text eol=lf'
+    if attrs.is_symlink():
+        warnings.append('ATTRIBUTES_SYMLINK:preserved')
+    elif not attrs.exists():
+        writes[attrs] = (rule + '\n').encode()
+    else:
+        raw = attrs.read_bytes()
+        if rule not in raw.decode('utf-8').splitlines():
+            writes[attrs] = raw + (b'' if not raw or raw.endswith(b'\n') else b'\n') + (rule + '\n').encode()
+    rc, hp = run_git(git_root, 'config', '--get', 'core.hooksPath')
+    if rc not in (0, 1):
+        raise ValueError('cannot read core.hooksPath')
+    enable = False
+    if hp:
+        if hp != 'scripts/hooks':
+            warnings.append(f'CUSTOM_HOOKSPATH:{hp}')
+    else:
+        rc, hook_dir = run_git(git_root, 'rev-parse', '--git-path', 'hooks')
+        if rc or not hook_dir:
+            raise ValueError('cannot locate default hooks')
+        default_hooks = Path(hook_dir)
+        if not default_hooks.is_absolute():
+            default_hooks = git_root / default_hooks
+        existing = default_hooks.exists() and any(
+            p.is_file() and not p.name.endswith('.sample') for p in default_hooks.iterdir()
+        )
+        if existing:
+            warnings.append('EXISTING_GIT_HOOKS:hooksPath_unchanged')
+        elif all(p in writes or p.is_file() for p in (
+            git_root / 'scripts/hooks/pre-commit', git_root / 'scripts/hooks/commit-msg'
+        )):
+            enable = True
+    return writes, enable, warnings
+
+
 def process_dir(
     wf_dir: Path,
     git_root: Path | None,
@@ -221,6 +251,7 @@ def process_dir(
     now_str: str,
 ) -> tuple[str, str, str, list[str]]:
     """Return (status_code, label, detail, modified_rel_paths)."""
+    git_root = find_git_root(wf_dir)
     if git_root is not None:
         rel = "." if wf_dir == git_root else wf_dir.relative_to(git_root).as_posix()
         label = git_root.name if rel == "." else f"{git_root.name}/{rel}"
@@ -264,16 +295,25 @@ def process_dir(
         )
 
     old_ver = int(m_ver.group(1))
+    try:
+        aux_writes, enable_hooks, aux_warnings = auxiliary_plan(wf_dir, git_root)
+        for path in aux_writes:
+            # 不沿既有 symlink parent 寫到另一管轄或 repo 外。
+            if path.parent.resolve() != path.parent:
+                return ('HOLD:AUX', label, f'symlink parent requires manual handling: {path}', [])
+    except (OSError, ValueError) as exc:
+        return ('HOLD:AUX', label, str(exc), [])
     if old_ver >= latest_ver:
-        if old_bytes.replace(b"\r\n", b"\n") == template_bytes:
+        if old_bytes.replace(b"\r\n", b"\n") == template_bytes and not aux_writes and not enable_hooks:
             eol_tag = "byte-identical" if old_bytes == template_bytes else "CRLF-equivalent"
-            return ("UP_TO_DATE", label, f"online v{old_ver} ({eol_tag})", [])
-        return (
-            "HOLD:DRIFT",
-            label,
-            f"already marked v{old_ver} but bytes differ from bundled template ({len(old_bytes)}B vs {len(template_bytes)}B)",
-            [],
-        )
+            return ("UP_TO_DATE", label, f"online v{old_ver} ({eol_tag}) | WARN={','.join(aux_warnings) or 'none'}", [])
+        if old_bytes.replace(b"\r\n", b"\n") != template_bytes:
+            return (
+                "HOLD:DRIFT",
+                label,
+                f"already marked v{old_ver} but bytes differ from bundled template ({len(old_bytes)}B vs {len(template_bytes)}B)",
+                [],
+            )
 
     a_rel = "AGENTS.md" if rel == "." else f"{rel}/AGENTS.md"
     llm_rel = "LLM_MEMORY.md" if rel == "." else f"{rel}/LLM_MEMORY.md"
@@ -288,30 +328,31 @@ def process_dir(
             [],
         )
 
-    if not args.force_overwrite_custom:
-        custom_reason = detect_custom_agents(old_bytes, old_text)
-        if custom_reason:
-            return (
-                "HOLD:CUSTOM",
-                label,
-                f"possible custom AGENTS.md ({custom_reason}); inspect or pass --force-overwrite-custom",
-                [],
-            )
+    custom_reason = detect_custom_agents(old_bytes, old_text)
+    if custom_reason:
+        return (
+            "HOLD:CUSTOM",
+            label,
+            f"manual migration required ({custom_reason})",
+            [],
+        )
 
     llm_raw_orig = llm_path.read_bytes()
     orig_crlf = b"\r\n" in llm_raw_orig
     llm_text = llm_raw_orig.decode("utf-8").replace("\r\n", "\n")
     m_log = RE_LOG_SEC.search(llm_text)
-    m_upd = re.search(r"^(- 最後更新:\s*)(.*)$", llm_text, re.M)
-    m_base = re.search(r"^(- 交接基準 commit:\s*)(.*)$", llm_text, re.M)
-    m_blk = re.search(r"^(- 阻塞點:\s*)(.*)$", llm_text, re.M)
-    if not (m_log and m_upd and m_base and m_blk):
+    m_upd = re.search(r"^(- 最後更新:[ \t]*)(.*)$", llm_text, re.M)
+    m_base = re.search(r"^(- 交接基準 commit:[ \t]*)(.*)$", llm_text, re.M)
+    m_blk = memory_field(llm_text, '阻塞點')
+    m_stage = re.search(r'^- 目前階段:[ \t]*(plan|build|maintain)[ \t]*$', llm_text, re.M)
+    if not (m_log and m_upd and m_base and m_blk and m_stage):
         return (
             "HOLD:MEM_FORMAT",
             label,
-            "LLM_MEMORY.md missing required section/fields (最後更新/交接基準 commit/阻塞點/交接日誌)",
+            "LLM_MEMORY.md missing/invalid required section/fields (目前階段/最後更新/交接基準 commit/阻塞點/交接日誌)",
             [],
         )
+    stage = m_stage.group(1)
 
     log_sec = m_log.group(1)
     top_m = RE_TOP_ENTRY.search(log_sec)
@@ -336,19 +377,21 @@ def process_dir(
     blk_rev = (
         ("需要審閱" in blk_val)
         or ("審閱不通過" in blk_val)
-        or ("待審" in blk_val and not blk_val.startswith("無"))
+        or any('待審' in line and not line.strip().startswith('無') for line in blk_val.splitlines())
     )
     has_unresolved = top_rev or blk_rev
 
     cur_base_val = m_base.group(2).strip()
-    m_bhash = re.match(r"([0-9a-f]{7,12})\b", cur_base_val)
+    m_bhash = re.match(r"([0-9a-f]{7,40})\b", cur_base_val)
+    if has_unresolved and not m_bhash:
+        return ('HOLD:BASELINE', label, 'pending review with invalid baseline; manual recovery required', [])
     base_short = m_bhash.group(1) if m_bhash else repo_head_short
     path_suffix = "" if rel == "." else f" -- {rel}"
 
     new_llm = llm_text
     new_llm = re.sub(
-        r"^(- 最後更新:\s*).*$",
-        lambda m: f"{m.group(1)}{now_str} / 當時階段: maintain",
+        r"^(- 最後更新:[ \t]*).*$",
+        lambda m: f"{m.group(1)}{now_str} / 當時階段: {stage}",
         new_llm,
         count=1,
         flags=re.M,
@@ -356,7 +399,7 @@ def process_dir(
 
     if not has_unresolved:
         new_llm = re.sub(
-            r"^(- 交接基準 commit:\s*).*$",
+            r"^(- 交接基準 commit:[ \t]*).*$",
             lambda m: m.group(1) + repo_head,
             new_llm,
             count=1,
@@ -370,19 +413,12 @@ def process_dir(
 
     if top_rev:
         top_dt = m_dt.group(1) if m_dt else "前筆"
-        summary = summarize_pending_review(top_txt, old_ver)
-        push_item = f"{top_dt} {summary}（基準 `{diff_base}..HEAD{path_suffix}`）"
-        if blk_val.startswith("無"):
-            new_blk = push_item
-        else:
-            new_blk = f"{blk_val}；{push_item}"
-        new_llm = re.sub(
-            r"^(- 阻塞點:\s*).*$",
-            lambda m: m.group(1) + new_blk,
-            new_llm,
-            count=1,
-            flags=re.M,
-        )
+        push_item = f"  - {top_dt} 需要審閱（基準 `{diff_base}..HEAD{path_suffix}`）：\n"
+        push_item += '\n'.join('    ' + line for line in top_txt.rstrip().splitlines())
+        new_blk = ('' if blk_val in ('無', '無。', '') else blk_val) + '\n' + push_item + '\n'
+        block = memory_field(new_llm, '阻塞點')
+        assert block is not None
+        new_llm = new_llm[:block.start(2)] + new_blk + new_llm[block.end(2):]
         push_note = f"；原首筆待審依 §0 下壓入〈阻塞點〉並{base_note}"
     else:
         push_note = f"；{base_note}"
@@ -392,11 +428,11 @@ def process_dir(
     untracked_warn = "；工作樹既有 untracked 檔未納入" if has_untracked else ""
 
     entry = (
-        f"### {now_str} [maintain] {args.tool}\n\n"
-        f"- 完成了什麼: {args.reason}，將本 dir `AGENTS.md` 自 Online v{old_ver} 整份覆蓋升至 v{latest_ver}（無模板外自訂規則；覆蓋前 hash `{a_hash}`）{push_note}。為何改：同步 Online v{latest_ver} 憲法。\n"
+        f"### {now_str} [{stage}] {args.tool}\n\n"
+        f"- 完成了什麼: {args.reason}；依 D42 整份覆蓋 Online v{old_ver}→v{latest_ver}（舊版留存 Git hash `{a_hash}`）；補配套 {len(aux_writes)} 檔{push_note}。\n"
         f"- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: {latest_ver}`/`Playbook-Variant: online`，全文 `{len(template_bytes):,} B`/{latest_lines} 行與 bundled 模板逐 byte 一致；日誌 `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`。\n"
         f"- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff {diff_base}..HEAD{path_suffix}` 核對 Online v{latest_ver} 條文一致且 A 區進行中任務未改寫。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。\n"
-        f"- 地雷警告: 依 §2.1 本 context 禁自審；未經 user 明示不 push{untracked_warn}。\n"
+        f"- 地雷警告: 禁自審；未經 user 明示不 push{untracked_warn}；配套警告 {','.join(aux_warnings) or '無'}；hooksPath {'將啟用 scripts/hooks' if enable_hooks else '保留'}。\n"
     )
     entry_b = len(entry.encode("utf-8"))
     if entry_b > ENTRY_MAX_BYTES:
@@ -444,19 +480,33 @@ def process_dir(
         f"online v{old_ver} -> v{latest_ver} | a_hash={a_hash} | "
         f"base={'keep:'+diff_base if has_unresolved else 'set:'+diff_base} | "
         f"push_down={'yes' if top_rev else 'no'} | "
-        f"llm={proj_llm_b}B log={proj_log_b}B entry={entry_b}B"
+        f"stage={stage} | llm={proj_llm_b}B log={proj_log_b}B entry={entry_b}B | "
+        f"aux={len(aux_writes)} hooksPath={'enable' if enable_hooks else 'keep'} | "
+        f"WARN={','.join(aux_warnings) or 'none'}"
     )
+    if has_unresolved:
+        detail += ' | PENDING_REVIEW:baseline_preserved'
     if bloat_issues:
         detail += " | WARN_BLOAT=" + ",".join(bloat_issues)
 
+    rel_files = [a_rel, llm_rel] + [p.relative_to(git_root).as_posix() for p in aux_writes]
     if not args.apply:
-        return ("DRY-RUN", label, detail, [a_rel, llm_rel])
+        return ("DRY-RUN", label, detail, rel_files)
 
+    for path, data in aux_writes.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        if path.parent == git_root / 'scripts/hooks':
+            path.chmod(path.stat().st_mode | 0o111)
+    if enable_hooks:
+        rc, _ = run_git(git_root, 'config', 'core.hooksPath', 'scripts/hooks')
+        if rc:
+            return ('HOLD:WRITE_ERR', label, 'could not enable hooksPath; inspect auxiliary files', rel_files)
     agents_path.write_bytes(template_bytes)
     if agents_path.read_bytes() != template_bytes:
         return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
     llm_path.write_bytes(out_llm_text.encode("utf-8"))
-    return ("UPGRADED", label, detail, [a_rel, llm_rel])
+    return ("UPGRADED", label, detail, rel_files)
 
 
 def main() -> int:
@@ -493,7 +543,7 @@ def main() -> int:
     parser.add_argument(
         "--force-overwrite-custom",
         action="store_true",
-        help="Allow overwriting AGENTS.md flagged by custom-rule heuristic",
+        help="Deprecated compatibility flag; D42 overwrites normally, size/legacy safeguards always apply",
     )
     parser.add_argument(
         "--allow-bloat",
@@ -550,11 +600,12 @@ def main() -> int:
 
     counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0}
     repo_files: dict[Path, list[str]] = {}
+    repo_stages: dict[Path, set[str]] = {}
 
     for root in roots:
-        git_root = find_git_root(root)
         wf_dirs = find_workflow_dirs(root)
         for wf_dir in wf_dirs:
+            git_root = find_git_root(wf_dir)
             status, label, detail, rel_files = process_dir(
                 wf_dir,
                 git_root,
@@ -571,6 +622,9 @@ def main() -> int:
                 counts[status] += 1
             if rel_files and git_root is not None:
                 repo_files.setdefault(git_root, []).extend(rel_files)
+                stage_match = re.search(r'\bstage=(plan|build|maintain)\b', detail)
+                if stage_match:
+                    repo_stages.setdefault(git_root, set()).add(stage_match.group(1))
 
     print(
         f"--- Summary ({mode_str}): UPGRADED={counts['UPGRADED']} | "
@@ -582,7 +636,12 @@ def main() -> int:
         print("\nSafe per-repo staging commands (NEVER use 'git add -A'):")
         for rpath, files in repo_files.items():
             uniq = sorted(set(files))
+            stages = repo_stages.get(rpath, set())
+            if len(stages) != 1:
+                print(f'  {rpath}: mixed stages; split staging/commits by governing workflow: {uniq}')
+                continue
             print("  " + format_cmd(["git", "-C", str(rpath), "add", "--", *uniq]))
+            stage = next(iter(stages))
             print(
                 "  "
                 + format_cmd(
@@ -592,7 +651,7 @@ def main() -> int:
                         str(rpath),
                         "commit",
                         "-m",
-                        f"[maintain] 升級 AI agent 工作流憲法至 Online v{latest_ver}",
+                        f"[{stage}] 升級 AI agent 工作流憲法至 Online v{latest_ver}",
                     ]
                 )
             )

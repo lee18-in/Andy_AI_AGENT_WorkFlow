@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Skills 回歸測試；全部寫入 temp fixture，禁止碰實際安裝與 remote。"""
+import argparse
+import importlib.util
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / 'skills' / 'agent-workflow'
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, SKILL / 'scripts' / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+scan = load_script('workflow_scan')
+upgrade = load_script('workflow_upgrade')
+
+
+def command(argv, cwd=None, env=None):
+    return subprocess.run([str(a) for a in argv], cwd=cwd, env=env,
+                          capture_output=True, text=True, encoding='utf-8', errors='replace')
+
+
+def git(repo, *args):
+    result = command(['git', '-C', repo, *args])
+    if result.returncode:
+        raise AssertionError(result.stderr)
+    return result.stdout.strip()
+
+
+def shell_path():
+    native = shutil.which('sh')
+    if native:
+        return native
+    git_exe = Path(shutil.which('git'))
+    candidate = git_exe.parent.parent / 'bin' / 'sh.exe'
+    if candidate.is_file():
+        return str(candidate)
+    raise RuntimeError('需要 POSIX sh；Windows 使用 Git Bash')
+
+
+class Sandbox(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='workflow-tests-')
+        self.base = Path(self.temp.name)
+
+    def tearDown(self):
+        # Git objects 在 Windows 可能唯讀；只放寬本 fixture 檔案再清理。
+        for path in self.base.rglob('*'):
+            if path.is_file() and not path.is_symlink():
+                path.chmod(0o700)
+        self.temp.cleanup()
+
+    def repo(self, name='repo'):
+        repo = self.base / name
+        repo.mkdir(parents=True)
+        git(repo, 'init', '-q')
+        git(repo, 'config', 'user.email', 'fixture@example.invalid')
+        git(repo, 'config', 'user.name', 'Fixture')
+        git(repo, 'config', 'core.autocrlf', 'false')
+        return repo
+
+    def workflow(self, repo, stage='build', blocker='無', top='無', crlf=False):
+        template, version, _ = upgrade.extract_online_template(SKILL)
+        (repo / 'AGENTS.md').write_bytes(template.replace(
+            f'Playbook-Version: {version}'.encode(), f'Playbook-Version: {version-1}'.encode()))
+        text = (f'# Memory\n\n## A. 目前狀態\n- 目前階段: {stage}\n'
+                '- 最後更新: 2020-01-01 00:00 / 當時階段: build\n'
+                '- 交接基準 commit: deadbee old\n- 進行中任務: 保留任務\n'
+                f'- 阻塞點: {blocker}\n- 已解除: 無\n\n## F. 交接日誌\n\n'
+                f'### 2020-01-01 00:00 [build] Fixture\n\n- 下一個 agent 該做什麼: {top}\n')
+        (repo / 'LLM_MEMORY.md').write_bytes(text.replace('\n', '\r\n' if crlf else '\n').encode())
+        (repo / 'COMPONENT_MAP.md').write_text('## 0. 六十秒進入狀況\n', encoding='utf-8')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', 'fixture')
+        return repo
+
+
+class InstallerTests(Sandbox):
+    def setUp(self):
+        super().setUp()
+        self.source = self.base / 'source'
+        (self.source / 'scripts').mkdir(parents=True)
+        self.skill = self.source / 'skills' / 'demo'
+        self.skill.mkdir(parents=True)
+        (self.skill / 'SKILL.md').write_text('fixture', encoding='utf-8')
+        shutil.copyfile(ROOT / 'scripts/install_local_skills.sh', self.source / 'scripts/install.sh')
+        self.target = self.base / 'installed'
+
+    def install(self, *args, target=None, env=None):
+        return command([shell_path(), self.source / 'scripts/install.sh', '--target',
+                        target or self.target, *args], env=env)
+
+    def test_copy_and_uninstall(self):
+        self.assertEqual(self.install('--copy').returncode, 0)
+        self.assertTrue((self.target / 'demo/.agent-workflow-source').is_file())
+        self.assertEqual(self.install('--uninstall').returncode, 0)
+        self.assertFalse((self.target / 'demo').exists())
+        self.assertTrue((self.skill / 'SKILL.md').is_file())
+
+    def test_overlap_cannot_force(self):
+        for target in (self.source / 'skills', self.source, self.skill / 'nested'):
+            result = self.install('--copy', '--force', target=target)
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertTrue((self.skill / 'SKILL.md').is_file())
+
+    def test_symlink_reinstall_uninstall(self):
+        self.target.mkdir()
+        try:
+            (self.target / 'demo').symlink_to(self.skill, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f'OS 不允許 symlink: {exc}')
+        self.assertEqual(self.install('--copy').returncode, 0)
+        self.assertFalse((self.target / 'demo').is_symlink())
+        self.assertEqual(self.install('--uninstall').returncode, 0)
+        self.assertTrue((self.skill / 'SKILL.md').is_file())
+
+    def test_target_alias_overlap(self):
+        alias = self.base / 'alias'
+        try:
+            alias.symlink_to(self.source / 'skills', target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f'OS 不允許 symlink: {exc}')
+        self.assertNotEqual(self.install('--force', target=alias).returncode, 0)
+        self.assertTrue((self.skill / 'SKILL.md').exists())
+
+    def test_foreign_preserved(self):
+        (self.target / 'demo').mkdir(parents=True)
+        (self.target / 'demo/keep').write_text('keep')
+        self.assertEqual(self.install('--copy').returncode, 0)
+        self.assertTrue((self.target / 'demo/keep').exists())
+
+    def test_copy_failure_preserves_existing_install(self):
+        self.assertEqual(self.install('--copy').returncode, 0)
+        (self.target / 'demo/keep').write_text('old install')
+        shim = self.base / 'shim'
+        shim.mkdir()
+        (shim / 'cp').write_text('#!/bin/sh\nexit 91\n')
+        (shim / 'cp').chmod(0o755)
+        result = command([shell_path(), '-c',
+                          'shim=$(cd "$1" && pwd); PATH="$shim:$PATH"; export PATH; sh "$2" --copy --target "$3"',
+                          'fixture', shim, self.source / 'scripts/install.sh', self.target])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.target / 'demo/keep').read_text(), 'old install')
+        self.assertEqual(list(self.target.glob('.agent-install.*')), [])
+
+    def test_force_file_replacement(self):
+        self.target.mkdir()
+        (self.target / 'demo').write_text('foreign')
+        self.assertEqual(self.install('--copy', '--force').returncode, 0)
+        self.assertTrue((self.target / 'demo/SKILL.md').is_file())
+
+    def test_orphan_pruning(self):
+        self.assertEqual(self.install('--copy').returncode, 0)
+        (self.skill / 'SKILL.md').unlink()
+        self.assertEqual(self.install('--uninstall').returncode, 0)
+        self.assertFalse((self.target / 'demo').exists())
+
+
+class ScannerTests(Sandbox):
+    def test_local_parent_online_child(self):
+        child = self.workflow(self.repo('local/child'))
+        (child.parent / 'AGENTS.md').write_text('<!-- Playbook-Version: 11 -->\n<!-- Playbook-Variant: local -->')
+        (child.parent / 'LLM_MEMORY.md').write_text('fixture')
+        rows = scan.scan_repo_or_dir(child.parent, {'online': 17, 'local': 11})
+        row = next(r for r in rows if 'child' in r)
+        self.assertNotIn('MISMATCH', row)
+        self.assertIn('UPGRADE', row)
+
+    def test_nested_repo_uses_own_hooks(self):
+        outer = self.workflow(self.repo())
+        child = self.workflow(self.repo('repo/child'))
+        git(outer, 'config', 'core.hooksPath', 'outer-hooks')
+        git(child, 'config', 'core.hooksPath', 'child-hooks')
+        rows = scan.scan_repo_or_dir(outer, {'online': 17})
+        row = next(r for r in rows if 'child' in r)
+        self.assertIn('child-hooks', row)
+        self.assertNotIn('outer-hooks', row)
+
+
+class UpgradeTests(Sandbox):
+    def run_upgrade(self, repo, apply=True, now='2030-01-01 12:00'):
+        template, version, lines = upgrade.extract_online_template(SKILL)
+        args = argparse.Namespace(apply=apply, force_overwrite_custom=False,
+                                  allow_bloat=False, tool='Test', reason='測試升版')
+        return upgrade.process_dir(repo, upgrade.find_git_root(repo), template, version,
+                                   lines, args, now)
+
+    def test_dry_run_no_writes(self):
+        repo = self.workflow(self.repo())
+        before = (repo / 'LLM_MEMORY.md').read_bytes()
+        result = self.run_upgrade(repo, apply=False)
+        self.assertEqual(result[0], 'DRY-RUN', result)
+        self.assertEqual((repo / 'LLM_MEMORY.md').read_bytes(), before)
+        self.assertFalse((repo / 'CLAUDE.md').exists())
+        self.assertEqual(upgrade.run_git(repo, 'config', '--get', 'core.hooksPath')[1], '')
+
+    def test_stage_and_missing_assets(self):
+        for stage in ('plan', 'build', 'maintain'):
+            with self.subTest(stage=stage):
+                repo = self.workflow(self.repo(stage), stage=stage)
+                result = self.run_upgrade(repo)
+                self.assertEqual(result[0], 'UPGRADED', result)
+                memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+                self.assertIn(f'當時階段: {stage}', memory)
+                self.assertIn(f'[{stage}] Test', memory)
+                self.assertIn('進行中任務: 保留任務', memory)
+                for name in ('CLAUDE.md', 'GEMINI.md', '.gitattributes',
+                             'scripts/hooks/pre-commit', 'scripts/hooks/commit-msg'):
+                    self.assertTrue((repo / name).is_file(), name)
+                    self.assertIn(name, result[3])
+                self.assertEqual(git(repo, 'config', '--get', 'core.hooksPath'), 'scripts/hooks')
+
+    def test_multiline_pending_preserves_base_and_all_content(self):
+        repo = self.workflow(self.repo(), blocker='環境待處理\n  1. 已結案：舊項\n  2. 需要審閱：保留這筆',
+                             top='本次改動需要審閱：第一行\n  第二行不可丟\n  第三行風險')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        block = upgrade.memory_field(memory, '阻塞點').group(2)
+        self.assertIn('第二行不可丟', block)
+        self.assertIn('第三行風險', block)
+        self.assertIn('已結案：舊項', block)
+        self.assertIn('需要審閱：保留這筆', block)
+        self.assertIn('交接基準 commit: deadbee old', memory)
+        self.assertIn('PENDING_REVIEW', result[2])
+
+    def test_blocker_only_pending(self):
+        repo = self.workflow(self.repo(), blocker='無環境障礙\n  - 待審：code')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('base=keep:deadbee', result[2])
+
+    def test_custom_text_overwrites_truthfully(self):
+        repo = self.workflow(self.repo())
+        with (repo / 'AGENTS.md').open('a', encoding='utf-8') as stream:
+            stream.write('\n## Custom\n自訂條文測試\n')
+        git(repo, 'add', 'AGENTS.md')
+        git(repo, 'commit', '-qm', 'custom')
+        old_hash = git(repo, 'log', '-1', '--format=%h', '--', 'AGENTS.md')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        self.assertNotIn('無模板外自訂規則', memory)
+        self.assertIn(old_hash, memory)
+        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(SKILL)[0])
+
+    def test_existing_default_hooks_preserved(self):
+        repo = self.workflow(self.repo())
+        hook = repo / '.git/hooks/pre-commit'
+        hook.write_text('#!/bin/sh\nexit 0\n')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('EXISTING_GIT_HOOKS', result[2])
+        self.assertEqual(upgrade.run_git(repo, 'config', '--get', 'core.hooksPath')[1], '')
+        self.assertEqual(hook.read_text(), '#!/bin/sh\nexit 0\n')
+
+    def test_custom_config_and_assets_preserved(self):
+        repo = self.workflow(self.repo())
+        git(repo, 'config', 'core.hooksPath', 'custom-hooks')
+        (repo / 'CLAUDE.md').write_text('custom adapter')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        (repo / 'scripts/hooks/pre-commit').write_text('custom hook')
+        (repo / '.gitattributes').write_text('*.txt text\n')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertEqual(git(repo, 'config', '--get', 'core.hooksPath'), 'custom-hooks')
+        self.assertEqual((repo / 'CLAUDE.md').read_text(), 'custom adapter')
+        self.assertEqual((repo / 'scripts/hooks/pre-commit').read_text(), 'custom hook')
+        self.assertIn('*.txt text\n', (repo / '.gitattributes').read_text())
+
+    def test_missing_map_warns(self):
+        repo = self.workflow(self.repo())
+        (repo / 'COMPONENT_MAP.md').unlink()
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('NO_COMPONENT_MAP', result[2])
+
+    def test_up_to_date_still_repairs_assets(self):
+        repo = self.workflow(self.repo())
+        (repo / 'AGENTS.md').write_bytes(upgrade.extract_online_template(SKILL)[0])
+        git(repo, 'add', 'AGENTS.md')
+        git(repo, 'commit', '-qm', 'latest')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertTrue((repo / 'scripts/hooks/commit-msg').is_file())
+        self.assertEqual(self.run_upgrade(repo)[0], 'UP_TO_DATE')
+
+    def test_dirty_agents_no_partial_write(self):
+        repo = self.workflow(self.repo())
+        with (repo / 'AGENTS.md').open('a') as stream:
+            stream.write('\ndirty\n')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'HOLD:DIRTY_AGENTS', result)
+        self.assertFalse((repo / 'scripts/hooks').exists())
+
+    def test_crlf_memory_preserved(self):
+        repo = self.workflow(self.repo(), crlf=True)
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        raw = (repo / 'LLM_MEMORY.md').read_bytes()
+        self.assertNotIn(b'\n', raw.replace(b'\r\n', b''))
+
+    def test_nested_cli_staging_uses_separate_repos(self):
+        outer = self.workflow(self.repo())
+        child = self.workflow(self.repo('repo/child'))
+        result = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', outer,
+                          '--apply', '--now', '2030-01-01 12:00'])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(str(child), result.stdout)
+        self.assertEqual(result.stdout.count('commit -m'), 2)
+        self.assertNotIn('[maintain]', result.stdout)
+
+    def test_bad_stage_no_writes(self):
+        repo = self.workflow(self.repo(), stage='unknown')
+        self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:MEM_FORMAT')
+        self.assertFalse((repo / 'CLAUDE.md').exists())
+
+    def test_bloat_holds_without_auxiliary_writes(self):
+        repo = self.workflow(self.repo(), top='本次改動需要審閱：' + '長' * 5500)
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'HOLD:BLOAT', result)
+        self.assertFalse((repo / 'CLAUDE.md').exists())
+
+    def test_legacy_and_abnormal_agents_hold(self):
+        for name, text in [('legacy', '\n## 5. 專案技術脈絡\n尚未搬遷值\n'), ('small', '')]:
+            repo = self.workflow(self.repo(name))
+            if name == 'legacy':
+                with (repo / 'AGENTS.md').open('a', encoding='utf-8') as stream:
+                    stream.write(text)
+            else:
+                (repo / 'AGENTS.md').write_text('<!-- Playbook-Version: 16 -->\n<!-- Playbook-Variant: online -->')
+            git(repo, 'add', 'AGENTS.md')
+            git(repo, 'commit', '-qm', 'fixture abnormal')
+            self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:CUSTOM')
+            self.assertFalse((repo / 'CLAUDE.md').exists())
+
+    def test_child_only_does_not_write_parent_assets(self):
+        repo = self.repo()
+        child = repo / 'workflow'
+        child.mkdir()
+        self.workflow(child)
+        result = self.run_upgrade(child)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('ROOT_HOOKS_MISSING', result[2])
+        self.assertFalse((repo / 'scripts').exists())
+        self.assertFalse((repo / '.gitattributes').exists())
+
+    def test_invalid_pending_base_holds(self):
+        repo = self.workflow(self.repo(), blocker='需要審閱：code')
+        memory = repo / 'LLM_MEMORY.md'
+        memory.write_text(memory.read_text(encoding='utf-8').replace('deadbee old', 'unknown'), encoding='utf-8')
+        self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:BASELINE')
+
+
+if __name__ == '__main__':
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
+    unittest.main()

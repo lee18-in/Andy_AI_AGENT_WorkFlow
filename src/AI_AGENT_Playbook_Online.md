@@ -192,7 +192,7 @@
 #### C-Step 4. 驗收回報
 
 - 若使用者在 C-Step 2 有跳過未套用的項目，將跳過清單記錄到目標專案 `LLM_MEMORY.md` 的〈交接日誌〉——因為 C-Step 3 已把版本標記更新為最新，下次升級時 C-Step 1 會判「已是最新」，不會再列出這些被跳過的項目，此紀錄是唯一線索。
-* 列出本次修改的檔案清單與具體變更內容，提醒使用者以 `[maintain] 升級 AI agent 工作流至 Playbook vX` 為訊息自行 commit（依 AGENTS.md §2，未經指示不得 push）。
+* 列出修改 file 與具體內容，沿用目標 `LLM_MEMORY.md` 的 `目前階段`，以 `[<stage>] 升級 AI agent 工作流至 Playbook vX` 為 commit 訊息（例如原階段 `build` 用 `[build]`）；禁止由升級器自行切階段。依 AGENTS.md §2，未經指示不得 push。
 
 ---
 
