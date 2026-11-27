@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 09:38 / 當時階段: build
-- 交接基準 commit: dd0f918 [build] 依使用者明示推送 origin/main 並保留待審紀錄
-- 進行中任務: 已依 user 裁定完成 4 項修補（移除 `README`/`COMPONENT_MAP` 寫死檔大、校正 `修憲草案.md` §3.3 與雙版 §1/§5 條文、修 `workflow_scan.py`/`SKILL.md`/`install_local_skills.sh` 3 邊界缺陷）；守 §2.1 禁自審，待 new session 審閱或 user 簽結。
+- 最後更新: 2026-11-27 09:45 / 當時階段: build
+- 交接基準 commit: da67594 [build] 依使用者裁定修補審閱 4 項缺陷（去寫死檔大、校正修憲草案與 3 腳本邊界）
+- 進行中任務: `dd0f918..da67594`（D40 子目錄修補、Skills 3 機制入檔、`修憲草案.md` Online v17/LOCAL v11 定稿及 09:38 4 項修補）已審結通過；待 user 明示開工升版 Online v17／LOCAL v11（同次 `git rm 修憲草案.md` 並跑 `sync_skills.sh`）或明示 `push`。
 - 阻塞點: 無
-- 已解除: `fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 Gemini 4 Argon 審結，巢狀子目錄 2 項已於 09:07 依 `1A 2A` 修補）；`9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
+- 已解除: `dd0f918..da67594` 子目錄修補、Skills 3 機制、`修憲草案.md`(v17/v11)與 09:38 4 項修補（2026-11-27 09:45 Gemini 4 Argon 審結通過）；`fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 審結）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -39,6 +39,13 @@
 
 ## F. 交接日誌
 
+### 2026-11-27 09:45 [build] Antigravity (Gemini 4 Argon)
+
+- 完成了什麼: 審結上兩手(`09:26` `4aada7b`、`09:38` `da67594`)暨 `dd0f918..da67594`(5 commits)**通過**，覆蓋基準 `da67594`(僅改本檔免審)：(1)`README`/`COMPONENT_MAP` 刪寫死檔大守 D30；(2)`修憲草案` §3 行號全準；(3)雙版 §1 改 `scripts/hooks/*`、拆受阻與設計誤退 `[plan]`，§5 保 `ultra-short` 禁零改動假優點與改 code/script 假缺點(Online `+386`/LOCAL `+389 B`)；(4)`workflow_scan` 無根壞 hooks、`SKILL` 跳純 LOCAL、`install --uninstall` 一般檔防呆皆過。壓 `11-26 22:35～23:35` 入〈G〉。
+- 驗證方式: `hooksPath=scripts/hooks`；禁區 0 B；`sync_skills --check` 3/3、`install --status` 5 目錄 2 LINK、`sh/bash/dash -n`、`py_compile`、LF、雙套件 42/42 & 9/9；`difflib` 核草案、`check_hooks`/`workflow_scan`＋`/tmp` 沙盒驗 4a/4c；記憶合規。
+- 下一個 agent 該做什麼: 待 user 明示開工升版 Online v17／LOCAL v11（依草案 §3 同步、跑雙套件與 `sync_skills.sh`，同次 `git rm 修憲草案.md`）或 `push`。
+- 地雷警告: `dd0f918..HEAD` 未 `push`；開工前禁改 `AGENTS.md`/`src/`。
+
 ### 2026-11-27 09:38 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依 user 裁定修 4 項：(1)刪 `README`/`COMPONENT_MAP`(D40) 寫死檔大；(2)校正 `修憲草案.md` §3.3 行號(`README` `L110/125/126`、`run_e2e` L2 註解、清 `COMPONENT_MAP` 誤稱)；(3)修雙版草案：去 `Template 6` 改 `scripts/hooks/*`、§1 拆一般阻塞與設計誤提議退 `[plan]`、§5 保 `ultra-short` 並精簡（Online `+435→+386 B`）；(4)修 `workflow_scan.py` 無根 monorepo 壞 hooks、`SKILL.md` AUDIT 跳純 LOCAL、`install --uninstall` 處理未受管一般檔。為何改：消 09:26 4 缺陷。
@@ -60,34 +67,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff dd0f918..HEAD -- .` 核 `修憲草案.md`、兩腳本、`README`/`COMPONENT_MAP` 與禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；開工前禁改 `AGENTS.md`/`src/`；禁自審。
 
-### 2026-11-26 23:35 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依「全 A」（`1A 2A 3A 4A`）修補：(1)`check_hooks.sh` 支援單倉、自 `skills/` 無參掃 `pwd` 同步 `skills/`；(2)`workflow_scan.py` 增 `MISMATCH`、`NO_HOOKS` 入 issues、混夾納 LOCAL、移出 `tests`/`skills`；(3)`install_local_skills.sh` 跳外來項（`--force` 覆寫）、`--copy` 標記、標 `[BROKEN]` 與清孤兒；(4)2 份 `SKILL.md` 補 `<SKILL_DIR>`/`<remote>`/不推護欄/衝突審閱，同步 `COMPONENT_MAP`/`README`。為何改：消複審 4 缺陷。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3、`sh/bash/dash -n`、`check_hooks` 單倉(1)/父夾(8)、`workflow_scan` 35 目錄、`install --status` 5 目錄 2 LINK、1A～3A 沙盒、雙套件 42/42 & 9/9 PASS；禁區 0 B；記憶過門檻。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff fd96653..HEAD -- .` 核 `1A 2A 3A 4A` 腳本、SSOT、Skill 護欄與禁區 0 異動。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 23:41 依 user 明示「授權不管結果全推」推 `origin/main`；守 §2.1 禁自審未結案。
-
-### 2026-11-26 23:25 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 複審上兩手 `9e98077..5708c3d`（前 3 筆 Neon、末筆 Argon）與 `5708c3d..fd96653`（Opus 5.5），覆蓋基準 `fd96653`（僅改本檔免審）。兩手程序/禁區 0 B/F→G/DLN `645c31f` 均合規，實測揪 4 項待裁：(1)`skills/.../check_hooks.sh` 單倉 `.` 或無參掃 `0 倉` exit 0（假綠燈）；(2)`workflow_scan.py` 漏跨變體防呆、`NO_HOOKS` 印 `clean`、混夾漏 LOCAL、含 `tests`/`skills`；(3)`install_local_skills.sh` `--copy` 亦 `rm -rf`、未核 symlink 歸屬、不標壞鏈/不清孤兒；(4)Skill 寫死 `origin` 及 `COMPONENT_MAP` 升版點漏 `sync_skills.sh`。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3、`install --status` 5 目錄 2 LINK、`run_hook_tests` 42/42、`run_e2e` 9/9、`sh/bash/dash -n`、7 script LF；實測重現 `check_hooks.sh` `0 倉` 與 `/tmp` 重現 `workflow_scan.py` 3 盲點；記憶過門檻。
-- 下一個 agent 該做什麼: 待 user 裁〈阻塞點〉`1`～`4`（推 `1A 2A 3A 4A`）；裁定前不自修、不 `push`。
-- 地雷警告: `a231658`～本筆未 `push`（須 user 明示）。
-
-### 2026-11-26 23:01 [build] Antigravity (Claude Opus 5.5)
-
-- 完成了什麼: 依 §2.1 審結 `9e98077..5708c3d`（22:35 Argon，4 commits）**通過**，覆蓋基準 `5708c3d`：2 Skill 守 §2（禁 force、`AGENTS.md`/`目前階段`/業務二選一硬停、merge 優先）與 §2.1（禁自審）；`agent-handover-review` 淨除（`ls-files` 0、僅 D40/README 否決註記）；`AGENTS.md`/`src/`/`tests/`/`scripts/hooks` diff 0 B；`4C` 已落 DLN `645c31f`。壓 `11-26 09:44～10:35` 入〈G〉。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3 OK；`install --status` 5 目錄 2 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；`workflow_scan .` AUDIT clean；`ls-files --eol` 5 script 皆 `i/lf w/lf`。
-- 下一個 agent 該做什麼: 無待審阻塞；非阻塞建議（待 user 裁）：`install_local_skills.sh` 遇同名非 symlink 實體 dir 會 `rm -rf`（install link 模式與 `--uninstall`），宜改跳過＋警告；`workflow_scan.py` `SKIP_DIRS` 含 `tests`/`skills` 恐漏同名子工作流。
-- 地雷警告: `a231658`～本筆未 `push`（須 user 明示）。
-
-### 2026-11-26 22:35 [build] Antigravity (Gemini 4 Argon)
-
-- 完成了什麼: 覆蓋基準 `9e98077`；①建 `skills/`（`1B`＋`[套WF]`/`[全同步]`）、`workflow_scan.py`、`scripts/{sync_skills,install_local_skills}.sh`，補 `.gitattributes` LF、同步 `README`/`COMPONENT_MAP`(D40)，symlink 裝 5 目錄（不動 `AGENTS`/`src/`）；②依 user `1A 2A 3B 4C`：`git rm -r skills/agent-handover-review` 並清 5 目錄 symlink(`2A`)，`修憲提案` 留 `1A`(禁改模板 6 hooks)/刪 `3B`，`4C` 遷 `DLN/CLI_IDE_Setting`。為何改：落地 D40 與四提案裁定。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3；`install_local_skills --status` 5 目錄 2 LINK；`run_hook_tests` 42/42、`run_e2e` 9/9 PASS；記憶過門檻。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9e98077..HEAD -- .` 核 2 Skill 符 §2/§2.1、兩腳本安全、`agent-handover-review` 淨除、`AGENTS`/`src/` 0 異動與 D40。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`；禁自審；掃出 `AndyLee18_WorkSpace/EnergyDissipation_S01P01B01` 仍 v12 且 `COMPONENT_MAP` >16 KB（未代改）。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -105,5 +84,6 @@
 > - 11-26 09:22～09:29：Claude Opus 5.5、Gemini 4 Neon、Gemini 4 Argon 三方複審 `修憲草案.md` 均推 `1A 2A 3A 4A`（刪未實測 token 數守 D30、§3 留繁中範例、雙版 §0 拆 `ARCHIVE.md > 16 KB` 蓋全搬入源、§4 改 `this file's dir prevails`；見 D39）。
 > - 11-26 09:44～10:35：Neon 依 `1A 2A 3A 4A` 修草案，Opus 5.5 審結通過(`b51602c..9993f52`)；升 Online v16/LOCAL v10(D39，42/42、9/9 PASS，同次 `git rm 修憲草案.md`)，10:35 user 簽結並全 8 倉 36 處同步推 `origin/main`。
 > - 11-26 11:09～16:32：核實跨 5 倉 9 處 `>16 KB` `ARCHIVE.md` 皆已補建 `## 0. 索引總表` 並同步遠端；將 `UserPersonalizedMemory/` 搬遷至 `AndyLee18_WorkSpace` 並自本倉 `git rm -r`（`29cf203..36d0ca7`，16:32 user 簽結推送）。
+> - 11-26 22:35～23:35：落地 D40 標準 Skills（`agent-workflow`/`agent-git-sync` `1B`、`sync_skills`/`install_local_skills`、依 `1A 2A 3B 4C` 刪 `agent-handover-review` 並遷 `4C` 入 DLN `645c31f`）；Opus 5.5 審結初版(`9e98077..5708c3d`)，Neon 複審與 `1A～4A` 修補(`fd96653..dd0f918`)於 11-27 08:58 審結。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
