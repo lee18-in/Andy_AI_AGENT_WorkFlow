@@ -90,3 +90,20 @@
 - 2026-10-22 6 項阻塞點（`src/Online/` 刪除、`ARCHIVE.md`、`Xiushui` 搬入、宣告未驗證、`LLM_Skills/PLAYBOOK.md`、v11 候選）→ 10:25 新 session 實跑雙套件（36/36、9/9 PASS）審結。
 - 2026-08-27 主專案防膨脹維護與 `src/Online/` 演練殘留刪除（17:48 完成歸檔，10-22 審結）。
 - 2026-08-11 檔頭編碼補齊（Online v9／LOCAL v4）、防膨脹搬遷（148 KB→25 KB）、v7／v2 審結、建立 `tests/run_e2e_playbook_tests.sh`（9/9 PASS）、同步本 repo hook 與 `.gitattributes`。
+
+---
+
+## 2026-11-27 封存：歷史驗證台帳（2026-08-11 ～ 2026-11-24）
+
+> 自 `COMPONENT_MAP.md` §4 移出封存（維持 `< 16 KB`，零丟棄）：
+
+| 日期 | 項目 | 環境/方法 | 結果 |
+|---|---|---|---|
+| 2026-08-11 | 回歸+E2E 初建 | `run_hook_tests.sh` + `run_e2e_playbook_tests.sh` | 36/36、9/9 PASS |
+| 2026-09-12 | 本機 hook 反向實測 | 故意漏 `LLM_MEMORY.md` 與標籤 | 兩支皆正確攔截 |
+| 2026-10-22 | 批次 review(6 阻塞)+雙套件 | Win10 Git Bash + `git diff` | 36/36、9/9 PASS 結案 |
+| 2026-10-22 | Online v11/LOCAL v5 驗收 | 升版+第 12 節前提缺失 test | 40/40、9/9 PASS |
+| 2026-10-28 | Online v12/LOCAL v6 驗收 | 升版+全文件同步+雙套件 | 40/40、9/9 PASS |
+| 2026-11-18 | Online v13/LOCAL v7+獨立倉整備 | macOS arm64 雙套件+防空設 test | 44/44、9/9 PASS |
+| 2026-11-24 | Online v14/LOCAL v8 驗收 | macOS arm64 雙套件+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,191 B/89 行、LOCAL 8,057 B/82 行) |
+| 2026-11-24 | Online v15/LOCAL v9 驗收 | macOS arm64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,219 B/92 行、LOCAL 8,039 B/85 行) |

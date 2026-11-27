@@ -5,3 +5,5 @@ scripts/install_local_skills.sh text eol=lf
 skills/agent-workflow/scripts/check_hooks.sh text eol=lf
 skills/agent-workflow/scripts/workflow_scan.py text eol=lf
 skills/agent-workflow/scripts/workflow_upgrade.py text eol=lf
+tests/*.sh text eol=lf
+tests/*.py text eol=lf

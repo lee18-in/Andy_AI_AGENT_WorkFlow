@@ -62,24 +62,20 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 3. **POSIX sh LF 硬要求**：`.gitattributes` 須含 `scripts/hooks/* text eol=lf`，否則 Debian/Ubuntu `dash` 因 `#!/bin/sh\r` `exit 2` 死鎖。
 4. **Win PowerShell 跑 test**：預設無 `sh`，須用 Git Bash `sh.exe`。
 5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2 同步對齊，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）。
-6. **MSYS2 路徑轉換陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`，`run_hook_tests.sh` 第 12 節測 `agent-hooks` 不覆寫須用 `*agent-hooks*` 萬用字元。
-7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 改 `SELF_DIR` 與 `python3` 可攜版。
+6. **MSYS2 路徑轉換陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`，`run_hook_tests.sh` 第 12 節測 `agent-hooks` 不覆寫須用 `*agent-hooks*` 萬用字元；MSYS2 不會轉換嵌在 `python -c` 字串內的 `/c/...` 路徑，須改由 `sys.argv` 傳入。
+7. **Win Git Bash `ln -s` 與 LF**：預設 MSYS2 `ln -s` 會靜默深複製而非建 symlink，`install_local_skills.sh` 須驗 `[ -L ]` 並於失敗時退回受管副本寫入 `.agent-workflow-source`；`.gitattributes` 須同步鎖 `tests/*.{sh,py}` 為 LF 防 `dash` CRLF 語法錯。
+8. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 改 `SELF_DIR` 與 `python3` 可攜版。
 
 ## 4. 驗證台帳
 
+> 2026-08-11～11-24 舊版(v11～v15)驗證紀錄已封存至同 dir `ARCHIVE.md`。
+
 | 日期 | 項目 | 環境/方法 | 結果 |
 |---|---|---|---|
-| 2026-08-11 | 回歸+E2E 初建 | `run_hook_tests.sh` + `run_e2e_playbook_tests.sh` | 36/36、9/9 PASS |
-| 2026-09-12 | 本機 hook 反向實測 | 故意漏 `LLM_MEMORY.md` 與標籤 | 兩支皆正確攔截 |
-| 2026-10-22 | 批次 review(6 阻塞)+雙套件 | Win10 Git Bash + `git diff` | 36/36、9/9 PASS 結案 |
-| 2026-10-22 | Online v11/LOCAL v5 驗收 | 升版+第 12 節前提缺失 test | 40/40、9/9 PASS |
-| 2026-10-28 | Online v12/LOCAL v6 驗收 | 升版+全文件同步+雙套件 | 40/40、9/9 PASS |
-| 2026-11-18 | Online v13/LOCAL v7+獨立倉整備 | macOS arm64 雙套件+防空設 test | 44/44、9/9 PASS |
-| 2026-11-24 | Online v14/LOCAL v8 驗收 | macOS arm64 雙套件+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,191 B/89 行、LOCAL 8,057 B/82 行) |
-| 2026-11-24 | Online v15/LOCAL v9 驗收 | macOS arm64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 44/44、9/9 PASS (Online 10,219 B/92 行、LOCAL 8,039 B/85 行) |
 | 2026-11-26 | Online v16/LOCAL v10 驗收 | Linux aarch64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，8 倉 hooks OK (Online 12,405 B/93 行、LOCAL 10,015 B/86 行) |
 | 2026-11-26 | D40 Skills 封裝與本機安裝 | `sync_skills.sh --check`+`workflow_scan.py`+`install_local_skills.sh`+雙套件 | 3/3 逐 byte 一致、掃 35 目錄抓出 `EnergyDissipation` v12、5 工具目錄 symlink OK、42/42 & 9/9 PASS |
 | 2026-11-26 | D40 複審修補（`1A 2A 3A 4A`） | 3 腳本沙盒實測+`sync_skills --check`+`sh/bash/dash -n`+雙套件 | `check_hooks` 單倉/無參 OK、`workflow_scan` 4 盲點與 `install_local_skills` 防誤刪/孤兒清理全過、42/42 & 9/9 PASS |
 | 2026-11-27 | D40 巢狀子目錄修補（`1A 2A`） | 子工作流與空目錄沙盒實測+`sync_skills --check`+雙套件 | `workflow_scan` 向上尋 `git_root` 消假 `MISMATCH`、`check_hooks` 子目錄回退倉根且 `0 倉 exit 2`、42/42 & 9/9 PASS |
 | 2026-11-27 | Online v17/LOCAL v11 驗收 | Linux aarch64 雙套件+`sync_skills --check`+`check_hooks`+`workflow_scan`+逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，3/3 SSOT、8 倉 hooks OK、本倉 v17 clean (Online 12,791 B/93L、LOCAL 10,404 B/86L) |
 | 2026-11-27 | `workflow_upgrade.py` 與跨平台修補驗收 | `/tmp` 11+4 情境沙盒(Hook/無根 monorepo/CRLF/中文空白路徑/Win 引號)+全機 dry-run+雙套件 | 全數 PASS、全機 35/35 `UP_TO_DATE`、3/3 SSOT、42/42 & 9/9 PASS |
+| 2026-11-27 | Windows 實機全套驗證＋3 項相容修補 | Win PowerShell + Python 3.13 + Git Bash (`core.autocrlf=true`) 雙套件＋21 項沙盒＋Skills 安裝沙盒 | 42/42、9/9、21/21、3/3 SSOT、3/3 `check_hooks` 全 PASS；修 `run_e2e` MSYS2 路徑傳參、`install_local_skills` Win fallback 與 `.gitattributes` `tests/*.{sh,py}` LF |

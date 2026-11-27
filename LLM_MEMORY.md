@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 11:09 / 當時階段: build
-- 交接基準 commit: 882676f [build] 修補 workflow_upgrade/workflow_scan 與 SKILL.md 之 Windows 跨平台相容問題
-- 進行中任務: 上三手 `09b1dff..882676f`（全 8 倉 35 處升級紀錄、`workflow_upgrade.py` 確定性升級腳本與 Windows 跨平台修補）已由 Gemini 4 Argon 獨立審閱通過並依 user 指示推送 `origin/main`；目前無待辦。
+- 最後更新: 2026-11-27 11:26 / 當時階段: build
+- 交接基準 commit: e70e196 [build] 記錄推送 04ebd40..HEAD 至 origin/main
+- 進行中任務: Windows 實機全套測試與 3 項跨平台修補已完成並本地提交（未 push）；等待新 session 審閱。
 - 阻塞點: 無
 - 已解除: `04ebd40..882676f` `workflow_upgrade.py` 實作與 Windows 跨平台修補（2026-11-27 10:56 Gemini 4 Argon 審閱通過）；`31a516d..28ac620` Online v17／LOCAL v11 升版（2026-11-27 10:10 使用者簽結）；其餘見〈G〉與 `ARCHIVE.md`。
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 11:26 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: Win 實機測試並修補 3 缺陷（不動憲法/`src/`/`scripts/hooks/`）：(1)`run_e2e_playbook_tests.sh` 改 `sys.argv[1]` 傳路徑修 MSYS2 `python -c` 漏轉 `/c/...`；(2)`install_local_skills.sh` `--link` 驗 `[ -L ]` 失敗退回受管副本寫 `.agent-workflow-source`，修誤報 `[FOREIGN]`；(3)`.gitattributes` 鎖 `tests/*.{sh,py}` LF，搬 `COMPONENT_MAP` 舊台帳入 `ARCHIVE.md`。為何改：確保 Win 全過（見 `COMPONENT_MAP` §3/§4）。
+- 驗證方式: `hooksPath=scripts/hooks`；禁區 0 B；8 支 sh `sh/bash/dash -n`、11 支 script 全 LF/`py_compile`；`sync_skills` 3/3、`check_hooks` 3/3；`run_hook_tests` 42/42、`run_e2e` 9/9；Win 21 項＋Skills 沙盒全 PASS；記憶合規。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e70e196..HEAD -- .` 核 3 項 Win 修補、記憶更新及禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 本 Win 機 `core.hooksPath` 原空已設 `scripts/hooks`；僅本地提交未 `push`；禁自審。
 
 ### 2026-11-27 11:09 [build] Antigravity (Gemini 4 Argon)
 

@@ -22,8 +22,8 @@ trap 'rm -rf "$TMP_BASE"' EXIT
 ONLINE_PB="$REPO_ROOT/src/AI_AGENT_Playbook_Online.md"
 LOCAL_PB="$REPO_ROOT/src/AI_AGENT_Playbook_LOCAL.md"
 
-ONLINE_VER=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open(r'$ONLINE_PB', encoding='utf-8').read()); print(m.group(1) if m else '')")
-LOCAL_VER=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open(r'$LOCAL_PB', encoding='utf-8').read()); print(m.group(1) if m else '')")
+ONLINE_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$ONLINE_PB")
+LOCAL_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$LOCAL_PB")
 ONLINE_PREV=$((ONLINE_VER - 1))
 LOCAL_PREV=$((LOCAL_VER - 1))
 

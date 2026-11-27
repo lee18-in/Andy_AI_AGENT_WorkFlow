@@ -209,8 +209,14 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
           if [ -d "$dest" ] && [ ! -L "$dest" ]; then
             rm -rf "$dest"
           fi
-          ln -sfn "$skill_dir" "$dest"
-          printf '   [LINKED]  %-24s -> %s\n' "$name" "$skill_dir"
+          if ln -sfn "$skill_dir" "$dest" 2>/dev/null && [ -L "$dest" ]; then
+            printf '   [LINKED]  %-24s -> %s\n' "$name" "$skill_dir"
+          else
+            rm -rf "$dest"
+            cp -R "$skill_dir" "$dest"
+            printf '%s\n' "$skill_dir" > "$dest/$MARKER"
+            printf '   [COPIED]  %-24s -> %s (symlink unsupported; fallback managed copy)\n' "$name" "$skill_dir"
+          fi
         else
           rm -rf "$dest"
           cp -R "$skill_dir" "$dest"
