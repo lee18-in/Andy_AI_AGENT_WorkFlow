@@ -5,11 +5,13 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-26 23:41 / 當時階段: build
-- 交接基準 commit: fd96653 [build] 審結上手 D40 Skills 封裝與四提案裁定並覆蓋交接基準
-- 進行中任務: 已依「全 A」（`1A 2A 3A 4A`）修補並依 user 23:41 明示授權推送 `origin/main`（守 §2.1 禁自審，保留 `fd96653..HEAD` 待 new session 審閱或 user 簽結）。
-- 阻塞點: 無
-- 已解除: `9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；`29cf203..36d0ca7` 移除已搬遷之 `UserPersonalizedMemory/`（2026-11-26 16:32 使用者已審閱結案）；`7327add..b965a03` Online v16/LOCAL v10 升版與移除 `修憲草案.md`（2026-11-26 10:35 使用者已審閱結案）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
+- 最後更新: 2026-11-27 08:58 / 當時階段: build
+- 交接基準 commit: dd0f918 [build] 依使用者明示推送 origin/main 並保留待審紀錄
+- 進行中任務: 已完成上三手（`23:01` Opus、`23:25` Neon、`23:35/23:41` Neon，含溯源 `22:35` Argon `9e98077..dd0f918`）審閱並覆蓋交接基準 `dd0f918`；`3A`/`4A`/SSOT/雙套件/禁區 0 B 均通過，惟實測揪出 `1A`/`2A` 於**巢狀子工作流目錄**（本機 35 處佔 27 處）之 2 項邊界缺陷，依 §2.1 禁自修並記〈阻塞點〉待 user 裁定。
+- 阻塞點:
+  1. `workflow_scan.py` 單掃巢狀子工作流誤判為 `LOCAL` 致假 `MISMATCH` 硬停：`scan_repo_or_dir()` 僅查 `(target / ".git").exists()` 未向上尋 Git 倉根，實測單掃 `AndyToolBox/PythonCPK` 或 `EnergyDissipation_S01P01B01` 皆誤判 `cur=online -> local v10 [MISMATCH]`（新子目錄則誤導裝 LOCAL 版）。候選 `1A`(推薦：向上尋 `git_root` 判 `online` 並繼承/檢查倉根 hooks)／`1B`(維持僅認目標自身 `.git`)。
+  2. `check_hooks.sh` 單掃巢狀子目錄或無 Git 目錄仍印 `共 0 倉` 且 `exit 0`（假綠燈）：僅查 `[ -e "$BASE_DIR/.git" ]`。候選 `2A`(推薦：若非倉根且無子倉，先以 `git -C "$BASE_DIR" rev-parse --show-toplevel` 回退所屬倉根；`TOTAL=0` 時印警告並 `exit 2`)／`2B`(維持現狀)。
+- 已解除: `fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 Gemini 4 Argon 審結：`3A`/`4A`/SSOT/雙套件通過，巢狀子目錄 2 項轉阻塞點待裁）；`9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -39,6 +41,13 @@
 
 ## F. 交接日誌
 
+### 2026-11-27 08:58 [build] Antigravity (Gemini 4 Argon)
+
+- 完成了什麼: 審上三手（`23:01` Opus、`23:25` Neon、`23:35/23:41` Neon，含 `9e98077..dd0f918`），覆蓋基準 `dd0f918`（僅改本檔免審）。程序、禁區 0 B、SSOT 3/3、雙套件、`3A`/`4A` 皆過；惟實測揪出 `9ae4da1` 於**巢狀子工作流**（35 處佔 27 處）2 缺陷記〈阻塞點〉：(1)`workflow_scan.py` 單掃子目錄因無 `.git` 誤判 `local`，觸發假 `[MISMATCH] online->local v10` 硬停（新子目錄則誤導裝 LOCAL）；(2)`check_hooks.sh` 單掃子目錄或無 Git 目錄仍印 `0 倉` 且 `exit 0` 假綠燈。壓 `11-26 11:09～16:32` 入〈G〉。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3、`install --status` 5 目錄 2 LINK、雙套件 42/42 & 9/9、`sh/bash/dash -n`、LF；實測單掃 `AndyToolBox/PythonCPK` 與 `EnergyDissipation_S01P01B01` 重現假 `MISMATCH` 與 `0 倉 exit 0`；記憶過門檻。
+- 下一個 agent 該做什麼: 待 user 裁〈阻塞點〉`1`～`2`（推 `1A 2A`）；裁定前守 §2.1 禁自修、不 `push`。
+- 地雷警告: 本筆未 `push`（須 user 明示）。
+
 ### 2026-11-26 23:35 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依「全 A」（`1A 2A 3A 4A`）修補：(1)`check_hooks.sh` 支援單倉、自 `skills/` 無參掃 `pwd` 同步 `skills/`；(2)`workflow_scan.py` 增 `MISMATCH`、`NO_HOOKS` 入 issues、混夾納 LOCAL、移出 `tests`/`skills`；(3)`install_local_skills.sh` 跳外來項（`--force` 覆寫）、`--copy` 標記、標 `[BROKEN]` 與清孤兒；(4)2 份 `SKILL.md` 補 `<SKILL_DIR>`/`<remote>`/不推護欄/衝突審閱，同步 `COMPONENT_MAP`/`README`。為何改：消複審 4 缺陷。
@@ -67,27 +76,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9e98077..HEAD -- .` 核 2 Skill 符 §2/§2.1、兩腳本安全、`agent-handover-review` 淨除、`AGENTS`/`src/` 0 異動與 D40。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；禁自審；掃出 `AndyLee18_WorkSpace/EnergyDissipation_S01P01B01` 仍 v12 且 `COMPONENT_MAP` >16 KB（未代改）。
 
-### 2026-11-26 16:32 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: user 16:32 明示「我看過 推」：`29cf203..36d0ca7`（移除已搬遷之 `UserPersonalizedMemory/`）使用者已審閱結案，覆蓋基準 `36d0ca7`，並將本倉推送至 `origin/main`。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --name-only` 僅異動 `LLM_MEMORY.md`（免新審閱）；F `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`；`git push origin main` 驗證通過。
-- 下一個 agent 該做什麼: 無待審阻塞；本倉工作樹與遠端同步，等待 user 下一項指令。
-- 地雷警告: 無（本筆已依 user 明示推送 `origin/main`）。
-
-### 2026-11-26 16:27 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `29cf203`；依 user 指示將 `UserPersonalizedMemory/` 搬至 `AndyLee18_WorkSpace/UserPersonalizedMemory`（搬前於子目錄批次審結 `5d90e96..HEAD`），本倉 `git rm -r` 並清理 `README.md`/`COMPONENT_MAP.md`/`LLM_MEMORY.md`；壓 `11-26 09:22～09:29` 入〈G〉並清 A 區舊紀錄控 `<16 KB`。為何改：依 user 指示移出個人記憶。
-- 驗證方式: `hooksPath=scripts/hooks`；`cmp` 驗目標倉四檔(`UPM`/`AGENTS`/`CLAUDE`/`GEMINI`)與 `29cf203` 逐 byte 一致；`grep` 驗結構檔無殘留待辦；F `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 29cf203..HEAD -- .` 核 `UserPersonalizedMemory/` 淨除、`README`/`COMPONENT_MAP` 同步、`src/`/`tests/`/`AGENTS` 零誤觸、F→G 無失真。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: `29cf203`～本筆未 `push`（須 user 明示）；本 context 禁自審。
-
-### 2026-11-26 11:09 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 覆蓋基準 `a5f5b1b`；應 user 指示核實並回填跨倉 9 處 `>16 KB` `ARCHIVE.md` 檔頭 `## 0. 索引總表` 補建已全數完工推送（更新 A/C 區狀態）。
-- 驗證方式: `hooksPath=scripts/hooks`；`python3` 掃描全機 `/home/winbug3/GitHub` 9 處 `>16 KB` `ARCHIVE.md` 全具 `## 0. 索引總表`、無寫死行號、純新增零刪行，所屬 5 倉皆 `main...origin/main` 同步；本檔 `<16 KB`/F `<10 KB`/本筆 `<=1200 B`。
-- 下一個 agent 該做什麼: 無待審阻塞（僅改 `LLM_MEMORY.md` 免審）；本波已完全收工，後續僅剩 `UserPersonalizedMemory/` §6 待 user 裁定。
-- 地雷警告: 本筆未 push（須 user 明示）。
-
 ---
 
 ## G. 已封存結論（唯讀）
@@ -104,5 +92,6 @@
 > - 11-25 15:55～23:34：收錄分層語系 `1B` 至 `修憲提案.md`（否決全英 `1C`）；Argon 審結提案轉定稿 v16/v10 `修憲草案.md` 並推 `origin/main`；Neon 審結 `20aa944..82ef9a0` 通過並推遠端（建議 `B-Step 4` 補索引位置註記，已入 D39）。
 > - 11-26 09:22～09:29：Claude Opus 5.5、Gemini 4 Neon、Gemini 4 Argon 三方複審 `修憲草案.md` 均推 `1A 2A 3A 4A`（刪未實測 token 數守 D30、§3 留繁中範例、雙版 §0 拆 `ARCHIVE.md > 16 KB` 蓋全搬入源、§4 改 `this file's dir prevails`；見 D39）。
 > - 11-26 09:44～10:35：Neon 依 `1A 2A 3A 4A` 修草案，Opus 5.5 審結通過(`b51602c..9993f52`)；升 Online v16/LOCAL v10(D39，42/42、9/9 PASS，同次 `git rm 修憲草案.md`)，10:35 user 簽結並全 8 倉 36 處同步推 `origin/main`。
+> - 11-26 11:09～16:32：核實跨 5 倉 9 處 `>16 KB` `ARCHIVE.md` 皆已補建 `## 0. 索引總表` 並同步遠端；將 `UserPersonalizedMemory/` 搬遷至 `AndyLee18_WorkSpace` 並自本倉 `git rm -r`（`29cf203..36d0ca7`，16:32 user 簽結推送）。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
