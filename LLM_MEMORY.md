@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:19 / 當時階段: build
+- 最後更新: 2026-11-27 13:28 / 當時階段: build
 - 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
-- 進行中任務: 已將 user 拍板之 Skills 跨 OS 實務邊界（D42，對應審計 #3/#5）寫入 `COMPONENT_MAP.md`；7 項純缺陷與 Skills 實作修補待開工；僅本地提交未 push。
-- 阻塞點: 待審結本筆 D42 記憶入檔，以及待 user 確認是否開修審計 7 項純缺陷＋#3/#5 對齊並決定是否 push。
+- 進行中任務: 已將 user 對 9 項 Skills 審計缺陷之逐條裁定與意見標註於 `docs/skills-logic-audit-2026-11-27.md`（並對應 `COMPONENT_MAP.md` D42）；尚未修 code，交接 Codex 再審一次；僅本地提交未 push。
+- 阻塞點: 2026-11-27 13:19 `COMPONENT_MAP.md` D42 待審下壓（基準 `b64b39f..HEAD`）；併同本筆審計報告 user 裁定標註，交由 Codex（new session）一次批次複審後再開修。
 - 已解除: `714894c..477fc09` 全 Skills 邏輯審計事證（2026-11-27 11:51 Gemini 4 Neon 審閱通過）；`e70e196..36c9040` Windows 實機 3 項相容修補（2026-11-27 11:37 Gemini 4 Argon 審閱通過）；`04ebd40..882676f` `workflow_upgrade.py` 實作與 Windows 跨平台修補（2026-11-27 11:09 Gemini 4 Argon 審閱通過）；其餘見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 13:28 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 指示於 `docs/skills-logic-audit-2026-11-27.md` 補註 9 項缺陷＋測試補洞之 user 逐條裁定與實務意見（`#1/#4/#7`/Skills 測試全修、`#2` 直蓋＋實話文案、`#3/#5` 依 D42、`#6` 2A、`#8` 3A、`#9` 4B），並依 §0 下壓 `13:19` 待審入〈阻塞點〉且保留基準 `b64b39f`。為何改：完整交接 user 裁定供 Codex 複審。
+- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` 驗 v17 clean；確認 `LLM_MEMORY.md` `<16 KB`、日誌 `<10 KB`、本筆 `<=1200 B`；未動 code／`AGENTS.md`／`src/`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 批次複審 `COMPONENT_MAP.md` D42（`f1aee1c`）與 `docs/skills-logic-audit-2026-11-27.md` user 裁定標註，確認各項定案於實作上無遺漏或矛盾；審結後再依定案開修。等待 new session（Codex，或 `/clear` 清空 context）審閱。
+- 地雷警告: 保留原基準 `b64b39f` 含兩筆待審（`f1aee1c`＋本筆）；`COMPONENT_MAP.md` `16,308 B` 下次增寫前必先分流；未 `push`；禁自審。
 
 ### 2026-11-27 13:19 [build] Antigravity (Gemini 4 Neon)
 

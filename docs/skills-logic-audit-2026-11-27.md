@@ -2,6 +2,7 @@
 
 - 基準：`714894c`；範圍：本倉 2 份 `SKILL.md`、bundled scripts／references、安裝／同步 scripts、相關 test。
 - 結論：不通過；5 項 P1、4 項 P2。以下「修法」為建議，未實作、未視為 user 定案。
+- **後續狀態（2026-11-27 13:28）**：user 已逐條拍板修補方案與意見（見文末〈User 裁定與意見標註〉及 `COMPONENT_MAP.md` D42），交回 Codex 複審確認有無遺漏或實作盲點後再開修。
 - 本次僅新增審計紀錄；未改 `skills/`、`scripts/`、`src/` 或 `AGENTS.md`；未操作實際 remote／全域 Skills 安裝。
 - P1：可能破壞來源、遺失規則摘要／review 範圍，或繞過強制 review。P2：流程誤判、驗證缺口、狀態紀錄錯誤。
 
@@ -105,3 +106,22 @@
 - temp fixtures 使用歷史 v16 模板（`28ac620^`），搭配最小有效 memory；upgrader 以直接呼叫 `process_dir()` 驗證寫入／HOLD 分支，巢狀 case 比較外層與最近 Git root。
 - Sandbox 清理遇 Windows Git objects read-only；已確認 temp 絕對路徑後，PowerShell `Remove-Item -LiteralPath -Recurse -Force` 仍被自動核准檢查拒絕（僅回傳 `blocked by policy`）。保留 `%TEMP%/skill-audit-14i3cj7v`、`%TEMP%/skill-audit-kyul2iof` 與 `skill_logic_audit_20261127.py`／`skill_logic_audit_extra_20261127.py`／`skill_logic_audit_20261127.out`；均為本輪 fixture／驗證檔，未在 repo 留測試殘檔。
 - 所有修法待 user 裁定；未以本次審計重寫既有已定案架構。
+
+---
+
+## User 裁定與意見標註（2026-11-27 13:28）
+
+> 本節為 user 逐條審閱上述 9 項缺陷後的正式裁定與實務意見；交回 Codex 再審一次（連同 `COMPONENT_MAP.md` D42），確認無遺漏或實作風險後開修。
+
+| 項目 | 裁定方向 | User 意見與修補定案 |
+|---|---|---|
+| `#1` (P1) 來源重疊誤刪 | **採納修補** | `install_local_skills.sh` 任何 `rm`/prune 前 canonicalize 阻擋目的與來源重疊或互為祖先（`--force` 禁略過）；`--copy` 先複製暫存再替換。 |
+| `#2` (P1) 自訂規則漏判與文案 | **直接升版＋改實話文案** | **User 意見**：`AGENTS.md` 已全英文且依 D12/D13 禁各倉手改，實務上不會手改，無須維護歷代 hash 白名單卡批次升版。**定案**：一律整份覆蓋最新版（僅留異常大小／上古 §5 未搬家防呆），刪除寫死「無模板外自訂規則」，改實話記載「已整份覆蓋為最新版（舊版留存於 Git hash `<hash>`）」。 |
+| `#3` (P1) 待審與 review gate | **D42 保留升級＋修順序 bug** | **User 意見**：`[套WF]` 僅升骨架不動 code，守住「不動原交接基準＋完整下壓待審＋顯眼提醒」即可由下輪批次審閱，與 §2.1 不衝突，不另加 HOLD 卡批次升級（已入 `COMPONENT_MAP.md` D42）。**必修 bug**：`agent-git-sync` 將 `git status` 未提交變更檢查移至 Step 0 簽結之前。 |
+| `#4` (P1) 多行阻塞點漏判 | **採納修補** | `workflow_upgrade.py` 依欄位／章節邊界完整解析整個 `阻塞點` 區塊再判待審與附加下壓，杜絕基準前移。 |
+| `#5` (P1) 語意 merge 後直推 | **D42 帶待審可直推** | **User 意見**：跨 OS 實機測試（如 Linux 改完推去 Windows 測）必須先 `push` 才能換系統驗證；`push` 是遠端同步≠審閱結案。**定案**（已入 D42）：語意合併完成且測試通過時，依 user `推`／`[全同步]` 授權可帶待審直推，必保留 `本次改動需要審閱` 與原交接基準、推完即停手並醒目回報尚有待審（守 §2.1 禁自審）。未解紅線衝突（`AGENTS.md`／`目前階段`／業務二選一）或測試失敗仍停手問 user，不靜默直推。 |
+| `#6` (P2) Ahead-only 跳過測試 | **採 2A** | 將 Verification Gate 抽至 Step 4 前共用；允許引用 `LLM_MEMORY.md` 對應目前 `HEAD` 的既有測試通過紀錄（免剛測完又重跑），無對應紀錄才跑測試。 |
+| `#7` (P2) 巢狀獨立 repo 誤判 | **採納修補** | `workflow_scan.py`／`workflow_upgrade.py` 改逐工作流目錄各自求最近 `git_root`，並分 repo 輸出 staging 指令。 |
+| `#8` (P2) 固定寫 `maintain` | **採 3A** | 沿用目標 `LLM_MEMORY.md` 既有 `目前階段` 於 `最後更新`、日誌標題 `[<stage>]` 與建議 commit 標籤（同步補註 Playbook `C-Step 4` 範例）。 |
+| `#9` (P2) 升級缺件與 README 落差 | **採 4B** | `workflow_upgrade.py --apply` 自動順手補建缺漏之 `CLAUDE.md`、`GEMINI.md`、`.gitattributes`、`scripts/hooks/*` 及空值 `core.hooksPath`（絕不覆寫既有自訂值），並於摘要回報 `COMPONENT_MAP.md` 缺件，對齊 `README.md`。 |
+| 驗證補洞 | **採納新增** | 補建 Skills 專屬自動測試（覆蓋 `install_local_skills`、`workflow_scan`、`workflow_upgrade`），補足 42/42 與 9/9 盲區。 |
