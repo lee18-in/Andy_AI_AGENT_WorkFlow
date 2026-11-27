@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:01 / 當時階段: build
-- 交接基準 commit: 32a20e0 [build] 交接省 token 與白話回覆修憲建議
-- 進行中任務: 九項 Skills 修補與草案已依 user「推」同步至 origin/main（code 至 `c08df8a`）；草案 v18／v12 尚未正式升版，兩項待審保留。實作契約見 `docs/skills-runtime.md`。
-- 阻塞點: 本次改動需要審閱（保原基準 `32a20e0..HEAD`）：1. `50a6bb3` 雙版白話修憲草案；2. 本輪 Skills code／指令／測試與 memory 更新。草案未自審或豁免。Windows 無建立 symlink 權限，2 項 test SKIP，須有權限環境重驗。
-- 已解除: 本輪複審 `b64b39f..f2971b4` 文件通過：D42 例外、symlink unlink、既有 hook 保護與台帳分流已補齊；不代表 Skills code 已修／驗收。歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-11-27 14:05 / 當時階段: build
+- 交接基準 commit: 825f7ba [build] 記錄推送完成並保留草案與 Skills 待審
+- 進行中任務: `32a20e0..825f7ba`（v18/v12 雙版修憲草案＋九項 Skills 修補）已於 Linux 複審通過並補齊 27/27 全測（含 2 項 symlink test）；待 user 決定是否先修 `workflow_upgrade.py` 下壓尾端空白小瑕疵，或直接正式升版 Online v18／LOCAL v12。
+- 阻塞點: 無
+- 已解除: Linux 複審 `32a20e0..825f7ba`（`50a6bb3` 雙版修憲草案＋`c08df8a` 九項 Skills 修補與 27 項 test＋`825f7ba` 推送紀錄）全部通過；歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 14:05 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 於 Linux 獨立複審 `32a20e0..825f7ba` 兩項待審**通過**並覆蓋交接基準 `825f7ba`（僅改本檔免審）：(1)`50a6bb3` `修憲草案.md` 逐行比對 v17/v11 母本僅含預定 §0/§5 白話省 token 條文與版號，雙版完全對稱；(2)`c08df8a` 九項 Skills 修補（含 D42 與 3 點補強）、`docs/skills-runtime.md`、`README.md` 與 `tests/test_skills.py` 全數符合裁定，禁區（`AGENTS.md`/`scripts/hooks/`）0 異動。另發現非阻塞小瑕疵（下壓待審產尾端空白與多餘空行致 `git diff --check` exit 2；`--copy` 切 `--link` 失敗路徑先刪舊目錄）回報 user 裁決。
+- 驗證方式: `hooksPath=scripts/hooks`；Linux 實跑 `python3 tests/test_skills.py -v` **27/27 PASS（0 SKIP，補齊 Win 2 項 symlink test）**、`run_hook_tests` 42/42（ksh SKIP）、`run_e2e_playbook_tests` 9/9、`sync_skills --check` 3/3、`check_hooks` 1/1 OK、`workflow_scan` v17 clean、`workflow_upgrade` dry-run `UP_TO_DATE`/`WARN=none`、`install_local_skills --status` 5 處 `[LINK]`、`sh -n` 與 `git diff --check 32a20e0..HEAD` 通過；記憶檔大小合規。
+- 下一個 agent 該做什麼: 待 user 決定先修 `workflow_upgrade.py` 下壓尾端空白小瑕疵，或依 `修憲草案.md` 同步清單正式升版 Online v18／LOCAL v12；未經指示不 push。
+- 地雷警告: 本次僅本地提交 `LLM_MEMORY.md`，未 `push`；`COMPONENT_MAP.md` 已 `15,907 B`（距 16 KB 僅餘 477 B），下次升版寫入 D43 前須先分流。
 
 ### 2026-11-27 14:01 [build] Codex
 
