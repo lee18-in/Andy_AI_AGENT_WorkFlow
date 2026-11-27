@@ -125,6 +125,13 @@ def check_hooks(repo_root: Path) -> str:
     return "OK"
 
 
+def find_git_root(path: Path) -> Path | None:
+    for p in (path, *path.parents):
+        if (p / ".git").exists():
+            return p
+    return None
+
+
 def find_workflow_dirs(root: Path) -> list[Path]:
     found: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -136,16 +143,21 @@ def find_workflow_dirs(root: Path) -> list[Path]:
 
 
 def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
-    is_git = (target / ".git").exists()
+    git_root = find_git_root(target)
+    is_git = git_root is not None
     expected_var = "online" if is_git else "local"
     latest_ver = latest.get(expected_var)
-    hooks_status = check_hooks(target)
+    hooks_status = check_hooks(git_root) if git_root is not None else "LOCAL"
     wf_dirs = find_workflow_dirs(target)
     lines: list[str] = []
 
     for d in wf_dirs:
-        rel = "." if d == target else str(d.relative_to(target))
-        label = target.name if rel == "." else f"{target.name}/{rel}"
+        if git_root is not None:
+            rel_git = "." if d == git_root else str(d.relative_to(git_root))
+            label = git_root.name if rel_git == "." else f"{git_root.name}/{rel_git}"
+        else:
+            rel = "." if d == target else str(d.relative_to(target))
+            label = target.name if rel == "." else f"{target.name}/{rel}"
         agents = d / "AGENTS.md"
         llm = d / "LLM_MEMORY.md"
         var, ver = inspect_agents_file(agents)
@@ -162,8 +174,9 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         issues = check_memory_health(d) if action != "SETUP" else []
         if action == "MISMATCH":
             issues.insert(0, f"VARIANT_MISMATCH({var}!={expected_var})")
+        check_root_hooks = git_root is not None and (d == git_root or d == target)
         if (
-            rel == "."
+            check_root_hooks
             and action != "SETUP"
             and (
                 hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
@@ -175,7 +188,12 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         ver_str = f"{var} v{ver}" if ver is not None else "none"
         target_str = f"{expected_var} v{latest_ver}" if latest_ver else expected_var
         issue_str = ", ".join(issues) if issues else "clean"
-        hook_col = hooks_status if rel == "." else "inherit"
+        if git_root is None:
+            hook_col = "LOCAL"
+        elif d == git_root:
+            hook_col = hooks_status
+        else:
+            hook_col = "inherit"
         lines.append(
             f"  [{action:8s}] {label:42s} | cur={ver_str:11s} -> {target_str:10s} | hooks={hook_col:15s} | {issue_str}"
         )

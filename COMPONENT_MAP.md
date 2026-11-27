@@ -63,6 +63,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2 同步對齊，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）。
 6. **MSYS2 路徑轉換陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`，`run_hook_tests.sh` 第 12 節測 `agent-hooks` 不覆寫須用 `*agent-hooks*` 萬用字元。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 改 `SELF_DIR` 與 `python3` 可攜版。
+8. **本倉 §5 決議禁湊「零改動」假優點**：純缺陷無真實取捨時直陳根因與修法，禁將「零改動／不改 code」列為維持現狀選項之優點（2026-11-27 user 明示）。
 
 ## 4. 驗證台帳
 
@@ -79,3 +80,4 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 | 2026-11-26 | Online v16/LOCAL v10 驗收 | Linux aarch64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，8 倉 hooks OK (Online 12,405 B/93 行、LOCAL 10,015 B/86 行) |
 | 2026-11-26 | D40 Skills 封裝與本機安裝 | `sync_skills.sh --check`+`workflow_scan.py`+`install_local_skills.sh`+雙套件 | 3/3 逐 byte 一致、掃 35 目錄抓出 `EnergyDissipation` v12、5 工具目錄 symlink OK、42/42 & 9/9 PASS |
 | 2026-11-26 | D40 複審修補（`1A 2A 3A 4A`） | 3 腳本沙盒實測+`sync_skills --check`+`sh/bash/dash -n`+雙套件 | `check_hooks` 單倉/無參 OK、`workflow_scan` 4 盲點與 `install_local_skills` 防誤刪/孤兒清理全過、42/42 & 9/9 PASS |
+| 2026-11-27 | D40 巢狀子目錄修補（`1A 2A`） | 子工作流與空目錄沙盒實測+`sync_skills --check`+雙套件 | `workflow_scan` 向上尋 `git_root` 消假 `MISMATCH`、`check_hooks` 子目錄回退倉根且 `0 倉 exit 2`、42/42 & 9/9 PASS |

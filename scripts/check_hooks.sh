@@ -126,9 +126,20 @@ else
     [ -e "$entry/.git" ] || continue
     check_one_repo "$entry"
   done
+  if [ "$TOTAL" -eq 0 ]; then
+    TOPLEVEL=$(git -C "$BASE_DIR" rev-parse --show-toplevel 2>/dev/null || true)
+    if [ -n "$TOPLEVEL" ] && [ -e "$TOPLEVEL/.git" ]; then
+      check_one_repo "$TOPLEVEL"
+    fi
+  fi
 fi
 
 echo "--- 統計：共 ${TOTAL} 倉｜OK=${OK}｜FIXED=${FIXED}｜EMPTY=${EMPTY}｜NO_EXEC=${NONEXEC}｜CUSTOM=${CUSTOM}｜NO_HOOKS=${NO_HOOKS} ---"
+
+if [ "$TOTAL" -eq 0 ]; then
+  echo "錯誤：於 ${BASE_DIR} 未找到任何 Git 倉庫（共 0 倉）" >&2
+  exit 2
+fi
 
 if [ "$EMPTY" -gt 0 ] || [ "$NONEXEC" -gt 0 ]; then
   exit 1

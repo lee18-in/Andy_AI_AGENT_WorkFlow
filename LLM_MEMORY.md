@@ -5,13 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 08:58 / 當時階段: build
+- 最後更新: 2026-11-27 09:07 / 當時階段: build
 - 交接基準 commit: dd0f918 [build] 依使用者明示推送 origin/main 並保留待審紀錄
-- 進行中任務: 已完成上三手（`23:01` Opus、`23:25` Neon、`23:35/23:41` Neon，含溯源 `22:35` Argon `9e98077..dd0f918`）審閱並覆蓋交接基準 `dd0f918`；`3A`/`4A`/SSOT/雙套件/禁區 0 B 均通過，惟實測揪出 `1A`/`2A` 於**巢狀子工作流目錄**（本機 35 處佔 27 處）之 2 項邊界缺陷，依 §2.1 禁自修並記〈阻塞點〉待 user 裁定。
-- 阻塞點:
-  1. `workflow_scan.py` 單掃巢狀子工作流誤判為 `LOCAL` 致假 `MISMATCH` 硬停：`scan_repo_or_dir()` 僅查 `(target / ".git").exists()` 未向上尋 Git 倉根，實測單掃 `AndyToolBox/PythonCPK` 或 `EnergyDissipation_S01P01B01` 皆誤判 `cur=online -> local v10 [MISMATCH]`（新子目錄則誤導裝 LOCAL 版）。候選 `1A`(推薦：向上尋 `git_root` 判 `online` 並繼承/檢查倉根 hooks)／`1B`(維持僅認目標自身 `.git`)。
-  2. `check_hooks.sh` 單掃巢狀子目錄或無 Git 目錄仍印 `共 0 倉` 且 `exit 0`（假綠燈）：僅查 `[ -e "$BASE_DIR/.git" ]`。候選 `2A`(推薦：若非倉根且無子倉，先以 `git -C "$BASE_DIR" rev-parse --show-toplevel` 回退所屬倉根；`TOTAL=0` 時印警告並 `exit 2`)／`2B`(維持現狀)。
-- 已解除: `fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 Gemini 4 Argon 審結：`3A`/`4A`/SSOT/雙套件通過，巢狀子目錄 2 項轉阻塞點待裁）；`9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
+- 進行中任務: 已審結上三手並依 user `1A 2A` 裁定修補 `workflow_scan.py`（向上尋 `git_root` 支援單掃巢狀子工作流）與 `check_hooks.sh`（子目錄回退倉根、`0 倉 exit 2`），同步 `COMPONENT_MAP.md` §3 第 8 點（純缺陷禁湊「零改動」假優點）；守 §2.1 禁自審，待 new session 審閱或 user 簽結。
+- 阻塞點: 無
+- 已解除: `fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 Gemini 4 Argon 審結，巢狀子目錄 2 項已於 09:07 依 `1A 2A` 修補）；`9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -41,12 +39,12 @@
 
 ## F. 交接日誌
 
-### 2026-11-27 08:58 [build] Antigravity (Gemini 4 Argon)
+### 2026-11-27 09:07 [build] Antigravity (Gemini 4 Argon)
 
-- 完成了什麼: 審上三手（`23:01` Opus、`23:25` Neon、`23:35/23:41` Neon，含 `9e98077..dd0f918`），覆蓋基準 `dd0f918`（僅改本檔免審）。程序、禁區 0 B、SSOT 3/3、雙套件、`3A`/`4A` 皆過；惟實測揪出 `9ae4da1` 於**巢狀子工作流**（35 處佔 27 處）2 缺陷記〈阻塞點〉：(1)`workflow_scan.py` 單掃子目錄因無 `.git` 誤判 `local`，觸發假 `[MISMATCH] online->local v10` 硬停（新子目錄則誤導裝 LOCAL）；(2)`check_hooks.sh` 單掃子目錄或無 Git 目錄仍印 `0 倉` 且 `exit 0` 假綠燈。壓 `11-26 11:09～16:32` 入〈G〉。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3、`install --status` 5 目錄 2 LINK、雙套件 42/42 & 9/9、`sh/bash/dash -n`、LF；實測單掃 `AndyToolBox/PythonCPK` 與 `EnergyDissipation_S01P01B01` 重現假 `MISMATCH` 與 `0 倉 exit 0`；記憶過門檻。
-- 下一個 agent 該做什麼: 待 user 裁〈阻塞點〉`1`～`2`（推 `1A 2A`）；裁定前守 §2.1 禁自修、不 `push`。
-- 地雷警告: 本筆未 `push`（須 user 明示）。
+- 完成了什麼: ①審結上三手（`9e98077..dd0f918`），覆蓋基準 `dd0f918`，壓 `11-26 11:09～16:32` 入〈G〉；②依 `1A 2A` 修巢狀子工作流 2 缺陷：`workflow_scan.py` 增 `find_git_root()` 向上尋倉根判 `online` 並檢倉根 hooks、`check_hooks.sh` 子目錄回退 `rev-parse --show-toplevel` 且 `TOTAL=0` 印錯 `exit 2`（同步 `skills/`）；③`COMPONENT_MAP` §3 增第 8 點（純缺陷禁湊「零改動」假優點）。為何改：消子目錄單掃假 `MISMATCH` 與 `0 倉` 假綠燈。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3；單掃 `PythonCPK`(`AUDIT v16`)、`EnergyDissipation`(`UPGRADE v12->v16`)、沙盒新子目錄(`SETUP v16`)與空夾 `check_hooks`(`exit 2`)；`sh/bash/dash -n`、雙套件 42/42 & 9/9；禁區 0 B；記憶過門檻。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff dd0f918..HEAD -- .` 核 `workflow_scan.py`、`check_hooks.sh`、`COMPONENT_MAP` §3/§4 與禁區 0 異動。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；守 §2.1 禁自審。
 
 ### 2026-11-26 23:35 [build] Antigravity (Gemini 4 Neon)
 
