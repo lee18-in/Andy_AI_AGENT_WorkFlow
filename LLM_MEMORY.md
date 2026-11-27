@@ -5,15 +5,15 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 11:51 / 當時階段: build
-- 交接基準 commit: 477fc09 [build] 完成全 Skills 邏輯審計並記錄九項缺陷
-- 進行中任務: 上一手 `714894c..477fc09`（全 Skills 邏輯審計 9 項缺陷事證）已由 Gemini 4 Neon 獨立審閱通過；未修 code、僅本地提交未 push。
-- 阻塞點: 9 項 Skills 審計缺陷（5 P1／4 P2，見 `docs/skills-logic-audit-2026-11-27.md`）待 user 裁定修補範圍與 Policy 1B／review gate 規則。
+- 最後更新: 2026-11-27 13:19 / 當時階段: build
+- 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
+- 進行中任務: 已將 user 拍板之 Skills 跨 OS 實務邊界（D42，對應審計 #3/#5）寫入 `COMPONENT_MAP.md`；7 項純缺陷與 Skills 實作修補待開工；僅本地提交未 push。
+- 阻塞點: 待審結本筆 D42 記憶入檔，以及待 user 確認是否開修審計 7 項純缺陷＋#3/#5 對齊並決定是否 push。
 - 已解除: `714894c..477fc09` 全 Skills 邏輯審計事證（2026-11-27 11:51 Gemini 4 Neon 審閱通過）；`e70e196..36c9040` Windows 實機 3 項相容修補（2026-11-27 11:37 Gemini 4 Argon 審閱通過）；`04ebd40..882676f` `workflow_upgrade.py` 實作與 Windows 跨平台修補（2026-11-27 11:09 Gemini 4 Argon 審閱通過）；其餘見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D41)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B1 核心決策(D1～D42)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
 - **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`AGENTS.md` v17、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v17),LOCAL(v11)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現（純缺陷禁假優缺點，D41）。
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 13:19 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 拍板於 `COMPONENT_MAP.md` 新增不衰減決策 **D42**（釐清 `[套WF]` 帶待審升級與語意 merge 後帶待審推送之跨 OS 邊界，對應審計 #3/#5），並同步更新 B1 索引與交接基準 `b64b39f`。為何改：定案記錄跨機實務規則，防日後重複爭論（見 `COMPONENT_MAP.md` D42）。
+- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` 驗 v17 clean 且 `COMPONENT_MAP.md`/`LLM_MEMORY.md` 均低於 16 KB、日誌 `<10 KB`、本筆 `<=1200 B`；未動 code／`AGENTS.md`／`src/`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 核對 `COMPONENT_MAP.md` D42 措辭精準、無違憲法紅線且大小 `<16 KB`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: `COMPONENT_MAP.md` 貼近 16 KB 上限，下次增寫必先分流；僅本地提交未 `push`；禁自審。
 
 ### 2026-11-27 11:51 [build] Antigravity (Gemini 4 Neon)
 

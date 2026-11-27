@@ -7,7 +7,7 @@
 - **定位**：開發維護多 AI agent 交接 Playbook，自身 dogfooding。
 - **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v17**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v11**)。
 - **Build**：無（純文件＋test script）。
-- **Skills 審計事證**：`docs/skills-logic-audit-2026-11-27.md`（基準 `714894c`；9 項缺陷、沙盒重現與 test 覆蓋限制；修法未定案）。
+- **Skills 審計事證**：`docs/skills-logic-audit-2026-11-27.md`（基準 `714894c`；9 項缺陷；#3/#5 邊界見 D42，其餘待修）。
 - **Test**(repo 根執行)：
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢與防空設 44 測項）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
@@ -37,7 +37,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh}
 ```
 
-## 2. 核心決策與否決理由（D1～D41 已定案）
+## 2. 核心決策與否決理由（D1～D42 已定案）
 
 - **D1～D4(結構)**：外層即標準 `AGENTS.md`+`LLM_MEMORY.md`；移除 `NewProject/`，單入口涵蓋分支 A(全新)/B(防禦導入)/C(升級)。
 - **D5～D10(Review Loop & Hook)**：異動免審白名單外 file 觸發 review，日誌文字標「本次改動需要審閱」，不設額外 commit 標籤；禁同 context 左手審右手(D8)；`pre-commit` 缺管轄 `LLM_MEMORY.md` 硬擋零例外(D7)。
@@ -54,6 +54,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D39(Online v16/LOCAL v10)**：(1) `ARCHIVE.md > 16 KB` 防膨脹（雙版 §0 獨立同句）：禁主 context 整檔載入，檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要` 禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行），先讀索引再局部讀，缺漏派輕量唯讀 subagent 兜底（無則搜尋）；雙版 `B-Step 4`/`C-Step 3` 補 4 欄規範、位置（英文編碼聲明與 `[!NOTE]` 後）及既有大檔唯讀小模型補建防呆（驗刪 0 行）；零新腳本/新檔、不動 §2.1 三檔免審，否決 `search_archive.py` 與獨立檔 `ARCHIVE_INDEX.md`；(2) 分層語系 `1B`（否決三檔全英 `1C`）：僅 `AGENTS.md`＋雙版模板 1 改精簡電報體英文以強化 `MUST`/`NEVER` 遵從度與英文規則精度（Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行；本機無實測 tokenizer，依 D30 禁列未實測省 token 數），檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定 UTF-8、對人回覆繁中、記憶/`README`/code 註解/log 維持電報體繁中＋高頻原詞，鎖死全數繁中欄位/觸發錨點與 Online §3 繁中範例，Online §4 採 `this file's dir prevails`，模板 2～6 不動。
 - **D40(標準 Agent Skills 封裝與快捷詞)**：不改動憲法與 `src/`，於本倉新增開放標準 `skills/`（英文精簡 `SKILL.md`），收斂為 2 個不可取代之 Skill：`agent-workflow`(`[套WF]` 單入口＋`workflow_scan.py` 掃描＋`workflow_upgrade.py` 確定性 Online Branch C 升級器：預設 `--dry-run`、`--apply` 逐 byte 覆蓋/下壓待審/防超標 `[HOLD:BLOAT/CUSTOM/DIRTY_AGENTS/LOCAL/MISMATCH]` 並輸出逐檔 `git add`，供低階便宜模型安全執行)、`agent-git-sync`(`[全同步]`/`推` 含 `我看過 推` 先簽結，採 `1B` 策略：依 §2 語意合併＋測試過關即直推，遇業務二選一/`AGENTS.md` 衝突/測試失敗硬停)；**否決並移除 `agent-handover-review`(`[審]`)**（依 user `2A` 裁定：避免與每輪必載之 `AGENTS.md` §2.1 雙份維護及多佔每輪清單 token）；以 `scripts/sync_skills.sh` 守 SSOT 零漂移（棄跨 OS Git symlink），`scripts/install_local_skills.sh` 安裝至本機全域工具目錄（Antigravity/Claude/Codex/Cursor/`~/.agents/skills`，支援 symlink 隨 `git pull` 自動更新、`--copy` 受管副本、`--target` 單夾與公開倉 `npx skills add <owner>/Andy_AI_AGENT_WorkFlow -g`）。**兩階段自足與省 token 機制**：(1)全域僅裝安裝器，於目標資料夾喊 `[套WF]` 才寫入實體 `AGENTS.md`/記憶檔/Hooks，寫入後專案 100% 獨立自足；(2)`AUDIT` 僅讀精簡 `SKILL.md` 免載整份 Playbook、`workflow_scan.py` 單次呼叫省多輪摸索重送、`SETUP`/`UPGRADE` 按需局部讀取免首輪釘死整包模板於 User Prompt。
 - **D41(Online v17/LOCAL v11)**：(1)雙版 §5〈Human Decisions〉同句明訂：純缺陷直陳修法，禁將「零改動／不改檔（zero change）」列為優點、禁將「寫／改 code 或 script」算作缺點，僅真實取捨或增加每輪常駐必讀 context/token 成本列缺點（留 `ultra-short`）；(2)§1 `[build]` 補 PDCA Act 閉環（維持三階段不動 `commit-msg`）：驗證失敗追根因並固化重複踩坑入專案 test/script 與 `COMPONENT_MAP.md`（Online 禁改 `scripts/hooks/*`、LOCAL 禁放寬 `_handover/HOWTO.md`），受阻停手該項、設計/前提誤於 log 提議退 `[plan]` 交 user 裁定（Online `12,791 B`/93L、LOCAL `10,404 B`/86L）。
+- **D42(Skills 跨 OS 邊界，守 §2.1)**：(1)`[套WF]` 帶待審可升級（僅動骨架不動 code；必守原基準＋完整下壓待審＋提醒，供批次審）；(2)語意 merge 解完且測過，依 user `推` 可帶待審直推換 OS 測（`push`≠審結；必保 `需要審閱` 與原基準並推完停手；未解紅線／測敗仍問 user）。
 - **否決／待決**：第 4 份 context 估算檔已否決（原 `UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
