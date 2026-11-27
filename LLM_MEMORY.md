@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 15:15 / 當時階段: build
-- 交接基準 commit: fa3d508 [build] Windows 同步並複審 v19 改動通過（386c042..52d8a3e）
-- 進行中任務: 已依 user 指示修補 `workflow_upgrade.py` 兩項 v19 邊界（核對實際 `core.hooksPath`、多層倉 `dry-run`/`apply` 一致）與 Online 變更紀錄筆誤並補 2 項回歸測試；均本地提交未 push，待 new session 審閱或 user 簽結。
+- 最後更新: 2026-11-27 20:57 / 當時階段: build
+- 交接基準 commit: 4586a00 [build] 修補 workflow_upgrade v19 hooksPath 實檢與多層倉 dry-run 一致性
+- 進行中任務: 無（`fa3d508..4586a00` 已由使用者於 2026-11-27 20:57 審閱結案，待下一指示）。
 - 阻塞點: 無
-- 已解除: Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45、`pre-commit` 與 `workflow_upgrade.py`）通過；使用者於 2026-11-27 14:41 簽結 v18（`96cca3d..386c042`）；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 使用者於 2026-11-27 20:57 審閱結案 `fa3d508..4586a00`（`workflow_upgrade.py` 兩項 v19 邊界修補、2 新測與文件同步）；Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45）通過；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-11-27 20:57 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 2026-11-27 20:57 指示記錄**使用者已審閱結案** `fa3d508..4586a00`（`workflow_upgrade.py` 兩項 v19 邊界修補、2 新測與文件同步），覆蓋交接基準 `4586a00`（僅改本檔免審）。
+- 驗證方式: `hooksPath=scripts/hooks`；檢視 `git diff fa3d508..4586a00` 確認範圍與邏輯一致；未重跑 test（沿用前手 15:15 Win 實測結果並依 §2.1 使用者事後簽結）。
+- 下一個 agent 該做什麼: 無（待 user 指示下一任務或推送本筆結案 commit）。
+- 地雷警告: 本筆僅本地提交未 `push`。
 
 ### 2026-11-27 15:15 [build] Antigravity (Gemini 4 Neon)
 
