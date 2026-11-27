@@ -12,7 +12,7 @@
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢、防空設與 v19 純憲法豁免 51 測項；無 ksh 時 49 PASS＋2 SKIP）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
   - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
-  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 33 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
+  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 35 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。

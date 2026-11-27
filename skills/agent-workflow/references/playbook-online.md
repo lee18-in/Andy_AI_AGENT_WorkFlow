@@ -611,4 +611,4 @@ fi
 
 * **v19**（2026-11-27）：純 Branch C 憲法同步免寫 `LLM_MEMORY.md` 與免逐倉重審，根除閒置倉記憶檔遭升版日誌洗版膨脹。**升級時 `AGENTS.md` 與模板 6 `scripts/hooks/pre-commit` 需一併覆蓋。**
   1. **§2.1／§4 狹義豁免（D45）**：自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔案仍須依規則寫日誌並送審）。
-  2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 6 項回歸測試）。
+  2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 7 項回歸測試）。

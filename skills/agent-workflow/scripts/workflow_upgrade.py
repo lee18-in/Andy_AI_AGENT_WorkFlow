@@ -259,6 +259,7 @@ def process_dir(
     latest_lines: int,
     args: argparse.Namespace,
     now_str: str,
+    upgraded_hook_repos: set[Path] | None = None,
 ) -> tuple[str, str, str, list[str]]:
     """Return (status_code, label, detail, modified_rel_paths)."""
     git_root = find_git_root(wf_dir)
@@ -351,13 +352,18 @@ def process_dir(
     orig_crlf = b"\r\n" in llm_raw_orig
     llm_text = llm_raw_orig.decode("utf-8").replace("\r\n", "\n")
 
-    # D45/v19：僅異動 AGENTS.md／單行轉接頭且目標倉已具 v19 pre-commit 時，不碰 LLM_MEMORY.md。
+    # D45/v19：僅異動 AGENTS.md／單行轉接頭，且目標倉實際啟用 v19 scripts/hooks/pre-commit 時，不碰 LLM_MEMORY.md。
     adapter_paths = {wf_dir / 'CLAUDE.md', wf_dir / 'GEMINI.md'}
     non_adapter_writes = [p for p in aux_writes if p not in adapter_paths]
+    rc_hp, active_hp = run_git(git_root, 'config', '--get', 'core.hooksPath')
     hook_pre = git_root / 'scripts/hooks/pre-commit'
-    hook_exempt = (
+    hook_has_v19 = (
         hook_pre.is_file()
         and 'AGENTS.md|CLAUDE.md|GEMINI.md' in hook_pre.read_text(encoding='utf-8', errors='replace')
+    )
+    hook_exempt = (
+        (rc_hp == 0 and active_hp == 'scripts/hooks' and hook_has_v19)
+        or (upgraded_hook_repos is not None and git_root in upgraded_hook_repos)
     )
     needs_memory = bool(non_adapter_writes or enable_hooks or not hook_exempt)
 
@@ -536,8 +542,16 @@ def process_dir(
     if bloat_issues:
         detail += " | WARN_BLOAT=" + ",".join(bloat_issues)
 
+    will_have_v19_hook = (
+        (hook_pre in aux_writes and b'AGENTS.md|CLAUDE.md|GEMINI.md' in aux_writes[hook_pre])
+        or hook_has_v19
+    )
+    will_use_std_hooks = enable_hooks or (rc_hp == 0 and active_hp == 'scripts/hooks')
+
     rel_files = [a_rel, llm_rel] + [p.relative_to(git_root).as_posix() for p in aux_writes]
     if not args.apply:
+        if upgraded_hook_repos is not None and wf_dir == git_root and will_have_v19_hook and will_use_std_hooks:
+            upgraded_hook_repos.add(git_root)
         return ("DRY-RUN", label, detail, rel_files)
 
     for path, data in aux_writes.items():
@@ -553,6 +567,8 @@ def process_dir(
     if agents_path.read_bytes() != template_bytes:
         return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
     llm_path.write_bytes(out_llm_text.encode("utf-8"))
+    if upgraded_hook_repos is not None and wf_dir == git_root and will_have_v19_hook and will_use_std_hooks:
+        upgraded_hook_repos.add(git_root)
     return ("UPGRADED", label, detail, rel_files)
 
 
@@ -648,6 +664,7 @@ def main() -> int:
     counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0}
     repo_files: dict[Path, list[str]] = {}
     repo_stages: dict[Path, set[str]] = {}
+    upgraded_hook_repos: set[Path] = set()
 
     for root in roots:
         wf_dirs = find_workflow_dirs(root)
@@ -661,6 +678,7 @@ def main() -> int:
                 latest_lines,
                 args,
                 now_str,
+                upgraded_hook_repos=upgraded_hook_repos,
             )
             print(f"  [{status:17s}] {label:42s} | {detail}")
             if status.startswith("HOLD:"):

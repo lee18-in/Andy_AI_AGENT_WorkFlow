@@ -499,6 +499,58 @@ class UpgradeTests(Sandbox):
         self.assertIn('LLM_MEMORY.md', result[3])
         self.assertIn('AGENTS.md|CLAUDE.md|GEMINI.md', (repo / 'scripts/hooks/pre-commit').read_text(encoding='utf-8'))
 
+    def test_custom_hooks_path_does_not_skip_memory(self):
+        repo = self.workflow(self.repo())
+        (repo / 'CLAUDE.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / 'GEMINI.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        for name in ('pre-commit', 'commit-msg'):
+            shutil.copyfile(ROOT / 'scripts/hooks' / name, repo / 'scripts/hooks' / name)
+        git(repo, 'config', 'core.hooksPath', 'custom-hooks')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', '[build] seed custom hooksPath with v19 scripts')
+
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertNotIn('memory=untouched(v19_exempt)', result[2])
+        self.assertIn('LLM_MEMORY.md', result[3])
+        self.assertIn('CUSTOM_HOOKSPATH:custom-hooks', result[2])
+
+    def test_monorepo_root_hook_upgrade_dry_run_matches_apply(self):
+        repo = self.workflow(self.repo())
+        sub = repo / 'sub'
+        sub.mkdir()
+        self.workflow(sub, top='本次改動需要審閱：' + '長' * 5500)
+        for wf in (repo, sub):
+            (wf / 'CLAUDE.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+            (wf / 'GEMINI.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        (repo / 'scripts/hooks/pre-commit').write_text(
+            '#!/bin/sh\n# 強制要求每次 commit 都要更新 LLM_MEMORY.md\nexit 0\n', encoding='utf-8'
+        )
+        (repo / 'scripts/hooks/commit-msg').write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+        git(repo, 'config', 'core.hooksPath', 'scripts/hooks')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', '[build] seed monorepo old root hook')
+        sub_mem_before = (sub / 'LLM_MEMORY.md').read_bytes()
+
+        dry = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', repo,
+                       '--dry-run', '--now', '2030-01-01 12:00'])
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        sub_dry_line = next(ln for ln in dry.stdout.splitlines() if '/sub' in ln)
+        self.assertIn('[DRY-RUN', sub_dry_line)
+        self.assertIn('memory=untouched(v19_exempt)', sub_dry_line)
+
+        applied = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', repo,
+                           '--apply', '--now', '2030-01-01 12:00'])
+        self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+        sub_apply_line = next(ln for ln in applied.stdout.splitlines() if '/sub' in ln)
+        self.assertIn('[UPGRADED', sub_apply_line)
+        self.assertIn('memory=untouched(v19_exempt)', sub_apply_line)
+        self.assertEqual((sub / 'LLM_MEMORY.md').read_bytes(), sub_mem_before)
+
 
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):

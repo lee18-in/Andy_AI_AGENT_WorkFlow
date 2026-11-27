@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 15:02 / 當時階段: build
-- 交接基準 commit: 52d8a3e [build] 簽結 v18 並升版 Online v19/LOCAL v13（D45 純憲法同步免寫記憶與新版 pre-commit）
-- 進行中任務: Windows 已同步至 `52d8a3e` 並獨立審結 Online v19／LOCAL v13（D45）通過；目前無待審項目，待 user 決定是否修補 `workflow_upgrade.py` 兩項非阻塞邊界或進行下一任務。
+- 最後更新: 2026-11-27 15:15 / 當時階段: build
+- 交接基準 commit: fa3d508 [build] Windows 同步並複審 v19 改動通過（386c042..52d8a3e）
+- 進行中任務: 已依 user 指示修補 `workflow_upgrade.py` 兩項 v19 邊界（核對實際 `core.hooksPath`、多層倉 `dry-run`/`apply` 一致）與 Online 變更紀錄筆誤並補 2 項回歸測試；均本地提交未 push，待 new session 審閱或 user 簽結。
 - 阻塞點: 無
 - 已解除: Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45、`pre-commit` 與 `workflow_upgrade.py`）通過；使用者於 2026-11-27 14:41 簽結 v18（`96cca3d..386c042`）；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-11-27 15:15 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 指示覆蓋基準 `fa3d508` 並修 `workflow_upgrade.py` 兩項 v19 邊界：(1)僅實際啟用 `core.hooksPath=scripts/hooks` 且具 v19 `pre-commit` 才免改記憶；(2)`main()` 追蹤同輪根層升級 v19 hook，使多層倉 `--dry-run`/`--apply` 一致。補 2 回歸 test（35 項）、修 Online v19 紀錄筆誤（6→7）並同步 `skills/`、`docs/skills-runtime.md`、`COMPONENT_MAP.md`、`README.md`。見 `docs/skills-runtime.md`。
+- 驗證方式: `hooksPath=scripts/hooks`；Win `python -B tests/test_skills.py -v` 33 PASS＋2 原生 symlink SKIP（含 2 新測）、hooks 49/49（ksh SKIP）、E2E 9/9、SSOT 3/3、scan v19 clean、upgrade dry-run `UP_TO_DATE`、`diff --check`/無 `__pycache__`/大小過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff fa3d508..HEAD` 核兩項邊界修補、2 新測與文件同步。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`；禁同 context 自審。
 
 ### 2026-11-27 15:02 [build] Antigravity (Gemini 4 Neon)
 
