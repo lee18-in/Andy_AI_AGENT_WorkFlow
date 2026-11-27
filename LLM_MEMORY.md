@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:28 / 當時階段: build
+- 最後更新: 2026-11-27 14:37 / 當時階段: build
 - 交接基準 commit: 96cca3d [build] 支援永久無 symlink 權限並驗證完整副本流程
-- 進行中任務: 已完成 `802b0e5..96cca3d`（1A）獨立複審通過、Online v18／LOCAL v12 正式升版（D44）、Skills 同步與修補（`workflow_upgrade.py` 下壓尾端空白、`test_skills.py` 動態版號）、`README.md` 重構及雙記憶檔瘦身，並同步刪 `修憲草案.md`；待 new session 審閱本倉後再由 user 決定是否 push。
+- 進行中任務: 已完成 `802b0e5..96cca3d`（1A）複審通過、Online v18／LOCAL v12 正式升版（D44）、Skills 同步與修補（下壓尾端空白／階段註解解析／動態版號）、`README.md` 重構、雙記憶瘦身，以及全 8 倉 35 處升級至 Online v18（均本地提交未 push）；待 new session 審閱或 user 簽結並指示是否 push。
 - 阻塞點: 無
 - 已解除: Linux 複審 `802b0e5..96cca3d`（D43 永久無 symlink 權限與暫存替換，29/29 PASS 含 link 成功分支與雙 fallback）通過；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -25,7 +25,7 @@
 - [x] Online v17/LOCAL v11 正式升版與全 8 倉 35 處升級推送（2026-11-27 完工）
 - [x] Skills 九項修補、D42/D43 落地與 Linux 29/29 複審通過（2026-11-27 完工）
 - [x] Online v18/LOCAL v12 正式升版（D44）、Skills 同步與修補、`README.md` 重構及記憶檔瘦身（2026-11-27，待審）
-- [ ] 全 8 倉套用 `[套WF]` 升級至 Online v18（執行中，跨倉待審與推送依 user 指示）
+- [x] 全 8 倉 35 處套用 `[套WF]` 升級至 Online v18（2026-11-27 本地提交完工，未 push）
 
 ## D. 中期目標
 
@@ -37,12 +37,12 @@
 
 ## F. 交接日誌
 
-### 2026-11-27 14:28 [build] Antigravity (Gemini 4 Neon)
+### 2026-11-27 14:37 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 1A 複審 `802b0e5..96cca3d` 通過（Linux 29/29）覆蓋基準 `96cca3d`；升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、同步 `AGENTS.md`／`skills/` SSOT；修 `workflow_upgrade.py`（下壓尾端空白＋階段註解／粗體解析）與 `test_skills.py` 動態版號；重構 `README.md`；瘦身雙記憶並建 `ARCHIVE.md` 索引。詳見 `COMPONENT_MAP.md` D44／`docs/skills-runtime.md`。
-- 驗證方式: 逐 byte 核對 v18/v12 模板與草案一致（13,278 B/10,891 B）；`test_skills` 31/31（0 SKIP）、`run_hook_tests` 42/42、`run_e2e` 9/9、`sync_skills --check` 3/3、`check_hooks` 8/8、`workflow_scan` v18 clean、`diff --check` 通過；記憶檔全合規。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 96cca3d..HEAD` 核對 v18/v12、Skills 修補（含階段解析）、`README.md` 與 `ARCHIVE.md` 索引。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 未改 `scripts/hooks/*`、未 push；`ARCHIVE.md` `22.9 KB` 已建檔頭索引，禁整檔載入。
+- 完成了什麼: 1A 複審 `802b0e5..96cca3d` 通過（Linux 29/29）覆蓋基準 `96cca3d`；升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、同步 `AGENTS.md`/`skills/`；修 `workflow_upgrade.py`（下壓尾端空白＋階段註解／粗體解析）與 `test_skills.py` 動態版號；重構 `README.md`；瘦身雙記憶並建 `ARCHIVE.md` 索引；全 8 倉 35 處升 v18（含 12 處瘦身）。見 `COMPONENT_MAP.md` D44／`docs/skills-runtime.md`。
+- 驗證方式: 模板與草案逐 byte 一致（13,278/10,891 B）；`test_skills` 31/31（0 SKIP）、hooks 42/42、E2E 9/9、SSOT 3/3、`check_hooks` 8/8、全 8 倉 `workflow_scan` 35/35 clean、`workflow_upgrade --dry-run` 35/35 `UP_TO_DATE`（HOLD=0）、`diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 96cca3d..HEAD` 核 v18/v12、Skills 修補、`README.md` 與 `ARCHIVE.md` 索引。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 未改 `scripts/hooks/*`、全 8 倉未 push；`ARCHIVE.md` `22.9 KB` 已建索引，禁整檔載入。
 
 ### 2026-11-27 14:16 [build] Codex
 
