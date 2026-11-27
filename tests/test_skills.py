@@ -122,8 +122,11 @@ class InstallerTests(Sandbox):
             self.skipTest(f'OS 不允許 symlink: {exc}')
         result = self.install('--link')
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('[LINKED]', result.stdout)
         self.assertTrue((self.target / 'demo').is_symlink())
-        self.assertEqual(self.install('--copy').returncode, 0)
+        result = self.install('--copy')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('[COPIED]', result.stdout)
         self.assertFalse((self.target / 'demo').is_symlink())
         self.assertEqual(self.install('--uninstall').returncode, 0)
         self.assertTrue((self.skill / 'SKILL.md').is_file())
@@ -384,7 +387,7 @@ class UpgradeTests(Sandbox):
         result = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', outer,
                           '--apply', '--now', '2030-01-01 12:00'])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(str(child), result.stdout)
+        self.assertIn(str(child.resolve()), result.stdout)
         self.assertEqual(result.stdout.count('commit -m'), 2)
         self.assertNotIn('[maintain]', result.stdout)
 
@@ -550,6 +553,38 @@ class UpgradeTests(Sandbox):
         self.assertIn('[UPGRADED', sub_apply_line)
         self.assertIn('memory=untouched(v19_exempt)', sub_apply_line)
         self.assertEqual((sub / 'LLM_MEMORY.md').read_bytes(), sub_mem_before)
+
+    def test_early_v19_pre_commit_without_helper_auto_upgraded(self):
+        repo = self.workflow(self.repo())
+        (repo / 'CLAUDE.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / 'GEMINI.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        (repo / 'scripts/hooks/pre-commit').write_text(
+            '#!/bin/sh\n# 強制要求每次 commit 都要更新\ndirs=$(\n  case "$b" in\n    AGENTS.md|CLAUDE.md|GEMINI.md) ;;\n  esac\n)\n',
+            encoding='utf-8',
+        )
+        shutil.copyfile(ROOT / 'scripts/hooks/commit-msg', repo / 'scripts/hooks/commit-msg')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', 'seed early v19 hook')
+
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('scripts/hooks/pre-commit', result[3])
+        self.assertIn('LLM_MEMORY.md', result[3])
+        self.assertIn('is_exempt_const_file', (repo / 'scripts/hooks/pre-commit').read_text(encoding='utf-8'))
+
+    def test_in_repo_symlink_parent_holds_aux(self):
+        repo = self.workflow(self.repo())
+        outside = self.base / 'outside'
+        outside.mkdir()
+        try:
+            (repo / 'scripts').symlink_to(outside, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f'OS 不允許 symlink: {exc}')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'HOLD:AUX', result)
+        self.assertFalse((outside / 'hooks').exists())
 
 
 if __name__ == '__main__':

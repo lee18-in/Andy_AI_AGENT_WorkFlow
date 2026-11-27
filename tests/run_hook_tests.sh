@@ -105,12 +105,12 @@ expect_commit() {
   _out=$(cd "$_r" && git commit -m "[build] test commit" 2>&1)
   _rc=$?
   if [ "$_rc" -ne "$_exp" ]; then
-    bad "$_desc" "退出碼 $_rc，期望 $_exp
+    bad "$_desc" "退出碼 ${_rc}，期望 $_exp
 $_out"
     return 0
   fi
   if [ -n "$_needle" ] && ! printf '%s' "$_out" | grep -q "$_needle"; then
-    bad "$_desc" "退出碼正確但訊息未含「$_needle」
+    bad "$_desc" "退出碼正確但訊息未含「${_needle}」
 $_out"
     return 0
   fi
@@ -125,7 +125,7 @@ expect_msg() {
   if [ "$_rc" -eq "$_exp" ]; then
     ok "$_desc"
   else
-    bad "$_desc" "退出碼 $_rc，期望 $_exp
+    bad "$_desc" "退出碼 ${_rc}，期望 $_exp
 $_out"
   fi
 }

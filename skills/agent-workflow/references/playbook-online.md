@@ -416,6 +416,13 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
 # "dir/\346\270\254.md" 這種帶引號的八進位跳脫形式，前導的 " 會讓 ${f%/*} 取到錯誤的
 # 目錄名、往上找不到記憶檔，於是「誤判成上層管轄」或「靜默放行」——本 Playbook 的
 # 目標使用者多為中文筆記庫，這是常態而非邊角案例。
+is_exempt_const_file() {
+  case "$1" in
+    AGENTS.md|CLAUDE.md|GEMINI.md) return 0 ;;
+  esac
+  return 1
+}
+
 dirs=$(
   git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRD |
   while IFS= read -r f; do
@@ -423,15 +430,13 @@ dirs=$(
     [ "$d" = "$f" ] && d="."
     b=${f##*/}
     # 純憲法同步豁免（v19／D45）：工作流根目錄僅改 AGENTS.md／CLAUDE.md／GEMINI.md 時免改 LLM_MEMORY.md
-    case "$b" in
-      AGENTS.md|CLAUDE.md|GEMINI.md)
-        if [ "$d" = "." ]; then
-          [ -f "AGENTS.md" ] && [ -f "LLM_MEMORY.md" ] && continue
-        else
-          [ -f "$d/AGENTS.md" ] && [ -f "$d/LLM_MEMORY.md" ] && continue
-        fi
-        ;;
-    esac
+    if is_exempt_const_file "$b"; then
+      if [ "$d" = "." ]; then
+        [ -f "AGENTS.md" ] && [ -f "LLM_MEMORY.md" ] && continue
+      else
+        [ -f "$d/AGENTS.md" ] && [ -f "$d/LLM_MEMORY.md" ] && continue
+      fi
+    fi
     printf '%s\n' "$d"
   done | sort -u
 )
@@ -611,4 +616,4 @@ fi
 
 * **v19**（2026-11-27）：純 Branch C 憲法同步免寫 `LLM_MEMORY.md` 與免逐倉重審，根除閒置倉記憶檔遭升版日誌洗版膨脹。**升級時 `AGENTS.md` 與模板 6 `scripts/hooks/pre-commit` 需一併覆蓋。**
   1. **§2.1／§4 狹義豁免（D45）**：自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔案仍須依規則寫日誌並送審）。
-  2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 7 項回歸測試）。
+  2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 7 項回歸測試；並將比對抽為 `is_exempt_const_file()` 避開 macOS `/bin/sh` Bash 3.2.57 `$(...)` 內 `case` 語法錯）。

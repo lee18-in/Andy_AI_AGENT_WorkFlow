@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 15:15 / 當時階段: build
-- 交接基準 commit: fa3d508 [build] Windows 同步並複審 v19 改動通過（386c042..52d8a3e）
-- 進行中任務: 已依 user 指示修補 `workflow_upgrade.py` 兩項 v19 邊界（核對實際 `core.hooksPath`、多層倉 `dry-run`/`apply` 一致）與 Online 變更紀錄筆誤並補 2 項回歸測試；均本地提交未 push，待 new session 審閱或 user 簽結。
+- 最後更新: 2026-11-27 21:45 / 當時階段: build
+- 交接基準 commit: 4586a00 [build] 修補 workflow_upgrade v19 hooksPath 實檢與多層倉 dry-run 一致性
+- 進行中任務: 已審結 `fa3d508..4586a00` 並修補 macOS Bash 3.2.57 `pre-commit`／`run_hook_tests.sh` 與 `/var` symlink 相容問題，全測試通過並依 D42 推送供同步各倉；本輪改動待 new session 審閱。
 - 阻塞點: 無
 - 已解除: Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45、`pre-commit` 與 `workflow_upgrade.py`）通過；使用者於 2026-11-27 14:41 簽結 v18（`96cca3d..386c042`）；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-11-27 21:45 [build] Antigravity (Gemini 4 Hydrogen)
+
+- 完成了什麼: ①§2.1 審結 `fa3d508..4586a00` 覆蓋基準 `4586a00`；②依 `1A` 修 macOS Bash 3.2.57 與 `/var` 相容：`pre-commit` 抽 `is_exempt_const_file()` 並同步模板 6、`run_hook_tests.sh` 改 `${_rc}`/`${_needle}`、`workflow_upgrade.py` 補升級舊 v19 hook 與 `has_symlink_in_repo_path()` 避 `/var`、修 `install_local_skills.sh` `is_managed_link`、補 2 測（37 項）；同步 `skills/`、`COMPONENT_MAP.md`、`docs/skills-runtime.md`、`README.md`。
+- 驗證方式: `hooksPath=scripts/hooks`；macOS `sync_skills --check` 3/3、hooks 51/51(0 SKIP)、E2E 9/9、`test_skills` 37/37(0 SKIP)、scan AUDIT、upgrade `UP_TO_DATE`、`check_hooks` OK、模板 1/6 逐 byte、`diff --check`/無 `__pycache__`/大小過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 4586a00..HEAD` 核 macOS `pre-commit`、`workflow_upgrade.py`、`install_local_skills.sh` 與 2 新測項。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 1A 全同步帶待審推遠端（D42，push≠審結）；禁自審。
 
 ### 2026-11-27 15:15 [build] Antigravity (Gemini 4 Neon)
 
