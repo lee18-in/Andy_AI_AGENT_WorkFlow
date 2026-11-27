@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 09:12 / 當時階段: build
+- 最後更新: 2026-11-27 09:22 / 當時階段: build
 - 交接基準 commit: dd0f918 [build] 依使用者明示推送 origin/main 並保留待審紀錄
-- 進行中任務: 已審結上三手、依 `1A 2A` 修補 `workflow_scan.py`/`check_hooks.sh` 巢狀子目錄支援，並依 user 明示撰寫 `修憲草案.md`（Online v17／LOCAL v11：§5 消滅「零改動」假優點與「改 code/script」假缺點＋併入 `修憲提案.md` §1 `[build]` PDCA Act `1A`）；守 §2.1 禁自審，待 new session 審閱或 user 簽結。
+- 進行中任務: 已審結上三手、依 `1A 2A` 修補 `workflow_scan.py`/`check_hooks.sh` 巢狀子目錄支援、撰寫 `修憲草案.md`(Online v17/LOCAL v11)，並將 Skills 跨機部署/兩階段生檔/省 token 3 機制補入 `README.md` 與 `COMPONENT_MAP.md`(D40)；守 §2.1 禁自審，待 new session 審閱或 user 簽結。
 - 阻塞點: 無
 - 已解除: `fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 Gemini 4 Argon 審結，巢狀子目錄 2 項已於 09:07 依 `1A 2A` 修補）；`9e98077..5708c3d` D40 Skills 封裝與 `1A 2A 3B 4C` 裁定（2026-11-26 23:01 Claude Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
@@ -39,11 +39,11 @@
 
 ## F. 交接日誌
 
-### 2026-11-27 09:12 [build] Antigravity (Gemini 4 Argon)
+### 2026-11-27 09:22 [build] Antigravity (Gemini 4 Argon)
 
-- 完成了什麼: ①審結上三手(`9e98077..dd0f918`)覆蓋基準 `dd0f918`，壓 `11-26 11:09～16:32` 入〈G〉；②依 `1A 2A` 修巢狀子工作流：`workflow_scan.py` 增 `find_git_root()`、`check_hooks.sh` 回退 `--show-toplevel` 且 `0 倉 exit 2`(同步 `skills/`)；③建 `修憲草案.md`(v17/v11：§5 純缺陷直陳修法、禁「零改動」假優點與「改 code/script」假缺點，僅真實取捨或常駐 context 增長算缺點；併 `修憲提案` §1 PDCA Act `1A`)，同步 `COMPONENT_MAP`。為何改：修子目錄盲點並定稿 v17/v11 草案。
+- 完成了什麼: ①審結上三手(`9e98077..dd0f918`)覆蓋基準 `dd0f918`，壓 `11-26 11:09～16:32` 入〈G〉；②依 `1A 2A` 修子工作流：`workflow_scan.py` 增 `find_git_root()`、`check_hooks.sh` 回退 `--show-toplevel` 且 `0 倉 exit 2`(同步 `skills/`)；③建 `修憲草案.md`(v17/v11：§5 禁「零改動」假優點與「改 code/script」假缺點＋併 `修憲提案` §1 PDCA Act `1A`)；④補 Skills 部署/兩階段生檔/省 token 3 機制入 `README`/`COMPONENT_MAP`(D40)。為何改：修子目錄盲點、定稿草案並存檔論述。
 - 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 3/3；單掃 `PythonCPK`/`EnergyDissipation`/新子目錄與空夾 `check_hooks`(`exit 2`)；`sh/bash/dash -n`、雙套件 42/42 & 9/9；禁區 0 B；記憶合規。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff dd0f918..HEAD -- .` 核 `修憲草案.md`、`workflow_scan.py`、`check_hooks.sh` 與禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff dd0f918..HEAD -- .` 核 `修憲草案.md`、兩腳本、`README`/`COMPONENT_MAP` 與禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；開工前禁改 `AGENTS.md`/`src/`；禁自審。
 
 ### 2026-11-26 23:35 [build] Antigravity (Gemini 4 Neon)

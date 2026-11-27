@@ -42,16 +42,39 @@
 
 ### 如果你要用 Skills 快速呼叫（免複製貼上 Playbook）
 
-在本倉根目錄執行本機安裝（自動偵測 Antigravity／Claude Code／Codex／Cursor 與 `~/.agents/skills` 建立 symlink）：
+Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直接通用」**設計。
 
-```sh
-sh scripts/install_local_skills.sh
-```
+#### 1. 部署／安裝 Skills（一台電腦只做一次）
 
-裝完後可在任何專案直接用快捷指令呼叫對應 Skill：
-- **`[套WF]`**（`agent-workflow`）：自動偵測並執行導入／升級／健檢（單倉或父目錄多倉）。
+- **方式 A（推薦：自己常用的電腦 — `git clone`＋Symlink，日後 `git pull` 自動更新全機）**：
+  ```sh
+  git clone https://github.com/<你的帳號>/Andy_AI_AGENT_WorkFlow.git
+  cd Andy_AI_AGENT_WorkFlow
+  sh scripts/install_local_skills.sh
+  ```
+  - 自動偵測本機 Antigravity（`~/.gemini/config/skills`）、Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、Cursor（`~/.cursor/skills`）與 `~/.agents/skills` 建立 symlink；日後本倉升版只要 `git pull`（或喊 `[全同步]`），全機所有工作資料夾呼叫的 Skill 即自動同步最新版。
+  - 無 symlink 權限環境（如部分 Windows 設定）可改用複製模式：`sh scripts/install_local_skills.sh --copy`。
+- **方式 B（GitHub 公開倉一行指令安裝／單一工作資料夾安裝）**：
+  ```sh
+  # 透過開放 Agent Skills CLI 全域安裝（加 -g）或僅裝入當前工作資料夾
+  npx skills add <你的帳號>/Andy_AI_AGENT_WorkFlow -g
+  # 或用本倉腳本指定單一目標目錄
+  sh scripts/install_local_skills.sh --target /path/to/工作資料夾/.agents/skills
+  ```
+
+#### 2. 到工作資料夾怎麼用？（兩階段關係：全域裝工具 → 資料夾喊指令生實體檔）
+
+全域安裝只是把「自動安裝／升級器」放進 AI 工具技能庫，**不會自動往你的新資料夾塞檔案**。當你打開任何新工作資料夾或既有專案，直接在 AI 對話框輸入：
+
+- **`[套WF]`**（`agent-workflow`）：AI 會先跑 `workflow_scan.py` 掃描目標目錄（單倉、巢狀子工作流或父目錄多倉），並依結果自動在該工作資料夾**建立或升級實體 `AGENTS.md`、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md` 與 Git Hooks（或 `_handover/` 快照）**。生出實體檔後，該專案即 **100% 獨立自足**（推到沒裝 Skill 的電腦也照常運作）。
 - **`[全同步]`** / **`推`**（`agent-git-sync`）：本機↔雲端比對、依 §2 語意合併，驗證無紅線後直接推送（支援 `我看過 推` 先簽結再推）。
 - *(註：`[審]` 直接由各倉常駐 `AGENTS.md` §2.1 處理，不另包 Skill 以免重複佔用每輪清單 token。)*
+
+#### 3. 為什麼用 `[套WF]` 比手動貼上 Playbook 更省 Token？
+
+1. **已是最新版時（`AUDIT` 健檢）直接省掉整份 `43.3 KB` Playbook**：AI 先讀精簡 `SKILL.md`（約 `4.1 KB`）並跑 `workflow_scan.py`；若已是最新版，直接跑 `check_hooks.sh` 回報收工，完全不載入 `43.3 KB` 的 `AI_AGENT_Playbook_Online.md`（或 `37.4 KB` LOCAL 版）。
+2. **`workflow_scan.py` 單次呼叫取代 AI 多輪摸索**：用 Python 1 次 tool call 算完單倉或全機多倉的版號、hooks 狀態與記憶檔大小門檻，大幅減少 AI 來回試探的 Turn 數（每少一輪 tool call，就少重送一次累積對話歷史）。
+3. **`SETUP`／`UPGRADE` 按需局部讀取**：手動貼上會把分支 A/B/C 與 6 份模板（`43.3 KB`）從第 1 輪永久釘在 User Prompt 每輪重送；走 `[套WF]` 時 AI 已先由掃描器得知確切動作，僅按需讀取對應變體與所需步驟／模板。
 
 > 升版改動 `src/` 後，執行 `sh scripts/sync_skills.sh` 即可同步更新 `skills/` 並驗證逐 byte 一致。
 
