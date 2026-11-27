@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v10**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v11**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -184,7 +184,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
   * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
   * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v10、online 目前 v16），兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v11、online 目前 v17），兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
@@ -218,7 +218,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 10 -->
+<!-- Playbook-Version: 11 -->
 <!-- Playbook-Variant: local -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -263,7 +263,7 @@ Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (
 Permissions follow stage regardless of tool/model; ONLY user may switch—agent NEVER self-switches.
 
 - **Plan `[plan]`**: Write/revise plain-text architecture & plans in `LLM_MEMORY.md` ONLY; NEVER edit code unless marked〈已定案〉.
-- **Build `[build]`**: Implement〈已定案〉plan in small steps (if build/test commands exist, verify every step; NEVER stack large unverified edits); NEVER rewrite plan—if blocked, log and halt that item.
+- **Build `[build]`**: Implement〈已定案〉plan in small steps (if build/test commands exist, verify every step; NEVER stack large unverified edits; on failure, trace root cause & codify recurring pitfalls into project tests/scripts & `COMPONENT_MAP.md`—NEVER relax `_handover/HOWTO.md`); NEVER rewrite plan—if blocked, log & halt that item (if design/premise is flawed, propose reverting to `[plan]`).
 - **Maintain `[maintain]`**: Debug, minor fixes, watchdog & monitoring tuning; NEVER alter architecture—if needed, propose in log for user to decide on reverting to `[plan]`.
 
 ## 2. Handover Protocol (Hard Rules)
@@ -304,7 +304,7 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 
 ## 5. Human Decisions & Corrections
 
-- **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and ultra-short pros/cons; expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
+- **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and ultra-short real pros/cons (pure defects: state fix directly—NEVER list "zero change" as a pro or editing code/scripts as a con; ONLY real trade-offs or added per-turn always-read context/token cost are cons); expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
 - **User Corrections (Current Turn's Just-Given Answer ONLY)**: If user flags an undisputed error, acknowledge briefly, fix directly, and continue—NEVER waste tokens explaining; snapshotted handovers and〈已定案〉plans still follow §1/§2.1.
 ```
 
@@ -501,3 +501,7 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 * **v10**（2026-11-26）：對齊 Online v16 兩項定案（`ARCHIVE.md` 16 KB 防膨脹與檔頭索引機制、分層語系將 `AGENTS.md` 改精簡電報體英文）。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **`ARCHIVE.md > 16 KB` 獨立防膨脹與檔頭 `## 0. 索引總表`（§0/`B-Step 4`/`C-Step 3`）**：§0〈Anti-Bloat Maintenance〉獨立增 `ARCHIVE.md > 16 KB` 條文（與 Online v16 同句）——禁主 context 整檔載入；檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要`，禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行）；先讀索引再局部讀，缺漏派輕量唯讀 subagent 回傳摘要＋行號（無 subagent 則搜尋定位）。`B-Step 4`/`C-Step 3` 補 4 欄規範、檔頭位置（英文編碼聲明與 `[!NOTE]` 之後）及既有大檔唯讀小模型一次性補建防呆（與最新快照比對驗刪 0 行）；零新腳本、零新檔、不動 §2.1 三檔免審白名單。
   2. **分層語系 `1B`：`AGENTS.md` 全文改精簡電報體英文（模板 1）**：僅 `AGENTS.md` 改精簡電報體英文以強化 `MUST`/`NEVER` 強制指令遵從度與英文規則精度（`10,015 B`/86 行）；檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定全專案 UTF-8、對人回覆繁中、記憶檔/`README.md`/code 註解/log 維持「電報體繁中＋高頻/單 token 原詞」（防飄純英）；鎖死全數既有繁中欄位、章節、觸發錨點與快照比對項目；模板 2～6 維持不動。
+
+* **v11**（2026-11-27）：對齊 Online v17 兩項定案（§5 消滅假優缺點、§1 `[build]` PDCA Act 閉環補強）。**升級時 `AGENTS.md` 需整份覆蓋。**
+  1. **§5〈Human Decisions & Corrections〉禁止假優缺點（與 Online v17 同句）**：純缺陷無真實取捨時直陳修法，禁將「零改動／不改檔（zero change）」列為優點、禁將「寫／改 code 或 script」算作缺點；唯有真實架構／業務取捨或增加每輪必讀常駐檔案的 context/token 成本才列缺點，同時保留 `ultra-short` 精簡限制。
+  2. **§1 `[build]` PDCA Act 閉環補強**：維持三階段不動；驗證失敗須追根因並將重複踩坑固化入專案自身 test／script 與 `COMPONENT_MAP.md`（禁放寬 `_handover/HOWTO.md`）；一般受阻仍記 log 並停手該項，若屬設計／前提錯誤則於 log 提議退回 `[plan]` 交使用者裁定（守 §1 僅使用者切換階段）。

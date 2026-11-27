@@ -5,20 +5,20 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 09:57 / 當時階段: build
-- 交接基準 commit: 85fe641 [build] 審結上兩手與 dd0f918..da67594 修憲草案及腳本修補通過
-- 進行中任務: `dd0f918..da67594`（D40 子目錄修補、Skills 3 機制入檔、`修憲草案.md` Online v17/LOCAL v11 定稿及 09:38 4 項修補）已審結通過；待 user 明示開工升版 Online v17／LOCAL v11（同次 `git rm 修憲草案.md` 並跑 `sync_skills.sh`）或明示 `push`。
+- 最後更新: 2026-11-27 10:04 / 當時階段: build
+- 交接基準 commit: 31a516d [build] 獨立複審上兩手 da67594/85fe641 通過並覆蓋交接基準
+- 進行中任務: Online v17／LOCAL v11 已正式升版、同步 Skills SSOT 並 `git rm 修憲草案.md`；待 new session 審閱（或 user 簽結）後 `push` 並以 `[套WF]` 批次升級全 8 倉 35 處。
 - 阻塞點: 無
-- 已解除: `dd0f918..da67594` 子目錄修補、Skills 3 機制、`修憲草案.md`(v17/v11)與 09:38 4 項修補（2026-11-27 09:45 Gemini 4 Argon 審結通過）；`fd96653..dd0f918` D40 複審修補 `1A 2A 3A 4A`（2026-11-27 08:58 審結）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
+- 已解除: `31a516d` 獨立複審上兩手與 `dd0f918..da67594`（2026-11-27 09:57 Opus 5.5 審結通過）；其餘歷史審結詳見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D40)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`AGENTS.md` v16、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`修憲草案.md`(v17/v11 待審)、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v16),LOCAL(v10)}.md`。
+- **B1 核心決策(D1～D41)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`AGENTS.md` v17、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v17),LOCAL(v11)}.md`。
 - **B3 契約摘要**：
-  - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現。
+  - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 編號極簡呈現（純缺陷禁假優缺點，D41）。
   - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md` 硬擋零例外，配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
-  - **P3 版本化(分支 C)**：整數版號（Online v16／LOCAL v10），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫。
+  - **P3 版本化(分支 C)**：整數版號（Online v17／LOCAL v11），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫。
 
 ## C. 短期目標
 
@@ -28,6 +28,8 @@
 - [x] 全 12 倉(35 處 `AGENTS.md`)同步佈署 Online v15、瘦身超標記憶檔並推送 `origin/main`（user 2026-11-24 15:54 簽結）
 - [x] Online v16/LOCAL v10 正式升版、雙 test/`check_hooks.sh` 驗證並同次 `git rm 修憲草案.md`（2026-11-26 10:35 user 簽結）
 - [x] 全 8 倉（36 處 `AGENTS.md`，含 `AndyToolBox` 整併後所有子目錄）同步佈署 Online v16 並推送 `origin/main`，且跨倉 9 處 `>16 KB` `ARCHIVE.md` 皆已補建檔頭索引並推送（2026-11-26 完工）
+- [x] Online v17/LOCAL v11 正式升版、同步 Skills SSOT、雙 test/`check_hooks`/`workflow_scan` 驗證並同次 `git rm 修憲草案.md`（2026-11-27，待審閱／簽結）
+- [ ] 本倉審結推送 `origin/main`，並以 `[套WF]` 批次升級全 8 倉 35 處至 Online v17（含 `EnergyDissipation_S01P01B01` v12→v17 與 `COMPONENT_MAP` 瘦身）後同步推送
 
 ## D. 中期目標
 
@@ -38,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 10:04 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user `1A` 裁定與已審結草案正式升版 Online v17／LOCAL v11（`12,791 B`/93L、`10,404 B`/86L），同步根 `AGENTS.md`、`README.md`、`run_e2e_playbook_tests.sh`、`修憲提案.md`、`COMPONENT_MAP.md`(D41)、執行 `sync_skills.sh`、清殘留 `__pycache__` 並同次 `git rm 修憲草案.md`。為何改：落地 §5 禁假優缺點與 §1 `[build]` PDCA Act 閉環（見 D41）。
+- 驗證方式: `hooksPath=scripts/hooks`；python 逐 byte 核根 `AGENTS.md` 與雙模板 1 == 草案；`sync_skills.sh --check` 3/3；`run_hook_tests` 42/42(ksh SKIP 2)、`run_e2e_playbook_tests` 9/9 PASS；`check_hooks.sh` 8/8 OK；`workflow_scan.py .` 判 v17 clean；記憶檔未超標。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 31a516d..HEAD -- .` 核 Online v17／LOCAL v11 雙 Playbook、根 `AGENTS.md`、`skills/` SSOT 同步、文件版號與 `git rm 修憲草案.md`。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；審結後待 user 示 `push` 並以 `[套WF]` 升全 8 倉 35 處。
+- 地雷警告: `dd0f918..HEAD` 未 `push`；禁自審。
 
 ### 2026-11-27 09:57 [build] Antigravity (Claude Opus 5.5)
 
