@@ -450,6 +450,55 @@ class UpgradeTests(Sandbox):
         memory.write_text(memory.read_text(encoding='utf-8').replace('deadbee old', 'unknown'), encoding='utf-8')
         self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:BASELINE')
 
+    def test_v19_pure_sync_leaves_memory_untouched_and_passes_hook(self):
+        repo = self.workflow(
+            self.repo(), stage='未宣告', blocker='需要審閱：舊專案待審',
+            top='本次改動需要審閱：' + '長' * 5500,
+        )
+        # 預先安裝 v19 雙 hook、.gitattributes 與轉接頭（模擬已同步過 v19 hook 的倉）
+        (repo / 'CLAUDE.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / 'GEMINI.md').write_text('@./AGENTS.md\n', encoding='utf-8')
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        for name in ('pre-commit', 'commit-msg'):
+            shutil.copyfile(ROOT / 'scripts/hooks' / name, repo / 'scripts/hooks' / name)
+            (repo / 'scripts/hooks' / name).chmod(0o755)
+        git(repo, 'config', 'core.hooksPath', 'scripts/hooks')
+        # 故意放無效 baseline（中文描述），確認純憲法同步完全不碰 LLM_MEMORY.md
+        mem_path = repo / 'LLM_MEMORY.md'
+        mem_path.write_text(mem_path.read_text(encoding='utf-8').replace('deadbee old', '（初始提交無 hash）'), encoding='utf-8')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', '[maintain] seed v19 hook')
+        before_mem = mem_path.read_bytes()
+
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('memory=untouched(v19_exempt)', result[2])
+        self.assertEqual(result[3], ['AGENTS.md'])
+        self.assertEqual(mem_path.read_bytes(), before_mem)
+        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(SKILL)[0])
+        # 驗證真實 v19 pre-commit hook 放行純 AGENTS.md commit
+        git(repo, 'add', '--', *result[3])
+        commit_res = command(['git', '-C', repo, 'commit', '-m', '[maintain] 同步憲法至最新版'])
+        self.assertEqual(commit_res.returncode, 0, commit_res.stderr + commit_res.stdout)
+
+    def test_old_standard_pre_commit_auto_upgraded(self):
+        repo = self.workflow(self.repo())
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        (repo / 'scripts/hooks/pre-commit').write_text(
+            '#!/bin/sh\n# 強制要求每次 commit 都要更新 LLM_MEMORY.md\nexit 0\n', encoding='utf-8'
+        )
+        (repo / 'scripts/hooks/commit-msg').write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', 'seed old hook')
+
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertIn('scripts/hooks/pre-commit', result[3])
+        self.assertIn('LLM_MEMORY.md', result[3])
+        self.assertIn('AGENTS.md|CLAUDE.md|GEMINI.md', (repo / 'scripts/hooks/pre-commit').read_text(encoding='utf-8'))
+
 
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):

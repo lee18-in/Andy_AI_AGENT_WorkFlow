@@ -200,11 +200,21 @@ def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], boo
     playbook = (Path(__file__).resolve().parent.parent / 'references/playbook-online.md').read_text(encoding='utf-8')
     for name in ('pre-commit', 'commit-msg'):
         path = git_root / 'scripts/hooks' / name
+        match = re.search(r'`scripts/hooks/' + name + r'`[：:]\s*\n+```(?:sh|bash)?\n(.*?)```', playbook, re.S)
+        if not match:
+            raise ValueError(f'missing bundled hook: {name}')
+        bundled = match.group(1).encode('utf-8')
         if not path.exists() and not path.is_symlink():
-            match = re.search(r'`scripts/hooks/' + name + r'`[：:]\s*\n+```(?:sh|bash)?\n(.*?)```', playbook, re.S)
-            if not match:
-                raise ValueError(f'missing bundled hook: {name}')
-            writes[path] = match.group(1).encode('utf-8')
+            writes[path] = bundled
+        elif (
+            name == 'pre-commit'
+            and path.is_file()
+            and not path.is_symlink()
+        ):
+            cur_txt = path.read_text(encoding='utf-8', errors='replace')
+            # 僅自動升級舊版標準 Playbook pre-commit 至 v19（補純憲法豁免）；自訂 hook 保留不動。
+            if '強制要求每次 commit 都要更新' in cur_txt and 'AGENTS.md|CLAUDE.md|GEMINI.md' not in cur_txt:
+                writes[path] = bundled
     attrs = git_root / '.gitattributes'
     rule = 'scripts/hooks/* text eol=lf'
     if attrs.is_symlink():
@@ -340,14 +350,46 @@ def process_dir(
     llm_raw_orig = llm_path.read_bytes()
     orig_crlf = b"\r\n" in llm_raw_orig
     llm_text = llm_raw_orig.decode("utf-8").replace("\r\n", "\n")
-    m_log = RE_LOG_SEC.search(llm_text)
-    m_upd = re.search(r"^(- 最後更新:[ \t]*)(.*)$", llm_text, re.M)
-    m_base = re.search(r"^(- 交接基準 commit:[ \t]*)(.*)$", llm_text, re.M)
-    m_blk = memory_field(llm_text, '阻塞點')
+
+    # D45/v19：僅異動 AGENTS.md／單行轉接頭且目標倉已具 v19 pre-commit 時，不碰 LLM_MEMORY.md。
+    adapter_paths = {wf_dir / 'CLAUDE.md', wf_dir / 'GEMINI.md'}
+    non_adapter_writes = [p for p in aux_writes if p not in adapter_paths]
+    hook_pre = git_root / 'scripts/hooks/pre-commit'
+    hook_exempt = (
+        hook_pre.is_file()
+        and 'AGENTS.md|CLAUDE.md|GEMINI.md' in hook_pre.read_text(encoding='utf-8', errors='replace')
+    )
+    needs_memory = bool(non_adapter_writes or enable_hooks or not hook_exempt)
+
     m_stage = re.search(
         r'^- 目前階段:[ \t]*(?:\*\*)?(?:\[(plan|build|maintain)\]|(plan|build|maintain))(?:\*\*)?(?:$|[ \t]*[（(]|[ \t]+(?!/)[^\n]*)',
         llm_text, re.M,
     )
+
+    if not needs_memory:
+        stage = (m_stage.group(1) or m_stage.group(2)) if m_stage else 'maintain'
+        aux_bloat = check_auxiliary_bloat(wf_dir)
+        all_warns = aux_warnings + aux_bloat
+        detail = (
+            f"online v{old_ver} -> v{latest_ver} | a_hash={a_hash} | "
+            f"memory=untouched(v19_exempt) | stage={stage} | "
+            f"aux={len(aux_writes)} hooksPath=keep | WARN={','.join(all_warns) or 'none'}"
+        )
+        rel_files = [a_rel] + [p.relative_to(git_root).as_posix() for p in aux_writes]
+        if not args.apply:
+            return ("DRY-RUN", label, detail, rel_files)
+        for path, data in aux_writes.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        agents_path.write_bytes(template_bytes)
+        if agents_path.read_bytes() != template_bytes:
+            return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
+        return ("UPGRADED", label, detail, rel_files)
+
+    m_log = RE_LOG_SEC.search(llm_text)
+    m_upd = re.search(r"^(- 最後更新:[ \t]*)(.*)$", llm_text, re.M)
+    m_base = re.search(r"^(- 交接基準 commit:[ \t]*)(.*)$", llm_text, re.M)
+    m_blk = memory_field(llm_text, '阻塞點')
     if not (m_log and m_upd and m_base and m_blk and m_stage):
         return (
             "HOLD:MEM_FORMAT",

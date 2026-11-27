@@ -407,6 +407,41 @@ expect_commit "$R" 1 "執行 §0 接手自檢修復 core.hooksPath 後，漏記�
 expect_msg "$R" "無標籤違規訊息" 1 "執行 §0 接手自檢修復 core.hooksPath 後，無標籤訊息立即恢復攔截"
 
 # ===========================================================================
+section "13. 純憲法同步豁免（v19／D45：僅改 AGENTS.md／轉接頭免改 LLM_MEMORY.md，混改仍硬擋）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+(
+  cd "$R" || exit
+  echo A > AGENTS.md; echo M > LLM_MEMORY.md
+  mkdir -p sub docs
+  echo A > sub/AGENTS.md; echo M > sub/LLM_MEMORY.md
+  git add -A >/dev/null
+  git commit -q --no-verify -m "[build] setup" >/dev/null 2>&1
+)
+
+( cd "$R" && echo A2 > AGENTS.md && git add AGENTS.md >/dev/null )
+expect_commit "$R" 0 "根層僅改 AGENTS.md（純憲法同步）→ 免帶記憶檔放行"
+
+( cd "$R" && echo A3 > AGENTS.md && echo "@./AGENTS.md" > CLAUDE.md && echo "@./AGENTS.md" > GEMINI.md && git add AGENTS.md CLAUDE.md GEMINI.md >/dev/null )
+expect_commit "$R" 0 "根層僅改 AGENTS.md + CLAUDE.md + GEMINI.md → 免帶記憶檔放行"
+
+( cd "$R" && echo S2 > sub/AGENTS.md && git add sub/AGENTS.md >/dev/null )
+expect_commit "$R" 0 "巢狀 sub/ 僅改 sub/AGENTS.md → 免帶任何記憶檔放行"
+
+( cd "$R" && echo A4 > AGENTS.md && echo code > app.py && git add AGENTS.md app.py >/dev/null )
+expect_commit "$R" 1 "根層混改 AGENTS.md + app.py 未帶記憶檔 → 仍硬擋" "未包含下列 LLM_MEMORY.md"
+( cd "$R" && git reset -q HEAD app.py AGENTS.md && git checkout -- AGENTS.md && rm -f app.py )
+
+( cd "$R" && echo S3 > sub/AGENTS.md && echo root > root.py && git add sub/AGENTS.md root.py >/dev/null )
+expect_commit "$R" 1 "巢狀 sub/AGENTS.md + 根層 root.py 未帶根記憶檔 → 僅要求根記憶檔" "^  - LLM_MEMORY.md"
+( cd "$R" && echo M2 >> LLM_MEMORY.md && git add LLM_MEMORY.md >/dev/null )
+expect_commit "$R" 0 "補根記憶檔（未改 sub/LLM_MEMORY.md）→ 放行"
+
+( cd "$R" && echo fake > docs/AGENTS.md && git add docs/AGENTS.md >/dev/null )
+expect_commit "$R" 1 "非工作流子目錄 docs/AGENTS.md（無成對記憶檔）→ 不豁免，要求根記憶檔" "^  - LLM_MEMORY.md"
+
+# ===========================================================================
 printf '\n\033[1m========================================\033[0m\n'
 printf '通過 %s 項，失敗 %s 項\n' "$PASS" "$FAIL"
 if [ "$FAIL" -gt 0 ]; then

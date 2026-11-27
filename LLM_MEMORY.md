@@ -5,27 +5,25 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:37 / 當時階段: build
-- 交接基準 commit: 96cca3d [build] 支援永久無 symlink 權限並驗證完整副本流程
-- 進行中任務: 已完成 `802b0e5..96cca3d`（1A）複審通過、Online v18／LOCAL v12 正式升版（D44）、Skills 同步與修補（下壓尾端空白／階段註解解析／動態版號）、`README.md` 重構、雙記憶瘦身，以及全 8 倉 35 處升級至 Online v18（均本地提交未 push）；待 new session 審閱或 user 簽結並指示是否 push。
+- 最後更新: 2026-11-27 14:47 / 當時階段: build
+- 交接基準 commit: 386c042 [build] 記錄全 8 倉 35 處升級至 Online v18 完工
+- 進行中任務: 使用者已於 14:41 簽結 v18 並授權直升 Online v19／LOCAL v13（D45 純憲法同步免寫記憶＋新版 `pre-commit`＋`workflow_upgrade`），同步全 8 倉 35 處、清理 v10～v18 純升級洗版日誌後推送 `origin/main`；待 new session 審閱本倉 v19 改動。
 - 阻塞點: 無
-- 已解除: Linux 複審 `802b0e5..96cca3d`（D43 永久無 symlink 權限與暫存替換，29/29 PASS 含 link 成功分支與雙 fallback）通過；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 使用者於 2026-11-27 14:41 簽結 v18 改動（`96cca3d..386c042`）— 使用者已審閱結案；Linux 複審 `802b0e5..96cca3d` 通過；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D44)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`docs/`、`AGENTS.md` v18、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v18),LOCAL(v12)}.md`。
+- **B1 核心決策(D1～D45)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`docs/`、`AGENTS.md` v19、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v19),LOCAL(v13)}.md`。
 - **B3 契約摘要**：
-  - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
-  - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md` 硬擋零例外，配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
-  - **P3 版本化(分支 C)**：整數版號（Online v18／LOCAL v12），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫。
+  - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發（純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 免寫記憶與免逐倉重審，D45）；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
+  - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md`（僅放行同層純憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`，D45），配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
+  - **P3 版本化(分支 C)**：整數版號（Online v19／LOCAL v13），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫（純同步不碰記憶）。
 
 ## C. 短期目標
 
-- [x] Online v17/LOCAL v11 正式升版與全 8 倉 35 處升級推送（2026-11-27 完工）
-- [x] Skills 九項修補、D42/D43 落地與 Linux 29/29 複審通過（2026-11-27 完工）
-- [x] Online v18/LOCAL v12 正式升版（D44）、Skills 同步與修補、`README.md` 重構及記憶檔瘦身（2026-11-27，待審）
-- [x] 全 8 倉 35 處套用 `[套WF]` 升級至 Online v18（2026-11-27 本地提交完工，未 push）
+- [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
+- [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 待審）
 
 ## D. 中期目標
 
@@ -36,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-11-27 14:47 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 14:41 指示簽結 v18（`96cca3d..386c042`）覆蓋基準 `386c042` 並直升 Online v19／LOCAL v13（D45 純憲法同步免寫記憶）：更新雙版母本、本倉 `AGENTS.md` 與模板 6 `pre-commit`（僅改同層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 放行，混改硬擋）；改 `workflow_upgrade.py` 自動升舊 hook 並於具 v19 hook 後不碰 `LLM_MEMORY.md`；同步 `skills/`、`README.md`、`COMPONENT_MAP.md`、`docs/skills-runtime.md` 與 9 新測項。見 `COMPONENT_MAP.md` D45。
+- 驗證方式: 模板 1/6 逐 byte 一致（13,590/11,047 B）；hooks 49/49（ksh SKIP 2）、E2E 9/9、`test_skills` 33/33（0 SKIP）、SSOT 3/3、`diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 386c042..HEAD` 核 v19/v13、`pre-commit` 放行邊界與 `workflow_upgrade.py` 不碰記憶。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 明示做完後帶待審推送（D42，push≠審結）；禁自審。
 
 ### 2026-11-27 14:37 [build] Antigravity (Gemini 4 Neon)
 

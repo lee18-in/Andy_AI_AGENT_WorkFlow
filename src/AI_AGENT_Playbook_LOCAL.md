@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v12**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v13**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -184,7 +184,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
   * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
   * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v12、online 目前 v18），兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v13、online 目前 v19），兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
@@ -200,7 +200,7 @@
 - **升級前先建立一份快照**：依 `_handover/HOWTO.md`〈一、建立交接快照〉執行，階段填 `maintain`、描述填「升級 Playbook 前的基準點」。若升級後發現新版不合用，直接從這份快照把檔案複製回來即可回退——本 Playbook 沒有其他降級機制，這份快照就是唯一的還原點。
 * 若使用者選了「AGENTS.md 整份覆蓋至最新版模板」→ 比照 B-Step 2「已存在」的做法：以最新模板 1 原文整份覆蓋，無例外欄位；覆蓋前先完成 B-Step 2 的兩件搬遷。
 * 其他選定項目，各自套用到目標專案對應檔案；若某項異動牽涉模板 6（`_handover/HOWTO.md`），比照 B-Step 6 處理。
-* 目標專案既有的 `LLM_MEMORY.md` 一律只在〈交接日誌〉追加，A 區既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。
+* **純憲法同步免寫記憶（v13／D45）**：若本次僅覆蓋最新版 `AGENTS.md`（或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭），保留升級前基準快照即可，**無須修改 `LLM_MEMORY.md` 或標記待審**；若涉及 `_handover/HOWTO.md`、搬遷或跳過項目，仍只在目標專案既有 `LLM_MEMORY.md`〈交接日誌〉追加，A 區既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。
 * 升級時若目標專案既有 `ARCHIVE.md > 16 KB` 且缺檔頭 `## 0. 索引總表`，依 `B-Step 4` 一次性補建防呆程序補建（與最新快照比對驗刪減行數為 `0`）。
 * 全部套用完後檢查 `Playbook-Version` 標記：若有做 AGENTS.md 整份覆蓋，模板第一行已自帶最新版本號；若使用者跳過了 AGENTS.md 更新，**不要**更新標記、維持原版本號，讓下次升級時 C-Step 1 仍會偵測到落後並再次列出清單。
 
@@ -218,7 +218,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 12 -->
+<!-- Playbook-Version: 13 -->
 <!-- Playbook-Variant: local -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -275,7 +275,7 @@ Permissions follow stage regardless of tool/model; ONLY user may switch—agent 
 
 ### 2.1 Review Loop
 
-- Handovers modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`AGENTS.md`/`COMPONENT_MAP.md`/subfiles/plans/proposals; updating ONLY these 3 files is exempt): log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
+- Handovers modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`COMPONENT_MAP.md`/subfiles/plans/proposals, or manual `AGENTS.md` edits; pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` from latest Playbook—and updating ONLY the 3 exempt files—requires no `LLM_MEMORY.md` entry or review): log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
 - **Backlog Reminder**: If unresolved `需要審閱` (including〈阻塞點〉) `>= 2` on takeover, list upfront and ask user to sign off now or open a new session (including `/clear` context wipe) for review, **without hard-blocking current handover**; reminder NEVER waives review ("not hard-blocking" applies ONLY to handover—NEVER skip review to start work).
 - If top log or〈阻塞點〉has unresolved `需要審閱`, review first on takeover: follow `_handover/HOWTO.md`〈二、比對兩份快照〉to inspect prior edits (single new session may batch-review multiple items), checking:
   1. Fits architecture/rules without breaking existing logic.
@@ -511,3 +511,5 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 * **v12**（2026-11-27）：對齊 Online v18，明訂對人回覆採自然白話繁中、結論先行並節省 output token，不套用記憶檔／日誌電報體。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **§0 Telegraphic Principle 邊界澄清**：明訂 file／log 電報體不適用對人回覆，指向 §5。
   2. **§5 新增 Plain Replies 並微調 Human Decisions**：規範對人回覆以自然繁中完整白話句精簡 output token、結論先行並說明必要影響與下一步，刪重複與贅詞但保留背景／因果，術語與內部編號僅於有助決策／操作／查證時提供；Human Decisions 之 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。
+
+* **v13**（2026-11-27）：對齊 Online v19（D45），純 Branch C 憲法同步（僅覆蓋 `AGENTS.md` 或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md` 與免審閱（升級前基準快照仍保留）；手改 `AGENTS.md` 或混改其他檔案仍照常紀錄與送審。**升級時 `AGENTS.md` 需整份覆蓋。**

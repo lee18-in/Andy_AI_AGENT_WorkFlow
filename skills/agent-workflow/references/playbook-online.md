@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v18**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
+> Playbook 版本：**v19**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_LOCAL.md` 比大小。
 >
@@ -169,7 +169,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **online** 變體，只能用來升級同樣標記為 `online` 的專案。
   * 若標記為 `local` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（online＝commit／`git diff`／Git Hook；local＝`_handover/` 快照資料夾），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是本地版，請改用 `AI_AGENT_Playbook_LOCAL.md`。
   * 若**沒有** `Playbook-Variant` 標記（v6 以前導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是 commit 還是快照資料夾來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v18、local 目前 v12），`local v12` 不是「比 online v18 舊」，兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v19、local 目前 v13），`local v13` 不是「比 online v19 舊」，兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
 
@@ -183,7 +183,7 @@
 
 - 若使用者選了「AGENTS.md 整份覆蓋至最新版模板」→ 比照 B-Step 2「已存在」的做法：以最新模板 1 原文整份覆蓋，無例外欄位；覆蓋前先完成 B-Step 2 的兩件搬遷，**細節一律以 B-Step 2 的敘述為準，不要只照這裡的摘要做**：(1) 舊 §5 或 `LLM_MEMORY.md` 舊 E 區已填值搬到目標專案 `COMPONENT_MAP.md`；(2) 被移除的模板外自訂規則摘錄到〈交接日誌〉留檔，**並同樣要確認覆蓋前的 `AGENTS.md` 已 commit 過、記下 `git log -1 --format='%h' -- AGENTS.md` 的 hash**。
 * 其他選定項目，各自套用到目標專案對應檔案；若某項異動牽涉模板6（Git Hook），比照 B-Step 6 處理。
-* 目標專案既有的 `LLM_MEMORY.md` 一律只在〈交接日誌〉追加，A 區「進行中任務」「阻塞點」等既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。唯一例外是 v3 的欄位遷移：舊的「最新 commit」欄改名為「交接基準 commit」並填入當下 `git log -1 --format='%h %s'`（見 B-Step 4「已存在」的欄位遷移條）。
+* **純憲法同步免寫記憶（v19／D45）**：若目標工作流本次僅覆蓋最新版 `AGENTS.md`（或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭），且未改動 `scripts/hooks/*`、`.gitattributes` 或其他專案檔，**無須修改 `LLM_MEMORY.md`、無須下壓待審、亦免逐倉重審**（版本歷程由 `git log -- AGENTS.md` 留存，v19 `pre-commit` 會自動放行；若目標倉尚為舊版 `pre-commit`，首次同步新版 hook 時該層仍須依規則寫入 `LLM_MEMORY.md`）。若涉及 hook／搬遷／跳過項目或手動處理，仍只在目標專案既有 `LLM_MEMORY.md`〈交接日誌〉追加，A 區「進行中任務」「阻塞點」等既有內容不得改寫成升級描述（同 B-Step 4「已存在」規則）。唯一例外是 v3 的欄位遷移：舊的「最新 commit」欄改名為「交接基準 commit」並填入當下 `git log -1 --format='%h %s'`（見 B-Step 4「已存在」的欄位遷移條）。
 * 升級時若目標專案既有 `ARCHIVE.md > 16 KB` 且缺檔頭 `## 0. 索引總表`，依 `B-Step 4` 一次性補建防呆程序補建（`git diff -- ARCHIVE.md` 驗刪減行數為 `0`）。
 * 若本次升級套用了模板 6（Git Hook），務必以新版 `pre-commit` **整份覆蓋**舊檔——v2 以前的版本寫死只認 repo 根目錄的 `LLM_MEMORY.md`，工作流裝在子目錄的專案沿用舊檔會被每一筆 commit 擋下（見版本紀錄 v3）。
   **並且必須同時補上 `.gitattributes` 的 `scripts/hooks/* text eol=lf` 那一行**（v6 新增，做法見 B-Step 6）——`.gitattributes` 是模板 6 以外的**獨立檔案**，「覆蓋腳本」這個動作不會順帶做到，漏掉它的專案一旦有人在 Linux 上 clone，兩支 hook 會因 CRLF 而每一筆 commit 都掛掉。
@@ -203,7 +203,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 18 -->
+<!-- Playbook-Version: 19 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -266,7 +266,7 @@ Permissions follow stage regardless of tool/model; ONLY user may switch—agent 
 
 ### 2.1 Review Loop
 
-- Commits modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`AGENTS.md`/`COMPONENT_MAP.md`/subfiles/plans/proposals; updating ONLY these 3 files is exempt): add no extra tag or column—log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
+- Commits modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`COMPONENT_MAP.md`/subfiles/plans/proposals, or manual `AGENTS.md` edits; pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` from latest Playbook—and updating ONLY the 3 exempt files—requires no `LLM_MEMORY.md` entry or per-repo review): add no extra tag or column—log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
 - **Backlog Reminder**: If unresolved `需要審閱` (including〈阻塞點〉) `>= 2` on takeover, list upfront and ask user to sign off now or open a new session (including `/clear` context wipe) for review, **without hard-blocking current commit**; reminder NEVER waives review ("not hard-blocking" applies ONLY to commit—NEVER skip review to start work).
 - If top log or〈阻塞點〉has unresolved `需要審閱`, review first on takeover: run `git diff <交接基準 commit>..HEAD -- <this dir>` (path optional at repo root) to inspect prior edits (single new session may batch-review multiple items) **before overwriting baseline** (§0/§2), checking:
   1. Fits architecture/rules without breaking existing logic.
@@ -292,7 +292,7 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
 - `README.md` is human-facing docs—NEVER write plans, status, or TODOs.
 - NEVER modify this file (`AGENTS.md`) without explicit user instruction.
 - Tool entry adapters (`CLAUDE.md`/`GEMINI.md`, etc.) ONLY reference `@./AGENTS.md` or tool-specific config—NEVER override/relax this file's rules (this file prevails).
-- Commits are hard-checked by `scripts/hooks/`; NEVER bypass with `--no-verify` (if unconfigured, see §0). ONLY scheduled/CI bots purely updating declared generated data files (e.g., `public/health.json`) are exempt from updating `LLM_MEMORY.md` (NEVER mix code/config edits; agent NEVER self-exempts).
+- Commits are hard-checked by `scripts/hooks/`; NEVER bypass with `--no-verify` (if unconfigured, see §0). ONLY (1) pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` (auto-exempt in `pre-commit`; `git log` tracks version history) and (2) scheduled/CI bots purely updating declared generated data files (e.g., `public/health.json`) are exempt from updating `LLM_MEMORY.md` (NEVER mix code/config edits; agent NEVER self-exempts).
 
 ## 5. Human Decisions & Corrections
 
@@ -380,7 +380,9 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
 
 ```sh
 #!/bin/sh
-# 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0）；不留例外通道。
+# 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0／§4）；
+# 唯一狹義自動豁免（v19／D45）：某工作流根目錄本次僅改動 AGENTS.md／CLAUDE.md／GEMINI.md（純憲法同步）時免改該層 LLM_MEMORY.md；
+# 只要同目錄混改任何其他檔案，該他檔仍會觸發硬擋。
 #
 # 巢狀判定（對應 AGENTS.md §4「作用範圍僅限本檔所在目錄」）：
 #   對每個異動檔案，從它所在目錄往上找「最近的一個工作流根目錄」，該目錄的 LLM_MEMORY.md 就是管轄它的記憶檔。
@@ -419,6 +421,17 @@ dirs=$(
   while IFS= read -r f; do
     d=${f%/*}
     [ "$d" = "$f" ] && d="."
+    b=${f##*/}
+    # 純憲法同步豁免（v19／D45）：工作流根目錄僅改 AGENTS.md／CLAUDE.md／GEMINI.md 時免改 LLM_MEMORY.md
+    case "$b" in
+      AGENTS.md|CLAUDE.md|GEMINI.md)
+        if [ "$d" = "." ]; then
+          [ -f "AGENTS.md" ] && [ -f "LLM_MEMORY.md" ] && continue
+        else
+          [ -f "$d/AGENTS.md" ] && [ -f "$d/LLM_MEMORY.md" ] && continue
+        fi
+        ;;
+    esac
     printf '%s\n' "$d"
   done | sort -u
 )
@@ -595,3 +608,7 @@ fi
 * **v18**（2026-11-27）：明訂對人回覆採自然白話繁中、結論先行並節省 output token，不套用記憶檔／日誌電報體。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **§0 Telegraphic Principle 邊界澄清**：明訂 file／log 電報體不適用對人回覆，指向 §5。
   2. **§5 新增 Plain Replies 並微調 Human Decisions**：規範對人回覆以自然繁中完整白話句精簡 output token、結論先行並說明必要影響與下一步，刪重複與贅詞但保留背景／因果，術語與內部編號僅於有助決策／操作／查證時提供；Human Decisions 之 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。
+
+* **v19**（2026-11-27）：純 Branch C 憲法同步免寫 `LLM_MEMORY.md` 與免逐倉重審，根除閒置倉記憶檔遭升版日誌洗版膨脹。**升級時 `AGENTS.md` 與模板 6 `scripts/hooks/pre-commit` 需一併覆蓋。**
+  1. **§2.1／§4 狹義豁免（D45）**：自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔案仍須依規則寫日誌並送審）。
+  2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 6 項回歸測試）。

@@ -5,14 +5,14 @@
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding。
-- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v18**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v12**)；`skills/`(`agent-workflow`／`agent-git-sync`)。
+- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v19**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v13**)；`skills/`(`agent-workflow`／`agent-git-sync`)。
 - **Build**：無（純文件＋script／test）。
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
-  - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢與防空設 44 測項；無 ksh 時 42 PASS＋2 SKIP）
+  - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢、防空設與 v19 純憲法豁免 51 測項；無 ksh 時 49 PASS＋2 SKIP）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
   - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
-  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 31 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
+  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 33 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
@@ -29,7 +29,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
 ├── skills/{agent-workflow, agent-git-sync}/ ← 標準 Agent Skills（[套WF]/[全同步]；含 workflow_scan.py/workflow_upgrade.py）
 ├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md} ← Skills 審計與落地契約
-├── AGENTS.md                    ← 規則層（Online v18，精簡英文）
+├── AGENTS.md                    ← 規則層（Online v19，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
 ├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
@@ -39,7 +39,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
 ```
 
-## 2. 核心決策與否決理由（D1～D44 已定案）
+## 2. 核心決策與否決理由（D1～D45 已定案）
 
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
@@ -49,6 +49,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D42(user 核准 Skills 實務例外，不改憲法全文)**：(1)`[套WF]` 帶待審可升級（僅動骨架不動 code；守原基準＋完整下壓待審＋提醒）；(2)語意 merge 解完且測過，依 user `推` 可帶待審直推換 OS 測（`push`≠審結；保 `需要審閱` 與原基準並推完停手）；(3)`workflow_upgrade` 直覆最新版（留原 Git hash 供查；手動 Branch C 仍守原規範）。
 - **D43(無 symlink 權限)**：永久無權限為正式支援環境；受管副本須支援安裝／更新／移除，不要求升權；link／copy 均先暫存備妥再替換保舊；原生連結 SKIP 不阻擋副本驗收。詳見 `docs/skills-runtime.md`。
 - **D44(Online v18/LOCAL v12)**：省 output token 同時讓 user 一次讀懂：(1)雙版 §0 Telegraphic Principle 明訂 file/log 電報體不適用對人回覆，指向 §5；(2)雙版 §5 新增 `Plain Replies`（自然繁中完整白話句、結論先行、必要影響／下一步、刪重複與贅詞不刪背景因果、術語／內部編號按需提供）；(3)§5 `Human Decisions` 將 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。
+- **D45(Online v19/LOCAL v13 — 純憲法同步免寫記憶)**：根除閒置倉記憶檔遭歷次升版洗版與假下壓：(1)雙版 §2.1／Online §4 明訂自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔仍硬擋送審）；(2)模板 6 `scripts/hooks/pre-commit` 新增同層純憲法同步狹義自動放行；(3)`workflow_upgrade.py` 自動升級舊版標準 `pre-commit`（保自訂 hook），目標具 v19 hook 且僅動憲法／轉接頭時完全不碰 `LLM_MEMORY.md`。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
@@ -69,3 +70,4 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 |---|---|---|---|
 | 2026-11-27 | Windows 實機全套驗證＋3 項相容修補 | Win PowerShell + Python 3.13 + Git Bash (`core.autocrlf=true`) 雙套件＋21 項沙盒＋Skills 安裝沙盒 | 42/42、9/9、21/21、3/3 SSOT、3/3 `check_hooks` 全 PASS；修 `run_e2e` MSYS2 路徑傳參、`install_local_skills` Win fallback 與 `.gitattributes` LF |
 | 2026-11-27 | D43 複審(`802b0e5..96cca3d`)＋Online v18／LOCAL v12 正式升版＋Skills 修補 | Linux aarch64：`test_skills`＋`run_hook_tests`＋`run_e2e`＋`sync_skills --check`＋`check_hooks`＋`workflow_scan`＋逐 byte 核對 | 1A 複審 29/29 PASS；升版與修下壓尾端空白／階段註解解析／動態版號後 31/31、42/42(ksh SKIP 2)、9/9、3/3 SSOT、8/8 hooks 全 PASS（Online 13,278 B/95L、LOCAL 10,891 B/88L） |
+| 2026-11-27 | Online v19／LOCAL v13（D45 純憲法同步免寫記憶）＋新版 `pre-commit`＋`workflow_upgrade` | Linux aarch64：全套雙套件＋`test_skills`＋`sync_skills --check`＋逐 byte 核對 | 49/49(ksh SKIP 2)、9/9、33/33(0 SKIP)、3/3 SSOT 全 PASS（Online 13,590 B/95L、LOCAL 11,047 B/88L） |

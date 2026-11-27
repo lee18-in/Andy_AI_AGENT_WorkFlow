@@ -11,8 +11,8 @@
 本倉以自身 dogfooding 標準三層工作流（`AGENTS.md` + `LLM_MEMORY.md` + `COMPONENT_MAP.md`），並產出兩類交付物：
 
 1. **獨立 Playbook 文件（`src/`）**：單檔複製貼給任何 LLM Agent 即可導入，分有 Git 與無 Git 雙變體：
-   - **`src/AI_AGENT_Playbook_Online.md`**（**v18**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
-   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v12**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
+   - **`src/AI_AGENT_Playbook_Online.md`**（**v19**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
+   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v13**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
 2. **標準 Agent Skills（`skills/`）**：封裝 `[套WF]`（導入／升級／健檢）與 `[全同步]`／`推`（雙向同步與語意合併），搭配確定性 Python／POSIX sh 工具取代多輪人工貼文。
 
 ---
@@ -51,7 +51,7 @@
 
 1. **已是最新版（`AUDIT`）不載入整份 Playbook**：僅讀精簡 `SKILL.md`＋跑 `workflow_scan.py`／`check_hooks.sh` 收工。
 2. **單次掃描取代多輪試探**：`workflow_scan.py` 1 次呼叫算完版號、hooks 狀態、記憶檔大小與 `ARCHIVE.md` 索引。
-3. **確定性升級與按需載入**：`workflow_upgrade.py` 逐 byte 覆蓋憲法、保留原階段／任務／待審基準、補齊入口與 repo 根 hooks／LF 設定，遇超標／未提交憲法／上古 §5／LOCAL 改以 `[HOLD:*]` 攔截交人處理；`SETUP` 亦僅讀取對應變體段落。
+3. **確定性升級與零洗版同步（v19）**：`workflow_upgrade.py` 逐 byte 覆蓋憲法、自動升級舊版標準 `pre-commit`；目標倉具 v19 `pre-commit` 後，純同步 `AGENTS.md`／轉接頭完全不碰 `LLM_MEMORY.md`、不灌升版日誌、不疊假待審，遇未提交憲法／上古 §5／LOCAL 改以 `[HOLD:*]` 攔截交人處理；`SETUP` 亦僅讀取對應變體段落。
 
 ### 方式 2：手動貼上 Playbook（無安裝 Skill 環境）
 
@@ -66,7 +66,7 @@
 ```
 Andy_AI_AGENT_WorkFlow/
 ├── .gitattributes                       ← 鎖定 shell／Python script text eol=lf（防 Linux dash CRLF 死鎖）
-├── AGENTS.md                            ← 本倉憲法（Online v18，精簡英文）
+├── AGENTS.md                            ← 本倉憲法（Online v19，精簡英文）
 ├── CLAUDE.md / GEMINI.md                ← 工具入口轉接頭（@./AGENTS.md）
 ├── LLM_MEMORY.md                        ← 會衰減層：目前狀態、交接基準、交接日誌
 ├── COMPONENT_MAP.md                     ← 不衰減層：六十秒進入狀況、結構契約、決策、地雷、驗證台帳
@@ -79,8 +79,8 @@ Andy_AI_AGENT_WorkFlow/
 │   ├── skills-logic-audit-2026-11-27.md ← Skills 9 項邏輯審計事證與裁定
 │   └── skills-runtime.md                ← Skills 落地契約、測試覆蓋與跨 OS 限制
 ├── src/                                 ← 【交付物】獨立 Playbook 母本（SSOT）
-│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v18，Git）
-│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v12，無 Git 快照）
+│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v19，Git）
+│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v13，無 Git 快照）
 ├── skills/                              ← 【交付物】標準 Agent Skills
 │   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{workflow_scan.py, workflow_upgrade.py, check_hooks.sh} + references/）
 │   └── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
@@ -90,9 +90,9 @@ Andy_AI_AGENT_WorkFlow/
 │   ├── sync_skills.sh                   ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗零漂移）
 │   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
 └── tests/
-    ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與防空設回歸（44 測項）
+    ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與 v19 豁免回歸（51 測項）
     ├── run_e2e_playbook_tests.sh        ← Online／LOCAL 分支 A/B/C 與跨變體守衛 E2E（9 測項）
-    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（30 測項）
+    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（33 測項）
     └── extract_template.py              ← 自 Playbook 抽取模板供測試使用
 ```
 
@@ -105,7 +105,7 @@ Andy_AI_AGENT_WorkFlow/
   - `AGENTS.md`（不變憲法，跨倉一致零例外）、`LLM_MEMORY.md`（會衰減狀態與流水帳）、`COMPONENT_MAP.md`（不衰減契約、決策與地雷）。
   - 門檻：交接日誌 `>10 KB` 壓入〈已封存結論〉或 `ARCHIVE.md`；`LLM_MEMORY.md >16 KB` 清舊紀錄與去重；`COMPONENT_MAP.md >16 KB` 三向分流（失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線＋指路）；`ARCHIVE.md >16 KB` 禁整檔載入，於檔頭維護 `## 0. 索引總表` 先查後局部讀。
 - **分層語系與自然白話回覆（v16／v18）**：僅 `AGENTS.md` 用精簡電報體英文；記憶檔、`README.md`、code 註解與日誌用電報體繁中＋高頻英文原詞；對人回覆採自然繁中完整白話句、結論先行、省 output token（不套用電報體）。
-- **嚴格交接與獨立審閱（Review Loop）**：Online 採 `交接基準 commit` 先審後覆蓋＋雙 Hook 硬擋（禁 `--no-verify`）；改動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外任一檔須標 `本次改動需要審閱`，禁未清空同 context 自審或派 subagent 代審（`/clear` 重讀三檔視同新 session），並支援使用者事後簽結與事前豁免；未獲明示禁 `push`。
+- **嚴格交接與獨立審閱（Review Loop）**：Online 採 `交接基準 commit` 先審後覆蓋＋雙 Hook 硬擋（禁 `--no-verify`）；改動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外任一檔須標 `本次改動需要審閱`（v19 起純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 由 `pre-commit` 自動放行，免寫記憶與免逐倉重審），禁未清空同 context 自審或派 subagent 代審（`/clear` 重讀三檔視同新 session），並支援使用者事後簽結與事前豁免；未獲明示禁 `push`。
 
 ---
 
