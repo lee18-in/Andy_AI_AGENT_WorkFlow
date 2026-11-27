@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:31 / 當時階段: build
+- 最後更新: 2026-11-27 13:36 / 當時階段: build
 - 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
-- 進行中任務: Codex 批次審閱 `b64b39f..55414c4` 不通過；D42 與裁定方向保留，3 處契約／實作邊界待 user 裁定；未修 code、未 push。
-- 阻塞點: 本次改動需要審閱（`b64b39f..55414c4`，含 `f1aee1c` D42 與 `55414c4` 九項裁定）；本輪不通過：1. D42 例外與 §0／§2.1、#2 與 Branch C 摘錄義務未對齊；2. #9 未保護既有 `.git/hooks`；3. #1 未區分合法 symlink unlink 與來源實體刪除。依 §2.1 停手待裁，保留原基準。
-- 已解除: 歷次審結見〈F〉／〈G〉及 `ARCHIVE.md`；本輪兩筆待審未解除。
+- 進行中任務: 已依 Codex `fc6a4c6` 複審三點補強修訂 `COMPONENT_MAP.md` D42 與 `docs/skills-logic-audit-2026-11-27.md`（並分流 3 筆舊驗證台帳入 `ARCHIVE.md`、壓縮 11:26～11:37 日誌入〈G〉）；未修 code、未 push，交回 Codex 再審一次。
+- 阻塞點: 本次改動需要審閱（基準 `b64b39f..HEAD`，含 `f1aee1c`、`55414c4` 與本筆針對 Codex `fc6a4c6` 三點之修訂）；通過後再依 9 項定案開修 Skills。
+- 已解除: 歷次審結見〈F〉／〈G〉及 `ARCHIVE.md`；`b64b39f..HEAD` 待 Codex 複審結案。
 
 ## B. 專案架構（已定案）
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 13:36 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 採納 Codex `fc6a4c6` 複審三點並修訂裁定文件（保基準 `b64b39f`，未動 code）：(1)`COMPONENT_MAP.md` D42 明訂為 user 核准 Skills 例外（涵蓋 `#2`/`#3`/`#5`）；(2)`docs/skills-logic-audit-2026-11-27.md` 補 `#1` 僅解析 `target_root`＋受管 symlink `unlink`、`#9` 必先檢 `.git/hooks/` 非 `.sample` 腳本；(3)搬 11-26 舊台帳 3 列入 `ARCHIVE.md`、壓 11:26～11:37 入〈G〉。為何改：解三項阻塞並控記憶 `<16 KB`。
+- 驗證方式: `hooksPath=scripts/hooks`；`workflow_scan.py .` v17 clean；`COMPONENT_MAP`/`LLM_MEMORY`/`ARCHIVE` 皆 `<16 KB`、日誌 `<10 KB`、本筆 `<=1200 B`；`git diff --check` PASS。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff b64b39f..HEAD` 複審 D42、9 項定案與 3 點補強及台帳封存；通過後再開修 Skills。等待 new session（Codex，或 `/clear` 清空 context）審閱。
+- 地雷警告: 僅修文件與記憶，未修 Skills code、未 `push`；禁自審。
 
 ### 2026-11-27 13:31 [build] Codex
 
@@ -76,26 +83,12 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 714894c..HEAD` 核審計事證／分級與記憶更新；修補待 user 裁定。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 本輪僅審計文件與記憶；無 push；42/42、9/9 未覆蓋 Skills scripts。自動核准檢查拒刪 temp 沙盒（blocked by policy），殘留清單見報告。
 
-### 2026-11-27 11:37 [build] Antigravity (Gemini 4 Argon)
-
-- 完成了什麼: 審結上一手(`11:26` `e70e196..36c9040`)**通過**並覆蓋交接基準 `36c9040`(僅改本檔免審)：(1)`run_e2e_playbook_tests.sh` 改 `sys.argv[1]` 傳路徑，根除 MSYS2 漏轉 `python -c` 字串內 `/c/...`；(2)`install_local_skills.sh` 驗 `[ -L "$dest" ]` 失敗退回受管副本寫 `.agent-workflow-source`，防 Win `ln -s` 深複製誤判 `[FOREIGN]`；(3)`.gitattributes` 鎖 `tests/*.{sh,py}` LF，記憶檔台帳歸檔合規；壓 `10:17～10:53` 入〈G〉。
-- 驗證方式: `hooksPath=scripts/hooks`；禁區 `e70e196..36c9040` 0 B；`sync_skills --check` 3/3、`check_hooks` 3/3 OK；`run_hook_tests` 42/42、`run_e2e_playbook_tests` 9/9 PASS；記憶檔大小合規。
-- 下一個 agent 該做什麼: 無（等待 user 指示是否 `git push` 或下一項任務）。
-- 地雷警告: 僅本地提交未 `push`（`origin/main..HEAD` 領先 2 commits）。
-
-### 2026-11-27 11:26 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: Win 實機測試並修補 3 缺陷（不動憲法/`src/`/`scripts/hooks/`）：(1)`run_e2e_playbook_tests.sh` 改 `sys.argv[1]` 傳路徑修 MSYS2 `python -c` 漏轉 `/c/...`；(2)`install_local_skills.sh` `--link` 驗 `[ -L ]` 失敗退回受管副本寫 `.agent-workflow-source`，修誤報 `[FOREIGN]`；(3)`.gitattributes` 鎖 `tests/*.{sh,py}` LF，搬 `COMPONENT_MAP` 舊台帳入 `ARCHIVE.md`。為何改：確保 Win 全過（見 `COMPONENT_MAP` §3/§4）。
-- 驗證方式: `hooksPath=scripts/hooks`；禁區 0 B；8 支 sh `sh/bash/dash -n`、11 支 script 全 LF/`py_compile`；`sync_skills` 3/3、`check_hooks` 3/3；`run_hook_tests` 42/42、`run_e2e` 9/9；Win 21 項＋Skills 沙盒全 PASS；記憶合規。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e70e196..HEAD -- .` 核 3 項 Win 修補、記憶更新及禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 本 Win 機 `core.hooksPath` 原空已設 `scripts/hooks`；僅本地提交未 `push`；禁自審。
-
-
 ---
 
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～08-10 長日誌與 2026-08-11～11-24 A 區歷史已解除紀錄皆存同 dir `ARCHIVE.md`。
+> - 11-27 11:26～11:37：Windows 實機全套驗證並修補 3 相容缺陷（`run_e2e` `sys.argv`、`install_local_skills` Win fallback、`.gitattributes` `tests/*.{sh,py}` LF，`e70e196..36c9040`，`11:37` Argon 審結通過；長期事實存 `COMPONENT_MAP.md` §3/§4）。
 > - 11-27 10:17～10:53：全 8 倉 35 處以 `[套WF]` 升至 Online v17 並推送；實作確定性升級腳本 `workflow_upgrade.py` 與 Windows 跨平台修補（`04ebd40..882676f`，於 `11:09` Argon 審結通過並推送；長期事實存 `COMPONENT_MAP.md` D40）。
 > - 11-27 09:22～10:10：完成 D40 巢狀子目錄修補（`1A 2A`）、Skills 3 機制入檔、`修憲草案.md`(v17/v11)定稿與 4 缺陷修補（`dd0f918..da67594`，於 09:45 Argon／09:57 Opus 5.5 雙審通過）；於 `10:04` 正式升版 Online v17／LOCAL v11 並同步 Skills SSOT（`28ac620`，`10:10` user 簽結；長期事實存 `COMPONENT_MAP.md` D40/D41）。
 > - 08-11～08-27：補五檔英文編碼聲明(v9/v4)；36/36、9/9 PASS；`src/Online/` 演練殘留已刪。
