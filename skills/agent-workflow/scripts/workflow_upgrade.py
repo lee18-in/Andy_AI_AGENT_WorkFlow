@@ -414,11 +414,13 @@ def process_dir(
     if top_rev:
         top_dt = m_dt.group(1) if m_dt else "前筆"
         push_item = f"  - {top_dt} 需要審閱（基準 `{diff_base}..HEAD{path_suffix}`）：\n"
-        push_item += '\n'.join('    ' + line for line in top_txt.rstrip().splitlines())
-        new_blk = ('' if blk_val in ('無', '無。', '') else blk_val) + '\n' + push_item + '\n'
+        push_item += '\n'.join(('    ' + line) if line else '' for line in top_txt.rstrip().splitlines())
         block = memory_field(new_llm, '阻塞點')
         assert block is not None
-        new_llm = new_llm[:block.start(2)] + new_blk + new_llm[block.end(2):]
+        if blk_val in ('無', '無。', ''):
+            new_llm = new_llm[:block.start(1)] + '- 阻塞點:\n' + push_item + new_llm[block.end(2):]
+        else:
+            new_llm = new_llm[:block.start(2)] + blk_val.rstrip() + '\n' + push_item + new_llm[block.end(2):]
         push_note = f"；原首筆待審依 §0 下壓入〈阻塞點〉並{base_note}"
     else:
         push_note = f"；{base_note}"

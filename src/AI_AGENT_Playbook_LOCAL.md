@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v11**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v12**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -184,7 +184,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
   * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
   * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v11、online 目前 v17），兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v12、online 目前 v18），兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
@@ -218,7 +218,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 11 -->
+<!-- Playbook-Version: 12 -->
 <!-- Playbook-Variant: local -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -235,7 +235,7 @@ Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (
 - `AGENTS.md` (this file): Immutable constitution, identical across projects; no project diffs.
 - `LLM_MEMORY.md` (decaying): Status, next steps, handover log; archived over time, NEVER store long-term tech facts.
 - `COMPONENT_MAP.md` (non-decaying): MUST start with〈六十秒進入狀況〉(add if missing; if file absent in this dir, create skeleton then read). Stores structure/cross-module contracts, build/test commands, code conventions, extra snapshot exclusions (update live), decisions/rejections, env conditions, verification ledger; **store ONLY verified facts and finalized decisions—NEVER speculations or unsettled discussions**.
-- **Telegraphic Principle**: Memory files, `README.md`, and logs use telegraphic Traditional Chinese to save context/tokens—strip filler words, particles, empty verbs (進行/執行), and grammatical classifiers; write common single-token English words (code/test/config/script/path/data/file/dir/log/review/user) directly without forced translation; **NEVER omit** physical units, negative/mandatory modals, quantitative thresholds, or contract anchors.
+- **Telegraphic Principle**: Memory files, `README.md`, and logs use telegraphic Traditional Chinese to save context/tokens—strip filler words, particles, empty verbs (進行/執行), and grammatical classifiers; write common single-token English words (code/test/config/script/path/data/file/dir/log/review/user) directly without forced translation; **NEVER omit** physical units, negative/mandatory modals, quantitative thresholds, or contract anchors. Telegraphic file/log style does NOT apply to user replies (see §5).
 
 ### Anti-Bloat Maintenance
 
@@ -304,7 +304,9 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 
 ## 5. Human Decisions & Corrections
 
-- **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and ultra-short real pros/cons (pure defects: state fix directly—NEVER list "zero change" as a pro or editing code/scripts as a con; ONLY real trade-offs or added per-turn always-read context/token cost are cons); expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
+- **Plain Replies**: Minimize output tokens while keeping replies understandable on first read. Use natural Traditional Chinese sentences. Lead with the conclusion; explain concrete impact and the next action when relevant. Cut repetition and filler, not necessary context or cause-and-effect. Avoid unexplained jargon and internal IDs; include technical details only when needed to decide, act, or verify.
+
+- **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and brief, plain-language real pros/cons (pure defects: state fix directly—NEVER list "zero change" as a pro or editing code/scripts as a con; ONLY real trade-offs or added per-turn always-read context/token cost are cons); expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
 - **User Corrections (Current Turn's Just-Given Answer ONLY)**: If user flags an undisputed error, acknowledge briefly, fix directly, and continue—NEVER waste tokens explaining; snapshotted handovers and〈已定案〉plans still follow §1/§2.1.
 ```
 
@@ -505,3 +507,7 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 * **v11**（2026-11-27）：對齊 Online v17 兩項定案（§5 消滅假優缺點、§1 `[build]` PDCA Act 閉環補強）。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **§5〈Human Decisions & Corrections〉禁止假優缺點（與 Online v17 同句）**：純缺陷無真實取捨時直陳修法，禁將「零改動／不改檔（zero change）」列為優點、禁將「寫／改 code 或 script」算作缺點；唯有真實架構／業務取捨或增加每輪必讀常駐檔案的 context/token 成本才列缺點，同時保留 `ultra-short` 精簡限制。
   2. **§1 `[build]` PDCA Act 閉環補強**：維持三階段不動；驗證失敗須追根因並將重複踩坑固化入專案自身 test／script 與 `COMPONENT_MAP.md`（禁放寬 `_handover/HOWTO.md`）；一般受阻仍記 log 並停手該項，若屬設計／前提錯誤則於 log 提議退回 `[plan]` 交使用者裁定（守 §1 僅使用者切換階段）。
+
+* **v12**（2026-11-27）：對齊 Online v18，明訂對人回覆採自然白話繁中、結論先行並節省 output token，不套用記憶檔／日誌電報體。**升級時 `AGENTS.md` 需整份覆蓋。**
+  1. **§0 Telegraphic Principle 邊界澄清**：明訂 file／log 電報體不適用對人回覆，指向 §5。
+  2. **§5 新增 Plain Replies 並微調 Human Decisions**：規範對人回覆以自然繁中完整白話句精簡 output token、結論先行並說明必要影響與下一步，刪重複與贅詞但保留背景／因果，術語與內部編號僅於有助決策／操作／查證時提供；Human Decisions 之 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。

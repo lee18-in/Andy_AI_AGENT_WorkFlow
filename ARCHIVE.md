@@ -9,6 +9,18 @@
 
 ---
 
+## 0. 索引總表
+
+<!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-11-27｜#v17 #D40 #Skills #驗證台帳｜錨點：`## 2026-11-27 封存：D1～D39 決策明細、G 區舊封存與 v17 台帳`｜D1～D39 歷史決策詳文、08-11～11-26 舊 G 區結論與 v17 前段驗證台帳
+- 2026-11-27｜#驗證台帳 #v11 #v16 #D40｜錨點：`## 2026-11-27 封存：歷史驗證台帳（2026-08-11 ～ 2026-11-26）`｜v11～v16 與 D40 初版測試與驗收紀錄
+- 2026-11-24｜#已解除 #審閱 #v9 #v14｜錨點：`## 2026-11-24 封存：A 區歷史〈已解除〉紀錄（2026-08-11 ～ 2026-11-24）`｜A 區已結案待審與歷次升版審閱歷史清單
+- 2026-08-04～08-10｜#LOCAL #快照 #pre-commit #交接基準｜錨點：`### 1. 2026-08-04 ～ 2026-08-10 交接日誌與版本迭代封存摘要`｜Online v2～v7 與 LOCAL v1～v2 機制演進、致命 bug 修補與測試套件初建
+- 2026-07-06｜#ReviewLoop #GitHook #版本化 #D8 #D13｜錨點：`### 2. 2026-07-06 16:20 ～ 19:15 封存結論（三大機制誕生）`｜Review Loop、Git Hook、整數版本化與憲法覆蓋制拍板紀錄
+- 2026-07-05～07-06｜#雙層結構 #防卡關 #交接日誌｜錨點：`### 3. 2026-07-05 12:00 ～ 2026-07-06 15:45 封存結論（早期基礎架構）`｜外層開發／內層交付定位確立與早期導入實測
+
+---
+
 ## 歷史封存紀錄彙整
 
 ### 1. 2026-08-04 ～ 2026-08-10 交接日誌與版本迭代封存摘要
@@ -110,3 +122,49 @@
 | 2026-11-26 | Online v16/LOCAL v10 驗收 | Linux aarch64 雙套件+`check_hooks.sh`+`python3` 逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，8 倉 hooks OK (Online 12,405 B/93 行、LOCAL 10,015 B/86 行) |
 | 2026-11-26 | D40 Skills 封裝與本機安裝 | `sync_skills.sh --check`+`workflow_scan.py`+`install_local_skills.sh`+雙套件 | 3/3 逐 byte 一致、掃 35 目錄抓出 `EnergyDissipation` v12、5 工具目錄 symlink OK、42/42 & 9/9 PASS |
 | 2026-11-26 | D40 複審修補（`1A 2A 3A 4A`） | 3 腳本沙盒實測+`sync_skills --check`+`sh/bash/dash -n`+雙套件 | `check_hooks` 單倉/無參 OK、`workflow_scan` 4 盲點與 `install_local_skills` 防誤刪/孤兒清理全過、42/42 & 9/9 PASS |
+
+---
+
+## 2026-11-27 封存：D1～D39 決策明細、G 區舊封存與 v17 台帳
+
+> 自 `COMPONENT_MAP.md` §2/§4 與 `LLM_MEMORY.md` C/G 區移出封存（維持雙檔 `< 16 KB`，零丟棄）：
+
+### D1～D39 歷史決策詳文（v1～v16）
+
+- **D1～D4(結構)**：外層即標準 `AGENTS.md`+`LLM_MEMORY.md`；移除 `NewProject/`，單入口涵蓋分支 A(全新)/B(防禦導入)/C(升級)。
+- **D5～D10(Review Loop & Hook)**：異動免審白名單外 file 觸發 review，日誌文字標「本次改動需要審閱」，不設額外 commit 標籤；禁同 context 左手審右手(D8)；`pre-commit` 缺管轄 `LLM_MEMORY.md` 硬擋零例外(D7)。
+- **D11～D13(版本化/憲法純化)**：整數版號嵌 `AGENTS.md` 首行；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；專案技術脈絡移出 §5 入 `COMPONENT_MAP.md`(v10)。
+- **D14～D24(Online/LOCAL 雙變體)**：拆 `online`(Git)與 `local`(純 dir，`_handover/snapshots/YYYY-MM-DD-HHMM-<階段>/` + `_handover/HOWTO.md`，Agent 即跨平台 runtime)；版本序列獨立，以 `Playbook-Variant` 防誤升；快照不設保留上限不自刪、硬規則排除 `_handover/` 與敏感檔(`.env`/`*.key`/`*.pem`/`credentials*`)；LOCAL review 須先列新增/刪除/修改清單(D20)。
+- **D25(消滅自我指涉)**：Online A 區定名「交接基準 commit」(記接手 HEAD，工作期不動)，消滅填本次 hash 自我指涉死結並涵蓋前手多 commits；明訂**先審後覆蓋**。
+- **D26(巢狀管轄)**：作用限本 dir；`pre-commit` 以同 dir 成對 `AGENTS.md`+`LLM_MEMORY.md` 為錨點，防範例記憶檔死鎖。
+- **D27～D28(覆蓋保留/架構裁決)**：Online 覆蓋舊 `AGENTS.md` 前記 `git log -1 --format='%h' -- AGENTS.md`；平行設計衝突一律以「架構上消滅缺陷類別(自動優於人工)」裁決。
+- **D29～D34(v11/LOCAL v5)**：§0 接手自檢 `core.hooksPath`(D29，取代否決之 D31 狀態欄)；日誌必填 `驗證方式:` 與長期地雷入 `COMPONENT_MAP.md`(D30)；`run_hook_tests.sh` 補前提缺失對照 test(D32)；否決通用陷阱清單(D33)；§2.1 增 user 事後簽結、事前豁免、批次 review、待審 >=2 軟性提醒、待審下壓保護與 `ARCHIVE.md` 免審(D34)。
+- **D35(v12/LOCAL v6)**：§0 `ARCHIVE.md` 認本 dir、缺 `COMPONENT_MAP.md` 先查本 dir 再建含〈六十秒進入狀況〉空殼、統一「同一輪接手」；非空 `hooksPath` 勿覆寫、`chmod` 失敗不中斷且免每輪問、自檢/保存地雷獨立成新條目須先下壓；「為何決定」入 `COMPONENT_MAP.md`、log「為何改」限一行；寫死 >=2 提醒不免除審閱；增 §6〈對人訂正〉(限本 turn 剛答)；全文去贅字。
+- **D36(Online v13/LOCAL v7)**：§0 定死單一接手順序、`COMPONENT_MAP.md` 僅存已驗證事實與已定案決策並設 **16 KB** 三向分流(失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線+指路；背景 `buswatch` 74.3 KB)；自檢先驗 `scripts/hooks/` 雙 script 存在防空設(補第 12 節測項)；§2 增 Git 同步衝突防呆(禁雙向異動 `--ours`/`--theirs`、讀 index 或 temp dir 合完即刪、記憶檔合併序、業務二選一/`AGENTS.md` 衝突停手問 user)；§2.1 移出 `COMPONENT_MAP.md` 縮為 3 檔免審並規範人類決議詳述；補 `Step 1`/`B-Step 1`/模板漏項與純英文術語(12906→10487 B)。
+- **D37(Online v14/LOCAL v8)**：原 §2.1 人類決議升為全域新 **§5〈對人決議與訂正〉**(併原 §6)，強制逐條(`1.`)與選項(`1A`)編號、先簡後詳；§0 純唯讀不改 file 免自檢/覆蓋基準/寫 log(LOCAL 免快照/log)，改檔/§2.1 review/開工走完整序；時間戳優先本輪系統 metadata(須含本機時分，否則用指令；禁推算)；併發/拉遠端/`edit` 失敗才重讀 `LLM_MEMORY.md`；清〈三檔分工〉表併原 §5(修 LOCAL `三份`→`三檔`)；§2 衝突原地濃縮留 3 列點守 D12；§2.1 合併重複 3 檔免審、明訂 `/clear` 完全清空 context(非 `/compact`)重讀三檔獨立起手視同 `new session` 且禁派 subagent 代審(守 D8)；否決刪五檔英文編碼聲明。
+- **D38(Online v15/LOCAL v9)**：(1) Monorepo 巢狀限 dir：§2 `[takeover]` 限本 dir 未提交變更（跨 dir 髒檔/untracked 禁越界，逐檔 `git add`），§2.1 review 改 `git diff <基準>..HEAD -- <本 dir>`；(2) §4 明訂排程/CI Bot 純更新已宣告產出 data file 免改 `LLM_MEMORY.md`（禁混改 code/config、agent 禁自豁免），`pre-commit` 不動守 D7 零後門；(3) §0 增 `LLM_MEMORY.md` 整檔 `> 16 KB` 防膨脹，母本增 `scripts/check_hooks.sh`（不進模板 6，唯讀/`--fix` 僅修空值倉）；(4) §1 `[build]` 增 Micro-Loop 小步實作即驗；(5) Playbook `B-Step 4` 補 6 列專案掃描對照表；(6) 多 LLM 分化：§4 補轉接頭禁覆寫/放寬紅線、`A-Step 2`/`B-Step 3` 補各工具入口與本地小視窗外掛指引，守 D12/D13 各倉 `AGENTS.md` 一致；(7) §0〈三檔分工〉明訂電報體精省＋單 token 原詞原則，全文去多餘反引號與過密粗體（Online `10,219 B`/92 行、LOCAL `8,039 B`/85 行）；(8) 模板 2 刪重複教學註解改留 1 行索引、日誌標題省 `使用工具:` 改 `### YYYY-MM-DD HH:MM [階段] <工具>`；維持不改五檔英文編碼聲明、全 12 倉版本齊一、§2.1 全檔一視同仁。
+- **D39(Online v16/LOCAL v10)**：(1) `ARCHIVE.md > 16 KB` 防膨脹（雙版 §0 獨立同句）：禁主 context 整檔載入，檔頭維 `## 0. 索引總表`（`日期｜#標籤｜錨點｜摘要` 禁死行號，凡自 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 等任一來源搬入皆於表頂補 1 行），先讀索引再局部讀，缺漏派輕量唯讀 subagent 兜底（無則搜尋）；雙版 `B-Step 4`/`C-Step 3` 補 4 欄規範、位置（英文編碼聲明與 `[!NOTE]` 後）及既有大檔唯讀小模型補建防呆（驗刪 0 行）；零新腳本/新檔、不動 §2.1 三檔免審，否決 `search_archive.py` 與獨立檔 `ARCHIVE_INDEX.md`；(2) 分層語系 `1B`（否決三檔全英 `1C`）：僅 `AGENTS.md`＋雙版模板 1 改精簡電報體英文以強化 `MUST`/`NEVER` 遵從度與英文規則精度（Online `12,405 B`/93 行、LOCAL `10,015 B`/86 行；本機無實測 tokenizer，依 D30 禁列未實測省 token 數），檔頭保留 `Language and Encoding Standards` 前綴並分層鎖定 UTF-8、對人回覆繁中、記憶/`README`/code 註解/log 維持電報體繁中＋高頻原詞，鎖死全數繁中欄位/觸發錨點與 Online §3 繁中範例，Online §4 採 `this file's dir prevails`，模板 2～6 不動。
+
+### 舊 G 區封存結論（2026-08-11 ～ 2026-11-26）
+
+- 08-11～08-27：補五檔英文編碼聲明(v9/v4)；36/36、9/9 PASS；`src/Online/` 演練殘留已刪。
+- 09-12～10-22：全機稽核 `hooksPath` 空值與 `.gitignore` 引號失效(D29～D33)；v10 三層架構回移；升 v11/v5(D29～D34，40/40、9/9 PASS，11:05 簽結)；增 `LLM_Skills/PLAYBOOK.md`。
+- 10-28～11-18：升 v12/v6(D35，Grok 初/複審結)；搬入 `UserPersonalizedMemory/`(§6 待裁)；五項邊界審計後升 v13/v7(D36)、補獨立倉 hook/`.gitattributes`、全 12 倉(35 處)同步(44/44、9/9 PASS，19:39 簽結)。
+- 11-20～11-24 13:51：拆常駐 `修憲提案.md` 與一次性 `修憲草案.md`；另機 11-21 09:37 與本機 16:28 全 12 倉推同步；11-23 16:46 另機 `2A`/`4A`/`5A` 轉入 `修憲提案.md` 並於 D38 落地；11-24 13:47～13:51 v14/v8 草案複審修訂(`1A`～`6A`)經 Gemini 4 Argon 審結(`53c14fd..c29c36b`)。
+- 11-24 14:00～14:07：升 Online v14/LOCAL v8(D37，`10,191 B`/`8,057 B`，44/44、9/9 PASS，同次 `git rm 修憲草案.md`)並佈署全 12 倉 35 處(`DLN/Linux`、`Qrcode` 補 `COMPONENT_MAP.md`)，14:31 簽結。
+- 11-24 14:28～15:06：完成雙機語意合併與全 12 倉推送；定稿 v15/v9 `修憲草案.md`(8 項，電報體＋單 token 原詞＋去裝飾標記＋模板 2 去重複註解)並瘦身本倉(`5943b9a..b17b095`)，經 Gemini 4 Argon 審結通過。
+- 11-24 15:21～15:56：升 Online v15/LOCAL v9(`48a03ae`，D38)、增 `check_hooks.sh`、同次 `git rm 修憲草案.md`(44/44、9/9 PASS)，佈署全 12 倉 35 處與瘦身 5 處超標記憶，15:54 user 簽結並推全 12 倉 `origin/main`。
+- 11-25 13:46～15:37：user 明示純更新 `修憲提案.md` 免審（寫入 `README.md` 與 `修憲提案.md`，進草案/升版再審）；`ARCHIVE.md` 方案由初版 `search_archive.py` 收斂為 16 KB＋檔頭 `## 0. 索引總表`＋輕量唯讀 subagent 兜底（否決腳本與獨立索引檔）。
+- 11-25 15:55～23:34：收錄分層語系 `1B` 至 `修憲提案.md`（否決全英 `1C`）；Argon 審結提案轉定稿 v16/v10 `修憲草案.md` 並推 `origin/main`；Neon 審結 `20aa944..82ef9a0` 通過並推遠端（建議 `B-Step 4` 補索引位置註記，已入 D39）。
+- 11-26 09:22～09:29：Claude Opus 5.5、Gemini 4 Neon、Gemini 4 Argon 三方複審 `修憲草案.md` 均推 `1A 2A 3A 4A`（刪未實測 token 數守 D30、§3 留繁中範例、雙版 §0 拆 `ARCHIVE.md > 16 KB` 蓋全搬入源、§4 改 `this file's dir prevails`；見 D39）。
+- 11-26 09:44～10:35：Neon 依 `1A 2A 3A 4A` 修草案，Opus 5.5 審結通過(`b51602c..9993f52`)；升 Online v16/LOCAL v10(D39，42/42、9/9 PASS，同次 `git rm 修憲草案.md`)，10:35 user 簽結並全 8 倉 36 處同步推 `origin/main`。
+- 11-26 11:09～16:32：核實跨 5 倉 9 處 `>16 KB` `ARCHIVE.md` 皆已補建 `## 0. 索引總表` 並同步遠端；將 `UserPersonalizedMemory/` 搬遷至 `AndyLee18_WorkSpace` 並自本倉 `git rm -r`（`29cf203..36d0ca7`，16:32 user 簽結推送）。
+- 11-26 22:35～23:35：落地 D40 標準 Skills（`agent-workflow`/`agent-git-sync` `1B`、`sync_skills`/`install_local_skills`、依 `1A 2A 3B 4C` 刪 `agent-handover-review` 並遷 `4C` 入 DLN `645c31f`）；Opus 5.5 審結初版(`9e98077..5708c3d`)，Neon 複審與 `1A～4A` 修補(`fd96653..dd0f918`)於 11-27 08:58 審結。
+
+### v17 前段驗證台帳（2026-11-27）
+
+| 日期 | 項目 | 環境/方法 | 結果 |
+|---|---|---|---|
+| 2026-11-27 | D40 巢狀子目錄修補（`1A 2A`） | 子工作流與空目錄沙盒實測+`sync_skills --check`+雙套件 | `workflow_scan` 向上尋 `git_root` 消假 `MISMATCH`、`check_hooks` 子目錄回退倉根且 `0 倉 exit 2`、42/42 & 9/9 PASS |
+| 2026-11-27 | Online v17/LOCAL v11 驗收 | Linux aarch64 雙套件+`sync_skills --check`+`check_hooks`+`workflow_scan`+逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，3/3 SSOT、8 倉 hooks OK、本倉 v17 clean (Online 12,791 B/93L、LOCAL 10,404 B/86L) |
+| 2026-11-27 | `workflow_upgrade.py` 與跨平台修補驗收 | `/tmp` 11+4 情境沙盒(Hook/無根 monorepo/CRLF/中文空白路徑/Win 引號)+全機 dry-run+雙套件 | 全數 PASS、全機 35/35 `UP_TO_DATE`、3/3 SSOT、42/42 & 9/9 PASS |

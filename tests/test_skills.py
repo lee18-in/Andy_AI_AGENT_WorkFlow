@@ -216,20 +216,24 @@ class InstallerTests(Sandbox):
 
 class ScannerTests(Sandbox):
     def test_local_parent_online_child(self):
+        latest = scan.read_latest_versions(SKILL)
         child = self.workflow(self.repo('local/child'))
-        (child.parent / 'AGENTS.md').write_text('<!-- Playbook-Version: 11 -->\n<!-- Playbook-Variant: local -->')
+        (child.parent / 'AGENTS.md').write_text(
+            f"<!-- Playbook-Version: {latest['local']} -->\n<!-- Playbook-Variant: local -->"
+        )
         (child.parent / 'LLM_MEMORY.md').write_text('fixture')
-        rows = scan.scan_repo_or_dir(child.parent, {'online': 17, 'local': 11})
+        rows = scan.scan_repo_or_dir(child.parent, latest)
         row = next(r for r in rows if 'child' in r)
         self.assertNotIn('MISMATCH', row)
         self.assertIn('UPGRADE', row)
 
     def test_nested_repo_uses_own_hooks(self):
+        latest = scan.read_latest_versions(SKILL)
         outer = self.workflow(self.repo())
         child = self.workflow(self.repo('repo/child'))
         git(outer, 'config', 'core.hooksPath', 'outer-hooks')
         git(child, 'config', 'core.hooksPath', 'child-hooks')
-        rows = scan.scan_repo_or_dir(outer, {'online': 17})
+        rows = scan.scan_repo_or_dir(outer, latest)
         row = next(r for r in rows if 'child' in r)
         self.assertIn('child-hooks', row)
         self.assertNotIn('outer-hooks', row)
@@ -281,6 +285,22 @@ class UpgradeTests(Sandbox):
         self.assertIn('需要審閱：保留這筆', block)
         self.assertIn('交接基準 commit: deadbee old', memory)
         self.assertIn('PENDING_REVIEW', result[2])
+        for line in memory.splitlines():
+            self.assertEqual(line, line.rstrip(' \t'), f'trailing whitespace: {line!r}')
+
+    def test_push_down_from_empty_blocker_no_trailing_whitespace(self):
+        repo = self.workflow(self.repo(), blocker='無', top='本次改動需要審閱：驗無尾端空白')
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        self.assertIn('- 阻塞點:\n  - 2020-01-01 00:00 需要審閱', memory)
+        self.assertNotIn('- 阻塞點: \n', memory)
+        self.assertNotIn('\n\n- 已解除:', memory)
+        for line in memory.splitlines():
+            self.assertEqual(line, line.rstrip(' \t'), f'trailing whitespace: {line!r}')
+        block = upgrade.memory_field(memory, '阻塞點')
+        self.assertIsNotNone(block)
+        self.assertIn('驗無尾端空白', block.group(2))
 
     def test_blocker_only_pending(self):
         repo = self.workflow(self.repo(), blocker='無環境障礙\n  - 待審：code')

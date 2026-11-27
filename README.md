@@ -3,164 +3,128 @@
 
 > - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
-# AI_AGENT_WorkFlow — 多 Agent 協作工作流 開發專案
+# AI_AGENT_WorkFlow — 多 Agent 協作工作流與標準 Skills
 
 > [!NOTE]
 > **本倉修憲審閱階梯（使用者明示常設規則）**：純更新 `修憲提案.md` **免審**；提案進入 `修憲草案.md` 時審閱，正式修憲升版時再審一次。
 
-**本專案本身** 是一個正常的開發專案，用標準三層工作流（`AGENTS.md` + `LLM_MEMORY.md` + `COMPONENT_MAP.md`）運行。
-**交付物** 存放可供他人導入的通用指南，分為線上版與本地版兩份（見下方）。
+本倉以自身 dogfooding 標準三層工作流（`AGENTS.md` + `LLM_MEMORY.md` + `COMPONENT_MAP.md`），並產出兩類交付物：
 
----
-
-## 雙層結構說明
-
-### 外層：這個專案本身
-
-- 是一個**正常開發專案**，工作流遵循 `AGENTS.md`（規則層）+ `LLM_MEMORY.md`（會衰減的狀態與交接流水帳）+ `COMPONENT_MAP.md`（不衰減的長期知識庫）
-- 階段、進度、交接日誌記在 `LLM_MEMORY.md`；專案結構、核心決策、長期地雷與驗證台帳記在 `COMPONENT_MAP.md`
-- 其他 AI agent 來協作時，先讀本目錄的 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md` 了解實況，改好後依規則更新
-
-### 內層：交付給他人的 Playbook 工具
-
-`src/` 底下的檔案為 **可複製交付的成品**，依目標專案用不用 git 分為兩份：
-
-1. **`src/AI_AGENT_Playbook_Online.md`** — 線上版（目前 **v17**），適用**有在用 git** 的專案
-   - 交接歷程靠 git commit，Review Loop 用 `git diff <交接基準 commit>..HEAD -- <本 dir>`，約束層是 Git Hook（`pre-commit` + `commit-msg`）與 §0 接手環境自檢。
-   - 專案有沒有接 GitHub 遠端都適用——遠端相關條文都是禁止性質，沒有遠端時不會觸發。
-
-2. **`src/AI_AGENT_Playbook_LOCAL.md`** — 本地版（目前 **v11**），適用**完全不用 git** 的小專案
-   - 交接歷程靠 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾，操作程序與審閱比對規範於 `_handover/HOWTO.md`，無腳本與執行環境依賴。
-   - 整個專案目錄壓縮起來就是完整交接（含全部歷程），不需要帳號、不需要網路。
-   - 適用情境：不值得為它開一個 repo 的小東西。快照是整包複製，不適合大專案或含大量二進位檔的專案。
-
-兩份都是「複製全文貼給任何 LLM Agent + 指定目標專案目錄」的用法，Agent 會自動判定專案狀況走對應分支（A 全新初始化／B 既有專案防禦導入／C 既有 Playbook 升級），包含防卡關、防膨脹、多 agent 協作的核心檔案模板全文。
+1. **獨立 Playbook 文件（`src/`）**：單檔複製貼給任何 LLM Agent 即可導入，分有 Git 與無 Git 雙變體：
+   - **`src/AI_AGENT_Playbook_Online.md`**（**v18**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
+   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v12**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
+2. **標準 Agent Skills（`skills/`）**：封裝 `[套WF]`（導入／升級／健檢）與 `[全同步]`／`推`（雙向同步與語意合併），搭配確定性 Python／POSIX sh 工具取代多輪人工貼文。
 
 ---
 
 ## 快速開始
 
-### 如果你要用 Skills 快速呼叫（免複製貼上 Playbook）
+### 方式 1：使用標準 Agent Skills（推薦，免手動貼上 Playbook）
 
-Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直接通用」**設計。
+採**兩階段自足架構**：一台電腦全域安裝一次工具，到任意專案資料夾下指令才寫入實體工作流檔；寫入後專案 100% 獨立運作，不依賴本倉。
 
-#### 1. 部署／安裝 Skills（一台電腦只做一次）
+#### 1. 安裝本機全域 Skills（每台電腦執行一次）
 
-- **方式 A（推薦：自己常用的電腦 — `git clone`＋Symlink，日後 `git pull` 自動更新全機）**：
+- **本機 clone 安裝（推薦）**：
   ```sh
-  git clone https://github.com/<你的帳號>/Andy_AI_AGENT_WorkFlow.git
+  git clone https://github.com/lee18-in/Andy_AI_AGENT_WorkFlow.git
   cd Andy_AI_AGENT_WorkFlow
   sh scripts/install_local_skills.sh
   ```
-  - 自動偵測本機 Antigravity（`~/.gemini/config/skills`）、Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、Cursor（`~/.cursor/skills`）與 `~/.agents/skills` 建立 symlink；日後本倉升版只要 `git pull`（或喊 `[全同步]`），全機所有工作資料夾呼叫的 Skill 即自動同步最新版。
-  - 永久無 symlink 權限也是正式支援環境，無須升權或改公司政策。預設安裝失敗時自動改用受管副本，也可直接用 `sh scripts/install_local_skills.sh --copy`；來源更新後重跑安裝即可更新，`--status` 顯示 `[COPY]`，`--uninstall` 正常移除。副本／連結都先備妥再替換，安裝失敗保留舊內容。
-- **方式 B（GitHub 公開倉一行指令安裝／單一工作資料夾安裝）**：
+  - 自動偵測本機 Antigravity（`~/.gemini/config/skills`）、Claude Code（`~/.claude/skills`）、Codex（`~/.codex/skills`）、Cursor（`~/.cursor/skills`）與 `~/.agents/skills`，先於暫存試建 symlink 再原子替換；日後本倉 `git pull` 即全機自動同步。
+  - **永久無 symlink 權限為正式支援環境**（免升權、免改公司政策）：預設安裝於無法建 symlink 或 MSYS2 靜默深複製時自動切換受管副本，亦可明示 `--copy`；來源更新後重跑安裝即可更新，支援 `--status`（顯示 `[LINK]`/`[COPY]`）、`--uninstall`（僅清受管項＋孤兒，禁刪外來檔與來源重疊路徑）、`--force`、`--target <dir>`。任何安裝失敗保留舊安裝。
+- **透過開放 Agent Skills CLI 安裝**：
   ```sh
-  # 透過開放 Agent Skills CLI 全域安裝（加 -g）或僅裝入當前工作資料夾
-  npx skills add <你的帳號>/Andy_AI_AGENT_WorkFlow -g
-  # 或用本倉腳本指定單一目標目錄
-  sh scripts/install_local_skills.sh --target /path/to/工作資料夾/.agents/skills
+  npx skills add lee18-in/Andy_AI_AGENT_WorkFlow -g
   ```
 
-#### 2. 到工作資料夾怎麼用？（兩階段關係：全域裝工具 → 資料夾喊指令生實體檔）
+#### 2. 於任意專案／多倉目錄呼叫快捷指令
 
-全域安裝只是把「自動安裝／升級器」放進 AI 工具技能庫，**不會自動往你的新資料夾塞檔案**。當你打開任何新工作資料夾或既有專案，直接在 AI 對話框輸入：
+| 快捷指令 | 對應 Skill | 行為摘要 |
+|---|---|---|
+| `[套WF]` / `[套用WF]` / `[WF]` | `agent-workflow` | 先跑 `workflow_scan.py` 盤點單倉、巢狀子工作流或多倉父目錄；依結果自動分派 `SETUP`（分支 A/B）、`UPGRADE`（Online 優先走確定性 `workflow_upgrade.py` `--dry-run`→`--apply`）、`AUDIT`（`check_hooks.sh`＋記憶檔門檻健檢）或 `MISMATCH`（跨變體硬停）。 |
+| `[全同步]` / `推` / `我看過 推` | `agent-git-sync` | Pre-Flight 檢三檔、hooks 與管轄內 dirty tree；有簽結語意先寫純 `LLM_MEMORY.md` 簽結；`fetch` 比對後依 §2 語意合併（`AGENTS.md`／`目前階段`／業務二選一硬停問人），過共用驗證閘門後才 `push`（不代審、不自審；語意合併測過可依 D42 帶待審推送並停手）。 |
 
-- **`[套WF]`**（`agent-workflow`）：先掃描單倉、巢狀工作流或多倉。新專案依 Playbook 建立完整配套；Online 舊專案由 `workflow_upgrade.py` 覆蓋憲法、保留任務／階段／待審基準，補缺漏入口檔與 repo 根 hooks／LF 設定。既有自訂檔與 hooksPath 保留；預設 `.git/hooks` 有腳本則警告、不切換路徑。缺 `COMPONENT_MAP.md` 僅回報，交 AI 依專案實況補建；子目錄操作不越界補 parent。超標、未提交憲法、上古脈絡或 LOCAL 快照需求以 `[HOLD:*]` 回報。配套確認完整後，專案可在未安裝 Skill 的電腦獨立運作。
-- **`[全同步]`** / **`推`**（`agent-git-sync`）：先保存管轄內未提交變更，再處理明示簽結與同步。每條 push 路徑都要有目前版本的驗證證據；依 D42，語意合併測過後可帶待審推送，推完停手。推送不代表審閱結案。
-- *(註：`[審]` 直接由各倉常駐 `AGENTS.md` §2.1 處理，不另包 Skill 以免重複佔用每輪清單 token。)*
+> 註：不另設 `[審]` Skill——審閱規則常駐於各倉 `AGENTS.md` §2.1，避免雙份維護與每輪額外清單 token 消耗。
 
-#### 3. 為什麼用 `[套WF]` 比手動貼上 Playbook 更省 Token？
+#### 3. Skills 省 Token 機制
 
-1. **已是最新版時（`AUDIT` 健檢）免載入整份 Playbook**：AI 先讀精簡 `SKILL.md` 並跑 `workflow_scan.py`；若已是最新版，直接跑 `check_hooks.sh`（Git 倉）回報收工，完全不載入整份 `AI_AGENT_Playbook_Online.md`（或 LOCAL 版）。
-2. **`workflow_scan.py` 單次呼叫取代 AI 多輪摸索**：用 Python 1 次 tool call 算完單倉或全機多倉的版號、hooks 狀態與記憶檔大小門檻，大幅減少 AI 來回試探的 Turn 數（每少一輪 tool call，就少重送一次累積對話歷史）。
-3. **`SETUP`／`UPGRADE` 按需局部讀取**：手動貼上會把分支 A/B/C 與 6 份模板從第 1 輪永久釘在 User Prompt 每輪重送；走 `[套WF]` 時 AI 已先由掃描器得知確切動作，僅按需讀取對應變體與所需步驟／模板。
+1. **已是最新版（`AUDIT`）不載入整份 Playbook**：僅讀精簡 `SKILL.md`＋跑 `workflow_scan.py`／`check_hooks.sh` 收工。
+2. **單次掃描取代多輪試探**：`workflow_scan.py` 1 次呼叫算完版號、hooks 狀態、記憶檔大小與 `ARCHIVE.md` 索引。
+3. **確定性升級與按需載入**：`workflow_upgrade.py` 逐 byte 覆蓋憲法、保留原階段／任務／待審基準、補齊入口與 repo 根 hooks／LF 設定，遇超標／未提交憲法／上古 §5／LOCAL 改以 `[HOLD:*]` 攔截交人處理；`SETUP` 亦僅讀取對應變體段落。
 
-> 升版改動 `src/` 後，執行 `sh scripts/sync_skills.sh` 即可同步更新 `skills/` 並驗證逐 byte 一致。
+### 方式 2：手動貼上 Playbook（無安裝 Skill 環境）
 
-### 如果你要給別的專案導入 Playbook（手動貼上）
-
-1. 先看目標專案用不用 git，選對應那份：用 git → `src/AI_AGENT_Playbook_Online.md`；不用 git → `src/AI_AGENT_Playbook_LOCAL.md`。
-2. 複製該檔全文。
-3. 貼給 Claude Code / Codex / Gemini CLI / Antigravity 等 LLM Agent，並指定目標專案目錄。
-4. Agent 會自動偵測為「全新專案」「既有專案」還是「既有 Playbook 專案要升級」，並分別執行對應的分支動作。
-
-### 如果你要在本專案內協作
-
-1. 讀本目錄的 `AGENTS.md`、`LLM_MEMORY.md` 與 `COMPONENT_MAP.md` → 掌握規則、目前階段、進行中任務與長期地雷
-2. 根據 `AGENTS.md` 工作
-3. 改好後更新 `LLM_MEMORY.md` 的交接日誌與目前狀態（不衰減知識分流至 `COMPONENT_MAP.md`）
+1. 依目標專案有無 Git 選 `src/AI_AGENT_Playbook_Online.md` 或 `src/AI_AGENT_Playbook_LOCAL.md`。
+2. 複製全文貼給任何 LLM Agent（Claude Code / Codex / Gemini CLI / Antigravity / Cursor）並指定目標目錄。
+3. Agent 自動判定分支 A（全新初始化）／B（現有專案防禦導入）／C（版本升級）執行。
 
 ---
 
-## 文件結構
+## 專案結構
 
 ```
-AI_AGENT_WorkFlow/              ← 開發專案本身
-├── .gitattributes                ← 鎖定全部 shell／Python 腳本 text eol=lf
+Andy_AI_AGENT_WorkFlow/
+├── .gitattributes                       ← 鎖定 shell／Python script text eol=lf（防 Linux dash CRLF 死鎖）
+├── AGENTS.md                            ← 本倉憲法（Online v18，精簡英文）
+├── CLAUDE.md / GEMINI.md                ← 工具入口轉接頭（@./AGENTS.md）
+├── LLM_MEMORY.md                        ← 會衰減層：目前狀態、交接基準、交接日誌
+├── COMPONENT_MAP.md                     ← 不衰減層：六十秒進入狀況、結構契約、決策、地雷、驗證台帳
+├── ARCHIVE.md                           ← 歷史封存庫（>16 KB 維檔頭 ## 0. 索引總表；非必讀）
+├── README.md                            ← 本檔（人類向專案說明）
+├── 修憲提案.md                          ← 常駐未拍板修憲點子收集籃（定稿走一次性修憲草案.md，升版同次 git rm）
+├── 憲法候選議題-宣告未驗證.md           ← 2026-09-12 全機稽核事證（D29～D33）
+├── LLM_Skills/PLAYBOOK.md               ← 外部 LLM tool／skill／memory 參考目錄
+├── docs/
+│   ├── skills-logic-audit-2026-11-27.md ← Skills 9 項邏輯審計事證與裁定
+│   └── skills-runtime.md                ← Skills 落地契約、測試覆蓋與跨 OS 限制
+├── src/                                 ← 【交付物】獨立 Playbook 母本（SSOT）
+│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v18，Git）
+│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v12，無 Git 快照）
+├── skills/                              ← 【交付物】標準 Agent Skills
+│   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{workflow_scan.py, workflow_upgrade.py, check_hooks.sh} + references/）
+│   └── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
 ├── scripts/
-│   ├── hooks/                    ← 本倉啟用的 Git Hook（pre-commit + commit-msg）
-│   ├── check_hooks.sh            ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉）
-│   ├── sync_skills.sh            ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗漂移）
-│   └── install_local_skills.sh   ← 一鍵安裝 skills/* 至本機各 Agent 全域目錄（預設 symlink，防誤刪外來項＋孤兒清理）
-├── skills/                       ← 標準 Agent Skills（零私密內容，可跨工具載入）
-│   ├── agent-workflow/           ← [套WF] 智慧單入口（自動判導入／升級／健檢）
-│   └── agent-git-sync/           ← [全同步] / 推（雙向比對、§2 語意合併、驗證後推送）
-├── README.md                   ← 你在這（說明雙層結構）
-├── AGENTS.md                   ← 本專案工作規則（Online v17）
-├── CLAUDE.md                   ← @./AGENTS.md
-├── GEMINI.md                   ← @./AGENTS.md
-├── LLM_MEMORY.md               ← 本專案進度與交接日誌（會衰減層）⭐ 重要
-├── COMPONENT_MAP.md            ← 專案結構、核心決策、地雷與驗證台帳（不衰減層）⭐ 重要
-├── ARCHIVE.md                  ← 歷史封存庫（不在強制閱讀清單）
-├── 修憲提案.md                 ← 常駐：憲法與 Playbook 未拍板點子／待裁提案收集籃
-├── 憲法候選議題-宣告未驗證.md  ← 已結案事證材料：四起「宣告已生效卻從未驗證」事故與 D29~D33 提案
-├── LLM_Skills/
-│   └── PLAYBOOK.md             ← 外部 LLM 工具／技能／記憶架構參考目錄
-├── tests/
-│   ├── run_hook_tests.sh            ← 兩支 hook 與接手自檢的單元測試（44 項情境）
-│   ├── run_e2e_playbook_tests.sh    ← 兩份 Playbook 導入流程端對端測試（9 項情境）
-│   └── extract_template.py          ← 自 Playbook 抽取模板供測試使用
-└── src/
-    ├── AI_AGENT_Playbook_Online.md  ← 【交付物】線上版：目標專案有用 git（v17）⭐
-    └── AI_AGENT_Playbook_LOCAL.md   ← 【交付物】本地版：目標專案完全不用 git（v11）⭐
+│   ├── hooks/{pre-commit, commit-msg}   ← 本倉啟用之模板 6 Git Hook（core.hooksPath=scripts/hooks）
+│   ├── check_hooks.sh                   ← 單倉／多倉 core.hooksPath 健檢（預設唯讀，--fix 僅修空值倉）
+│   ├── sync_skills.sh                   ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗零漂移）
+│   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
+└── tests/
+    ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與防空設回歸（44 測項）
+    ├── run_e2e_playbook_tests.sh        ← Online／LOCAL 分支 A/B/C 與跨變體守衛 E2E（9 測項）
+    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（30 測項）
+    └── extract_template.py              ← 自 Playbook 抽取模板供測試使用
 ```
 
 ---
 
-## Playbook 的核心理念
+## 核心設計理念
 
-### 三個階段（跟著進度走）
-
-- **[plan]** — 設計、規劃、架構評估（寫文件，不動程式碼）
-- **[build]** — 編碼、實裝、根據計畫搭建功能
-- **[maintain]** — 除錯、小修補、長期運維優化
-
-Agent 權限跟著階段走。階段由**人類使用者**宣告，agent 不自行切換。
-
-### 依衰減速度切分的三層記憶與防膨脹設計
-
-- `AGENTS.md`（不變的規則）、`LLM_MEMORY.md`（會衰減的狀態與事件流水帳）、`COMPONENT_MAP.md`（不衰減的決策、契約與地雷）。
-- 交接日誌超過 10 KB 時壓縮舊條目至〈已封存結論〉或 `ARCHIVE.md`；`LLM_MEMORY.md` 整檔超過 16 KB 時清理已解除紀錄、外移／封存過期規劃區並去重；`COMPONENT_MAP.md` 超過 16 KB 時依失效歷史／有效明細／核心契約三向分流，不衰減核心知識永不遺失；`ARCHIVE.md` 超過 16 KB 時禁止主 context 整檔載入，於檔頭維護 `## 0. 索引總表` 先查後局部讀（缺漏時派輕量唯讀 subagent 兜底）。
-
-### 交接協定
-
-- Agent 切換前必須留下交接紀錄（線上版：commit；本地版：依 `_handover/HOWTO.md` 建立快照）
-- 接手 agent 從交接基準 + `LLM_MEMORY.md` + `COMPONENT_MAP.md` 起手
-- 禁止推測前一個 agent 未記錄的意圖
-- 未明確指示不 push（線上版）
+- **三階段權限邊界**：`[plan]`（純文字規劃不動 code）、`[build]`（小步實作即驗、PDCA 失敗追根因固化入專案 test／`COMPONENT_MAP.md`）、`[maintain]`（除錯與維運不改架構）；僅人類可切換階段。
+- **依衰減速度切分三檔＋防膨脹門檻**：
+  - `AGENTS.md`（不變憲法，跨倉一致零例外）、`LLM_MEMORY.md`（會衰減狀態與流水帳）、`COMPONENT_MAP.md`（不衰減契約、決策與地雷）。
+  - 門檻：交接日誌 `>10 KB` 壓入〈已封存結論〉或 `ARCHIVE.md`；`LLM_MEMORY.md >16 KB` 清舊紀錄與去重；`COMPONENT_MAP.md >16 KB` 三向分流（失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線＋指路）；`ARCHIVE.md >16 KB` 禁整檔載入，於檔頭維護 `## 0. 索引總表` 先查後局部讀。
+- **分層語系與自然白話回覆（v16／v18）**：僅 `AGENTS.md` 用精簡電報體英文；記憶檔、`README.md`、code 註解與日誌用電報體繁中＋高頻英文原詞；對人回覆採自然繁中完整白話句、結論先行、省 output token（不套用電報體）。
+- **嚴格交接與獨立審閱（Review Loop）**：Online 採 `交接基準 commit` 先審後覆蓋＋雙 Hook 硬擋（禁 `--no-verify`）；改動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外任一檔須標 `本次改動需要審閱`，禁未清空同 context 自審或派 subagent 代審（`/clear` 重讀三檔視同新 session），並支援使用者事後簽結與事前豁免；未獲明示禁 `push`。
 
 ---
 
-## 對其他 AI 的說明
+## 本倉開發與驗證指令
 
-> 如果你是被邀請來協作的 AI agent（例如 Claude Code、Codex、Gemini CLI、Antigravity）：
->
-> 1. 讀本目錄的 `AGENTS.md` — 了解本專案的工作流規則
-> 2. 讀本目錄的 `LLM_MEMORY.md` 與 `COMPONENT_MAP.md` — 知道目前階段、進行中的任務、核心決策與已知坑點
-> 3. 工作時遵循 `AGENTS.md`，改好後更新 `LLM_MEMORY.md` 的交接日誌與目前狀態
-> 4. Commit 前務必檢查是否有其他改動需要一起 commit
-> 5. **禁止 push** 除非人類明確指示
->
-> `src/` 底下的兩份 Playbook 是交付品，不要動它們除非在本專案的計畫裡。
-> 測試改動時，請執行 `tests/` 下的兩支測試套件驗證導入流程與 Git Hook 是否正常工作。
+於 repo 根目錄執行（改動 `src/` 或 `scripts/check_hooks.sh` 時必先跑 `sh scripts/sync_skills.sh`）：
+
+```sh
+sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/、check_hooks.sh 逐 byte 一致
+sh tests/run_hook_tests.sh          # Git Hook 與 §0 自檢回歸測試（Windows 用 Git Bash）
+sh tests/run_e2e_playbook_tests.sh  # Online / LOCAL Playbook 端對端導入測試
+python3 tests/test_skills.py -v     # Skills installer / scanner / upgrader 沙盒回歸測試
+sh scripts/check_hooks.sh           # 唯讀健檢 core.hooksPath
+```
+
+---
+
+## 對協作 AI Agent 的指引
+
+1. 先讀本目錄 [AGENTS.md](AGENTS.md)、[LLM_MEMORY.md](LLM_MEMORY.md) 與 [COMPONENT_MAP.md](COMPONENT_MAP.md)，依 §0 順序完成環境自檢與待審核對。
+2. `src/` 下兩份 Playbook 為交付母本，僅於計畫定案或使用者明示升版時修改；修改後必同步 `skills/`（`sh scripts/sync_skills.sh`）並跑完上述全部驗證。
+3. 異動非免審檔案後於 `LLM_MEMORY.md` 記明驗證方式與 `本次改動需要審閱`，未獲明確指示禁止 `push`。
