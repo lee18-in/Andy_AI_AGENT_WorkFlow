@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 11:37 / 當時階段: build
-- 交接基準 commit: 36c9040 [build] 修補 Windows 實測發現之 E2E 路徑、Skills fallback 與 tests LF 問題
-- 進行中任務: 上一手 `e70e196..36c9040`（Windows 實機測試與 3 項跨平台修補）已由 Gemini 4 Argon 獨立審閱通過；目前僅本地提交未 push。
-- 阻塞點: 無
+- 最後更新: 2026-11-27 11:44 / 當時階段: build
+- 交接基準 commit: 714894c [build] 審結上一手 36c9040 Windows 實機修補通過並覆蓋交接基準
+- 進行中任務: 全 Skills 邏輯審計完成；9 項缺陷（5 P1／4 P2），事證見 `docs/skills-logic-audit-2026-11-27.md`；未修 code、未 push。
+- 阻塞點: 審計不通過；待 user 裁定修補範圍，優先來源重疊刪除、自訂規則漏判及 review gate。
 - 已解除: `e70e196..36c9040` Windows 實機 3 項相容修補（2026-11-27 11:37 Gemini 4 Argon 審閱通過）；`04ebd40..882676f` `workflow_upgrade.py` 實作與 Windows 跨平台修補（2026-11-27 11:09 Gemini 4 Argon 審閱通過）；其餘見〈G〉與 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 11:44 [build] Codex
+
+- 完成了什麼: 全審 2 Skills 與配套 scripts／references；確認 9 缺陷，新增審計事證與 COMPONENT_MAP 指路；未修既有實作。
+- 驗證方式: hooksPath=scripts/hooks；sync 3/3、hooks 42/42、E2E 9/9 PASS；temp 沙盒重現來源誤刪、自訂漏判、待審／基準、巢狀、階段與缺件；Git Sync 靜態逐分支核對。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 714894c..HEAD` 核審計事證／分級與記憶更新；修補待 user 裁定。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 本輪僅審計文件與記憶；無 push；42/42、9/9 未覆蓋 Skills scripts。自動核准檢查拒刪 temp 沙盒（blocked by policy），殘留清單見報告。
 
 ### 2026-11-27 11:37 [build] Antigravity (Gemini 4 Argon)
 

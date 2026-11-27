@@ -7,6 +7,7 @@
 - **定位**：開發維護多 AI agent 交接 Playbook，自身 dogfooding。
 - **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v17**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v11**)。
 - **Build**：無（純文件＋test script）。
+- **Skills 審計事證**：`docs/skills-logic-audit-2026-11-27.md`（基準 `714894c`；9 項缺陷、沙盒重現與 test 覆蓋限制；修法未定案）。
 - **Test**(repo 根執行)：
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢與防空設 44 測項）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
