@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:36 / 當時階段: build
+- 最後更新: 2026-11-27 13:40 / 當時階段: build
 - 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
-- 進行中任務: 已依 Codex `fc6a4c6` 複審三點補強修訂 `COMPONENT_MAP.md` D42 與 `docs/skills-logic-audit-2026-11-27.md`（並分流 3 筆舊驗證台帳入 `ARCHIVE.md`、壓縮 11:26～11:37 日誌入〈G〉）；未修 code、未 push，交回 Codex 再審一次。
-- 阻塞點: 本次改動需要審閱（基準 `b64b39f..HEAD`，含 `f1aee1c`、`55414c4` 與本筆針對 Codex `fc6a4c6` 三點之修訂）；通過後再依 9 項定案開修 Skills。
+- 進行中任務: user 要求交接「省 output token 且講人話」修憲討論；已讀上一手 `f2971b4`，未作正式複審。建議尚未定案／落檔至憲法；Skills code 尚未修、未 push。
+- 阻塞點: 本次改動需要審閱（基準 `b64b39f..f2971b4`，含 `f1aee1c`、`55414c4` 與 `f2971b4` 對 Codex 三點之修訂）；保留 13:36 待審：D42、9 項定案、3 點補強及台帳封存，須 new session 複審後才開修 Skills。另有對人回覆修憲建議待 user 定案，見本輪 log。
 - 已解除: 歷次審結見〈F〉／〈G〉及 `ARCHIVE.md`；`b64b39f..HEAD` 待 Codex 複審結案。
 
 ## B. 專案架構（已定案）
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 13:40 [build] Codex
+
+- 完成了什麼: 依 user「交接記憶」保存修憲討論。user 要求省 output token 仍講人話，認可「怎麼了、會怎樣、接著怎麼辦」白話說明。建議未定案：§0 電報體不適用對人回覆；§5 增 Plain Replies：自然繁中完整句、結論先行，按需說明具體影響／下一步；刪贅詞與重複，保留必要背景／因果；術語、內部編號、技術細節僅在有助決策／操作／查證時提供；將 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`。
+- 驗證方式: 已讀三檔與上一手補強文件；hooksPath=scripts/hooks、接手 clean；本輪僅 memory，核 UTF-8、大小與 diff --check；未測程式、未正式審結上一手。
+- 下一個 agent 該做什麼: 先以白話確認修憲文字；獲 user 定案後按本倉升版流程處理雙版母本與同步。Skills 待審另由 new session 核 `b64b39f..f2971b4`，勿把本輪讀檔視為審結。
+- 地雷警告: 保留原基準與 13:36 待審；未改憲法／code、未 push。
 
 ### 2026-11-27 13:36 [build] Antigravity (Gemini 4 Neon)
 
