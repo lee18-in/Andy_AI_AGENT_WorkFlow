@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:28 / 當時階段: build
+- 最後更新: 2026-11-27 13:31 / 當時階段: build
 - 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
-- 進行中任務: 已將 user 對 9 項 Skills 審計缺陷之逐條裁定與意見標註於 `docs/skills-logic-audit-2026-11-27.md`（並對應 `COMPONENT_MAP.md` D42）；尚未修 code，交接 Codex 再審一次；僅本地提交未 push。
-- 阻塞點: 2026-11-27 13:19 `COMPONENT_MAP.md` D42 待審下壓（基準 `b64b39f..HEAD`）；併同本筆審計報告 user 裁定標註，交由 Codex（new session）一次批次複審後再開修。
-- 已解除: `714894c..477fc09` 全 Skills 邏輯審計事證（2026-11-27 11:51 Gemini 4 Neon 審閱通過）；`e70e196..36c9040` Windows 實機 3 項相容修補（2026-11-27 11:37 Gemini 4 Argon 審閱通過）；`04ebd40..882676f` `workflow_upgrade.py` 實作與 Windows 跨平台修補（2026-11-27 11:09 Gemini 4 Argon 審閱通過）；其餘見〈G〉與 `ARCHIVE.md`。
+- 進行中任務: Codex 批次審閱 `b64b39f..55414c4` 不通過；D42 與裁定方向保留，3 處契約／實作邊界待 user 裁定；未修 code、未 push。
+- 阻塞點: 本次改動需要審閱（`b64b39f..55414c4`，含 `f1aee1c` D42 與 `55414c4` 九項裁定）；本輪不通過：1. D42 例外與 §0／§2.1、#2 與 Branch C 摘錄義務未對齊；2. #9 未保護既有 `.git/hooks`；3. #1 未區分合法 symlink unlink 與來源實體刪除。依 §2.1 停手待裁，保留原基準。
+- 已解除: 歷次審結見〈F〉／〈G〉及 `ARCHIVE.md`；本輪兩筆待審未解除。
 
 ## B. 專案架構（已定案）
 
@@ -40,6 +40,13 @@
 - （目前無；原多 LLM 生態分化規則已於 v15/v9 落地，見 D38）
 
 ## F. 交接日誌
+
+### 2026-11-27 13:31 [build] Codex
+
+- 完成了什麼: 批次審 `b64b39f..55414c4` 不通過；保護兩筆待審／原基準。D42 與 #2 須明訂相對現行條文例外；#9 空 hooksPath 仍可能有有效 `.git/hooks`，啟用新路徑會停用原 hook；#1 全解析 dest 會擋合法受管 symlink，須區分 unlink。壓縮已解除 A 歷史、移除已入 G／map 的 11:09 重複 log。
+- 驗證方式: hooksPath=scripts/hooks、接手 clean；完整 diff 僅 3 文件、diff --check PASS、scan v17 clean、SSOT 3/3；對照 §0／§2.1、Branch B/C 與 installer；未跑 code test（僅 memory）。
+- 下一個 agent 該做什麼: 等 user 裁定 3 項，再修裁定文件並交 new session 複審；未通過前勿開修 Skills。
+- 地雷警告: 未改上一手文件／code，未 push；首次 Python stdin 中文遭 PowerShell 編碼替換，未匹配寫入；已改 patch 寫入並核 UTF-8 diff。
 
 ### 2026-11-27 13:28 [build] Antigravity (Gemini 4 Neon)
 
@@ -83,12 +90,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e70e196..HEAD -- .` 核 3 項 Win 修補、記憶更新及禁區 0 B。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 本 Win 機 `core.hooksPath` 原空已設 `scripts/hooks`；僅本地提交未 `push`；禁自審。
 
-### 2026-11-27 11:09 [build] Antigravity (Gemini 4 Argon)
-
-- 完成了什麼: 審結上三手(`10:17` `04ebd40`、`10:21` `0b74cdd`、`10:53` `882676f`)**通過**並依 user 指示推送 `04ebd40..HEAD` 至 `origin/main`，清〈阻塞點〉並覆蓋基準 `882676f`(僅改本檔免審)：(1)`04ebd40` 僅改本檔，8 倉 35 處皆 `online v17 | clean`；(2)`0b74cdd` `workflow_upgrade.py` 守 Branch C(模板 1 逐 byte 一致、保階段/任務、待審下壓與基準保留、全類 `HOLD:*`)並同步 5 檔；(3)`882676f` Win 跨平台修補(`.as_posix()`、`quotePath=false`/UTF-8、CRLF 等效/保留、`list2cmdline`)無誤；壓 `09:45～10:10` 入〈G〉。
-- 驗證方式: `hooksPath=scripts/hooks`；禁區 0 B；`sync_skills --check` 3/3、`check_hooks` 8/8 OK；35 處 scan/dry-run `UP_TO_DATE`；`py_compile`、`sh/bash/dash -n`、LF；雙套件 42/42 & 9/9 PASS；`/tmp` 驗中文空白子目錄、CRLF、待審下壓、Hook 提交與 Win/POSIX 引號全過；`git push` 後 `main...origin/main` 同步；記憶合規。
-- 下一個 agent 該做什麼: 無（本倉已與 `origin/main` 完全同步）。
-- 地雷警告: 無。
 
 ---
 
