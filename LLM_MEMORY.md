@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:26 / 當時階段: build
+- 最後更新: 2026-11-27 14:28 / 當時階段: build
 - 交接基準 commit: 96cca3d [build] 支援永久無 symlink 權限並驗證完整副本流程
 - 進行中任務: 已完成 `802b0e5..96cca3d`（1A）獨立複審通過、Online v18／LOCAL v12 正式升版（D44）、Skills 同步與修補（`workflow_upgrade.py` 下壓尾端空白、`test_skills.py` 動態版號）、`README.md` 重構及雙記憶檔瘦身，並同步刪 `修憲草案.md`；待 new session 審閱本倉後再由 user 決定是否 push。
 - 阻塞點: 無
@@ -37,12 +37,12 @@
 
 ## F. 交接日誌
 
-### 2026-11-27 14:26 [build] Antigravity (Gemini 4 Neon)
+### 2026-11-27 14:28 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: (1)獨立複審 `802b0e5..96cca3d` 通過（Linux 29/29 PASS 含 link 成功分支），覆蓋交接基準 `96cca3d`；(2)依已審 `修憲草案.md` 升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、同步 `AGENTS.md` 與 `skills/` SSOT；(3)修 `workflow_upgrade.py` 下壓尾端空白與空行、`test_skills.py` 動態版號＋新測項；(4)重構 `README.md`；(5)瘦身 `LLM_MEMORY.md`/`COMPONENT_MAP.md` 並於 `ARCHIVE.md` 建 `## 0. 索引總表`。為何改見 `COMPONENT_MAP.md` D44 與 `docs/skills-runtime.md`。
-- 驗證方式: `hooksPath=scripts/hooks`；逐 byte 核對雙版模板 1 與草案及 `AGENTS.md` 一致（Online 13,278 B/95L、LOCAL 10,891 B/88L）；`test_skills` **30/30 PASS（0 SKIP）**、`run_hook_tests` 42/42（ksh SKIP 2）、`run_e2e` 9/9、`sync_skills --check` 3/3、`check_hooks` 8/8、`workflow_scan` v18 clean、`workflow_upgrade --dry-run` `UP_TO_DATE`、`diff --check` 通過；記憶檔全合規。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 96cca3d..HEAD` 核對 Online v18／LOCAL v12 條文一致、`workflow_upgrade.py` 下壓空白修補、`README.md` 重構與 `ARCHIVE.md` 索引封存。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 未改 `scripts/hooks/*`；未經 user 明示不 push；`ARCHIVE.md` 已過 16 KB（`22.9 KB`）並已補檔頭 `## 0. 索引總表`，依 §0 禁整檔載入主 context。
+- 完成了什麼: 1A 複審 `802b0e5..96cca3d` 通過（Linux 29/29）覆蓋基準 `96cca3d`；升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、同步 `AGENTS.md`／`skills/` SSOT；修 `workflow_upgrade.py`（下壓尾端空白＋階段註解／粗體解析）與 `test_skills.py` 動態版號；重構 `README.md`；瘦身雙記憶並建 `ARCHIVE.md` 索引。詳見 `COMPONENT_MAP.md` D44／`docs/skills-runtime.md`。
+- 驗證方式: 逐 byte 核對 v18/v12 模板與草案一致（13,278 B/10,891 B）；`test_skills` 31/31（0 SKIP）、`run_hook_tests` 42/42、`run_e2e` 9/9、`sync_skills --check` 3/3、`check_hooks` 8/8、`workflow_scan` v18 clean、`diff --check` 通過；記憶檔全合規。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 96cca3d..HEAD` 核對 v18/v12、Skills 修補（含階段解析）、`README.md` 與 `ARCHIVE.md` 索引。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 未改 `scripts/hooks/*`、未 push；`ARCHIVE.md` `22.9 KB` 已建檔頭索引，禁整檔載入。
 
 ### 2026-11-27 14:16 [build] Codex
 

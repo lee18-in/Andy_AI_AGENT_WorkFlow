@@ -344,7 +344,10 @@ def process_dir(
     m_upd = re.search(r"^(- 最後更新:[ \t]*)(.*)$", llm_text, re.M)
     m_base = re.search(r"^(- 交接基準 commit:[ \t]*)(.*)$", llm_text, re.M)
     m_blk = memory_field(llm_text, '阻塞點')
-    m_stage = re.search(r'^- 目前階段:[ \t]*(plan|build|maintain)[ \t]*$', llm_text, re.M)
+    m_stage = re.search(
+        r'^- 目前階段:[ \t]*(?:\*\*)?(?:\[(plan|build|maintain)\]|(plan|build|maintain))(?:\*\*)?(?:$|[ \t]*[（(]|[ \t]+(?!/)[^\n]*)',
+        llm_text, re.M,
+    )
     if not (m_log and m_upd and m_base and m_blk and m_stage):
         return (
             "HOLD:MEM_FORMAT",
@@ -352,7 +355,7 @@ def process_dir(
             "LLM_MEMORY.md missing/invalid required section/fields (目前階段/最後更新/交接基準 commit/阻塞點/交接日誌)",
             [],
         )
-    stage = m_stage.group(1)
+    stage = m_stage.group(1) or m_stage.group(2)
 
     log_sec = m_log.group(1)
     top_m = RE_TOP_ENTRY.search(log_sec)

@@ -27,5 +27,5 @@ sh scripts/sync_skills.sh --check
 - 2026-11-27 原 27 測項：Windows Python 3.13＋Git Bash 25 PASS、2 原生 symlink SKIP（WinError 1314）；Linux 上一手 `25cf060` 記錄 27/27 PASS、0 SKIP，已補齊原兩項。此 Linux 結果屬本輪 fallback 改動前版本。
 - 無權限 test 固定模擬 `ln` 拒絕及回成功但深複製，驗預設安裝→更新→status→卸載；另驗 `ln` 與 `cp` 均失敗時保舊。不依賴測試機是否有 symlink 權限，兩條 fallback 都必跑。
 - 2026-11-27 D43 Windows 驗收：29 tests，27 PASS、2 原生 symlink SKIP；永久無權限副本模式通過。
-- 2026-11-27 Linux 驗收：29/29 PASS（0 SKIP，含 link 暫存替換成功分支與雙 fallback）；補下壓尾端空白修補與動態版號後擴充至 30/30 PASS（0 SKIP）。
+- 2026-11-27 Linux 驗收：29/29 PASS（0 SKIP，含 link 暫存替換成功分支與雙 fallback）；補下壓尾端空白修補、階段註解／粗體相容解析與動態版號後擴充至 31/31 PASS（0 SKIP）。
 - Git Sync 為指令型 Skill，流程經靜態分支核對；既有 main 已實際 fetch／push，未實測 remote 分歧 merge。

@@ -389,9 +389,30 @@ class UpgradeTests(Sandbox):
         self.assertNotIn('[maintain]', result.stdout)
 
     def test_bad_stage_no_writes(self):
-        repo = self.workflow(self.repo(), stage='unknown')
-        self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:MEM_FORMAT')
-        self.assertFalse((repo / 'CLAUDE.md').exists())
+        for bad in ('unknown', '未宣告(僅使用者可宣告)', '[plan / build / maintain 擇一]', 'plan / build'):
+            with self.subTest(bad=bad):
+                repo = self.workflow(self.repo(f'bad-{abs(hash(bad)) % 10000}'), stage=bad)
+                self.assertEqual(self.run_upgrade(repo)[0], 'HOLD:MEM_FORMAT')
+                self.assertFalse((repo / 'CLAUDE.md').exists())
+
+    def test_stage_annotations_and_markdown_accepted(self):
+        cases = [
+            ('plan（2026-11-17 初始預設）', 'plan'),
+            ('build(2026-08-12 宣告)', 'build'),
+            ('**plan**（已結案）', 'plan'),
+            ('**[build]** 建置階段', 'build'),
+            ('**[build]**', 'build'),
+            ('**build（2026-07-22 宣告）**', 'build'),
+            ('maintain（使用者宣告）', 'maintain'),
+        ]
+        for idx, (raw_stage, expected) in enumerate(cases):
+            with self.subTest(raw_stage=raw_stage):
+                repo = self.workflow(self.repo(f'ann-{idx}'), stage=raw_stage)
+                result = self.run_upgrade(repo)
+                self.assertEqual(result[0], 'UPGRADED', result)
+                memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+                self.assertIn(f'當時階段: {expected}', memory)
+                self.assertIn(f'[{expected}] Test', memory)
 
     def test_bloat_holds_without_auxiliary_writes(self):
         repo = self.workflow(self.repo(), top='本次改動需要審閱：' + '長' * 5500)
