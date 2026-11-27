@@ -72,9 +72,9 @@ Skills 採**「一台電腦全域裝一次安裝器，所有工作資料夾直�
 
 #### 3. 為什麼用 `[套WF]` 比手動貼上 Playbook 更省 Token？
 
-1. **已是最新版時（`AUDIT` 健檢）直接省掉整份 `43.3 KB` Playbook**：AI 先讀精簡 `SKILL.md`（約 `4.1 KB`）並跑 `workflow_scan.py`；若已是最新版，直接跑 `check_hooks.sh` 回報收工，完全不載入 `43.3 KB` 的 `AI_AGENT_Playbook_Online.md`（或 `37.4 KB` LOCAL 版）。
+1. **已是最新版時（`AUDIT` 健檢）免載入整份 Playbook**：AI 先讀精簡 `SKILL.md` 並跑 `workflow_scan.py`；若已是最新版，直接跑 `check_hooks.sh`（Git 倉）回報收工，完全不載入整份 `AI_AGENT_Playbook_Online.md`（或 LOCAL 版）。
 2. **`workflow_scan.py` 單次呼叫取代 AI 多輪摸索**：用 Python 1 次 tool call 算完單倉或全機多倉的版號、hooks 狀態與記憶檔大小門檻，大幅減少 AI 來回試探的 Turn 數（每少一輪 tool call，就少重送一次累積對話歷史）。
-3. **`SETUP`／`UPGRADE` 按需局部讀取**：手動貼上會把分支 A/B/C 與 6 份模板（`43.3 KB`）從第 1 輪永久釘在 User Prompt 每輪重送；走 `[套WF]` 時 AI 已先由掃描器得知確切動作，僅按需讀取對應變體與所需步驟／模板。
+3. **`SETUP`／`UPGRADE` 按需局部讀取**：手動貼上會把分支 A/B/C 與 6 份模板從第 1 輪永久釘在 User Prompt 每輪重送；走 `[套WF]` 時 AI 已先由掃描器得知確切動作，僅按需讀取對應變體與所需步驟／模板。
 
 > 升版改動 `src/` 後，執行 `sh scripts/sync_skills.sh` 即可同步更新 `skills/` 並驗證逐 byte 一致。
 

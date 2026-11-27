@@ -50,7 +50,7 @@ Use progressive disclosure: read **only** the playbook matching the target's var
 2. For multi-repo batch upgrades: process every detected repo/sub-workflow consistently, report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash).
 
 ### Case C: `AUDIT` (Already Latest Version)
-1. Run `sh <SKILL_DIR>/scripts/check_hooks.sh "<TARGET_OR_BASE_DIR>"` (works on both a single Git repo and a multi-repo parent dir; read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
+1. For Online/Git targets (skip for pure LOCAL directories), run `sh <SKILL_DIR>/scripts/check_hooks.sh "<TARGET_OR_BASE_DIR>"` (works on a single Git repo, nested subdir, or multi-repo parent dir; read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
 2. Report any threshold breaches:
    - `LLM_MEMORY.md` log `>10 KB` or total `>16 KB`
    - `COMPONENT_MAP.md` `>16 KB`

@@ -148,6 +148,15 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
     expected_var = "online" if is_git else "local"
     latest_ver = latest.get(expected_var)
     hooks_status = check_hooks(git_root) if git_root is not None else "LOCAL"
+    root_has_workflow = (
+        git_root is not None
+        and (git_root / "AGENTS.md").is_file()
+        and (git_root / "LLM_MEMORY.md").is_file()
+    )
+    hooks_bad = git_root is not None and (
+        hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
+        or hooks_status.startswith("NO_HOOKS")
+    )
     wf_dirs = find_workflow_dirs(target)
     lines: list[str] = []
 
@@ -174,15 +183,10 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         issues = check_memory_health(d) if action != "SETUP" else []
         if action == "MISMATCH":
             issues.insert(0, f"VARIANT_MISMATCH({var}!={expected_var})")
-        check_root_hooks = git_root is not None and (d == git_root or d == target)
-        if (
-            check_root_hooks
-            and action != "SETUP"
-            and (
-                hooks_status in ("EMPTY_HOOKSPATH", "NO_EXEC")
-                or hooks_status.startswith("NO_HOOKS")
-            )
-        ):
+        report_hooks = git_root is not None and (
+            d == git_root or d == target or not root_has_workflow
+        )
+        if report_hooks and action != "SETUP" and hooks_bad:
             issues.insert(0, f"HOOKS={hooks_status}")
 
         ver_str = f"{var} v{ver}" if ver is not None else "none"
@@ -190,7 +194,7 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         issue_str = ", ".join(issues) if issues else "clean"
         if git_root is None:
             hook_col = "LOCAL"
-        elif d == git_root:
+        elif d == git_root or (report_hooks and action != "SETUP" and hooks_bad):
             hook_col = hooks_status
         else:
             hook_col = "inherit"

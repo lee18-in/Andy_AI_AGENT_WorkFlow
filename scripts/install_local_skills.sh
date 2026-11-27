@@ -180,6 +180,13 @@ printf '%s\n' "$TARGETS" | while IFS= read -r target_root; do
           else
             printf '   [WARN]    %-24s skipped (unmanaged directory; use --force)\n' "$name"
           fi
+        elif [ -e "$dest" ]; then
+          if [ "$FORCE" -eq 1 ]; then
+            rm -f "$dest"
+            printf '   [REMOVED] %-24s (file)\n' "$name"
+          else
+            printf '   [WARN]    %-24s skipped (unmanaged file; use --force)\n' "$name"
+          fi
         else
           printf '   [SKIP]    %-24s (not present)\n' "$name"
         fi
