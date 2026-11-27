@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 14:47 / 當時階段: build
-- 交接基準 commit: 386c042 [build] 記錄全 8 倉 35 處升級至 Online v18 完工
-- 進行中任務: 使用者已於 14:41 簽結 v18 並授權直升 Online v19／LOCAL v13（D45 純憲法同步免寫記憶＋新版 `pre-commit`＋`workflow_upgrade`），同步全 8 倉 35 處、清理 v10～v18 純升級洗版日誌後推送 `origin/main`；待 new session 審閱本倉 v19 改動。
+- 最後更新: 2026-11-27 15:02 / 當時階段: build
+- 交接基準 commit: 52d8a3e [build] 簽結 v18 並升版 Online v19/LOCAL v13（D45 純憲法同步免寫記憶與新版 pre-commit）
+- 進行中任務: Windows 已同步至 `52d8a3e` 並獨立審結 Online v19／LOCAL v13（D45）通過；目前無待審項目，待 user 決定是否修補 `workflow_upgrade.py` 兩項非阻塞邊界或進行下一任務。
 - 阻塞點: 無
-- 已解除: 使用者於 2026-11-27 14:41 簽結 v18 改動（`96cca3d..386c042`）— 使用者已審閱結案；Linux 複審 `802b0e5..96cca3d` 通過；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45、`pre-commit` 與 `workflow_upgrade.py`）通過；使用者於 2026-11-27 14:41 簽結 v18（`96cca3d..386c042`）；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -23,7 +23,7 @@
 ## C. 短期目標
 
 - [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
-- [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 待審）
+- [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
 
 ## D. 中期目標
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-11-27 15:02 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: Windows 同步 `96cca3d..52d8a3e` 並複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45、`pre-commit`、`workflow_upgrade.py`）**通過**，覆蓋基準 `52d8a3e`（僅改本檔免審）：條文／模板 1 與 6 逐 byte 一致、同步點完整、`pre-commit` 放行與混改硬擋正確。另報 2 項非阻塞 `workflow_upgrade.py` 邊界（`hook_exempt` 未核實際 `core.hooksPath`；舊 hook 根＋子倉 `--dry-run`/`--apply` 預覽差）。
+- 驗證方式: `hooksPath=scripts/hooks`；Win 實跑 hooks 49/49（ksh SKIP）、E2E 9/9、`test_skills` 31 PASS＋2 原生 symlink SKIP（含 2 項 v19 新測）、SSOT 3/3、`check_hooks` 1/1、scan v19 clean、upgrade dry-run `UP_TO_DATE`、模板 1/6 逐 byte、`sh -n`/`diff --check`/大小過。
+- 下一個 agent 該做什麼: 待 user 決定是否修 `workflow_upgrade.py` 兩項非阻塞邊界，或進行下一任務；未明示不 push。
+- 地雷警告: 僅本地提交未 `push`；Win 無 symlink 權限致 2 項原生連結 SKIP（上一手 Linux 已驗 33/33 0 SKIP）。
 
 ### 2026-11-27 14:47 [build] Antigravity (Gemini 4 Neon)
 
