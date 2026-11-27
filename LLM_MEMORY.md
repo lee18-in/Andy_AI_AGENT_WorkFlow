@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 13:40 / 當時階段: build
-- 交接基準 commit: b64b39f [build] 審結上一手 477fc09 Skills 邏輯審計事證通過並覆蓋交接基準
-- 進行中任務: user 要求交接「省 output token 且講人話」修憲討論；已讀上一手 `f2971b4`，未作正式複審。建議尚未定案／落檔至憲法；Skills code 尚未修、未 push。
-- 阻塞點: 本次改動需要審閱（基準 `b64b39f..f2971b4`，含 `f1aee1c`、`55414c4` 與 `f2971b4` 對 Codex 三點之修訂）；保留 13:36 待審：D42、9 項定案、3 點補強及台帳封存，須 new session 複審後才開修 Skills。另有對人回覆修憲建議待 user 定案，見本輪 log。
-- 已解除: 歷次審結見〈F〉／〈G〉及 `ARCHIVE.md`；`b64b39f..HEAD` 待 Codex 複審結案。
+- 最後更新: 2026-11-27 13:43 / 當時階段: build
+- 交接基準 commit: 32a20e0 [build] 交接省 token 與白話回覆修憲建議
+- 進行中任務: 依 user「直接改草案」建立 `修憲草案.md`（Online v18／LOCAL v12 全文＋同步清單），納入省 token／白話回覆規則；尚未正式升版，Skills code 未修、未 push。
+- 阻塞點: 本次改動需要審閱：`32a20e0..HEAD` 核雙版草案僅改版號、§0 電報體適用範圍、§5 Plain Replies 與優缺點措辭；正式升版待草案審結。
+- 已解除: 本輪複審 `b64b39f..f2971b4` 文件通過：D42 例外、symlink unlink、既有 hook 保護與台帳分流已補齊；不代表 Skills code 已修／驗收。歷次見〈F〉／〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -41,12 +41,12 @@
 
 ## F. 交接日誌
 
-### 2026-11-27 13:40 [build] Codex
+### 2026-11-27 13:43 [build] Codex
 
-- 完成了什麼: 依 user「交接記憶」保存修憲討論。user 要求省 output token 仍講人話，認可「怎麼了、會怎樣、接著怎麼辦」白話說明。建議未定案：§0 電報體不適用對人回覆；§5 增 Plain Replies：自然繁中完整句、結論先行，按需說明具體影響／下一步；刪贅詞與重複，保留必要背景／因果；術語、內部編號、技術細節僅在有助決策／操作／查證時提供；將 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`。
-- 驗證方式: 已讀三檔與上一手補強文件；hooksPath=scripts/hooks、接手 clean；本輪僅 memory，核 UTF-8、大小與 diff --check；未測程式、未正式審結上一手。
-- 下一個 agent 該做什麼: 先以白話確認修憲文字；獲 user 定案後按本倉升版流程處理雙版母本與同步。Skills 待審另由 new session 核 `b64b39f..f2971b4`，勿把本輪讀檔視為審結。
-- 地雷警告: 保留原基準與 13:36 待審；未改憲法／code、未 push。
+- 完成了什麼: 複審上一手 `b64b39f..f2971b4` 文件通過，清待審並覆蓋基準 `32a20e0`。依 user 指示將 13:40 交接建議寫成 `修憲草案.md` 雙版全文：省 output token、自然繁中、結論先行、必要影響／下一步；保留背景／因果，禁電報體套對人回覆，優缺點改白話。草案含正式升版同步清單。
+- 驗證方式: hooksPath=scripts/hooks、接手 clean；上一手 diff／3 項補強／台帳搬移核對通過，SSOT 3/3、scan v17 clean；草案逐版逆轉預定變更與母本相等、UTF-8／大小／diff --check 通過；未跑 code test（未改實作／母本）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：核 `32a20e0..HEAD` 草案範圍與雙版一致；通過後依清單正式升版。Skills 9 項修補另案，尚未實作。
+- 地雷警告: 本輪僅草案與 memory；未改現行憲法／母本、未 push。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 
 ### 2026-11-27 13:36 [build] Antigravity (Gemini 4 Neon)
 
