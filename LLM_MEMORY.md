@@ -43,10 +43,10 @@
 
 ### 2026-11-27 14:05 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 於 Linux 獨立複審 `32a20e0..825f7ba` 兩項待審**通過**並覆蓋交接基準 `825f7ba`（僅改本檔免審）：(1)`50a6bb3` `修憲草案.md` 逐行比對 v17/v11 母本僅含預定 §0/§5 白話省 token 條文與版號，雙版完全對稱；(2)`c08df8a` 九項 Skills 修補（含 D42 與 3 點補強）、`docs/skills-runtime.md`、`README.md` 與 `tests/test_skills.py` 全數符合裁定，禁區（`AGENTS.md`/`scripts/hooks/`）0 異動。另發現非阻塞小瑕疵（下壓待審產尾端空白與多餘空行致 `git diff --check` exit 2；`--copy` 切 `--link` 失敗路徑先刪舊目錄）回報 user 裁決。
-- 驗證方式: `hooksPath=scripts/hooks`；Linux 實跑 `python3 tests/test_skills.py -v` **27/27 PASS（0 SKIP，補齊 Win 2 項 symlink test）**、`run_hook_tests` 42/42（ksh SKIP）、`run_e2e_playbook_tests` 9/9、`sync_skills --check` 3/3、`check_hooks` 1/1 OK、`workflow_scan` v17 clean、`workflow_upgrade` dry-run `UP_TO_DATE`/`WARN=none`、`install_local_skills --status` 5 處 `[LINK]`、`sh -n` 與 `git diff --check 32a20e0..HEAD` 通過；記憶檔大小合規。
-- 下一個 agent 該做什麼: 待 user 決定先修 `workflow_upgrade.py` 下壓尾端空白小瑕疵，或依 `修憲草案.md` 同步清單正式升版 Online v18／LOCAL v12；未經指示不 push。
-- 地雷警告: 本次僅本地提交 `LLM_MEMORY.md`，未 `push`；`COMPONENT_MAP.md` 已 `15,907 B`（距 16 KB 僅餘 477 B），下次升版寫入 D43 前須先分流。
+- 完成了什麼: Linux 獨立複審 `32a20e0..825f7ba` 兩項待審**通過**，覆蓋交接基準 `825f7ba`（僅改本檔免審）：`50a6bb3` 雙版修憲草案僅含預定 §0/§5 條文與版號；`c08df8a` 九項 Skills 修補、runtime 文件與 27 測項皆符裁定，禁區 0 異動。另報 2 項非阻塞小瑕疵（下壓尾端空白與 `--copy`→`--link` fallback）。
+- 驗證方式: `hooksPath=scripts/hooks`；Linux 實跑 `test_skills.py` **27/27 PASS（0 SKIP，補齊 Win 2 項 symlink test）**、`run_hook_tests` 42/42（ksh SKIP）、`run_e2e` 9/9、`sync_skills --check` 3/3、`check_hooks` 1/1、`workflow_scan` v17 clean、`workflow_upgrade` dry-run `UP_TO_DATE`、`install_local_skills --status` 5 處 `[LINK]`、`sh -n`/`diff --check` 通過；記憶檔合規。
+- 下一個 agent 該做什麼: 待 user 決定先修 `workflow_upgrade.py` 下壓尾端空白，或依 `修憲草案.md` 正式升版 Online v18／LOCAL v12；未經指示不 push。
+- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` `15,907 B`（距 16 KB 餘 477 B），下次擴充前須先分流。
 
 ### 2026-11-27 14:01 [build] Codex
 
