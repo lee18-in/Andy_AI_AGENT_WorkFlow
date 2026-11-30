@@ -92,7 +92,7 @@ Andy_AI_AGENT_WorkFlow/
 └── tests/
     ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與 v19 豁免回歸（51 測項）
     ├── run_e2e_playbook_tests.sh        ← Online／LOCAL 分支 A/B/C 與跨變體守衛 E2E（9 測項）
-    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（35 測項）
+    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（37 測項）
     └── extract_template.py              ← 自 Playbook 抽取模板供測試使用
 ```
 

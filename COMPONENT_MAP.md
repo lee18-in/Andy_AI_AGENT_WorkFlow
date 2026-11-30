@@ -12,7 +12,7 @@
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢、防空設與 v19 純憲法豁免 51 測項；無 ksh 時 49 PASS＋2 SKIP）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
   - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
-  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 35 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
+  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 37 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
@@ -61,6 +61,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2、本倉 `AGENTS.md`，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）與全套測試（`test_skills.py` 已改動態讀版號）。
 6. **MSYS2 路徑與 `ln -s` 陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`（`run_hook_tests.sh` 用 `*agent-hooks*`）；`python -c` 路徑改 `sys.argv` 傳入；MSYS2 `ln -s` 可能靜默深複製，`install_local_skills.sh` 先於暫存探測並驗 `[ -L ]`，失敗轉受管副本寫入 `.agent-workflow-source`。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 採 `SELF_DIR` 與 `python3` 可攜版。
+8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：macOS `/bin/sh` 為 GNU bash `3.2.57`，`$(...)` 內禁寫 `case ... in pat)`（`pre-commit` 抽 `is_exempt_const_file()` 置外），且雙引號內變數緊接全形中文標點必寫 `${VAR}`（`run_hook_tests.sh` `${_rc}`/`${_needle}`）；macOS 暫存 `/var`→`/private/var` 屬 OS 上層 symlink，`workflow_upgrade.py` 改以 `has_symlink_in_repo_path(git_root, path.parent)` 僅攔 repo 內 symlink、`install_local_skills.sh` `is_managed_link` 同步正規化絕對連結父目錄。
 
 ## 4. 驗證台帳
 

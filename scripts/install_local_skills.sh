@@ -140,7 +140,16 @@ is_repo_path() {
 is_managed_link() {
   [ -L "$1" ] || return 1
   _lnk=$(readlink "$1")
-  is_repo_path "$_lnk"
+  is_repo_path "$_lnk" && return 0
+  case "$_lnk" in
+    /*)
+      _lnk_dir=$(dirname -- "$_lnk")
+      [ -d "$_lnk_dir" ] || return 1
+      _lnk_canon="$(CDPATH= cd -P -- "$_lnk_dir" 2>/dev/null && pwd -P)/$(basename -- "$_lnk")"
+      is_repo_path "$_lnk_canon"
+      ;;
+    *) return 1 ;;
+  esac
 }
 
 is_managed_copy() {

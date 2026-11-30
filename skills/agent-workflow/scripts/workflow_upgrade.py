@@ -212,8 +212,11 @@ def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], boo
             and not path.is_symlink()
         ):
             cur_txt = path.read_text(encoding='utf-8', errors='replace')
-            # 僅自動升級舊版標準 Playbook pre-commit 至 v19（補純憲法豁免）；自訂 hook 保留不動。
-            if '強制要求每次 commit 都要更新' in cur_txt and 'AGENTS.md|CLAUDE.md|GEMINI.md' not in cur_txt:
+            # 僅自動升級舊版／含 Bash 3.2 相容缺陷之標準 Playbook pre-commit 至 v19；自訂 hook 保留不動。
+            if '強制要求每次 commit 都要更新' in cur_txt and (
+                'AGENTS.md|CLAUDE.md|GEMINI.md' not in cur_txt
+                or 'is_exempt_const_file' not in cur_txt
+            ):
                 writes[path] = bundled
     attrs = git_root / '.gitattributes'
     rule = 'scripts/hooks/* text eol=lf'
@@ -249,6 +252,25 @@ def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], boo
         )):
             enable = True
     return writes, enable, warnings
+
+
+def has_symlink_in_repo_path(git_root: Path, parent: Path) -> bool:
+    """Check symlinks from git_root through parent without failing on OS ancestor symlinks (e.g. macOS /var -> /private/var)."""
+    if git_root.is_symlink():
+        return True
+    try:
+        rel_parent = parent.relative_to(git_root)
+    except ValueError:
+        return True
+    cur = git_root
+    for part in rel_parent.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            return True
+    try:
+        return parent.resolve() != git_root.resolve() / rel_parent
+    except OSError:
+        return True
 
 
 def process_dir(
@@ -309,8 +331,8 @@ def process_dir(
     try:
         aux_writes, enable_hooks, aux_warnings = auxiliary_plan(wf_dir, git_root)
         for path in aux_writes:
-            # 不沿既有 symlink parent 寫到另一管轄或 repo 外。
-            if path.parent.resolve() != path.parent:
+            # 不沿 repo 內既有 symlink parent 寫到另一管轄或 repo 外（忽略 OS 上層 symlink 如 macOS /var）。
+            if has_symlink_in_repo_path(git_root, path.parent):
                 return ('HOLD:AUX', label, f'symlink parent requires manual handling: {path}', [])
     except (OSError, ValueError) as exc:
         return ('HOLD:AUX', label, str(exc), [])
