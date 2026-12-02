@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 08:40 / 當時階段: plan
+- 最後更新: 2026-12-02 08:42 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 「模型會審」計畫已依 D1～D4 重構(B0～B0.6)，待 user 裁 B0.6 四題
+- 進行中任務: 「模型會審」計畫已依 D1～D4 重構(B0～B0.6)，D5/D6 已裁，待 user 裁 B0.6-3/4
 - 阻塞點: 待審 `7ecd8ea..3e29b53`(本 dir 子工作流骨架：`AGENTS.md`/`COMPONENT_MAP.md` 等是否符 Branch A)，等待 new session 審閱或 user 簽結。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -20,8 +20,8 @@
   - **主 session(堪用模型)**: 任一互動工具；寫 brief、啟動 script、把 final 寫回目標倉記憶、commit。**唯一可寫 repo 者**。
   - **抽卡 A(Claude 側)**: `claude -p`(Claude 訂閱，D4)。
   - **抽卡 B(Gemini 側)**: `agy -p` 僅 Gemini 4 系模型(D4；禁經 `agy` 呼 Claude)。
-  - **合併者**: A/B 之一(D3)，哪側待決(B0.6-1)。
-  - **候選 C(本地 Qwen)**: mini router `:8080`，零額度，角色待決(B0.6-2)。
+  - **合併者**: 固定 Claude 側(D3＋D5)。
+  - **本地 Qwen**: 暫不納入(D6)；雙雲跑通後再議。
 - 分發/收斂/計數一律 script(零 token、確定性)，**禁**用模型分發。
 
 ### B0.1 流程
@@ -53,7 +53,7 @@
 - 失敗處理: 單側逾時/額度耗盡/schema 失敗 → 重試 1 次，仍敗則降級單側並於 final 標 `degraded`，**禁**靜默當雙方共識。
 - 長時任務可用 tmux(`cli`)，session 名**禁**撞 `llm-server`/`comfyui`/`pure-llm-guard`。
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
-- 候選 C 限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
+- 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
 
 ### B0.4 憲法相容
 
@@ -69,8 +69,7 @@
 
 ### B0.6 待 user 決定
 
-1. 合併者: 1A 固定 Claude 側；1B 固定 Gemini 側；1C 輪替。
-2. 本地 Qwen: 2A 暫不納入(先跑通雙雲)；2B 第 3 抽卡；2C 只做 schema/格式預檢。
+（原 1、2 已裁 → D5、D6）
 3. 原型位置: 3A 本 dir 先做原型，穩定後依 D1 搬母倉 `skills/agent-council/`；3B 直接做在母倉 `skills/`。
 4. 母倉修憲提案(D2)與對側反向登記: 卡於三處既有待審，待 user 選處理方式。
 
@@ -81,11 +80,13 @@
 | D1 | 封裝為第 3 支 skill `agent-council`(`[會審]` 觸發＋`council.sh`)，置母倉 `skills/`(落地位置待 build 前確認) | 各倉共用、可寫 test；代價＝skill 清單常駐 token | 已定案(user 2026-12-02 選 1A) |
 | D2 | 會審(user 觸發＋跨模型＋全新 context)可兼作 §2.1 審閱 | 省另開 session；**須先修憲**(B0.4-1)，修憲生效前不得使用 | 已定案(user 2026-12-02 選 2B)，待修憲 |
 | D3 | 最終合併由中型模型之一負責，非堪用模型 | 品質優先，接受每題多 1 次額度 | 已定案(user 2026-12-02 選 3B) |
+| D5 | 合併者固定 Claude 側(`claude -p`)；合併 prompt 須逐條引用 review id、分歧表不得省略 | Claude 訂閱額度穩、判準一致；偏袒風險以引用規則抑制 | 已定案(user 2026-12-02 選 1A) |
+| D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
 | D4 | 雙 CLI 分流串接: Claude 側一律 `claude -p`(Claude 訂閱)；Gemini 側 `agy -p` **僅選 Gemini 模型**，禁經 `agy` 呼 Claude 模型；稿件由 script 落檔互傳 | user 2026-12-02 告知 `agy` 內 Claude 額度很少 | 已定案(user 2026-12-02) |
 
 ### B2. 短期目標(本週)
 
-- [ ] user 裁定 B0.6 四題
+- [ ] user 裁定 B0.6 剩餘兩題(3 原型位置、4 待審處理)
 - [ ] 實測 CLI: plan 模式擋寫檔、`--json-schema` 生效、單次額度消耗，記 `COMPONENT_MAP.md` §4
 - [ ] 母倉 `修憲提案.md` 登記 D2(待 B0.6-4)
 
@@ -105,7 +106,7 @@
 
 ### 2026-12-02 08:36 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)，08:39 補 D4(雙 CLI 分流，`agy` 禁呼 Claude)，08:40 依追加資訊重構 B 區(角色/流程/JSON 契約/執行環境/風險/待決)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
+- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)，08:39 補 D4(雙 CLI 分流，`agy` 禁呼 Claude)，08:40 依追加資訊重構 B 區，08:42 補 D5(Claude 側合併)/D6(暫不用本地 Qwen)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
 - 驗證方式: `agy --help`／`agy models`／`claude --help`／`claude --version`(2.1.311)／`which gemini`(not found) 實查；他 repo 內容僅讀本機 clone(落後 `origin/main` 1 commit，該 commit 只增 `ko-cli-deploy-guide.md` 等，已 `git show` 讀)。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`COMPONENT_MAP.md` §1/§3 新增跨 repo 事實是否皆有實查依據。另待 user 授權 B0.4 兩項(母倉修憲提案、對側反向登記)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 前筆待審已下壓〈阻塞點〉；未改他 repo、未改母倉。
