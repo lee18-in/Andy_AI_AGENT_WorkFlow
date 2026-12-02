@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#D2 #v20 #skill｜§11｜11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20(11:21 user 免審結案；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#審閱｜§10｜11:11 new session 審 `5d64730..9d92756`(step 5 台帳)通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V9 #V11｜§9｜11:09 step 5 實模型端到端＋agy 宿主巢狀通過(11:11 審過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #審閱｜§8｜11:01 修 2 缺陷＋補 5 test、11:02 AGY 重審 `c7b0311..8610876` 通過(自 LLM_MEMORY〈C〉移入)
@@ -92,3 +93,19 @@
 - 驗證方式: `hooksPath=scripts/hooks`；`unittest` 23 項 OK；`~/.claude/plans/` 空、`/tmp/council` 無殘留；V11 實跑數據(rc/費用/秒數)本 session 未重跑，依 11:09 紀錄。
 - 下一個 agent 該做什麼: 與 user 確認下一步：B3 D2 修憲草案，或 B4 `agent-council` skill 化(搬母倉需 user 授權，D7)。
 - 地雷警告: 降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
+
+## 11. 2026-12-02 D2 修憲草案、skill 單向同步與升 v20
+
+#### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 授權照推薦執行：B0.4 草案逐字落地母倉 Online v20(D47，母倉另 commit)；本 dir `AGENTS.md` 經 `workflow_upgrade` 升 v20；B0.4/D2 狀態改已生效；B0.4 說明 4A 搬 `修憲草案.md` 改為直接升版。
+- 驗證方式: 本 dir `AGENTS.md` 與母倉逐 byte 相同(`cmp`)；unittest 23 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 19fd11b..HEAD -- Model_Council`，並審〈阻塞點〉`02dcbe9..19fd11b`；新 session 可試用 `[會審]` 依 v20 `Council Review` 條審母倉 v20 批次(模型＋強度須 user 挑)。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: `LLM_MEMORY.md` 近 16 KB，下一手先封存；未 `push`。
+
+#### 2026-12-02 11:15 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「全 A 開工」(1A/2A/3A/4A)寫 D2 修憲逐字草案(Online v20 §2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號)入 B0.4；B0.5 刪已解風險；11:09 日誌移 `ARCHIVE` §9。依 user「改寫母倉 SKILLS」，原型維持本 dir 為 SSOT，由母倉 `sync_skills.sh` 單向同步至 `skills/agent-council/`(D7 搬遷改採同步，避免雙份維護；母倉側另 commit，含 4 test＋依 user 授權部署本機 5 目錄)；`COMPONENT_MAP` §1 加 skill 發佈契約。
+- 驗證方式: 草案為純文字未驗；`unittest` 23 項 OK(本 dir code 未改)。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- Model_Council`，核 B0.4 草案是否合 D2/D8/D40、1A 是否與 `No Self-Review` 精神衝突、Pass/Fail/degraded 判準是否與 `final.json` 契約一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過再經 user 授權搬母倉 `修憲草案.md`。
+- 地雷警告: 修憲未生效前會審**不得**當 §2.1 審閱用；未 `push`。

@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:21 / 當時階段: build
-- 交接基準 commit: 91f61c0 [build] 記錄 Online v20 全倉同步結果
+- 最後更新: 2026-12-02 11:39 / 當時階段: build
+- 交接基準 commit: a8c8c7e [build] Model_Council user 明示免審結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D2 已隨 Online v20 生效、`agent-council` 已部署本機並結案；下一步待 user(可實戰 `[會審]` 或量測額度)。
+- 進行中任務: 已依 user 1A 補 `council.sh`/`lib/council.py` `--add-dir` 透傳與 2 項 test（待審）；審過後於母倉跑 `sync_skills.sh`＋`install_local_skills.sh` 同步副本。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -133,28 +133,21 @@
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
-<!-- 規則見 AGENTS.md §0/§2；標題：### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
+<!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 11:39 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 實戰跨 repo 會審查出 `agy -p --mode plan` 讀工作區外檔案觸發 `user denied permission for read_file(...)` 致無 `structured_output`；依 user 1A 於 `lib/council.py`、`council.sh` 新增可重複 `--add-dir <dir>`(啟動前驗存在、轉絕對路徑、透傳 `claude` 與 `agy`)，補 2 項 unittest(`test_add_dir_forwarded`、`test_add_dir_missing_rejected`)，並記地雷與契約入 `COMPONENT_MAP.md` §0/§1/§3-6。將 11:15/11:20 移入 `ARCHIVE.md` §11 防破 16 KB，並修復 11:21 條目誤落 HTML 註解內。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3 -m unittest discover -s tests -v` 25/25 OK；`git diff --check` 過；實模型跨 repo `--add-dir` 尚未實跑。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a8c8c7e..HEAD -- Model_Council`，核 `--add-dir` 參數驗證、兩側 CLI 透傳位置與 2 項 test；審過後依 user 授權於母倉跑 `sh scripts/sync_skills.sh`＋`--check` 及 `install_local_skills.sh` 刷新 skill 副本。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 母倉 `skills/agent-council/` 與 `~/.gemini/config/skills/agent-council/` 尚未同步(依 §4 不越界)；未 `push`。
+
+### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 於 11:21 明示「不審了…我就相信你了」→ 記 `使用者已審閱結案`(user 明示免審結案，**未經實際審閱**)，涵蓋 本 dir `02dcbe9..00c911a`(D2 草案、skill 發佈契約、升 v20)；清〈阻塞點〉，覆寫基準 `91f61c0`。
 - 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍內最後一次全套 test 見前筆紀錄。
 - 下一個 agent 該做什麼: 無；可擇一實戰 `[會審]` 驗 v20 `Council Review` 流程，或補測降級／滿 6 棒實模型路徑。
 - 地雷警告: 上列改動未經獨立審閱即結案；日後若發現 v20/`agent-council` 缺陷依一般 `[maintain]` 流程修；未 `push`。
-
-### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
-
-### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 授權照推薦執行：B0.4 草案逐字落地母倉 Online v20(D47，母倉另 commit)；本 dir `AGENTS.md` 經 `workflow_upgrade` 升 v20；B0.4/D2 狀態改已生效；B0.4 說明 4A 搬 `修憲草案.md` 改為直接升版。
-- 驗證方式: 本 dir `AGENTS.md` 與母倉逐 byte 相同(`cmp`)；unittest 23 OK。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 19fd11b..HEAD -- Model_Council`，並審〈阻塞點〉`02dcbe9..19fd11b`；新 session 可試用 `[會審]` 依 v20 `Council Review` 條審母倉 v20 批次(模型＋強度須 user 挑)。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: `LLM_MEMORY.md` 近 16 KB，下一手先封存；未 `push`。
-
-### 2026-12-02 11:15 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「全 A 開工」(1A/2A/3A/4A)寫 D2 修憲逐字草案(Online v20 §2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號)入 B0.4；B0.5 刪已解風險；11:09 日誌移 `ARCHIVE` §9。依 user「改寫母倉 SKILLS」，原型維持本 dir 為 SSOT，由母倉 `sync_skills.sh` 單向同步至 `skills/agent-council/`(D7 搬遷改採同步，避免雙份維護；母倉側另 commit，含 4 test＋依 user 授權部署本機 5 目錄)；`COMPONENT_MAP` §1 加 skill 發佈契約。
-- 驗證方式: 草案為純文字未驗；`unittest` 23 項 OK(本 dir code 未改)。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- Model_Council`，核 B0.4 草案是否合 D2/D8/D40、1A 是否與 `No Self-Review` 精神衝突、Pass/Fail/degraded 判準是否與 `final.json` 契約一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過再經 user 授權搬母倉 `修憲草案.md`。
-- 地雷警告: 修憲未生效前會審**不得**當 §2.1 審閱用；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -170,3 +163,4 @@
 - 2026-12-02 11:01～11:02 修 2 缺陷＋補 5 test、AGY 重審 `c7b0311..8610876` 過 → 已移 `ARCHIVE.md` §8。
 - 2026-12-02 11:09 step 5 實模型端到端 V9/V11(11:11 審過) → 已移 `ARCHIVE.md` §9。
 - 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
+- 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。

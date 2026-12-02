@@ -317,6 +317,29 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertEqual(self.calls(), [])
 
+    def test_add_dir_forwarded(self):
+        d1 = os.path.join(self.tmp, "repo1")
+        d2 = os.path.join(self.tmp, "repo2")
+        os.makedirs(d1)
+        os.makedirs(d2)
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        p = self.run_council(scen, extra=["--add-dir", d1, "--add-dir", d2])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        calls = self.calls()
+        self.assertEqual(len(calls), 5)
+        tail = ["--add-dir", os.path.abspath(d1), "--add-dir", os.path.abspath(d2)]
+        for c in calls:
+            self.assertEqual(c["args"][-4:], tail)
+
+    def test_add_dir_missing_rejected(self):
+        missing = os.path.join(self.tmp, "no-such-dir")
+        p = self.run_council({"claude": [], "gemini": []}, extra=["--add-dir", missing])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("--add-dir", p.stderr)
+        self.assertEqual(self.calls(), [])
+
 
 if __name__ == "__main__":
     unittest.main()
