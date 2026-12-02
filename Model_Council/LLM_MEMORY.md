@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 10:35 / 當時階段: build
-- 交接基準 commit: cfce1a2 [plan] Model_Council V6 實測通過、B0.7 定案與記憶減重
+- 最後更新: 2026-12-02 10:36 / 當時階段: build
+- 交接基準 commit: 64f5bbc [build] Model_Council 記憶減重：10:17/10:21 日誌移 ARCHIVE §4
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: `[build]` 首項 CLI 實測 V7～V10 完(待審)；下一步原型 `council.sh`＋3 份 schema
+- 進行中任務: `[build]` V7～V10 審閱通過；待開工原型 `council.sh`＋3 份 schema(B3)
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -133,6 +133,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:36 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `cfce1a2..64f5bbc -- Model_Council` **通過**：切 `[build]` 合規、B 區已定案未動(僅勾 B2)；`COMPONENT_MAP` §3-3/§4 V7～V10 詳實且與日誌一致(誠實標 `agy` 巢狀與額度百分比未驗)；`ARCHIVE` §4 搬移＋索引頂插合規；僅動本 dir。非阻塞(留次改併清)：①`COMPONENT_MAP` §0 仍寫 `[plan]`、§4 V7～V10 排 V6 前 ②〈D〉§4 排 §3 前 ③`ARCHIVE` §3/§4 重複 10:17 摘要。覆寫基準 `64f5bbc`；僅動本檔(免審)。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check cfce1a2..HEAD -- .` OK；`git diff --stat` 僅本 dir 3 檔；`wc -c` 三檔 < 16 KB(本檔 ~15.2 KB)、〈C〉< 10 KB。
+- 下一個 agent 該做什麼: 本 dir 無待審；開工 B3 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test(納入 plan 檔清理、`< /dev/null`、只讀 `structured_output`、C 側防呆)，順補驗 `agy` 宿主巢狀啟動並清上述非阻塞項。
+- 地雷警告: 本檔逾 15 KB(上限 16 KB)，下次加日誌前須先壓縮舊日誌；未 `push`。
 
 ### 2026-12-02 10:35 [build] Claude Code (Opus 5.5)
 
