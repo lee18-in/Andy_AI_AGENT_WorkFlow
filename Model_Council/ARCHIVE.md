@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#build #原型 #待審｜§6｜10:49 B3 原型 step 1～4 交接原文(待審已移 LLM_MEMORY〈阻塞點〉；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V7-V10 #審閱｜§5｜10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#V6 #B0.7 #審閱｜§4｜10:17～10:21 AGY 審 `394d36a..63af680` 通過、V6 通過、B0.7 定案與減重(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#整理 #V1-V5 #B0.6 #B0.8 #審閱｜§3｜10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱通過(自 LLM_MEMORY〈C〉移入)
@@ -40,3 +41,12 @@
 - **2026-12-02 10:36**：AGY new session 審 `cfce1a2..64f5bbc` 通過(`c7b0311`)；3 項非阻塞(`COMPONENT_MAP` §0 階段/§4 順序、〈D〉順序、`ARCHIVE` §3/§4 重複)已於 10:49 清。
 - **2026-12-02 10:35**：user 10:32 明示切 `[build]`；V7～V10 CLI 實測入 `COMPONENT_MAP` §3-3/§4(plan 模式未寫 cwd、`--json-schema` 生效、Claude Code 宿主巢狀 OK、單次耗時/token)；發現 repo 外 plan 檔副作用、`claude -p` 須 `< /dev/null`。
 - **2026-12-02 10:31**：Claude Code new session 審 `884674e..cfce1a2` 通過(`87d8a3a`)；非阻塞: ARCHIVE §3/§4 重複 10:17 摘要(10:45 去重)。
+
+## 6. 2026-12-02 B3 原型 step 1～4
+
+#### 2026-12-02 10:49 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: ①整理: 10:31/10:35 日誌移 `ARCHIVE` §5、覆寫基準 `c7b0311`、清 10:36 三項非阻塞 ②B3 原型 step 1～4: `council.sh`(sh 薄殼)＋`lib/council.py`(list/defaults/check/run，盲抽平行→C 合併→A/C 接力→停止判定→`final.json`/`final.md`)＋`schemas/` 3 份＋`prompts/` 3 份＋`tests/`(假 CLI)＋`.gitignore`；`COMPONENT_MAP` §0/§1/§2 補 build/test 指令、契約、實作細則。為何: 依 B3。
+- 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 18 項 OK；實 `agy` 零額度 `council.sh list`/`check` 正確(排除 claude-*/orchestrator、錯 effort/haiku rc=2)；實模型 `run` **未驗**。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council` 核 `lib/council.py` 流程是否合 B0.1～B0.3(停止判定、降級、unresolved 取法、plan 檔改「移入 workdir」而非刪)、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後經 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)，並補驗 `agy` 宿主巢狀。
+- 地雷警告: 實模型 JSON 形狀僅依 V8 推定(`structured_output`/`modelUsage`/`is_error`)；`agy` 是否同樣受 `--json-schema` 嚴格約束未驗，script 已自驗兜底；未 `push`。

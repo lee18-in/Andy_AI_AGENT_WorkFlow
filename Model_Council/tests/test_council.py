@@ -237,6 +237,69 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual((r["status"], r["calls"]), ("converged", 8))
         self.assertEqual(r["final_draft"], v1)
 
+    def test_render_no_chained_substitution(self):
+        # brief／draft 內含佔位字串須原樣保留，不得被後續替換污染
+        with open(self.brief, "w", encoding="utf-8") as f:
+            f.write("題目 {draft_claude} {current} {prev_issues}\n")
+        v1 = draft("v1")
+        v1["conclusion"] = "v1 含 {prev_issues} {first_turn_ref}"
+        m = dict(v1, sources=[{"point": "p1", "from": "both"}])
+        scen = {"claude": [{"out": draft("c")}, {"out": m}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        turns = os.path.join(self.work, "t1", "turns")
+        pm = read(os.path.join(turns, "02-merge.prompt.md"))
+        self.assertIn("題目 {draft_claude} {current} {prev_issues}", pm)
+        self.assertEqual(pm.count("結論-c"), 1)
+        pr = read(os.path.join(turns, "03-review-gemini.prompt.md"))
+        self.assertIn("v1 含 {prev_issues} {first_turn_ref}", pr)
+        self.assertIn("題目 {draft_claude} {current} {prev_issues}", pr)
+
+    def test_first_turn_gets_gemini_draft(self):
+        # D5：A 首棒須見 gemini 原稿＋sources；後續棒不附
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, block("v2")],
+                "gemini": [{"out": draft("g")}, quiet(v1), quiet(draft("v2")), quiet(draft("v2"))]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        turns = os.path.join(self.work, "t1", "turns")
+        p1 = read(os.path.join(turns, "03-review-gemini.prompt.md"))
+        self.assertIn("GEMINI 原稿", p1)
+        self.assertIn("結論-g", p1)
+        self.assertIn('"from": "both"', p1)
+        p3 = read(os.path.join(turns, "05-review-gemini.prompt.md"))
+        self.assertNotIn("GEMINI 原稿", p3)
+        self.assertNotIn("結論-g", p3)
+
+    def test_merge_fails_twice_degraded(self):
+        scen = {"claude": [{"out": draft("c")}, {"rc": 1}, {"rc": 1}], "gemini": [{"out": draft("g")}]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        r = self.final()
+        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("unresolved", "claude", 4))
+        self.assertEqual(r["final_draft"], draft("g"))
+        md = read(p.stdout.strip())
+        self.assertIn("\n\n> **單側結論，非雙方共識**", md)
+
+    def test_turn5_blocking_turn6_quiet_unresolved(self):
+        # 第 6 棒無異議但未連 2 棒 → 取第 5 棒 blocking
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, block("c0"), block("c1"), quiet(draft("g2"))],
+                "gemini": [{"out": draft("g")}, block("g0"), block("g1"), block("g2")]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        r = self.final()
+        self.assertEqual((r["status"], r["rounds"], r["calls"]), ("unresolved", 3, 9))
+        self.assertEqual(r["final_draft"], draft("g2"))
+        self.assertEqual([i["id"] for i in r["unresolved_blocking"]], ["T5.1"])
+
+    def test_quiet_turn_draft_tamper_ignored(self):
+        # 無 blocking 且無 changes 卻改 draft → 視同無異議，沿用當前稿
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(draft("偷改"))]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        r = self.final()
+        self.assertEqual((r["status"], r["calls"]), ("converged", 5))
+        self.assertEqual(r["final_draft"], v1)
+
     def test_plan_file_side_effect_stashed(self):
         v1 = draft("v1")
         scen = {"claude": [{"out": draft("c"), "plan_file": True}, {"out": merged()}, quiet(v1)],

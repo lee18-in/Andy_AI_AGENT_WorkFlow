@@ -13,6 +13,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -160,9 +161,8 @@ def load_schema(name):
 def render(name, **kw):
     with open(os.path.join(PROMPT_DIR, name + ".md"), encoding="utf-8") as f:
         s = f.read()
-    for k, v in kw.items():  # 不用 str.format：brief 內常含大括號
-        s = s.replace("{" + k + "}", v)
-    return s
+    # 單次掃描只換範本內佔位；不用 str.format(brief 常含大括號)、不連環 replace(值內佔位字串會被後續替換污染)
+    return re.sub(r"\{(\w+)\}", lambda m: kw.get(m.group(1), m.group(0)), s)
 
 
 def dump(obj):
@@ -219,7 +219,7 @@ class Council(object):
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                universal_newlines=True, timeout=self.a.timeout + 30)
         except subprocess.TimeoutExpired:
-            return None, "逾時 %ds" % self.a.timeout
+            return None, "逾時 %ds" % (self.a.timeout + 30)
         except OSError as e:
             return None, "無法執行：%s" % e
         finally:
@@ -316,12 +316,15 @@ class Council(object):
         quiet = 0
         for turn in range(1, MAX_TURNS + 1):
             side = "gemini" if turn % 2 == 1 else "claude"
-            note = ("- 首棒專責：查 v1 是否漏掉 gemini 稿要點（對照下方 sources），漏者列 blocking。\n"
+            # D5：A 首棒新 context，須附 gemini 原稿＋sources 才查得出 v1 漏點
+            note = ("- 首棒專責：對照下方「GEMINI 原稿」與 sources，查 v1 是否漏掉 gemini 稿要點，漏者列 blocking。\n"
                     if turn == 1 else "")
+            ref = ("\n===== GEMINI 原稿（首棒查漏用）=====\n" + dump(drafts["gemini"]) +
+                   "\n\n===== v1 sources =====\n" + dump(res["sources"]) + "\n" if turn == 1 else "")
             prompt = render("review", turn=str(turn), side=SIDE_NAME[side], brief=brief,
-                            current=dump(current) + ("\n\nsources:\n" + dump(res["sources"]) if turn == 1 else ""),
+                            current=dump(current),
                             prev_issues=dump(prev_issues) if prev_issues else "（無）",
-                            first_turn_note=note)
+                            first_turn_note=note, first_turn_ref=ref)
             r = self.call(side, "%02d-review-%s" % (turn + 2, side), prompt, "review", check_review)
             if r is None:
                 res["degraded"] = side
@@ -372,7 +375,7 @@ def render_final_md(res, a):
          "- 模型：C=`%s`/`%s`；A=`%s`(強度嵌後綴)" % (a.model_c, a.effort_c, a.model_a),
          "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
     if res["degraded"]:
-        L.insert(1, "> **單側結論，非雙方共識**（%s 側失敗）\n" % SIDE_NAME[res["degraded"]])
+        L[1:1] = ["", "> **單側結論，非雙方共識**（%s 側失敗）" % SIDE_NAME[res["degraded"]]]
     d = res["final_draft"] or {}
     L += ["", "## 結論", "", d.get("conclusion", "")]
     for key, title in (("rationale", "理由"), ("risks", "風險"), ("unverified", "未驗證")):

@@ -7,7 +7,7 @@
 - **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無需建置；入口 `sh council.sh {list|defaults|check|run}`(`-h` 看參數)。
-- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，18 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，23 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。
 - **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
@@ -22,7 +22,7 @@ Model_Council/
 ├── council.sh           ← 入口(POSIX sh)→ lib/council.py
 ├── lib/council.py       ← 清單/預檢/分發接力/停止判定/final 組裝
 ├── schemas/{draft,merge,review}.json  ← B0.2 模型輸出契約(經 --json-schema 傳；script 另自驗)
-├── prompts/{draft,merge,review}.md    ← prompt 範本；佔位 `{name}` 以 str.replace 填(brief 含大括號，禁 str.format)
+├── prompts/{draft,merge,review}.md    ← prompt 範本；佔位 `{name}` 以單次 `re.sub` 填(brief 含大括號禁 str.format；禁連環 str.replace，值內佔位字串會遭後續替換污染)
 └── tests/               ← test_council.py＋fake_bin/{claude,agy,fake_cli.py}
 ```
 
@@ -46,6 +46,7 @@ Model_Council/
 
 - **原型實作細則**(2026-12-02 build，未經實模型驗)：
   - issue id 由 script 改寫為 `T<棒>.<原 id>`(跨棒唯一)；`issues_log` 每筆加 `turn`/`side`。
+  - A 首棒(Turn 1)新 context: prompt 經 `{first_turn_ref}` 附 gemini 原稿＋v1 sources，否則無從查 v1 漏點(D5)；後續棒不附。
   - 無異議棒一律沿用當前稿(忽略模型回傳 draft)；review 契約違反(change 對應非 blocking)＝該呼叫失敗走重試。
   - 失敗定義：rc≠0、逾時、非 JSON、`is_error`、無 `structured_output`、schema 不符、C 側 `modelUsage` key 不含所選模型；重試 1 次。
   - 滿 6 棒未收斂: `unresolved_blocking`＝第 6 棒 blocking，若無則取第 5 棒 blocking(末次修改未經對方 2 棒確認)；側敗降級: 取上一棒 blocking。

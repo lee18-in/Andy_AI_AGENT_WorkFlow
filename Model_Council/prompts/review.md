@@ -17,3 +17,4 @@
 
 ===== 上一棒 issues =====
 {prev_issues}
+{first_turn_ref}
