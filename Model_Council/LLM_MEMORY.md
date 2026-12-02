@@ -8,7 +8,7 @@
 - 最後更新: 2026-12-02 14:17 / 當時階段: build
 - 交接基準 commit: 881e723 [build] 記錄 agy -p 跨目錄權限修復使用者已審閱結案並封存 13:09 日誌
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: A 側 `agy` 寬權限(1A)＋拒權重試糾正已提交、同步母倉並推送；待 new session 審閱。
+- 進行中任務: A 側 `agy` 寬權限(1A)＋拒權重試糾正已提交(`871a7d2`)、同步母倉(`e035dad`)並推送；待 new session 審閱。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -140,7 +140,7 @@
 - 完成了什麼: 根治 A 側 `denied_actions=command` 降級：①`lib/council.py` `AGY_PLAN_SETTINGS` 改放行 `read_file(*)`＋`command(*)`，`AGY_DENY_COMMANDS` 黑名單擋破壞性指令(user 14:1x 裁 1A，接受 `python3`/`find -delete` 可繞之風險)；②`call()` 首呼拒權時重試 prompt 附 `DENIED_RETRY_HINT`；③`prompts/*.md` 改允許唯讀終端查詢、嚴禁寫/刪/改 git；④+2 test。為何改見 `COMPONENT_MAP.md` §3-6/V13。舊 13:18 日誌移 `ARCHIVE.md` §14。
 - 驗證方式: `python3 -m unittest discover -s tests` 28/28 OK；V13 `agy` 權限實打＋2 次實機 `council.sh run`(A=`gemini-4-neon-medium`)皆 converged、A 側 0 `denied_actions`；母倉 `sync_skills.sh --check` 過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`AGY_PLAN_SETTINGS` 黑名單完整度、`_once()` 回傳改 3-tuple 與 `call()` 重試、prompt 措辭、28 test。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉 `skills/agent-council/` 副本於母倉根另行提交。
+- 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉副本已提交 `e035dad` 並依 user 授權帶待審推送(push≠審結)；user 明示不改全域 `~/.gemini/antigravity-cli/settings.json`(平日以 YOLO 參數啟動 `agy`)，會審僅靠 script 自帶 `--settings`。
 
 ### 2026-12-02 13:23 [build] Antigravity (Gemini 4 Neon)
 
