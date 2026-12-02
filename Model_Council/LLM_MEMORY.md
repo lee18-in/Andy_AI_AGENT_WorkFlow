@@ -8,7 +8,7 @@
 - 最後更新: 2026-12-02 08:42 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 「模型會審」計畫已依 D1～D4 重構(B0～B0.6)，D5/D6 已裁，待 user 裁 B0.6-3/4
+- 進行中任務: 「模型會審」計畫已依 D1～D4 重構(B0～B0.6)，D5～D7 已裁，待 user 裁 B0.6-4 並切 [build]
 - 阻塞點: 待審 `7ecd8ea..3e29b53`(本 dir 子工作流骨架：`AGENTS.md`/`COMPONENT_MAP.md` 等是否符 Branch A)，等待 new session 審閱或 user 簽結。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -70,7 +70,7 @@
 ### B0.6 待 user 決定
 
 （原 1、2 已裁 → D5、D6）
-3. 原型位置: 3A 本 dir 先做原型，穩定後依 D1 搬母倉 `skills/agent-council/`；3B 直接做在母倉 `skills/`。
+（原 3 已裁 → D7）
 4. 母倉修憲提案(D2)與對側反向登記: 卡於三處既有待審，待 user 選處理方式。
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
@@ -82,17 +82,18 @@
 | D3 | 最終合併由中型模型之一負責，非堪用模型 | 品質優先，接受每題多 1 次額度 | 已定案(user 2026-12-02 選 3B) |
 | D5 | 合併者固定 Claude 側(`claude -p`)；合併 prompt 須逐條引用 review id、分歧表不得省略 | Claude 訂閱額度穩、判準一致；偏袒風險以引用規則抑制 | 已定案(user 2026-12-02 選 1A) |
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
+| D7 | 原型先做於本 dir(`Model_Council/`)，穩定後依 D1 搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案(user 2026-12-02 選 3A) |
 | D4 | 雙 CLI 分流串接: Claude 側一律 `claude -p`(Claude 訂閱)；Gemini 側 `agy -p` **僅選 Gemini 模型**，禁經 `agy` 呼 Claude 模型；稿件由 script 落檔互傳 | user 2026-12-02 告知 `agy` 內 Claude 額度很少 | 已定案(user 2026-12-02) |
 
 ### B2. 短期目標(本週)
 
-- [ ] user 裁定 B0.6 剩餘兩題(3 原型位置、4 待審處理)
+- [ ] user 裁定 B0.6-4(待審處理)；user 切 [build] 後開工
 - [ ] 實測 CLI: plan 模式擋寫檔、`--json-schema` 生效、單次額度消耗，記 `COMPONENT_MAP.md` §4
 - [ ] 母倉 `修憲提案.md` 登記 D2(待 B0.6-4)
 
 ### B3. 中期目標(本月)
 
-- [ ] [build] 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test
+- [ ] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test
 - [ ] D2 修憲提案 → 修憲草案
 
 ### B4. 長期目標
@@ -106,7 +107,7 @@
 
 ### 2026-12-02 08:36 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)，08:39 補 D4(雙 CLI 分流，`agy` 禁呼 Claude)，08:40 依追加資訊重構 B 區，08:42 補 D5(Claude 側合併)/D6(暫不用本地 Qwen)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
+- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)，08:39 補 D4(雙 CLI 分流，`agy` 禁呼 Claude)，08:40 依追加資訊重構 B 區，08:42 補 D5(Claude 側合併)/D6(暫不用本地 Qwen)/D7(原型先做本 dir)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
 - 驗證方式: `agy --help`／`agy models`／`claude --help`／`claude --version`(2.1.311)／`which gemini`(not found) 實查；他 repo 內容僅讀本機 clone(落後 `origin/main` 1 commit，該 commit 只增 `ko-cli-deploy-guide.md` 等，已 `git show` 讀)。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`COMPONENT_MAP.md` §1/§3 新增跨 repo 事實是否皆有實查依據。另待 user 授權 B0.4 兩項(母倉修憲提案、對側反向登記)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 前筆待審已下壓〈阻塞點〉；未改他 repo、未改母倉。
