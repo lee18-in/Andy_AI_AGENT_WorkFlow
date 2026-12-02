@@ -3,13 +3,20 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#D9 #B0.7｜§2｜09:53～09:57 D9 手挑模型＋強度、B0.7 啟動流程草稿、V1～V6(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#建倉 #D1-D8 #審閱｜§1｜08:30～09:49 建倉、D8 定案、4A 與跨模型審閱(自 LLM_MEMORY〈D〉移入)
 
 ## 1. 2026-12-02 建倉至 4A 審結
+
+- **2026-12-02 09:46～09:49（他倉補件審結）**：09:46 審 `ko-cli` `5ad0324..ac97231` 過（`4bb9333`）、`CLI_IDE_Setting` `f85e73b..4a82cc9` 過（`2cd4861`）、`Development_Learning_Notes` 根 `README.md` 刪舊 `ko-cli/` 列（`262c53f`）；09:49 AGY 審 `ko-cli` `ac97231..4bb9333`（M5 筆電條件）過（`e53fa57`）。五處無待審。
 
 - **2026-12-02 09:36～09:38（4A 後段與跨模型審）**：AGY 完成 4A 後段：D2 寫母倉 `修憲提案.md`（`e21120f`）、`ko-cli` 拆獨立私有倉 `lee18-in/ko-cli`（`5ad0324`）並反向登記（`16b1d1a`、`20a8fe4`）、本 dir `COMPONENT_MAP.md` §1.1 指新倉。09:38 new session 審 `e21120f..041c6b9` 通過；順審他倉：`ko-cli` 漏紅線、`CLI_IDE_Setting` 死連結，已於 09:46～09:49 補件審結。
 
 - **2026-12-02 09:17～09:24（B0.2/D5 複審通過與 4A 前段）**：09:17 跨模型審 `7ecd8ea..d64abf1` 通過（B0.2 3 schema＋`final.json`、D5 `sources`、減重無漏）；遺留 3 項 build 非阻塞建議：①`status` 單值無法同表 `degraded`＋`converged` ②單側降級後接力規則未定 ③build 首項須加測宿主（`agy`/`claude`）內巢狀啟動對側 CLI。09:24 完成 4A 前段三處跨模型審閱全通過：母倉 `4586a00..7ecd8ea`（`99ba812`）、`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）、`MAC` `11f98ca..53ab1da`。
 - **2026-12-02 08:58～09:14（D8 定案與兩輪審修）**：08:58 修補 08:47 初審矛盾（`COMPONENT_MAP` §0/§3 Carbon 無 xhigh、`README`）並依 user 09:01～09:05 改裁定案 D8 單一接力流程；09:07 跨模型審揪出 B0.2 `final` schema 與 D5 殘留舊流程矛盾；09:14 依 user 1A 修妥並減重，已於 09:17 跨模型審閱通過（`cb50f37`）。
 - **2026-12-02 08:30～08:47（建倉與初審）**：於母倉下建 Branch A Online 子工作流 `Model_Council/`（6 檔，`AGENTS.md` v19 與母倉逐 byte 相同，沿用母倉 `core.hooksPath=scripts/hooks`）；user 裁定 D1～D7 與 4A；實查本機 CLI 與他 repo（`pull --ff-only` 至 `1c2c5ad`）寫入 `COMPONENT_MAP.md`。08:47 跨模型初審 `7ecd8ea..292c787` 判不通過（`COMPONENT_MAP.md` §0 與 `README.md` 矛盾 D3/D5，另有 Carbon xhigh 等小瑕疵），已於 08:58 全部修補並於 09:07 確認。
-- **2026-12-02 09:46～09:49（他倉補件審結）**：09:46 審 `ko-cli` `5ad0324..ac97231` 過（`4bb9333`）、`CLI_IDE_Setting` `f85e73b..4a82cc9` 過（`2cd4861`）、`Development_Learning_Notes` 根 `README.md` 刪舊 `ko-cli/` 列（`262c53f`）；09:49 AGY 審 `ko-cli` `ac97231..4bb9333`（M5 筆電條件）過（`e53fa57`）。五處無待審。
+
+## 2. 2026-12-02 D9 與 B0.7 草稿
+
+- **2026-12-02 09:57**：新增 B0.7 啟動流程(觸發→清單→選模型→選強度→確認→預檢)、V1～V6 驗證清單、開工閘門；實查 `agy models`／兩 CLI `--help` 寫 `COMPONENT_MAP.md` §3。10:01 user 裁: 排除 orchestrator、預檢只比清單、附挑選四原則、預設存每機 `~/.config/agent-council/defaults`(初值 opus/medium＋neon-high)。10:03 AGY 跨模型審 `f73a8af..8f0e7d8` 通過。
+- **2026-12-02 09:53**：user 裁 D9：每次手挑 C、A 模型(廠商每月改版改名)；後補強度亦手挑、觸發後兩段選項。
