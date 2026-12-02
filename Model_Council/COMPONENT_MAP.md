@@ -4,7 +4,7 @@
 
 ## 0. 六十秒進入狀況
 
-- **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型接力審改(既有稿 A→C→A；新題目先雙方盲抽)，blocking=0 提早停止，最後固定 C 合併；主 session 只寫 brief 與寫回現有工作流，不分發不合併(D3/D5/D8)。現處 `[plan]`，規劃見 `LLM_MEMORY.md` B 區。
+- **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無 blocking 即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief 與寫回現有工作流，不分發不合併(D3/D5/D8)。現處 `[plan]`，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無（新專案，待後續規劃）
 - **Test**：無（新專案，待後續規劃）
@@ -32,7 +32,7 @@ Model_Council/
 
 ## 2. 核心決策與否決理由
 
-- D1～D8 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝雙模式接力(否決平行盲抽＋交叉審＋各自修稿：呼叫多、雙稿難追)。
+- D1～D8 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；既有稿/新題分兩模式，user 09:01 改為單一流程)。
 
 ## 3. 環境隱性條件與地雷
 

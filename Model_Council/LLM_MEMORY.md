@@ -5,17 +5,17 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 08:58 / 當時階段: plan
+- 最後更新: 2026-12-02 09:01 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 08:47 審閱不通過項已依 user 1A 修補，並依 user 2A 定案 D8(雙模式接力)；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；尚未執行 B2(4A) 與切 `[build]`
+- 進行中任務: 08:47 審閱不通過項已依 user 1A 修補，並定案 D8(09:01 改裁為盲抽→C 合併→交替審改)；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；尚未執行 B2(4A) 與切 `[build]`
 - 阻塞點: 待審 `7ecd8ea..HEAD -- Model_Council`(含 08:47 不通過項修補＋D8)，審過前勿跑 4A 或切 `[build]`。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
-### B0. 目標與角色(草稿，2026-12-02 08:40 依 D1～D4＋CLI 實查重構；08:58 依 D5～D8 修訂)
+### B0. 目標與角色(草稿，2026-12-02 08:40 依 D1～D4＋CLI 實查重構；08:58 依 D5～D8 修訂；09:01 依 user 改裁 D8 重寫流程)
 
-- 目標: 一題由 Claude、Gemini 兩中型模型接力審改收斂成單一結論(新題目先雙方盲抽)；結論寫回現有工作流。D2 修憲生效後，同機制兼作 §2.1 commit 審閱。
+- 目標: 一題由 Claude、Gemini 兩中型模型先各自盲抽、C 合併成一稿，再接力審改至雙方無異議；結論寫回現有工作流。D2 修憲生效後，同機制兼作 §2.1 commit 審閱。
 - 角色:
   - **主 session**: 任一互動工具；寫 brief、啟動 script、把 final 寫回目標倉記憶、commit。**唯一可寫 repo 者**；**不**分發、**不**合併。
   - **C(Claude 側)**: `claude -p`(Claude 訂閱，D4)。
@@ -24,31 +24,30 @@
   - **本地 Qwen**: 暫不納入(D6)；雙雲跑通後再議。
 - 分發/接力/停止判定/計數一律 script(零 token、確定性)，**禁**用模型分發。
 
-### B0.1 流程(D8 雙模式)
+### B0.1 流程(D8)
 
 ```
-0. brief   主 session: 讀目標倉三檔 → brief.md(題目/限制/驗收標準/相關 file/模式 R|N)
-模式 R(審閱/改稿，有既有稿):
-1R. v0     既有稿(diff/計畫/文件)＝v0
-2R. 接力   A 審改 v0 → C 審改 → A 審改(上限 3 棒)
-模式 N(新題目):
-1N. 盲抽   script 平行: C、A 各出 draft(互不看)
-2N. 接力   A 審改(讀雙稿→整合 v1) → C 審改 → A 審改(上限 3 棒)
-共通:
-3. 停止    script 讀 JSON: 某棒 blocking==0 → 直跳合併；滿 3 棒仍有 blocking → 列入 final 分歧表
-4. 合併    C 讀終稿＋全部 issue 紀錄 → final.json/final.md(共識/分歧表/推薦)
-5. 寫回    主 session 摘要寫目標倉 LLM_MEMORY〈B〉；user 拍板〈已定案〉→ [build]
-6. 審閱模式(D2，修憲後才啟用): 模式 R，v0＝`git diff <基準>..HEAD`，合併判 pass/fail，主 session 記錄
+0. brief   主 session: 讀目標倉三檔 → brief.md(題目/限制/驗收標準/相關 file；審閱或改稿時附既有稿)
+1. 盲抽    script 平行: A、C 各出 draft(互不看)
+2. 合併    C 讀雙稿 → v1(注明各點取自哪方)
+3. 接力    A 審改 → C 審改 → A 審改 → C 審改 …(1 輪＝A＋C 各 1 棒)
+4. 停止    script 讀 JSON:
+           - 連續 2 棒(A、C 各 1)blocking==0 → 收斂，當棒稿＝終稿
+           - 滿 3 輪(6 棒)仍未收斂 → 停，未解 blocking 列表交 user 裁決，**禁**自行再跑
+5. final   script 組 final.json/final.md(終稿＋全 issue 紀錄＋未解分歧)；不呼模型
+6. 寫回    主 session 摘要寫目標倉 LLM_MEMORY〈B〉；user 拍板〈已定案〉→ [build]
+7. 審閱模式(D2，修憲後才啟用): brief 附 `git diff <基準>..HEAD`，終稿判 pass/fail，主 session 記錄
 ```
 
-- 呼叫量上限: R 4 次(3 棒＋合併)；N 6 次(2 抽＋3 棒＋合併)；提早停止更少。僅架構設計、難解 bug、審閱用，小修禁開。
+- 呼叫量: 最少 5 次(2 抽＋1 合＋2 棒)；上限 9 次(2＋1＋6)。僅架構設計、難解 bug、審閱用，小修禁開。
 
 ### B0.2 輸出契約(JSON schema，經 `--json-schema` 強制)
 
 - draft: `{conclusion, rationale[], risks[], unverified[]}`
 - 審改(每棒): `{issues:[{id, severity: blocking|suggest, target, reason}], changes:[{issue_id, change}], draft:{同 draft}}`；每筆 change **須**對應 issue_id，無 issue **禁**改稿。
 - final: `{consensus[], disagreements:[{topic, claude, gemini, recommend}], recommendation, open_questions[]}`
-- 停止判定只看當棒 `severity==blocking` 數；schema 驗證失敗＝該呼叫失敗。
+- merge(C 合併 v1): 同 draft 加 `sources:[{point, from: claude|gemini|both}]`。
+- final 由 script 組，非模型輸出。停止判定只看連續 2 棒 `severity==blocking` 數；schema 驗證失敗＝該呼叫失敗。
 
 ### B0.3 執行環境
 
@@ -69,15 +68,14 @@
 
 1. `--mode plan`/`--permission-mode plan` 是否真擋寫檔未驗 → build 首項實測，不擋則改 `--sandbox`／唯讀 dir。
 2. 訂閱額度與限流未量測；`agy` 內 Claude 額度少(D4 已迴避)。
-3. 合併者偏袒自家稿 → 合併 prompt 要求逐條引用 issue id，分歧表不得省略。
-4. 接力先寫者定調 → 模式 N 以盲抽緩解；模式 R 接受(本來就有既有稿)。
+3. C 合併偏袒自家稿／定調 → 合併須注明各點出處(`sources`)，A 首棒專查被漏掉的 A 稿要點。
 
 ### B0.6 待 user 決定
 
 （原 1、2 已裁 → D5、D6）
 （原 3 已裁 → D7）
 （原 4 已裁: user 2026-12-02 08:43 選 4A → 見 B2 第 1 項）
-（接力流程已裁: user 2026-12-02 08:58 選 2A → D8）
+（接力流程已裁: user 2026-12-02 08:58 選 2A → D8；09:01 user 改裁為盲抽→C 合併→接力，D8 已改寫）
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -90,7 +88,7 @@
 | D5 | 合併者固定 Claude 側(`claude -p`)；合併 prompt 須逐條引用 issue id、分歧表不得省略 | Claude 訂閱額度穩、判準一致；偏袒風險以引用規則抑制 | 已定案(user 2026-12-02 選 1A) |
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
 | D7 | 原型先做於本 dir(`Model_Council/`)，穩定後依 D1 搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案(user 2026-12-02 選 3A) |
-| D8 | 會審雙模式: 審閱/改稿(R)＝既有稿起 A→C→A 接力審改；新題目(N)＝雙方盲抽後接力；某棒 blocking=0 提早停止；上限 3 棒＋C 合併(B0.1) | 接力省呼叫、單稿好追；新題保留盲抽多樣性避免先寫者定調；代價＝script 多 1 分支 | 已定案(user 2026-12-02 選 2A) |
+| D8 | 會審單一流程: A、C 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒(雙方各 1)無 blocking 即收斂；滿 3 輪(6 棒)未過則停並交 user 裁決(B0.1) | 雙稿保留多樣性、C 合併後單稿好追；上限防無限互審、卡關交真人 | 已定案(user 2026-12-02 09:01 改裁；原 08:58 2A 雙模式作廢) |
 
 ### B2. 短期目標(本週)
 
@@ -114,7 +112,7 @@
 
 ### 2026-12-02 08:58 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: 新 session 複審 `7ecd8ea..292c787` 同判不通過(實跑 `agy models` 確認 Carbon 無 xhigh)；user 選 1A 修補：`COMPONENT_MAP.md` §0、`README.md` 改為 C 合併、主 session 不分發不合併；§3 Carbon 改 low～high；D2 去 `(B0.4-1)`、D4 歸位、B0 標題補 D5～D8。user 選 2A 定案 D8：既有稿 A→C→A 接力、新題雙方盲抽後接力、blocking=0 提早停止、上限 3 棒＋C 合併；B0/B0.1/B0.2/B0.5 改寫。
+- 完成了什麼: 新 session 複審 `7ecd8ea..292c787` 同判不通過(實跑 `agy models` 確認 Carbon 無 xhigh)；user 選 1A 修補：`COMPONENT_MAP.md` §0、`README.md` 改為 C 合併、主 session 不分發不合併；§3 Carbon 改 low～high；D2 去 `(B0.4-1)`、D4 歸位、B0 標題補 D5～D8。D8 經 user 09:01 改裁：A、C 盲抽→C 合併→A/C 交替審改，雙方各 1 棒無 blocking 即收斂，滿 3 輪未過停下交 user；B0/B0.1/B0.2/B0.5 改寫。
 - 驗證方式: 未驗證(純計畫文字)；`agy models` 實查 Carbon 僅 low/medium/high。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 08:47 指出兩矛盾＋小瑕疵已修、D8 與 B0.1/B0.2/COMPONENT_MAP §0/§2 一致。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`(未通過審閱不覆寫)；未 `push`。
