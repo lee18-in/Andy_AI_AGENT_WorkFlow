@@ -5,7 +5,7 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:58 / 當時階段: plan
+- 最後更新: 2026-12-02 09:57 / 當時階段: plan
 - 交接基準 commit: f73a8af [plan] Model_Council 記錄 ko-cli §4 補件審閱通過（user 1A 2B）並減重日誌
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: B0.7 啟動流程草稿待 user 裁 B0.6 三項＋V1～V6 實測；通過前禁切 `[build]`
@@ -88,7 +88,7 @@
 2. 預檢: 2A 只比對清單(推薦，零額度)｜2B 每側試打 1 次極短 prompt(多 2 次額度，保證可呼叫)
 3. 挑選四原則(等級對等、依難度升降、C 側不弱於 A、不經 agy 呼 Claude)當選項附註: 3A 顯示(推薦)｜3B 不顯示
 
-### B0.7 啟動流程(D9 細化；草稿，2026-12-02 09:58；**定案＋V1～V6 實測通過前禁切 [build]**)
+### B0.7 啟動流程(D9 細化；草稿，2026-12-02 09:57；**定案＋V1～V6 實測通過前禁切 [build]**)
 
 ```
 0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
@@ -137,7 +137,7 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
-### 2026-12-02 09:58 [plan] Claude Code (Opus 5.5)
+### 2026-12-02 09:57 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 要求啟動流程先設計＋驗證才開工 → 新增 B0.7 草稿(觸發→清單→選模型→選強度→確認→預檢)、V1～V6 驗證清單、B2 開工閘門、B0.6 三待決項；實查 `agy models`／兩 CLI `--help` 寫入 `COMPONENT_MAP.md` §3(A 側強度嵌 id 後綴、C 側 `--effort`＋別名)；〈D〉移新建 `ARCHIVE.md` 防破 16 KB。
 - 驗證方式: `agy models`、`claude --help`、`agy --help` 實際輸出；`git diff --check`；`wc -c`。
@@ -151,22 +151,8 @@
 - 下一個 agent 該做什麼: 待 user 切 `[build]` 跑首項 CLI 實測（含巢狀啟動），實作時依 D9 模型＋強度必填無預設，並查 Claude 側強度旗標。
 - 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
-### 2026-12-02 09:49 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `ko-cli` `ac97231..4bb9333`（§4 M5 筆電條件 1 行）**通過**，並依 user 09:48 選 `1A 2B` 授權寫入該倉結案（`e53fa57`）；覆寫本 dir 基準 `35b407c`；壓縮 `09:17`/`09:24` 兩筆已結案舊日誌入〈D〉（防本檔破 16 KB）。本 dir 僅動本檔（免審），依 `2B` 暫維持 `[plan]`。
-- 驗證方式: `hooksPath=scripts/hooks`；對照 `16b1d1a^:CLI_IDE_Setting/COMPONENT_MAP.md:68` 與 `ko_app.py`；`ko-cli` `unittest` 64/64 OK；確認母倉／`CLI_IDE_Setting`／`MAC`／`Model_Council`／`ko-cli` 五處均無待審；`git diff --check` 與 bytes 量測低於上限。
-- 下一個 agent 該做什麼: 全倉待審已清空；待 user 指示切 `[build]` 跑首項 CLI 實測（含巢狀啟動），或指示推送三倉本地 commit。
-- 地雷警告: 仍 `[plan]`；三倉（母倉、`Development_Learning_Notes`、`ko-cli`）均未 `push`。
-
-### 2026-12-02 09:46 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: new session(/clear)審他倉補件，user 09:45 選 1A 2B 授權寫入：`ko-cli` `5ad0324..ac97231` 通過（記於 `4bb9333`，順補 M5 筆電條件 1 行待該倉審）；`CLI_IDE_Setting` `f85e73b..4a82cc9` 通過（`2cd4861`）；`Development_Learning_Notes` 根 `README.md` 刪舊 `ko-cli/` 列（`262c53f`，免審）。本 dir 僅動本檔。
-- 驗證方式: `ko-cli` unittest 64 OK、紅線逐條對 `16b1d1a^` 原文與 code；`grep` 殘留路徑無死連結；各倉 `git diff --check` 過。
-- 下一個 agent 該做什麼: `ko-cli` 由 new session 審 `ac97231..4bb9333`（§4 M5 1 行）；本 dir 待 user 切 `[build]` 跑 CLI 實測（含巢狀啟動）。
-- 地雷警告: 仍 `[plan]`；三倉均未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
-- 2026-12-02 08:30～09:38 建倉、D1～D8 定案與多輪審閱 → 已移 `ARCHIVE.md` §1。
+- 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
