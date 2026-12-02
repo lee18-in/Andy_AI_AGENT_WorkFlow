@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:17 / 當時階段: plan
-- 交接基準 commit: d64abf1 [plan] Model_Council 依 1A 修補 B0.2 final schema 與 D5 並減重記憶檔
+- 最後更新: 2026-12-02 09:24 / 當時階段: plan
+- 交接基準 commit: 99ba812 [build] §2.1 跨模型審閱 4586a00..7ecd8ea 通過（macOS Bash 3.2 與 /var 相容修補）
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 09:17 §2.1 審 `7ecd8ea..d64abf1` 通過；下一步 B2 第 1 項(4A)，未切 `[build]`
+- 進行中任務: 09:24 4A 三處待審（母倉／CLI_IDE_Setting／MAC）全通過；剩 4A 後段（D2 修憲提案＋對側反向登記），未切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -114,6 +114,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 09:24 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user「審」完成 4A 前段三處 §2.1 跨模型審閱並各於該 dir `LLM_MEMORY.md` 記結案（全通過）：①母倉 `4586a00..7ecd8ea`（`99ba812`）②`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）③`MAC` `11f98ca..53ab1da`。僅更新本檔記錄進度並覆寫基準 `99ba812`（免審）。
+- 驗證方式: 母倉 SSOT 3/3、hooks 51/51、E2E 9/9、`test_skills` 37/37；`CLI_IDE_Setting` unittest 64/64＋`gh api` 核 5 筆 SHA-256 全合＋§5 逐字一致；`MAC` 對照實體 `llm-serve`/`llm-router.py`/`claude-local` 一致。
+- 下一個 agent 該做什麼: 待 user 確認是否續做 4A 後段（寫 D2 至母倉 `修憲提案.md`＋`CLI_IDE_Setting`/`MAC` 反向登記）或直接切 `[build]` 跑首項 CLI 實測。
+- 地雷警告: 仍 `[plan]`；兩倉均未 `push`。
 
 ### 2026-12-02 09:17 [plan] Claude Code (Opus 5.5)
 
