@@ -37,8 +37,8 @@
 
 ### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: 依 user「授權照推薦執行、全倉部屬、加測試」升 Online v20（D47）：模板 1 §2.1 加 `Council Review`＋`No Self-Review` 例外、版號/版本紀錄、LOCAL 內 online 版號參照；`修憲提案.md` 移出已落地 D2；`workflow_upgrade --apply` 本倉＋`Model_Council` 升 v20；補 `test_constitution_single_source`；同步 `skills/`、`README`、`COMPONENT_MAP` D47。他倉 36 dir 純憲法同步另於各倉 commit（免寫記憶，D45）。
-- 驗證方式: `test_skills` 42 OK、hooks 51/51、E2E 9/9、SSOT 11/11、`Model_Council` 23 OK、`check_hooks` 9 倉 OK；upgrade dry-run `~/Github` 36 DRY-RUN／0 HOLD；本倉與 `Model_Council` `AGENTS.md` 逐 byte 相同。
+- 完成了什麼: 依 user「授權照推薦執行、全倉部屬、加測試」升 Online v20（D47）：模板 1 §2.1 加 `Council Review`＋`No Self-Review` 例外、版號/版本紀錄、LOCAL 內 online 版號參照；`修憲提案.md` 移出已落地 D2；`workflow_upgrade --apply` 本倉＋`Model_Council` 升 v20；補 `test_constitution_single_source`；同步 `skills/`、`README`、`COMPONENT_MAP` D47。他倉 36 dir 純憲法同步已於各倉 commit（免寫記憶，D45）。
+- 驗證方式: `test_skills` 42 OK、hooks 51/51、E2E 9/9、SSOT 11/11、`Model_Council` 23 OK、`check_hooks` 9 倉 OK；`~/Github` apply 36 UPGRADED／0 HOLD，8 倉按管轄階段分 14 commit(僅 `AGENTS.md`，`git commit -- <path>`)；複查 38 dir `UP_TO_DATE`、各倉 `AGENTS.md` 無未提交。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e404044..HEAD -- . ':!Model_Council'`，核 v20 條文與 `Model_Council` B0.4 草案一致、版本紀錄、單一真相源 test；另審〈阻塞點〉`02dcbe9..e404044`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: v20 未經獨立審閱即生效並同步全倉（user 授權照推薦執行）；審不過須回退各倉 `AGENTS.md`；未 `push`。
 
