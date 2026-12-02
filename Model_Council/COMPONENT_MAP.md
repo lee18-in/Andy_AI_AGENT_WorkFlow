@@ -32,7 +32,7 @@ Model_Council/
 
 ## 2. 核心決策與否決理由
 
-- D1～D3 已定案(user 2026-12-02 選 1A/2B/3B)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用。
+- D1～D7 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini。
 
 ## 3. 環境隱性條件與地雷
 
