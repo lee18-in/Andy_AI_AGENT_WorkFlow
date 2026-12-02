@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:38 / 當時階段: plan
-- 交接基準 commit: 041c6b9 [plan] Model_Council 完成 4A 全項、更新 ko-cli 獨立倉連動並減重記憶檔
+- 最後更新: 2026-12-02 09:46 / 當時階段: plan
+- 交接基準 commit: d0c0593 [plan] Model_Council 記錄他倉審閱紀錄已寫入（user 1A 2A）
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 4A 全數完成且本 dir 審結；他倉 `ko-cli`／`CLI_IDE_Setting` 審出缺陷，user 選 1A 另開 session 於各倉修；未切 `[build]`
+- 進行中任務: 4A 全數完成；他倉 `ko-cli`／`CLI_IDE_Setting` 補件已審結通過；未切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -114,6 +114,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 09:46 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session(/clear)審他倉補件，user 09:45 選 1A 2B 授權寫入：`ko-cli` `5ad0324..ac97231` 通過（記於 `4bb9333`，順補 M5 筆電條件 1 行待該倉審）；`CLI_IDE_Setting` `f85e73b..4a82cc9` 通過（`2cd4861`）；`Development_Learning_Notes` 根 `README.md` 刪舊 `ko-cli/` 列（`262c53f`，免審）。本 dir 僅動本檔。
+- 驗證方式: `ko-cli` unittest 64 OK、紅線逐條對 `16b1d1a^` 原文與 code；`grep` 殘留路徑無死連結；各倉 `git diff --check` 過。
+- 下一個 agent 該做什麼: `ko-cli` 由 new session 審 `ac97231..4bb9333`（§4 M5 1 行）；本 dir 待 user 切 `[build]` 跑 CLI 實測（含巢狀啟動）。
+- 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
 ### 2026-12-02 09:38 [plan] Claude Code (Opus 5.5)
 
