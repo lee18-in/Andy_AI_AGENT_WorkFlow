@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 09:23 / 當時階段: build
-- 交接基準 commit: cb50f37 [plan] §2.1 跨模型審閱 7ecd8ea..d64abf1 通過（B0.2/D5 已對齊 D8）
-- 進行中任務: 2026-12-02 09:23 §2.1 審結 `4586a00..7ecd8ea`（macOS Bash 3.2 與 `/var` 相容修補）通過，無待審；待 user 指示（如寫入 D2 修憲提案或推送）。
+- 最後更新: 2026-12-02 09:35 / 當時階段: build
+- 交接基準 commit: 450bb6a [plan] Model_Council 記錄 4A 三處待審全數通過
+- 進行中任務: 已將 `Model_Council` D2 寫入 `修憲提案.md`（純提案依 user 2026-11-25 裁定免審），目前無待審；待 user 指示後續或推送。
 - 阻塞點: 無
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 09:35 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 `Model_Council` 4A 授權（user 2026-12-02）將 D2（`agent-council` 跨模型獨立 context 會審兼作 §2.1 審閱＋單一真相源不違 D40）寫入 `修憲提案.md`；覆寫基準 `450bb6a`。另壓縮 11-27 14:05／14:16 兩筆已結案舊日誌入〈G〉（防 F 區破 10 KB；技術契約已在 `COMPONENT_MAP.md` D42/D43 與 `docs/skills-runtime.md`）。純更新 `修憲提案.md` 依 user 2026-11-25 裁定免審。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check` 過；本檔與 F 區 bytes 量測皆低於上限（不涉 `src/`/`skills/`，未重跑測試）。
+- 下一個 agent 該做什麼: 無待審；待 user 決定何時轉 `修憲草案.md` 升版，或指示推送。
+- 地雷警告: 僅本地提交未 `push`。
 
 ### 2026-12-02 09:23 [build] Antigravity (Gemini 4 Neon)
 
@@ -84,26 +91,13 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 96cca3d..HEAD` 核 v18/v12、Skills 修補、`README.md` 與 `ARCHIVE.md` 索引。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 未改 `scripts/hooks/*`、全 8 倉未 push；`ARCHIVE.md` `22.9 KB` 已建索引，禁整檔載入。
 
-### 2026-11-27 14:16 [build] Codex
-
-- 完成了什麼: fetch／ff 同步 `825f7ba..802b0e5`，核上一手兩筆純 memory diff 通過；Linux 已審結原草案／九項修補，未自審舊 code。依 user D43 修 installer：先暫存試建 link，無權限則備妥受管副本才替換；補永久拒絕／MSYS2 深複製之安裝→更新→status→卸載與雙失敗保舊 test；README／runtime 對齊正式支援情境。
-- 驗證方式: 上一手 Linux 紀錄 27/27（含原 symlink 兩項）、42/42、9/9；本輪 Windows 29 tests：27 PASS、2 原生 symlink SKIP；永久無權限全流程與雙失敗保舊均 PASS；sh 語法、SSOT 3/3、diff --check 通過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：核 `802b0e5..HEAD` 暫存替換與 D43；有權限 Linux 跑最新版 test 驗 link 成功分支。草案已審結，正式升版待 user 指示。
-- 地雷警告: 原生 symlink SKIP 不等於 PASS，副本模式獨立驗收；COMPONENT_MAP 距 16 KB 僅餘約 178 B。等待 new session（或 /clear 清空 context）審閱；依本輪同步授權推 main 供換機測。
-
-### 2026-11-27 14:05 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: Linux 獨立複審 `32a20e0..825f7ba` 兩項待審**通過**，覆蓋交接基準 `825f7ba`（僅改本檔免審）：`50a6bb3` 雙版修憲草案僅含預定 §0/§5 條文與版號；`c08df8a` 九項 Skills 修補、runtime 文件與 27 測項皆符裁定，禁區 0 異動。另報 2 項非阻塞小瑕疵（下壓尾端空白與 `--copy`→`--link` fallback）。
-- 驗證方式: `hooksPath=scripts/hooks`；Linux 實跑 `test_skills.py` **27/27 PASS（0 SKIP，補齊 Win 2 項 symlink test）**、`run_hook_tests` 42/42（ksh SKIP）、`run_e2e` 9/9、`sync_skills --check` 3/3、`check_hooks` 1/1、`workflow_scan` v17 clean、`workflow_upgrade` dry-run `UP_TO_DATE`、`install_local_skills --status` 5 處 `[LINK]`、`sh -n`/`diff --check` 通過；記憶檔合規。
-- 下一個 agent 該做什麼: 待 user 決定先修 `workflow_upgrade.py` 下壓尾端空白，或依 `修憲草案.md` 正式升版 Online v18／LOCAL v12；未經指示不 push。
-- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` `15,907 B`（距 16 KB 餘 477 B），下次擴充前須先分流。
-
 ---
 
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～11-26 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
-> - 11-27 11:44～14:01：Codex 審計 2 Skills 揪 9 缺陷（11:51 Neon 審結）、完成 D42 九項修補＋27 test（`c08df8a`）與 v18/v12 `修憲草案.md`（`50a6bb3`）並推 `origin/main`（`825f7ba`），14:05 Neon 於 Linux 審結通過（27/27 PASS）。決議見 `COMPONENT_MAP.md` D42 與 `docs/skills-runtime.md`。
+> - 11-27 14:16：Codex 依 D43 修 `install_local_skills.sh` 暫存替換與無 symlink 權限受管副本保舊並補 test（29 項），後於 14:37 複審通過（詳 `COMPONENT_MAP.md` D43／`docs/skills-runtime.md`）。
+> - 11-27 11:44～14:05：Codex 審計 2 Skills 揪 9 缺陷（11:51 Neon 審結）、完成 D42 九項修補＋27 test（`c08df8a`）與 v18/v12 `修憲草案.md`（`50a6bb3`）並推 `origin/main`（`825f7ba`），14:05 Neon 於 Linux 審結通過（27/27 PASS）。決議見 `COMPONENT_MAP.md` D42 與 `docs/skills-runtime.md`。
 > - 11-27 13:19～13:36：九項 Skills 裁定與 D42 經 Codex 複審補三點（例外定位、合法 symlink unlink、既有 hooks 保護），`f2971b4` 於 13:43 文件審結。
 > - 11-27 11:26～11:37：Windows 實機全套驗證並修補 3 相容缺陷（`run_e2e` `sys.argv`、`install_local_skills` Win fallback、`.gitattributes` `tests/*.{sh,py}` LF，`e70e196..36c9040`，`11:37` Argon 審結通過）。
 > - 11-27 09:22～10:53：D40 巢狀修補、`workflow_upgrade.py` 與 Online v17／LOCAL v11 升版（`28ac620`）及全 8 倉 35 處升級推送全數審結完工（見 `COMPONENT_MAP.md` D40/D41）。
