@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-11-27 21:45 / 當時階段: build
-- 交接基準 commit: 4586a00 [build] 修補 workflow_upgrade v19 hooksPath 實檢與多層倉 dry-run 一致性
-- 進行中任務: 已審結 `fa3d508..4586a00` 並修補 macOS Bash 3.2.57 `pre-commit`／`run_hook_tests.sh` 與 `/var` symlink 相容問題，全測試通過並依 D42 推送供同步各倉；本輪改動待 new session 審閱。
+- 最後更新: 2026-12-02 09:23 / 當時階段: build
+- 交接基準 commit: cb50f37 [plan] §2.1 跨模型審閱 7ecd8ea..d64abf1 通過（B0.2/D5 已對齊 D8）
+- 進行中任務: 2026-12-02 09:23 §2.1 審結 `4586a00..7ecd8ea`（macOS Bash 3.2 與 `/var` 相容修補）通過，無待審；待 user 指示（如寫入 D2 修憲提案或推送）。
 - 阻塞點: 無
-- 已解除: 使用者於 2026-11-27 20:57 審閱結案 `fa3d508..4586a00`（`workflow_upgrade.py` 兩項 v19 邊界修補、2 新測與文件同步）；Windows 獨立複審 `386c042..52d8a3e`（Online v19／LOCAL v13、D45）通過；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 09:23 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `4586a00..HEAD -- . ':!Model_Council'`（`36e5a6a`/`7ecd8ea`）**通過**，覆寫基準 `cb50f37`（僅改本檔免審）：`pre-commit` 抽 `is_exempt_const_file()` 並同步模板 6、`run_hook_tests.sh` 補 `${_rc}`/`${_needle}`、`workflow_upgrade.py` 升早期 v19 hook 與 `has_symlink_in_repo_path()` 僅攔 repo 內 symlink、`install_local_skills.sh` `is_managed_link` 正規化絕對連結、`test_skills.py` 補 2 測，文件全同步。
+- 驗證方式: `hooksPath=scripts/hooks`；macOS 實跑 `sync_skills --check` 3/3、`check_hooks` OK、hooks 51/51(0 SKIP)、E2E 9/9、`test_skills` 37/37(0 SKIP)、`workflow_scan` AUDIT、`workflow_upgrade --dry-run` `UP_TO_DATE`(byte-identical)、`diff --check` 過、大小合規。
+- 下一個 agent 該做什麼: 無待審；待 user 指示下一步（如執行 `Model_Council` 4A 後段寫入 D2 至 `修憲提案.md` 或推送）。
+- 地雷警告: 僅本地提交未 `push`。
 
 ### 2026-11-27 21:45 [build] Antigravity (Gemini 4 Hydrogen)
 
