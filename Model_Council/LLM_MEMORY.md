@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:07 / 當時階段: plan
+- 最後更新: 2026-12-02 09:14 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: §2.1 審 `7ecd8ea..e817909` 不通過（未代修），待 user 裁決修補 B0.2 與 D5 後送審；未執行 4A 或切 `[build]`
-- 阻塞點: 待審未過 `7ecd8ea..e817909 -- Model_Council`（09:07 審不過：①B0.2 `final` schema 殘留模型語意欄位，矛盾「script 組、不呼模型」；②D5 仍寫「合併引用 issue id／分歧表」，矛盾 D8 第 2 步合併無 issue id），待 user 裁決。
+- 進行中任務: 09:07 審閱不通過項已依 user 1A 修補（B0.2 `final` schema、B1 D5）並減重本檔；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；未執行 4A 或切 `[build]`
+- 阻塞點: 待審 `7ecd8ea..HEAD -- Model_Council`（含 09:07 不通過項 B0.2/D5 修補與本檔減重），審過前勿跑 4A 或切 `[build]`。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -47,13 +47,15 @@
 - 附件門檻(暫定，build 實測後調): brief 附 diff/file 合計 > 50 KB → 改附 `git diff --stat`＋相關 hunk 摘要＋file path 清單，模型需全文自行唯讀查閱。
 - 呼叫量: 最少 5 次(2 抽＋1 合＋2 棒)；上限 9 次(2＋1＋6)。僅架構設計、難解 bug、審閱用，小修禁開。
 
-### B0.2 輸出契約(JSON schema，經 `--json-schema` 強制)
+### B0.2 輸出契約
 
-- draft: `{conclusion, rationale[], risks[], unverified[]}`
-- 審改(每棒): `{issues:[{id, severity: blocking|suggest, target, reason}], changes:[{issue_id, change}], draft:{同 draft}}`；每筆 change **須**對應 blocking issue_id；suggest **禁**套用；無 blocking **禁**改稿。
-- final: `{consensus[], disagreements:[{topic, claude, gemini, recommend}], recommendation, open_questions[]}`
-- merge(C 合併 v1): 同 draft 加 `sources:[{point, from: claude|gemini|both}]`。
-- final 由 script 組，非模型輸出。停止判定看連續 2 棒「blocking==0 且 changes 空」；schema 驗證失敗＝該呼叫失敗。
+- **模型輸出（3 份 JSON schema，經 `--json-schema` 強制；驗證失敗＝該呼叫失敗）**：
+  - `draft`: `{conclusion, rationale[], risks[], unverified[]}`
+  - `merge`(C 合併 v1): 同 `draft` 加 `sources:[{point, from: claude|gemini|both}]`
+  - `review`(每棒審改): `{issues:[{id, severity: blocking|suggest, target, reason}], changes:[{issue_id, change}], draft:{同 draft}}`；每筆 change **須**對應 blocking `issue_id`；`suggest` **禁**套用；無 blocking **禁**改稿。
+- **script 組裝（不呼模型）**：
+  - `final.json`: `{status: converged|unresolved|degraded, rounds, final_draft:{同 draft}, sources[], issues_log[], unresolved_blocking[], suggestions[]}`，並同步渲染可讀 `final.md` 供主 session 讀。
+  - 停止判定看連續 2 棒 `blocking==0` 且 `changes` 空。
 
 ### B0.3 執行環境
 
@@ -78,10 +80,7 @@
 
 ### B0.6 待 user 決定
 
-（原 1、2 已裁 → D5、D6）
-（原 3 已裁 → D7）
-（原 4 已裁: user 2026-12-02 08:43 選 4A → 見 B2 第 1 項）
-（接力流程已裁: user 2026-12-02 08:58 選 2A → D8；09:01 user 改裁為盲抽→C 合併→接力，D8 已改寫）
+（前項已全數裁定 → D1～D8 與 B2 第 1 項 4A；目前無待決項）
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -91,7 +90,7 @@
 | D2 | 會審(user 觸發＋跨模型＋全新 context)可兼作 §2.1 審閱 | 省另開 session；**須先修憲**(見 B0.4)，修憲生效前不得使用 | 已定案(user 2026-12-02 選 2B)，待修憲 |
 | D3 | 最終合併由中型模型之一負責，非堪用模型 | 品質優先，接受每題多 1 次額度 | 已定案(user 2026-12-02 選 3B) |
 | D4 | 雙 CLI 分流串接: Claude 側一律 `claude -p`(Claude 訂閱)；Gemini 側 `agy -p` **僅選 Gemini 模型**，禁經 `agy` 呼 Claude 模型；稿件由 script 落檔互傳 | user 2026-12-02 告知 `agy` 內 Claude 額度很少 | 已定案(user 2026-12-02) |
-| D5 | 合併者固定 Claude 側(`claude -p`)；合併 prompt 須逐條引用 issue id、分歧表不得省略 | Claude 訂閱額度穩、判準一致；偏袒風險以引用規則抑制 | 已定案(user 2026-12-02 選 1A) |
+| D5 | 合併者固定 Claude 側(`claude -p`)；第 2 步合併 prompt 須於 `sources` 逐點標註出處(`claude|gemini|both`)、不得省略任一方論點（issue 紀錄與未解分歧由後續接力與 script 組裝的 `final` 保留） | Claude 訂閱額度穩、判準一致；偏袒風險由 `sources` 標出處＋A 首棒查漏抑制 | 已定案(user 2026-12-02 選 1A；09:14 選 1A 對齊 D8) |
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
 | D7 | 原型先做於本 dir(`Model_Council/`)，穩定後依 D1 搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案(user 2026-12-02 選 3A) |
 | D8 | 會審單一流程: A、C 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒(雙方各 1)無 blocking 即收斂；無異議＝無 blocking 且未改稿(suggest 只列不套用)；改回對方修改須新 blocking；每棒只給當前稿＋上棒 issues；滿 3 輪(6 棒)未過則停並交 user 裁決(B0.1) | 雙稿保留多樣性、C 合併後單稿好追；上限防無限互審、卡關交真人 | 已定案(user 2026-12-02 09:01 改裁＋09:03 選 1A 補 3 規則；原 08:58 2A 雙模式作廢) |
@@ -116,6 +115,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 09:14 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 選 1A 修補 09:07 審閱不通過 2 項：①B0.2 拆清 3 份模型 `--json-schema`(`draft`/`merge`/`review`)與 script 組裝 `final.json`(`{status, rounds, final_draft, sources, issues_log, unresolved_blocking, suggestions}`)，對齊 B0.1/B3；②B1 D5 改對齊 D8 第 2 步合併(`sources` 標出處防偏袒，issue/分歧由接力與 script `final` 保留)。另精簡 B0.6 並將 08:30～08:47 舊日誌壓入〈已封存結論〉，本檔壓回 16 KB 以下。
+- 驗證方式: 未驗證（純計畫文字）；`git diff --check`、bytes 量測確認本檔與各條目符合上限。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 09:07 指出之 B0.2 `final` schema 與 D5 已對齊 D8、本檔減重無遺失紅線或事實。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`（未過審不覆寫）；未 `push`。
+
 ### 2026-12-02 09:07 [plan] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 審 `7ecd8ea..e817909 -- Model_Council` **不通過**（未代修，留基準 `7ecd8ea`）。過：08:47 指正項(`COMPONENT_MAP.md` §0/§3、`README.md`、D2/D4/B0 標題)全修妥；Branch A 骨架 clean；D8 呼叫數與收斂邏輯自洽。**不過**（D8 改寫遺留 2 矛盾）：①B0.2 `final` 仍列舊版模型欄位 `{consensus, disagreements[{..,recommend}], recommendation, open_questions}`，但 B0.1/B0.2 規定 script 組 `final`、不呼模型，上游無此欄位；②B1 D5 仍寫「合併 prompt 引 issue id／分歧表」，但 D8 合併在盲抽後第 2 步尚無 issue id（防偏袒已改 `sources`＋A 首棒查漏）。另本檔已 ~15.4 KB，下次易破 16 KB。
@@ -130,27 +136,8 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 08:47 指出兩矛盾＋小瑕疵已修、D8 與 B0.1/B0.2/COMPONENT_MAP §0/§2 一致。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`(未通過審閱不覆寫)；未 `push`。
 
-### 2026-12-02 08:47 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 審 `7ecd8ea..292c787 -- Model_Council` **不通過**（未代修，留原基準 `7ecd8ea`）。過：Branch A 骨架（`AGENTS.md`＝母倉 v19、僅 6 檔、`workflow_scan` clean）、§1.1 跨 repo／§3 CLI 實查相符、B 區符 D1～D7 與 4A。**不過**：①`COMPONENT_MAP.md` §0 仍寫「堪用模型分發…合併」，矛盾 B0/D3/D5；②`README.md` 仍寫「主 session 合併」。小瑕疵：§3 `Carbon` 無 `xhigh`；D2 殘留 `(B0.4-1)`、B0 標題缺 D5～D7、D4 排末。
-- 驗證方式: `hooksPath=scripts/hooks`；`cmp AGENTS.md ../AGENTS.md` IDENTICAL；`workflow_scan` clean；`diff --stat/--check` 過；核母倉與 `CLI_IDE_Setting`/`MAC` 記憶檔＋`remote -v`；實跑 `which gemini`/`agy`/`claude` help 與 `agy models`。
-- 下一個 agent 該做什麼: 待 user 裁決後修 `COMPONENT_MAP.md` §0、`README.md`（順修小瑕疵），送新 session 審 `7ecd8ea..HEAD -- Model_Council`；審過前勿跑 4A 或切 `[build]`。
-- 地雷警告: 仍 `[plan]`；未 `push`；原基準 `7ecd8ea` 未覆寫。
-
-### 2026-12-02 08:43 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: 建 `Model_Council/` 子工作流；user 裁定 D1～D7(skill 化/修憲後兼審閱/Claude 側合併/雙 CLI 分流/暫不用本地 Qwen/原型先做本 dir)；B 區依 CLI 實查重構(角色/流程/JSON 契約/執行環境/風險)；`COMPONENT_MAP.md` 串 `CLI_IDE_Setting`/`MAC` 契約與 CLI 實況。user 選 4A(先審三處待審再寫母倉修憲提案＋對側登記)。
-- 驗證方式: `agy --help`/`agy models`/`claude --help`(2.1.311)/`which gemini`(not found) 實查；`cmp` 本 dir `AGENTS.md`＝母倉；他 repo 已 `pull --ff-only` 至 `1c2c5ad` 後讀；計畫本身未驗證。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 Branch A 骨架、`COMPONENT_MAP.md` §1.1/§3 跨 repo 事實有實查依據、B 區與 D1～D7 一致。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 本 dir 仍 `[plan]`，禁寫 code；未改母倉與他 repo；全部僅本地 commit 未 push。
-
-### 2026-12-02 08:30 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 指示於母倉下建子工作流 `Model_Council/`(Branch A Online)：`AGENTS.md`(v19，與母倉逐 byte 一致)、`CLAUDE.md`/`GEMINI.md`、本檔、`COMPONENT_MAP.md`、`README.md`；B 區寫入會審流程草稿與 3 項待決。
-- 驗證方式: `cmp Model_Council/AGENTS.md AGENTS.md` IDENTICAL；hook 沿用母倉 `core.hooksPath=scripts/hooks`(未另裝)；流程本身未驗證。
-- 下一個 agent 該做什麼: 本次改動需要審閱：新建子工作流骨架(`AGENTS.md`/`COMPONENT_MAP.md` 等)是否符 Branch A。另待 user 裁定 B0.3 三題後定案 B1。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 子 dir 為獨立管轄，交接不寫入母倉 `LLM_MEMORY.md`；母倉頂筆 `4586a00..HEAD` 待審仍未結，與本 dir 無關。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
+
+- **2026-12-02 08:30～08:47（建倉與初審）**：於母倉下建 Branch A Online 子工作流 `Model_Council/`（6 檔，`AGENTS.md` v19 與母倉逐 byte 相同，沿用母倉 `core.hooksPath=scripts/hooks`）；user 裁定 D1～D7 與 4A；實查本機 CLI 與他 repo（`pull --ff-only` 至 `1c2c5ad`）寫入 `COMPONENT_MAP.md`。08:47 跨模型初審 `7ecd8ea..292c787` 判不通過（`COMPONENT_MAP.md` §0 與 `README.md` 矛盾 D3/D5，另有 Carbon xhigh 等小瑕疵），已於 08:58 全部修補並於 09:07 確認。
