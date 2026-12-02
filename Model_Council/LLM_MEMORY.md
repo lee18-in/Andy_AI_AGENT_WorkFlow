@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:46 / 當時階段: plan
-- 交接基準 commit: d0c0593 [plan] Model_Council 記錄他倉審閱紀錄已寫入（user 1A 2A）
+- 最後更新: 2026-12-02 09:49 / 當時階段: plan
+- 交接基準 commit: 35b407c [plan] Model_Council 記錄 ko-cli／CLI_IDE_Setting 補件審閱通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 4A 全數完成；他倉 `ko-cli`／`CLI_IDE_Setting` 補件已審結通過；未切 `[build]`
+- 進行中任務: 4A 與跨倉所有待審（含 `ko-cli` §4 M5 補件）全數審結通過；依 user 2B 暫維持 `[plan]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -115,6 +115,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 09:49 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `ko-cli` `ac97231..4bb9333`（§4 M5 筆電條件 1 行）**通過**，並依 user 09:48 選 `1A 2B` 授權寫入該倉結案（`e53fa57`）；覆寫本 dir 基準 `35b407c`；壓縮 `09:17`/`09:24` 兩筆已結案舊日誌入〈D〉（防本檔破 16 KB）。本 dir 僅動本檔（免審），依 `2B` 暫維持 `[plan]`。
+- 驗證方式: `hooksPath=scripts/hooks`；對照 `16b1d1a^:CLI_IDE_Setting/COMPONENT_MAP.md:68` 與 `ko_app.py`；`ko-cli` `unittest` 64/64 OK；確認母倉／`CLI_IDE_Setting`／`MAC`／`Model_Council`／`ko-cli` 五處均無待審；`git diff --check` 與 bytes 量測低於上限。
+- 下一個 agent 該做什麼: 全倉待審已清空；待 user 指示切 `[build]` 跑首項 CLI 實測（含巢狀啟動），或指示推送三倉本地 commit。
+- 地雷警告: 仍 `[plan]`；三倉（母倉、`Development_Learning_Notes`、`ko-cli`）均未 `push`。
+
 ### 2026-12-02 09:46 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: new session(/clear)審他倉補件，user 09:45 選 1A 2B 授權寫入：`ko-cli` `5ad0324..ac97231` 通過（記於 `4bb9333`，順補 M5 筆電條件 1 行待該倉審）；`CLI_IDE_Setting` `f85e73b..4a82cc9` 通過（`2cd4861`）；`Development_Learning_Notes` 根 `README.md` 刪舊 `ko-cli/` 列（`262c53f`，免審）。本 dir 僅動本檔。
@@ -136,23 +143,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e21120f..HEAD -- Model_Council` 核 `COMPONENT_MAP.md` §1.1 與 B2 勾選及舊日誌封存無遺失；審過後待 user 切 `[build]` 開跑首項 CLI 實測（含巢狀啟動測試）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 仍 `[plan]`；三倉（母倉、`Development_Learning_Notes`、`ko-cli`）均未 `push`。
 
-### 2026-12-02 09:24 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user「審」完成 4A 前段三處 §2.1 跨模型審閱並各於該 dir `LLM_MEMORY.md` 記結案（全通過）：①母倉 `4586a00..7ecd8ea`（`99ba812`）②`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）③`MAC` `11f98ca..53ab1da`。僅更新本檔記錄進度並覆寫基準 `99ba812`（免審）。
-- 驗證方式: 母倉 SSOT 3/3、hooks 51/51、E2E 9/9、`test_skills` 37/37；`CLI_IDE_Setting` unittest 64/64＋`gh api` 核 5 筆 SHA-256 全合＋§5 逐字一致；`MAC` 對照實體 `llm-serve`/`llm-router.py`/`claude-local` 一致。
-- 下一個 agent 該做什麼: 待 user 確認是否續做 4A 後段（寫 D2 至母倉 `修憲提案.md`＋`CLI_IDE_Setting`/`MAC` 反向登記）或直接切 `[build]` 跑首項 CLI 實測。
-- 地雷警告: 仍 `[plan]`；兩倉均未 `push`。
-
-### 2026-12-02 09:17 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: new session(/clear)跨模型審 `7ecd8ea..d64abf1 -- Model_Council` **通過**。①B0.2 拆 3 份模型 schema＋script 組 `final.json`，欄位皆有上游來源，與 B0.1 第 5 步、B0.3 `degraded` 一致；②D5 改 `sources` 標出處，與 D8 第 2 步、B0.5-3、COMPONENT_MAP §2 一致；③減重後封存摘要保留 `1c2c5ad`、D1～D7、初審結論，無遺失紅線。建議(非阻塞，build 時定)：`status` 單值無法同表 `degraded`＋`converged`；單側降級後接力如何進行未定；宿主(agy/claude)內巢狀啟動對側 CLI 未驗。
-- 驗證方式: `cmp AGENTS.md ../AGENTS.md` IDENTICAL；`hooksPath=scripts/hooks`；`git diff --check` 過；逐行核 `db18407..d64abf1` diff 與 B0/B1/COMPONENT_MAP/README；本檔 bytes 量測。
-- 下一個 agent 該做什麼: 執行 B2 第 1 項(4A)；build 首項 CLI 實測時順加「agy 內呼 `claude -p`、claude 內呼 `agy -p`」巢狀啟動測試。
-- 地雷警告: 仍 `[plan]`；未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
+- **2026-12-02 09:17～09:24（B0.2/D5 複審通過與 4A 前段）**：09:17 跨模型審 `7ecd8ea..d64abf1` 通過（B0.2 3 schema＋`final.json`、D5 `sources`、減重無漏）；遺留 3 項 build 非阻塞建議：①`status` 單值無法同表 `degraded`＋`converged` ②單側降級後接力規則未定 ③build 首項須加測宿主（`agy`/`claude`）內巢狀啟動對側 CLI。09:24 完成 4A 前段三處跨模型審閱全通過：母倉 `4586a00..7ecd8ea`（`99ba812`）、`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）、`MAC` `11f98ca..53ab1da`。
 - **2026-12-02 08:58～09:14（D8 定案與兩輪審修）**：08:58 修補 08:47 初審矛盾（`COMPONENT_MAP` §0/§3 Carbon 無 xhigh、`README`）並依 user 09:01～09:05 改裁定案 D8 單一接力流程；09:07 跨模型審揪出 B0.2 `final` schema 與 D5 殘留舊流程矛盾；09:14 依 user 1A 修妥並減重，已於 09:17 跨模型審閱通過（`cb50f37`）。
 - **2026-12-02 08:30～08:47（建倉與初審）**：於母倉下建 Branch A Online 子工作流 `Model_Council/`（6 檔，`AGENTS.md` v19 與母倉逐 byte 相同，沿用母倉 `core.hooksPath=scripts/hooks`）；user 裁定 D1～D7 與 4A；實查本機 CLI 與他 repo（`pull --ff-only` 至 `1c2c5ad`）寫入 `COMPONENT_MAP.md`。08:47 跨模型初審 `7ecd8ea..292c787` 判不通過（`COMPONENT_MAP.md` §0 與 `README.md` 矛盾 D3/D5，另有 Carbon xhigh 等小瑕疵），已於 08:58 全部修補並於 09:07 確認。
