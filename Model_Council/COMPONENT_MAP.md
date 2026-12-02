@@ -22,13 +22,25 @@ Model_Council/
 
 - Git hook：沿用母倉根 `scripts/hooks/`(`core.hooksPath=scripts/hooks`)；`pre-commit` 依最近成對錨點判本 dir 管轄。
 
+### 1.1 跨 repo 相關資料夾(唯讀參考；他 repo＝`~/Github/Development_Learning_Notes`，remote `lee18-in/Development_Learning_Notes`)
+
+- **`CLI_IDE_Setting/`**(user 自建 LLM 協作 CLI 工具)：`ko-cli/`＝純 Python 3.9+ stdlib `ko`(AI CLI 控制台)＋`cli`(tmux 多工器)，`~/.local/bin/{ko,cli}` symlink 至此；各家 CLI 權限旗標表見 `ai-agent-cli-execution-guide.md`；部署速查 `ko-cli-deploy-guide.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
+  - 會審可借用: tmux 常駐/多開模式(`cli`)、各 CLI 旗標表、`DEFAULT_PROTECTED_SESSIONS`(會審若開 tmux session 須避撞 `llm-server`/`comfyui`/`pure-llm-guard`)。
+- **`MAC/`**(mini 本地 LLM 部署)：Mac mini M6 32GB；雙主力 MLX `Qwen3.8-27B-4bit+MTP`(`27b`)／`Qwen3.6-35B-A3B-4bit+MTP`(`35b`)；router `http://127.0.0.1:8080`(區網 `http://192.168.50.207:8080`)，端點 `/health`、`/v1/router/status`、`/v1/router/switch`；Claude Code 走 `claude-local` 直連；SOP `本地LLM-32GB-4bit.md`、KV 上限 `本地LLM-KV上限實測報告.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
+  - 會審相關紅線(引自對側，本 dir 未重驗): 桌面登入時 KV 保守檔(`35b` ≤81920、`27b` ≤65536)；Claude Code 直連**嚴禁 `auto` 權限模式**(分類器 ~33K tokens 撞爆 32K)；`MAX_OUTPUT_TOKENS=8192`；`llm-server` 與 ComfyUI 32GB 禁雙開；Claude Code 自動壓縮下限 100K 致 ≤96K 檔位被墊高。
+- 改動同步: 上列為他 repo 事實，引用前以對側 `COMPONENT_MAP.md` 為準；本 dir 不得改他 repo(需 user 授權)。
+
 ## 2. 核心決策與否決理由
 
-- （尚無已定案決策）
+- D1～D3 已定案(user 2026-12-02 選 1A/2B/3B)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用。
 
 ## 3. 環境隱性條件與地雷
 
-- （尚無已驗證條目）
+1. **本機無 `gemini` CLI**(2026-12-02 `which gemini` not found)；Gemini 訂閱經 `agy`(Antigravity CLI `1.5.21`)使用。`agy models` 列 Gemini 4 Neon/Carbon/Hydrogen(各 low～xhigh)、`gemini-pro-orchestrator*`、`claude-opus-5-5-*`、`claude-sonnet-5-5-*`。
+2. **headless 旗標(2026-12-02 `--help` 實查，實效未驗)**：
+   - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort`、`--sandbox`、`--disable-slash-commands`。
+   - `claude -p "<prompt>" --model <id> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)。
+3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
 
 ## 4. 驗證台帳
 
