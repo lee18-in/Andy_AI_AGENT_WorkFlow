@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 10:17 / 當時階段: plan
-- 交接基準 commit: 63af680 [plan] Model_Council 記錄 B0.6/B0.8 裁定：final 拆欄、降級直出、C 側清單與防呆
+- 最後更新: 2026-12-02 10:21 / 當時階段: plan
+- 交接基準 commit: 884674e [plan] Model_Council 跨模型審閱 394d36a..63af680 通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 394d36a..63af680 審閱通過(無待審)；V1～V5 完、B0.6/B0.8 已裁；待 user 測 V6 並定案 B0.7，定案前禁切 `[build]`
+- 進行中任務: V1～V6 全數通過、B0.7 已定案(開工閘門齊備)；待審閱後由 user 裁示切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -55,7 +55,7 @@
   - `merge`(C 合併 v1): 同 `draft` 加 `sources:[{point, from: claude|gemini|both}]`
   - `review`(每棒審改): `{issues:[{id, severity: blocking|suggest, target, reason}], changes:[{issue_id, change}], draft:{同 draft}}`；每筆 change **須**對應 blocking `issue_id`；`suggest` **禁**套用；無 blocking **禁**改稿。
 - **script 組裝(不呼模型)**:
-  - `final.json`: `{status: converged|unresolved, degraded: null|claude|gemini, rounds, final_draft:{同 draft}, sources[], issues_log[], unresolved_blocking[], suggestions[]}`；`degraded` 記失敗側，非 null 時 `final.md` 開頭**須**標「單側結論，非雙方共識」(B0.6-1)。
+  - `final.json`: `{status: converged|unresolved, degraded: null|claude|gemini, rounds, final_draft:{同 draft}, sources[], issues_log[], unresolved_blocking[], suggestions[]}`；`degraded` 記失敗側，非 null 時 `final.md` 開頭**須**標「單側結論，非雙方共識」。
   - `final.md`: 由 `final.json` 渲染供主 session 讀；開頭**須**記本次兩側模型＋強度。
 
 ### B0.3 執行環境
@@ -64,9 +64,9 @@
 - CLI 呼叫形(`--help` 實查，實效未驗):
   - C: `claude -p --model <id> --effort <lv> --permission-mode plan --output-format json --json-schema <s>`
   - A: `agy -p --model <id> --mode plan --output-format json --json-schema <s> --print-timeout <dur>`
-- C 側防呆(B0.8-2): 呼叫前比對 `--effort` 允許值(`claude` 錯值 rc=0 照跑)；呼叫後比對 `modelUsage` key 與所選模型，不符即判該呼叫失敗(走失敗處理)。
+- C 側防呆: 呼叫前比對 `--effort` 允許值(`claude` 錯值 rc=0 照跑)；呼叫後比對 `modelUsage` key 與所選模型，不符即判該呼叫失敗(走失敗處理)。
 - 中間產物: repo 外 `/tmp/council/<題目id>/`(§2 temp 規則)，合併寫回後刪；僅記憶摘要進 commit。
-- 失敗處理: 單側逾時/額度耗盡/schema 失敗 → 重試 1 次，仍敗則停止接力，以當前稿直接組 final 並填 `degraded`，**禁**剩一側自審、**禁**靜默當雙方共識(B0.6-2)。
+- 失敗處理: 單側逾時/額度耗盡/schema 失敗 → 重試 1 次，仍敗則停止接力，以當前稿直接組 final 並填 `degraded`，**禁**剩一側自審、**禁**靜默當雙方共識。
 - 長時任務可用 tmux(`cli`)，session 名**禁**撞 `llm-server`/`comfyui`/`pure-llm-guard`。
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
 - 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
@@ -84,17 +84,12 @@
 3. C 合併偏袒自家稿／定調 → 合併須注明各點出處(`sources`)，A 首棒專查被漏掉的 A 稿要點。
 4. 宿主(`agy`/`claude`)內巢狀啟動對側 CLI 未驗 → build 首項實測。
 
-### B0.6 開工前待定(user 2026-12-02 10:16 已裁，已併入 B0.2/B0.3)
-
-1. 1A: `final.json` 拆 `status`＋`degraded` 兩欄。
-2. 2A: 單側降級 → 直接出 final 標單側，禁自審。
-
-### B0.7 啟動流程(D9 細化；草稿，**定案＋V1～V6 通過前禁切 [build]**)
+### B0.7 啟動流程(D9 細化；已定案)
 
 ```
 0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
-1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`(D4)與 `gemini-pro-orchestrator*`(非單一模型))；C 側無列模型指令(V4)，只列 `opus`/`sonnet`＋允許自填全名(B0.8-1；`fable` 需另購額度、`haiku` 靜默換 sonnet)
-2. 選模型 編號選項(1A/1B…)；Claude Code 可用選單工具，其他宿主純文字編號；user 預設檔有效時該組排首位標「(預設)」仍須 user 確認，否則**禁**預選；附註挑選四原則(兩側等級對等、依難度同升降、C 側不弱於 A、不經 agy 呼 Claude)
+1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`(D4)與 `gemini-pro-orchestrator*`(非單一模型))；C 側無列模型指令(V4)，只列 `opus`/`sonnet`＋允許自填全名(`fable` 需另購額度、`haiku` 靜默換 sonnet)
+2. 選模型 編號選項(1A/1B…)；Claude Code／agy 可用選單工具(V6)，其他宿主純文字編號；user 預設檔有效時該組排首位標「(預設)」仍須 user 確認，否則**禁**預選；附註挑選四原則(兩側等級對等、依難度同升降、C 側不弱於 A、不經 agy 呼 Claude)
 3. 選強度 C 側 `--effort` low|medium|high|xhigh|max(V3: opus/sonnet 皆收)；A 側強度嵌於 id 後綴 → 先選家族(Neon/Carbon/Hydrogen)再選該家族實有後綴
 4. 確認  顯示題目、兩側模型＋強度、預估 5～9 次呼叫 → user 確認才啟動
 5. 預檢  script 只比對清單(零額度)，不合即退；**不**試打
@@ -102,14 +97,7 @@
 
 - 預設檔: 每機 `~/.config/agent-council/defaults`(不進 git，改即生效免 commit)，鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`；初值 `opus`/`medium`/`gemini-4-neon-high`(Neon 較弱但便宜，以 high 補)。檔缺或值不在當下清單 → 視同無預設、提示失效，**禁**改用他模型。skill dir **禁**放(部署會覆蓋)。
 - 觀察項: 實測若 Neon 幾乎每棒零 blocking(疑跟不上) → 改 Hydrogen 或 Neon xhigh。
-- 開工前驗證(結果記 `COMPONENT_MAP.md` §4):
-  - V1～V5 已測，結果見 `COMPONENT_MAP.md` §4／§3-4
-  - V6 `agy` 當主 session 時編號選項可用(**待 user 實測**)
-
-### B0.8 V3/V5 衍生項(user 2026-12-02 10:16 已裁)
-
-1. 3A: C 側清單只列 `opus`/`sonnet`＋自填全名(併入 B0.7 步驟 1)。
-2. 4A: C 側呼叫前驗 effort、呼叫後驗 `modelUsage`(併入 B0.3)。
+- 開工前驗證: V1～V6 全數通過，結果見 `COMPONENT_MAP.md` §4／§3-4。
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -129,7 +117,7 @@
 
 ### B2. 短期目標(本週)
 
-- [ ] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6 兩項裁定＋B0.7 定案
+- [x] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6/B0.8 裁定＋B0.7 定案
 - [ ] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗
 
 ### B3. 中期目標(本月)
@@ -146,6 +134,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 10:21 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 於 `agy` 互動 session 以 `ask_question` 選單工具實測 V6 **通過**(自動編號＋自填選項皆正常回傳)，記 `COMPONENT_MAP` §4；依 user 裁定將 B0.7 標為〈已定案〉並更新步驟 2(`agy` 亦可用選單工具)。順修前次 2 項非阻塞(`COMPONENT_MAP` §3-2 對齊 V2、B2 閘門勾選)；減重：移除已併入之 B0.6/B0.8(摘要入 `COMPONENT_MAP` §2)、10:06/10:14 日誌移 `ARCHIVE` §3。覆寫基準 `884674e`。
+- 驗證方式: `agy` 實時呼叫 `ask_question` 並收到 user 選取回傳(V6)；`git diff --check 884674e..HEAD -- .` OK；`wc -c` 三檔皆 < 16 KB。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 884674e..HEAD -- Model_Council` 核 V6 紀錄、B0.7 定案、B0.6/B0.8 移除無漏、ARCHIVE §3 搬移與索引合規、D1～D9 未動。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過後即可請 user 決定是否切 `[build]`。
+- 地雷警告: 仍 `[plan]`(未經 user 明示不切 `[build]`)；三倉均未 `push`。
+
 ### 2026-12-02 10:17 [plan] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: new session 跨模型審 `394d36a..63af680 -- Model_Council` **通過**：`COMPONENT_MAP` §4 V1～V5 台帳與實測描述一致(抽驗 V1/V2/V4 吻合)、§3-4 防呆結論正確；B0.2/B0.3/B0.7 依 V2 與 B0.6/B0.8 裁定更新，已定案 D1～D9 未動；`ARCHIVE` §2 搬移與索引合規；僅動本 dir。非阻塞順修(留次改併清)：①`COMPONENT_MAP` §3-2 仍留「與 id 後綴並用行為未驗」(V2 已驗) ②B2 閘門列仍寫 V1～V6/B0.6 待辦。覆寫基準 `63af680`；僅動本檔(免審)。
@@ -153,24 +148,10 @@
 - 下一個 agent 該做什麼: 本 dir 無待審；待 user 於 `agy` 實測 V6 並拍板 B0.7 定案(順清上述 2 項與減重 `LLM_MEMORY.md`)後再切 `[build]`。
 - 地雷警告: 仍 `[plan]`；本檔逾 15 KB，下次加日誌前須先壓縮/清已併入之 B0.6/B0.8；三倉均未 `push`。
 
-### 2026-12-02 10:14 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: /clear 後 new session 審 `1f471e9..394d36a -- Model_Council` **通過**：已定案 D1～D9 語意無改(刪除字句皆於 B0.1/B0.2/B0.7/D7 另有載)、B0.3 與 B0.7 一致、`COMPONENT_MAP` §3 去重無漏、ARCHIVE 降序與索引合規。非阻塞: D1 刪「落地位置待 build 前確認」，由 D7 涵蓋。覆寫基準 `394d36a`。後依 user「開工」跑 V1～V5 實測記 `COMPONENT_MAP` §4、§3-4；B0.3 改 A 側禁傳 `--effort`；新增 B0.8 兩待定；10:03 日誌移 ARCHIVE §2。
-- 驗證方式: `git diff --check 1f471e9..HEAD` OK；V1～V5 實跑輸出(`agy models`×3 md5 同、`agy`/`claude -p` 錯值與合法值退出碼、`modelUsage`)；`wc -c` < 16 KB。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 394d36a..HEAD -- Model_Council` 核 §4 台帳與實測描述一致、B0.3/B0.8 未越權改已定案決策。等待 new session（或 /clear 清空 context，建議換模型）審閱；另待 user 於 `agy` 測 V6。
-- 10:16 追記: user 裁 B0.6 1A/2A、B0.8 3A/4A，併入 B0.2/B0.3/B0.7(僅本檔)。
-- 地雷警告: 仍 `[plan]`；`claude --effort` 錯值不報錯會照耗額度；三倉均未 `push`。
-
-### 2026-12-02 10:06 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 要求開工前工作包整理、移除壓縮過程除錯履歷。B 區刪修訂時間戳／改裁／作廢痕跡、已完成 4A、空 B0.6；B0.3 對齊 B0.7(A 側強度嵌 id、去 `--effort-a`、C 側 `--effort` 已知)；併 B0.3 觸發互動入 B0.7；ARCHIVE 09:17 遺留 3 建議撈回(B0.5-4 巢狀啟動、B0.6 兩待定)。`COMPONENT_MAP` §1 補 `ARCHIVE.md`、§2 改 D1～D9、§3 CLI 事實去重；`ARCHIVE` §1 改時間降序；09:53/09:57 日誌移 `ARCHIVE` §2 減重。覆寫基準 `1f471e9`。
-- 驗證方式: 決策內容逐條比對整理前無遺失(僅刪時間戳／改裁歷程)；`git diff --check`；`wc -c` < 16 KB。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1f471e9..HEAD -- Model_Council` 核 B 區整理未改動任何已定案決策語意、B0.3 與 B0.7 一致、`COMPONENT_MAP` §3 去重無漏事實。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過後請 user 裁 B0.6 兩項並跑 V1～V6。
-- 地雷警告: 仍 `[plan]`；三倉均未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
 - 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
 - 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
+- 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。

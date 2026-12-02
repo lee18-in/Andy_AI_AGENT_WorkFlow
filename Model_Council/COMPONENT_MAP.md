@@ -35,13 +35,14 @@ Model_Council/
 ## 2. 核心決策與否決理由
 
 - D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)。
+- 執行細則已定案(user 2026-12-02)：B0.7 啟動流程定案；`final.json` 拆 `status`＋`degraded` 兩欄；單側降級直出 final 標單側、禁剩一側自審；C 側清單只列 `opus`/`sonnet`＋自填全名，script 呼叫前驗 `--effort`、呼叫後驗 `modelUsage`。
 
 ## 3. 環境隱性條件與地雷
 
 1. **本機無 `gemini` CLI**(2026-12-02 `which gemini` not found)；Gemini 訂閱經 `agy`(Antigravity CLI `1.5.21`)使用。
 2. **CLI 事實(2026-12-02 `--help`／`agy models` 實查，headless 實效未驗)**：
    - `agy models` 輸出 tab 分隔 `<id>\t<顯示名>`；強度嵌 id 後綴: `gemini-4-neon-{low,medium,high,xhigh}`、`gemini-4-hydrogen-{low,medium,high,xhigh}`、`gemini-4-carbon-{low,medium,high}`(無 xhigh)；另有 `gemini-pro-orchestrator{,-neon,-argon}`(非單一模型)、`claude-{opus,sonnet}-5-5-{low,medium,high}`。
-   - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort (low|medium|high|xhigh|max)`(與 id 後綴並用行為未驗)、`--sandbox`、`--disable-slash-commands`。
+   - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort (low|medium|high|xhigh|max)`(與後綴 id 衝突 rc=1，見 §4 V2)、`--sandbox`、`--disable-slash-commands`。
    - `claude -p "<prompt>" --model <id> --effort <lv> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)；`--effort` low|medium|high|xhigh|max；`--model` 收別名(`fable`/`opus`/`sonnet`，指最新版)或全名。
 3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
 4. **C 側參數須 script 自驗**(V3/V5)：`claude` 錯 effort 不擋(rc=0 照跑)、別名可能被靜默替換(`haiku`→sonnet) → 呼叫前比對允許值、呼叫後比對 `modelUsage` key；`fable` 需另購 usage credits。
@@ -56,4 +57,4 @@ Model_Council/
 | 2026-12-02 | V3 C 側 effort | `claude -p --effort xhigh/max` ×4 別名 | `opus`/`sonnet` 收 xhigh/max 無警告 rc=0(實際生效未驗)；`haiku` **靜默改跑 `claude-sonnet-5-5`**(`modelUsage` 可見)；`fable` rc=1「requires usage credits」(訂閱不含) |
 | 2026-12-02 | V4 `claude` 列模型 | `claude --help` Commands | **無**列模型子指令；只能用別名或全名 |
 | 2026-12-02 | V5 錯誤參數退出碼 | 兩 CLI 實打錯值 | C 錯 model rc=1；**C 錯 effort 只警告、rc=0、改用預設並照跑耗額度**；A 錯 model/錯 effort/家族無該檔 皆 rc=1 且不呼模型 |
-| 2026-12-02 | V6 `agy` 主 session 編號選項 | — | **未驗證**：需 user 於 `agy` 互動畫面實測 |
+| 2026-12-02 | V6 `agy` 主 session 編號選項 | `agy` 互動 session 實測 `ask_question` 選單工具 | **通過**：終端機原生選單可正常顯示自動編號與自填選項並回傳選取；`agy` 與 Claude Code 皆可用選單工具，他宿主退回純文字編號 |
