@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#agy #權限 #異常｜§13｜13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 實戰異常(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#add-dir #結案｜§12｜11:21 免審結案、11:39 `--add-dir` 透傳實作與 11:43 user 結案(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#D2 #v20 #skill｜§11｜11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20(11:21 user 免審結案；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#審閱｜§10｜11:11 new session 審 `5d64730..9d92756`(step 5 台帳)通過(自 LLM_MEMORY〈C〉移入)
@@ -133,3 +134,12 @@
 - 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍內最後一次全套 test 見前筆紀錄。
 - 下一個 agent 該做什麼: 無；可擇一實戰 `[會審]` 驗 v20 `Council Review` 流程，或補測降級／滿 6 棒實模型路徑。
 - 地雷警告: 上列改動未經獨立審閱即結案；日後若發現 v20/`agent-council` 缺陷依一般 `[maintain]` 流程修；未 `push`。
+
+## 13. 2026-12-02 13:09 `agy -p` 跨倉異常補記
+
+#### 2026-12-02 13:09 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 授權跨倉補記實戰異常：11:47 於 `~/Github/ko-cli` 跑 `sh ~/.gemini/config/skills/agent-council/council.sh run --model-c opus --effort-c medium --model-a gemini-4-neon-high --brief /tmp/council-brief-cli-ide-setting.md --id cli-ide-setting-cleanup --add-dir /Users/leeandy/Github/Development_Learning_Notes/CLI_IDE_Setting`，C 側正常完成，**A 側（`gemini-4-neon-high`）連續 2 次失敗：`無 structured_output`**，致 `status=unresolved`、`degraded=gemini`（rounds=0、calls=3）。已將 11:21～11:43 舊日誌封存入 `ARCHIVE.md` §12 防破 16 KB。
+- 驗證方式: `hooksPath=scripts/hooks`；實測 `council.sh run` stderr 紀錄兩次 `Gemini(A) 01-draft-gemini 失敗：無 structured_output`（`/tmp/council/cli-ide-setting-cleanup` 已依 skill 規範於寫回雙倉後刪除，未讀中間 `turns/` JSON）；`git diff --check` 過；本檔 <16 KB。
+- 下一個 agent 該做什麼: 在本 dir 實測復現 `agy -p --model gemini-4-neon-high --mode plan --output-format json --json-schema schemas/draft.json --add-dir <外目錄>`（對照不帶 `--add-dir`、檢查 `agy` 對 `--add-dir` 實效、schema 輸出或 `response` 內容），定位並修復 A 側無 `structured_output` 根因；修後同步母倉 skill 與本機安裝。
+- 地雷警告: 本次僅補記故障現象，未動 code（免審）；未 `push`。

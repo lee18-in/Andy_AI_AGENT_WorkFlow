@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 13:18 / 當時階段: build
-- 交接基準 commit: 7cd4bc3 [build] 補記 agy -p 跨倉 --add-dir 無 structured_output 異常並封存舊日誌
+- 最後更新: 2026-12-02 13:23 / 當時階段: build
+- 交接基準 commit: 50ccce6 [build] 修復 agy -p 跨目錄權限拒權致無 structured_output 並補 denied_actions 診斷
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 已修復 `agy -p` 非互動權限拒權致無 `structured_output` 問題，待 §2.1 審閱通過後同步母倉 `skills/agent-council/` 與本機安裝。
+- 進行中任務: `7cd4bc3..50ccce6` 已由 user 審閱結案並同步至母倉 `skills/agent-council/`（本機 symlink 已生效）；待 user 實測，及於母倉根提交該 4 個同步副本。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -135,19 +135,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 13:23 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user 於 13:23 明示「直接推 當我看過 我直接測最準」→ 記 `使用者已審閱結案`，涵蓋 `7cd4bc3..50ccce6`（`agy -p` `--settings` 唯讀放行與 `denied_actions`/stderr 診斷），覆寫基準 `50ccce6`；並依 user 前輪指示已於母倉跑 `sync_skills.sh`（`--check` 全過）與 `install_local_skills.sh` 刷新本機 symlink。13:09 舊日誌封存入 `ARCHIVE.md` §13 防破 16 KB。
+- 驗證方式: 純記憶更新（免新審閱）；前筆 `50ccce6` 26/26 unittest 與 V12 實測結果沿用有效；`git diff --check` 過；本檔 <16 KB；準備推送 `origin/main`。
+- 下一個 agent 該做什麼: 無（待 user 實測；母倉 `skills/agent-council/` 4 檔同步變更留在工作樹，需於母倉根另行提交推送）。
+- 地雷警告: 依 §4 未改動母倉 `LLM_MEMORY.md`，故母倉 `skills/agent-council/` 4 檔尚未提交。
+
 ### 2026-12-02 13:18 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 調閱 11:47 兩次失敗 `agy` transcript 並實測復現，確認根因：`agy -p --mode plan` 遇未授權 `read_file`（跨出 `--add-dir` 讀母倉）或複合 `run_command` 會直接中止並回 `rc=0`＋`denied_actions`＋無 `structured_output`（詳見 `COMPONENT_MAP.md` §3-6）。修正：①`lib/council.py` 呼叫 `agy` 加 `--settings '{"permissions":{"allow":["read_file(*)"]}}'`、`_once()` 優先檢查 `denied_actions` 並將非空 `stderr` 存 `turns/<tag>.err.txt`；②`prompts/{draft,merge,review}.md` 指示優先 `read_file`、避免複合 shell 指令；③補 `tests/test_council.py` 與 `fake_cli.py`（共 26 項）及 `COMPONENT_MAP.md` §3-6/V12。
 - 驗證方式: `hooksPath=scripts/hooks`；`python3 -m unittest discover -s tests -v` 26/26 OK；實測 `agy -p` 帶 `--settings` 跨倉 `read_file` 成功回 `structured_output`、temp dir 試寫檔 0 新檔（V7 維持）；無 `--settings` 拒權實測確回 `denied_actions`；`git diff --check` 過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`lib/council.py` `--settings` 與 `denied_actions`/stderr 處理、`prompts/*.md` 規則與 26 項測試。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；通過後依 user 授權於母倉跑 `sh scripts/sync_skills.sh`＋`--check` 並重裝本機 skill。
 - 地雷警告: 本次未動母倉 `skills/agent-council/`（須授權且待審閱後同步）；未 `push`。
-
-### 2026-12-02 13:09 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 授權跨倉補記實戰異常：11:47 於 `~/Github/ko-cli` 跑 `sh ~/.gemini/config/skills/agent-council/council.sh run --model-c opus --effort-c medium --model-a gemini-4-neon-high --brief /tmp/council-brief-cli-ide-setting.md --id cli-ide-setting-cleanup --add-dir /Users/leeandy/Github/Development_Learning_Notes/CLI_IDE_Setting`，C 側正常完成，**A 側（`gemini-4-neon-high`）連續 2 次失敗：`無 structured_output`**，致 `status=unresolved`、`degraded=gemini`（rounds=0、calls=3）。已將 11:21～11:43 舊日誌封存入 `ARCHIVE.md` §12 防破 16 KB。
-- 驗證方式: `hooksPath=scripts/hooks`；實測 `council.sh run` stderr 紀錄兩次 `Gemini(A) 01-draft-gemini 失敗：無 structured_output`（`/tmp/council/cli-ide-setting-cleanup` 已依 skill 規範於寫回雙倉後刪除，未讀中間 `turns/` JSON）；`git diff --check` 過；本檔 <16 KB。
-- 下一個 agent 該做什麼: 在本 dir 實測復現 `agy -p --model gemini-4-neon-high --mode plan --output-format json --json-schema schemas/draft.json --add-dir <外目錄>`（對照不帶 `--add-dir`、檢查 `agy` 對 `--add-dir` 實效、schema 輸出或 `response` 內容），定位並修復 A 側無 `structured_output` 根因；修後同步母倉 skill 與本機安裝。
-- 地雷警告: 本次僅補記故障現象，未動 code（免審）；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -165,3 +165,4 @@
 - 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
 - 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。
 - 2026-12-02 11:21～11:43 免審結案、`--add-dir` 透傳實作與 user 結案 → 已移 `ARCHIVE.md` §12。
+- 2026-12-02 13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 異常 → 已移 `ARCHIVE.md` §13。
