@@ -22,7 +22,7 @@
   - **A(Gemini 側)**: `agy -p` 僅 Gemini 4 系模型(D4；禁經 `agy` 呼 Claude)。
   - **合併者**: 固定 C(D3＋D5)。
   - **本地 Qwen**: 暫不納入(D6)；雙雲跑通後再議。
-  - **模型選擇**(D9): 每次由 user 手挑 C、A 模型；script/skill **禁**寫死模型名或預設值。
+  - **模型選擇**(D9): 每次由 user 手挑 C、A 模型與強度；script/skill **禁**寫死模型名、強度或預設值。
 - 分發/接力/停止判定/計數一律 script(零 token、確定性)，**禁**用模型分發。
 
 ### B0.1 流程(D8)
@@ -60,7 +60,9 @@
 
 ### B0.3 執行環境
 
-- 模型參數: `council.sh` 必填 `--model-c <id>`、`--model-a <id>`，缺則報錯退出，**禁**自帶預設；主 session 觸發時若 user 未指定，先列當下可用清單(`agy models`、Claude 側)請 user 挑，**禁**代選。
+- 模型參數: `council.sh` 必填 `--model-c <id>`、`--model-a <id>`、`--effort-c <lv>`、`--effort-a <lv>`，缺則報錯退出，**禁**自帶預設。
+- 觸發互動(D9): user 打 `[會審]` 後，主 session 依序給選項 ①挑 C、A 模型(列當下 `agy models`、Claude 側清單) ②依所選模型挑強度(只列該模型實際支援檔，如 Carbon 無 xhigh)；**禁**代選；user 觸發時已指定者略過該步。`final.md` 開頭**須**記本次兩側模型＋強度。
+- 強度旗標: `agy --effort` 已見於 `--help`；Claude 側強度旗標**未查**，build 首項實測確認。
 - CLI 旗標(實查，實效未驗): `claude -p --model <id> --permission-mode plan --output-format json --json-schema <s>`；`agy -p --model <id> --mode plan --output-format json --json-schema <s> --print-timeout <dur>`。
 - 中間產物: repo 外 `/tmp/council/<題目id>/`(§2 temp 規則)，合併寫回後刪；僅記憶摘要進 commit。
 - 失敗處理: 單側逾時/額度耗盡/schema 失敗 → 重試 1 次，仍敗則降級單側並於 final 標 `degraded`，**禁**靜默當雙方共識。
@@ -95,7 +97,7 @@
 | D5 | 合併者固定 Claude 側(`claude -p`)；第 2 步合併 prompt 須於 `sources` 逐點標註出處(`claude|gemini|both`)、不得省略任一方論點（issue 紀錄與未解分歧由後續接力與 script 組裝的 `final` 保留） | Claude 訂閱額度穩、判準一致；偏袒風險由 `sources` 標出處＋A 首棒查漏抑制 | 已定案(user 2026-12-02 選 1A；09:14 選 1A 對齊 D8) |
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
 | D7 | 原型先做於本 dir(`Model_Council/`)，穩定後依 D1 搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案(user 2026-12-02 選 3A) |
-| D9 | 會審 C、A 模型每次由 user 手挑；script 必填參數、無預設，主 session 只列清單不代選 | 廠商約每月改版改名，寫死需 2～3 週改一次 skill | 已定案(user 2026-12-02 09:53) |
+| D9 | 會審 C、A 模型＋強度每次由 user 手挑：觸發後先選模型、再選強度；script 必填參數、無預設，主 session 只列選項不代選 | 廠商約每月改版改名，寫死需 2～3 週改一次 skill | 已定案(user 2026-12-02 09:53；09:55 補強度與兩段選項) |
 | D8 | 會審單一流程: A、C 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒(雙方各 1)無 blocking 即收斂；無異議＝無 blocking 且未改稿(suggest 只列不套用)；改回對方修改須新 blocking；每棒只給當前稿＋上棒 issues；滿 3 輪(6 棒)未過則停並交 user 裁決(B0.1) | 雙稿保留多樣性、C 合併後單稿好追；上限防無限互審、卡關交真人 | 已定案(user 2026-12-02 09:01 改裁＋09:03 選 1A 補 3 規則；原 08:58 2A 雙模式作廢) |
 
 ### B2. 短期目標(本週)
@@ -120,9 +122,9 @@
 
 ### 2026-12-02 09:53 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 問會審如何挑模型並看流程模擬；回覆指出 B0 未定模型。user 09:53 裁定 D9：每次人手挑 C、A 模型(理由: 廠商每月改版改名，寫死需頻繁改 skill)；寫入 B0 角色、B0.3 模型參數、B1 D9。覆寫基準 `f73a8af`；09:36/09:38 舊日誌壓入〈D〉防破 16 KB。僅動本檔(免審)。
+- 完成了什麼: user 問會審如何挑模型並看流程模擬；回覆指出 B0 未定模型。user 09:53 裁定 D9：每次人手挑 C、A 模型(理由: 廠商每月改版改名，寫死需頻繁改 skill)；後補強度亦手挑、觸發後兩段選項(先模型後強度)；寫入 B0 角色、B0.3 參數／觸發互動、B1 D9。覆寫基準 `f73a8af`；09:36/09:38 舊日誌壓入〈D〉防破 16 KB。僅動本檔(免審)。
 - 驗證方式: `hooksPath=scripts/hooks`；`git diff --check`；`wc -c` < 16 KB。
-- 下一個 agent 該做什麼: 待 user 切 `[build]` 跑首項 CLI 實測（含巢狀啟動），實作時 `council.sh` 模型參數依 D9 必填無預設。
+- 下一個 agent 該做什麼: 待 user 切 `[build]` 跑首項 CLI 實測（含巢狀啟動），實作時依 D9 模型＋強度必填無預設，並查 Claude 側強度旗標。
 - 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
 ### 2026-12-02 09:49 [plan] Antigravity (Gemini 4 Neon)
