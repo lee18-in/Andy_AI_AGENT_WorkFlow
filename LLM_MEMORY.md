@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:21 / 當時階段: build
-- 交接基準 commit: 91f61c0 [build] 記錄 Online v20 全倉同步結果
-- 進行中任務: Online v20(D47)與 `agent-council`(D46)已落地、全倉同步並結案；無進行中任務。
+- 最後更新: 2026-12-02 11:41 / 當時階段: build
+- 交接基準 commit: 8ed2996 [build] 新增 --add-dir 透傳解決跨 repo 會審讀檔被擋
+- 進行中任務: 已依 user 授權同步 `Model_Council` `--add-dir` 至 `skills/agent-council/` 並刷新本機 5 目錄 symlink（待審）。
 - 阻塞點: 無
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 11:41 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 授權於母倉跑 `sh scripts/sync_skills.sh` 單向同步 `Model_Council` `8ed2996`(`--add-dir` 透傳)至 `skills/agent-council/{council.sh,lib/council.py}`，並跑 `install_local_skills.sh` 刷新本機 5 目錄 symlink；覆寫基準 `8ed2996`（前無待審）。
+- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 11/11 OK；`python3 tests/test_skills.py -v` 42/42 OK；`install_local_skills.sh --status` 5 目錄 `[LINK] agent-council`；`git diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 8ed2996..HEAD -- . ':!Model_Council'`，核 `skills/agent-council/` 與 `Model_Council/` 逐 byte 一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 授權帶待審直推（D42，push≠審結）；`Model_Council` `8ed2996` 本身亦仍待審。
 
 ### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
 

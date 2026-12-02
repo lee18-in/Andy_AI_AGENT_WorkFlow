@@ -190,15 +190,18 @@ class Council(object):
 
     def _cmd(self, side, prompt, schema):
         js = json.dumps(schema, ensure_ascii=False)
+        extra = []
+        for d in self.a.add_dir:
+            extra.extend(["--add-dir", d])
         if side == "claude":
             # 每棒新程序；禁 --continue/--resume（B0.1）
             return [CLAUDE_BIN, "-p", prompt, "--model", self.a.model_c,
                     "--effort", self.a.effort_c, "--permission-mode", "plan",
-                    "--output-format", "json", "--json-schema", js]
+                    "--output-format", "json", "--json-schema", js] + extra
         # A 側強度嵌 id 後綴，禁傳 --effort（V2）
         return [AGY_BIN, "-p", prompt, "--model", self.a.model_a, "--mode", "plan",
                 "--output-format", "json", "--json-schema", js,
-                "--print-timeout", "%ds" % self.a.timeout]
+                "--print-timeout", "%ds" % self.a.timeout] + extra
 
     def _plans(self):
         try:
@@ -415,6 +418,8 @@ def main(argv=None):
     pr.add_argument("--id", dest="topic_id", default=None, help="題目 id（預設時間戳）")
     pr.add_argument("--workdir", default="/tmp/council", help="中間產物根 dir（repo 外）")
     pr.add_argument("--timeout", type=int, default=600, help="單次呼叫逾時秒數")
+    pr.add_argument("--add-dir", action="append", default=[], metavar="DIR",
+                    help="額外工作區目錄（可重複；透傳兩側 CLI，避免跨 repo 唯讀被擋）")
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
@@ -452,6 +457,13 @@ def main(argv=None):
             brief = f.read()
         if a.timeout <= 0:
             raise CouncilError("--timeout 須 > 0")
+        add_dirs = []
+        for d in a.add_dir:
+            p = os.path.abspath(os.path.expanduser(d))
+            if not os.path.isdir(p):
+                raise CouncilError("--add-dir 目錄不存在：%s" % d)
+            add_dirs.append(p)
+        a.add_dir = add_dirs
         a.topic_id = a.topic_id or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         if "/" in a.topic_id or a.topic_id in (".", ".."):
             raise CouncilError("--id 不得含 / ：%r" % a.topic_id)
