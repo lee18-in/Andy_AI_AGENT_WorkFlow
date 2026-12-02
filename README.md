@@ -5,6 +5,8 @@
 
 # AI_AGENT_WorkFlow — 多 Agent 協作工作流與標準 Skills
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > [!NOTE]
 > **本倉修憲審閱階梯（使用者明示常設規則）**：純更新 `修憲提案.md` **免審**；提案進入 `修憲草案.md` 時審閱，正式修憲升版時再審一次。
 
@@ -73,6 +75,7 @@ Andy_AI_AGENT_WorkFlow/
 ├── COMPONENT_MAP.md                     ← 不衰減層：六十秒進入狀況、結構契約、決策、地雷、驗證台帳
 ├── ARCHIVE.md                           ← 歷史封存庫（>16 KB 維檔頭 ## 0. 索引總表；非必讀）
 ├── README.md                            ← 本檔（人類向專案說明）
+├── LICENSE                              ← MIT 授權全文
 ├── 修憲提案.md                          ← 常駐未拍板修憲點子收集籃（定稿走一次性修憲草案.md，升版同次 git rm）
 ├── 憲法候選議題-宣告未驗證.md           ← 2026-09-12 全機稽核事證（D29～D33）
 ├── LLM_Skills/PLAYBOOK.md               ← 外部 LLM tool／skill／memory 參考目錄
@@ -130,3 +133,9 @@ sh scripts/check_hooks.sh           # 唯讀健檢 core.hooksPath
 1. 先讀本目錄 [AGENTS.md](AGENTS.md)、[LLM_MEMORY.md](LLM_MEMORY.md) 與 [COMPONENT_MAP.md](COMPONENT_MAP.md)，依 §0 順序完成環境自檢與待審核對。
 2. `src/` 下兩份 Playbook 為交付母本，僅於計畫定案或使用者明示升版時修改；修改後必同步 `skills/`（`sh scripts/sync_skills.sh`）並跑完上述全部驗證。
 3. 異動非免審檔案後於 `LLM_MEMORY.md` 記明驗證方式與 `本次改動需要審閱`，未獲明確指示禁止 `push`。
+
+---
+
+## 授權
+
+本專案採 [MIT License](LICENSE)，涵蓋 `src/` Playbook、`skills/`、`scripts/` 與 `Model_Council/` 全部內容。可自由使用、修改、再散布與商用；唯須於副本或實質部分保留原版權聲明與授權全文。軟體依「現狀」提供，不附任何擔保。

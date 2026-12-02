@@ -22,6 +22,7 @@
 ```
 Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Notes 拆出）
 ├── .gitattributes               ← 鎖定全部 shell/Python script text eol=lf（防 Linux dash CRLF 死鎖）
+├── LICENSE                      ← MIT 授權全文（D48）
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
@@ -52,6 +53,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D45(Online v19/LOCAL v13 — 純憲法同步免寫記憶)**：根除閒置倉記憶檔遭歷次升版洗版與假下壓：(1)雙版 §2.1／Online §4 明訂自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔仍硬擋送審）；(2)模板 6 `scripts/hooks/pre-commit` 新增同層純憲法同步狹義自動放行；(3)`workflow_upgrade.py` 自動升級舊版標準 `pre-commit`（保自訂 hook），目標具 v19 hook 且僅動憲法／轉接頭時完全不碰 `LLM_MEMORY.md`。
 - **D46(第 3 支 Skill `agent-council`，user 2026-12-02「改寫母倉 SKILLS」授權)**：依 `Model_Council` D1/D7 新增 `[會審]`（Claude `claude -p`＋Gemini `agy -p` 盲抽→C 合併→交替審改，script 分發）；SSOT 留 `Model_Council/`（子工作流自有 23 test 與交接），`sync_skills.sh` 單向複製執行檔，`SKILL.md` 只存母倉；**不違 D40 否決 `[審]`**：§2.1 審閱用途只在目標倉憲法 §2.1 具 `Council Review` 條時依該條逐字辦理（Online v20 草案見 `Model_Council/LLM_MEMORY.md` B0.4，未生效），skill 不重抄判準。代價＝skill 清單常駐 token 多 1 支。
 - **D47(Online v20 — 會審兼作 §2.1 審閱，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)**：§2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號（條文逐字見 Playbook 模板 1）；寫 code 之 session 可經 user 觸發自啟、主 session 只轉交照抄、Fail 停手禁自修、`degraded` 不算；LOCAL 無 `git diff` 作 brief 維持 v13（否決同改 LOCAL）；判準單一真相源在憲法，`test_skills.py` `test_constitution_single_source` 守。一次性 `修憲草案.md` 未建立（草案逐字稿已在 `Model_Council/LLM_MEMORY.md` B0.4 審查軌跡，直接升版）。
+- **D48(授權 MIT，user 2026-12-02 裁 1A)**：根目錄 `LICENSE`(MIT，`Copyright (c) 2026 Lee Andy (lee18-in)`)涵蓋全倉含 `Model_Council/`；`skills/*/SKILL.md` frontmatter 加 `license: MIT`；`README.md` 加 badge、結構列與〈授權〉節。否決 Apache-2.0(條文長、改檔需註記)、文件程式分授權(維護兩份)、copyleft(阻企業採用)。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷

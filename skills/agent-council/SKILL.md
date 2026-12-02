@@ -7,6 +7,7 @@ description: >-
   deterministic script. Trigger on user shorthand "[會審]" or requests for a
   cross-model council / second opinion on architecture, hard bugs, or reviews.
   NOT for small fixes.
+license: MIT
 ---
 
 # Agent Council (`[會審]`)

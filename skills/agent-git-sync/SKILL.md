@@ -5,6 +5,7 @@ description: >-
   and verified auto-push (Policy 1B). Trigger on user shorthands "[全同步]",
   "推", "[推]", "我看過 推", or requests to sync local and remote branches,
   resolve merge conflicts semantically, and push across single or multiple repos.
+license: MIT
 ---
 
 # Agent Git Sync (`[全同步]` / `推`)

@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 14:20 / 當時階段: build
-- 交接基準 commit: 5489721 [build] 記錄 Model_Council --add-dir 改動使用者已審閱結案
-- 進行中任務: 同步 `Model_Council` `871a7d2`(agy A 側寬權限＋拒權重試糾正)至 `skills/agent-council/` 並推送（待審）。
-- 阻塞點: ①11:43 待審 `5489721..ea9072e`：`skills/agent-council/SKILL.md` Step 6 `--add-dir` 指示清晰且不違 D40（自〈F〉11:43 下壓）。
-- 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-02 14:29 / 當時階段: build
+- 交接基準 commit: 3c86498 [build] 補記會審同步推送與 user 不改全域 agy 設定
+- 進行中任務: 加 MIT 授權（`LICENSE`＋skill frontmatter＋README，D48）待審。
+- 阻塞點: （無）
+- 已解除: 2026-12-02 14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 14:29 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: ①new session 審閱 `5489721..3c86498`(〈阻塞點〉① `--add-dir` 指示＋14:20 skill 副本同步)→**通過**：Step 6 `--add-dir` 與 `council.py` argparse/透傳一致、未重抄 §2.1(不違 D40)；副本與 `Model_Council/` 逐 byte 一致；清〈阻塞點〉，覆寫基準 `3c86498`。②依 user 裁 1A 加 MIT 授權(D48)：根 `LICENSE`、3 支 `SKILL.md` frontmatter `license: MIT`、`README` badge/結構列/〈授權〉節、`COMPONENT_MAP` D48＋結構列。
+- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 11/11 OK；`test_skills` 42 OK；hooks 51/51；E2E 9/9；`git diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3c86498..HEAD -- .`，核 `LICENSE` 為 MIT 標準原文、版權人 `Lee Andy (lee18-in)` 正確、frontmatter `license` 欄不破 skill 載入。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；GitHub 授權偵測需 push 後生效。
 
 ### 2026-12-02 14:20 [build] Claude Code (Opus 5.5)
 
@@ -77,37 +84,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- . ':!Model_Council'`，核 `SKILL.md` 流程合 `Model_Council` B0.1/B0.7/D4/D9、未重抄 §2.1 判準（D40）、`sync_skills.sh` 新條目與 D46 文件一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；已部署(user 授權)，審不過則 `install_local_skills.sh --uninstall` 或移除該 skill 後重跑 install。
 - 地雷警告: `skills/agent-council/` 為同步副本，**禁**直改；未 `push`。
 
-### 2026-12-02 09:35 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 `Model_Council` 4A 授權（user 2026-12-02）將 D2（`agent-council` 跨模型獨立 context 會審兼作 §2.1 審閱＋單一真相源不違 D40）寫入 `修憲提案.md`；覆寫基準 `450bb6a`。另壓縮 11-27 14:05／14:16 兩筆已結案舊日誌入〈G〉（防 F 區破 10 KB；技術契約已在 `COMPONENT_MAP.md` D42/D43 與 `docs/skills-runtime.md`）。純更新 `修憲提案.md` 依 user 2026-11-25 裁定免審。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check` 過；本檔與 F 區 bytes 量測皆低於上限（不涉 `src/`/`skills/`，未重跑測試）。
-- 下一個 agent 該做什麼: 無待審；待 user 決定何時轉 `修憲草案.md` 升版，或指示推送。
-- 地雷警告: 僅本地提交未 `push`。
-
-### 2026-12-02 09:23 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `4586a00..HEAD -- . ':!Model_Council'`（`36e5a6a`/`7ecd8ea`）**通過**，覆寫基準 `cb50f37`（僅改本檔免審）：`pre-commit` 抽 `is_exempt_const_file()` 並同步模板 6、`run_hook_tests.sh` 補 `${_rc}`/`${_needle}`、`workflow_upgrade.py` 升早期 v19 hook 與 `has_symlink_in_repo_path()` 僅攔 repo 內 symlink、`install_local_skills.sh` `is_managed_link` 正規化絕對連結、`test_skills.py` 補 2 測，文件全同步。
-- 驗證方式: `hooksPath=scripts/hooks`；macOS 實跑 `sync_skills --check` 3/3、`check_hooks` OK、hooks 51/51(0 SKIP)、E2E 9/9、`test_skills` 37/37(0 SKIP)、`workflow_scan` AUDIT、`workflow_upgrade --dry-run` `UP_TO_DATE`(byte-identical)、`diff --check` 過、大小合規。
-- 下一個 agent 該做什麼: 無待審；待 user 指示下一步（如執行 `Model_Council` 4A 後段寫入 D2 至 `修憲提案.md` 或推送）。
-- 地雷警告: 僅本地提交未 `push`。
-
-### 2026-11-27 21:45 [build] Antigravity (Gemini 4 Hydrogen)
-
-- 完成了什麼: ①§2.1 審結 `fa3d508..4586a00` 覆蓋基準 `4586a00`；②依 `1A` 修 macOS Bash 3.2.57 與 `/var` 相容：`pre-commit` 抽 `is_exempt_const_file()` 並同步模板 6、`run_hook_tests.sh` 改 `${_rc}`/`${_needle}`、`workflow_upgrade.py` 補升級舊 v19 hook 與 `has_symlink_in_repo_path()` 避 `/var`、修 `install_local_skills.sh` `is_managed_link`、補 2 測（37 項）；同步 `skills/`、`COMPONENT_MAP.md`、`docs/skills-runtime.md`、`README.md`。
-- 驗證方式: `hooksPath=scripts/hooks`；macOS `sync_skills --check` 3/3、hooks 51/51(0 SKIP)、E2E 9/9、`test_skills` 37/37(0 SKIP)、scan AUDIT、upgrade `UP_TO_DATE`、`check_hooks` OK、模板 1/6 逐 byte、`diff --check`/無 `__pycache__`/大小過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 4586a00..HEAD` 核 macOS `pre-commit`、`workflow_upgrade.py`、`install_local_skills.sh` 與 2 新測項。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 1A 全同步帶待審推遠端（D42，push≠審結）；禁自審。
-
-### 2026-11-27 20:57 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 2026-11-27 20:57 指示記錄**使用者已審閱結案** `fa3d508..4586a00`（`workflow_upgrade.py` 兩項 v19 邊界修補、2 新測與文件同步），覆蓋交接基準 `4586a00`（僅改本檔免審）。
-- 驗證方式: `hooksPath=scripts/hooks`；檢視 `git diff fa3d508..4586a00` 確認範圍與邏輯一致；未重跑 test（沿用前手 15:15 Win 實測結果並依 §2.1 使用者事後簽結）。
-- 下一個 agent 該做什麼: 無（待 user 指示下一任務或推送本筆結案 commit）。
-- 地雷警告: 本筆僅本地提交未 `push`。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～11-26 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 11-27 20:57～12-02 09:35：user 簽結 `fa3d508..4586a00`；Hydrogen 修 macOS Bash 3.2／`/var` 相容(37 測)，09:23 跨模型審結 `4586a00..7ecd8ea`；09:35 D2 會審兼 §2.1 寫入 `修憲提案.md`(免審，後成 D47 v20)。詳 `COMPONENT_MAP.md` D45～D47、`docs/skills-runtime.md`。
 > - 11-27 14:37～15:15：D43 複審過、升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、`workflow_upgrade.py` 修補與 v19／v13（D45）實作，後於 20:57 user 簽結、21:45～09:23 macOS 修補審結（詳 `COMPONENT_MAP.md` D44/D45、`docs/skills-runtime.md`）。
 > - 11-27 14:16：Codex 依 D43 修 `install_local_skills.sh` 暫存替換與無 symlink 權限受管副本保舊並補 test（29 項），後於 14:37 複審通過（詳 `COMPONENT_MAP.md` D43／`docs/skills-runtime.md`）。
 > - 11-27 11:44～14:05：Codex 審計 2 Skills 揪 9 缺陷（11:51 Neon 審結）、完成 D42 九項修補＋27 test（`c08df8a`）與 v18/v12 `修憲草案.md`（`50a6bb3`）並推 `origin/main`（`825f7ba`），14:05 Neon 於 Linux 審結通過（27/27 PASS）。決議見 `COMPONENT_MAP.md` D42 與 `docs/skills-runtime.md`。

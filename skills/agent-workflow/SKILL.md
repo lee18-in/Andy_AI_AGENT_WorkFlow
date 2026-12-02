@@ -7,6 +7,7 @@ description: >-
   (hooksPath, memory size thresholds, ARCHIVE index). Trigger on user shorthands
   like "[套WF]", "[套用WF]", "[WF]", "[工作流]", or requests to onboard,
   upgrade, or audit the AI agent workflow on a single repo or workspace folder.
+license: MIT
 ---
 
 # Agent Workflow Manager (`[套WF]`)
