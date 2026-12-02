@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 10:36 / 當時階段: build
-- 交接基準 commit: 64f5bbc [build] Model_Council 記憶減重：10:17/10:21 日誌移 ARCHIVE §4
+- 最後更新: 2026-12-02 10:45 / 當時階段: build
+- 交接基準 commit: c7b0311 [build] Model_Council 跨模型審閱 cfce1a2..64f5bbc 通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: `[build]` V7～V10 審閱通過；待開工原型 `council.sh`＋3 份 schema(B3)
+- 進行中任務: `[build]` B3 原型 `council.sh`＋3 份 schema＋prompt＋回歸 test 實作中
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -141,25 +141,12 @@
 - 下一個 agent 該做什麼: 本 dir 無待審；開工 B3 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test(納入 plan 檔清理、`< /dev/null`、只讀 `structured_output`、C 側防呆)，順補驗 `agy` 宿主巢狀啟動並清上述非阻塞項。
 - 地雷警告: 本檔逾 15 KB(上限 16 KB)，下次加日誌前須先壓縮舊日誌；未 `push`。
 
-### 2026-12-02 10:35 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 10:32 明示切 `[build]`(目前階段改 build)。跑 B2 首項 CLI 實測 V7～V10 記 `COMPONENT_MAP` §4、§3-3 改寫：兩 CLI plan 模式皆未寫 cwd、`--json-schema` 生效(只讀 `structured_output`)、Claude Code 宿主巢狀啟動 OK、單次耗時/token 量測；發現 plan 檔副作用(`~/.claude/plans/`、`~/.gemini/antigravity-cli/brain/`)與 `claude -p` 須 `< /dev/null`。測試產生之 `~/.claude/plans/` 2 檔已刪。
-- 驗證方式: 4 次實打(sonnet/low、gemini-4-neon-low)，`ls` cwd 無新檔、解析 out JSON `structured_output`/`modelUsage`/`usage`；`agy` 宿主巢狀未驗。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff cfce1a2..HEAD -- Model_Council` 核 §3-3/§4 V7～V10 與日誌描述一致、未改 B 區已定案內容。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後開工原型 `council.sh`＋3 份 schema(B3)，並將 plan 檔清除、`< /dev/null`、只讀 `structured_output` 納入實作。
-- 地雷警告: plan 模式不擋 repo 外 plan 檔寫入；`agy` brain dir 未清(屬 agy 正常對話紀錄)；未 `push`。
-
-### 2026-12-02 10:31 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: /clear 後 new session 跨模型審 `884674e..cfce1a2 -- Model_Council` **通過**：V6 台帳紀錄完整；B0.7 標〈已定案〉僅改步驟 2 宿主描述；B0.6(1A/2A)、B0.8(3A/4A)內容逐條已載 B0.2/B0.3/B0.7 與 `COMPONENT_MAP` §2，移除無漏；`COMPONENT_MAP` §3-2 已對齊 V2、B2 閘門勾選；`ARCHIVE` §3 搬移＋索引頂插、降序合規；B1 D1～D9 未動；僅動本 dir。非阻塞: `ARCHIVE` §3 含 10:17 審閱摘要，與〈C〉10:17 日誌重複，下次封存時去重即可。覆寫基準 `cfce1a2`；僅動本檔(免審)。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check 884674e..HEAD -- .` OK；`wc -c` LLM_MEMORY 13922／COMPONENT_MAP 7069／ARCHIVE 4469 B 皆 < 16 KB；〈C〉約 2.5 KB < 10 KB。
-- 下一個 agent 該做什麼: 本 dir 無待審；請 user 裁示是否切 `[build]`，切後首項跑 B2 CLI 實測(plan 模式擋寫檔、`--json-schema`、巢狀啟動、單次額度)記 `COMPONENT_MAP` §4。
-- 地雷警告: 仍 `[plan]`(未經 user 明示不切)；三倉均未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
 - 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
 - 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
-- 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
 - 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。
+- 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
+- 2026-12-02 10:31～10:35 審 `884674e..cfce1a2` 通過、切 build、V7～V10 實測 → 已移 `ARCHIVE.md` §5。

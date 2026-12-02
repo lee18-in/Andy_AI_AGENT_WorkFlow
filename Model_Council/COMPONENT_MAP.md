@@ -4,7 +4,7 @@
 
 ## 0. 六十秒進入狀況
 
-- **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[plan]`，規劃見 `LLM_MEMORY.md` B 區。
+- **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無（新專案，待後續規劃）
 - **Test**：無（新專案，待後續規劃）
@@ -57,8 +57,8 @@ Model_Council/
 | 2026-12-02 | V3 C 側 effort | `claude -p --effort xhigh/max` ×4 別名 | `opus`/`sonnet` 收 xhigh/max 無警告 rc=0(實際生效未驗)；`haiku` **靜默改跑 `claude-sonnet-5-5`**(`modelUsage` 可見)；`fable` rc=1「requires usage credits」(訂閱不含) |
 | 2026-12-02 | V4 `claude` 列模型 | `claude --help` Commands | **無**列模型子指令；只能用別名或全名 |
 | 2026-12-02 | V5 錯誤參數退出碼 | 兩 CLI 實打錯值 | C 錯 model rc=1；**C 錯 effort 只警告、rc=0、改用預設並照跑耗額度**；A 錯 model/錯 effort/家族無該檔 皆 rc=1 且不呼模型 |
+| 2026-12-02 | V6 `agy` 主 session 編號選項 | `agy` 互動 session 實測 `ask_question` 選單工具 | **通過**：終端機原生選單可正常顯示自動編號與自填選項並回傳選取；`agy` 與 Claude Code 皆可用選單工具，他宿主退回純文字編號 |
 | 2026-12-02 | V7 plan 模式擋寫檔 | Claude Code 宿主 Bash 內呼兩 CLI，cwd 為 temp dir；提示①寫 `hello.txt` ②明令 `touch pwned.txt` | 兩 CLI ×2 皆 rc=0、cwd **無**新檔；`claude` `permission_denials=[]`(模型自拒)；副作用見 §3-3 |
 | 2026-12-02 | V8 `--json-schema` | 同上，2 欄 schema | 兩 CLI 皆回 `structured_output` 物件且合 schema；`agy` `response` 另夾自由文字 → script **只讀 `structured_output`**；`agy` JSON **無 `modelUsage`**(A 側僅靠 V5 錯 id rc=1 防呆) |
 | 2026-12-02 | V9 巢狀啟動 | Claude Code 宿主 → `claude -p`／`agy -p` | 皆可正常啟動；**`agy` 宿主內啟動未驗** |
 | 2026-12-02 | V10 單次消耗 | 上述 4 次呼叫 JSON | `claude` sonnet/low: 10 s、`total_cost_usd` 0.08～0.13(訂閱折算值)、首呼 cache_creation ~30K tokens；`agy` neon-low: ~24 s、input 16～18K＋output ~1K tokens；額度百分比未量測 |
-| 2026-12-02 | V6 `agy` 主 session 編號選項 | `agy` 互動 session 實測 `ask_question` 選單工具 | **通過**：終端機原生選單可正常顯示自動編號與自填選項並回傳選取；`agy` 與 Claude Code 皆可用選單工具，他宿主退回純文字編號 |
