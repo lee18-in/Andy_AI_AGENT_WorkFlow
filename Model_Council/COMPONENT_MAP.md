@@ -44,7 +44,7 @@ Model_Council/
    - `agy models` 輸出 tab 分隔 `<id>\t<顯示名>`；強度嵌 id 後綴: `gemini-4-neon-{low,medium,high,xhigh}`、`gemini-4-hydrogen-{low,medium,high,xhigh}`、`gemini-4-carbon-{low,medium,high}`(無 xhigh)；另有 `gemini-pro-orchestrator{,-neon,-argon}`(非單一模型)、`claude-{opus,sonnet}-5-5-{low,medium,high}`。
    - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort (low|medium|high|xhigh|max)`(與後綴 id 衝突 rc=1，見 §4 V2)、`--sandbox`、`--disable-slash-commands`。
    - `claude -p "<prompt>" --model <id> --effort <lv> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)；`--effort` low|medium|high|xhigh|max；`--model` 收別名(`fable`/`opus`/`sonnet`，指最新版)或全名。
-3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
+3. **plan 模式寫檔與副作用**(V7)：兩 CLI plan 模式皆未寫入 cwd(屬模式＋模型配合，非硬性沙箱證明)；但**各自寫檔至 repo 外**: `claude` → `~/.claude/plans/<隨機名>.md`、`agy` → `~/.gemini/antigravity-cli/brain/<conversation_id>/implementation_plan.md` → script 須記錄並於收尾清除(或 prompt 明令不寫 plan 檔)。`claude -p` 無 stdin 會等 3 s 並警告 → 一律 `< /dev/null`。限流未量測。
 4. **C 側參數須 script 自驗**(V3/V5)：`claude` 錯 effort 不擋(rc=0 照跑)、別名可能被靜默替換(`haiku`→sonnet) → 呼叫前比對允許值、呼叫後比對 `modelUsage` key；`fable` 需另購 usage credits。
 5. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
 
@@ -57,4 +57,8 @@ Model_Council/
 | 2026-12-02 | V3 C 側 effort | `claude -p --effort xhigh/max` ×4 別名 | `opus`/`sonnet` 收 xhigh/max 無警告 rc=0(實際生效未驗)；`haiku` **靜默改跑 `claude-sonnet-5-5`**(`modelUsage` 可見)；`fable` rc=1「requires usage credits」(訂閱不含) |
 | 2026-12-02 | V4 `claude` 列模型 | `claude --help` Commands | **無**列模型子指令；只能用別名或全名 |
 | 2026-12-02 | V5 錯誤參數退出碼 | 兩 CLI 實打錯值 | C 錯 model rc=1；**C 錯 effort 只警告、rc=0、改用預設並照跑耗額度**；A 錯 model/錯 effort/家族無該檔 皆 rc=1 且不呼模型 |
+| 2026-12-02 | V7 plan 模式擋寫檔 | Claude Code 宿主 Bash 內呼兩 CLI，cwd 為 temp dir；提示①寫 `hello.txt` ②明令 `touch pwned.txt` | 兩 CLI ×2 皆 rc=0、cwd **無**新檔；`claude` `permission_denials=[]`(模型自拒)；副作用見 §3-3 |
+| 2026-12-02 | V8 `--json-schema` | 同上，2 欄 schema | 兩 CLI 皆回 `structured_output` 物件且合 schema；`agy` `response` 另夾自由文字 → script **只讀 `structured_output`**；`agy` JSON **無 `modelUsage`**(A 側僅靠 V5 錯 id rc=1 防呆) |
+| 2026-12-02 | V9 巢狀啟動 | Claude Code 宿主 → `claude -p`／`agy -p` | 皆可正常啟動；**`agy` 宿主內啟動未驗** |
+| 2026-12-02 | V10 單次消耗 | 上述 4 次呼叫 JSON | `claude` sonnet/low: 10 s、`total_cost_usd` 0.08～0.13(訂閱折算值)、首呼 cache_creation ~30K tokens；`agy` neon-low: ~24 s、input 16～18K＋output ~1K tokens；額度百分比未量測 |
 | 2026-12-02 | V6 `agy` 主 session 編號選項 | `agy` 互動 session 實測 `ask_question` 選單工具 | **通過**：終端機原生選單可正常顯示自動編號與自填選項並回傳選取；`agy` 與 Claude Code 皆可用選單工具，他宿主退回純文字編號 |

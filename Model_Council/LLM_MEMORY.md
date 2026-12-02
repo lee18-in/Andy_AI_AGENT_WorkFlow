@@ -4,11 +4,11 @@
 
 ## A. 目前狀態(每次交接必更新)
 
-- 目前階段: plan
-- 最後更新: 2026-12-02 10:31 / 當時階段: plan
+- 目前階段: build
+- 最後更新: 2026-12-02 10:35 / 當時階段: build
 - 交接基準 commit: cfce1a2 [plan] Model_Council V6 實測通過、B0.7 定案與記憶減重
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: V1～V6 全數通過、B0.7 已定案、`884674e..cfce1a2` 審閱通過(無待審)；待 user 裁示切 `[build]`
+- 進行中任務: `[build]` 首項 CLI 實測 V7～V10 完(待審)；下一步原型 `council.sh`＋3 份 schema
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -118,7 +118,7 @@
 ### B2. 短期目標(本週)
 
 - [x] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6/B0.8 裁定＋B0.7 定案
-- [ ] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗
+- [x] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗(V7～V10；`agy` 宿主巢狀未驗)
 
 ### B3. 中期目標(本月)
 
@@ -133,6 +133,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:35 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 10:32 明示切 `[build]`(目前階段改 build)。跑 B2 首項 CLI 實測 V7～V10 記 `COMPONENT_MAP` §4、§3-3 改寫：兩 CLI plan 模式皆未寫 cwd、`--json-schema` 生效(只讀 `structured_output`)、Claude Code 宿主巢狀啟動 OK、單次耗時/token 量測；發現 plan 檔副作用(`~/.claude/plans/`、`~/.gemini/antigravity-cli/brain/`)與 `claude -p` 須 `< /dev/null`。測試產生之 `~/.claude/plans/` 2 檔已刪。
+- 驗證方式: 4 次實打(sonnet/low、gemini-4-neon-low)，`ls` cwd 無新檔、解析 out JSON `structured_output`/`modelUsage`/`usage`；`agy` 宿主巢狀未驗。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff cfce1a2..HEAD -- Model_Council` 核 §3-3/§4 V7～V10 與日誌描述一致、未改 B 區已定案內容。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後開工原型 `council.sh`＋3 份 schema(B3)，並將 plan 檔清除、`< /dev/null`、只讀 `structured_output` 納入實作。
+- 地雷警告: plan 模式不擋 repo 外 plan 檔寫入；`agy` brain dir 未清(屬 agy 正常對話紀錄)；未 `push`。
 
 ### 2026-12-02 10:31 [plan] Claude Code (Opus 5.5)
 
