@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:02 / 當時階段: build
-- 交接基準 commit: 8610876 [build] Model_Council 修 10:54 審不過 2 缺陷（首棒附 gemini 原稿、render 單次替換）＋補 5 test
+- 最後更新: 2026-12-02 11:09 / 當時階段: build
+- 交接基準 commit: 5d64730 [build] Model_Council 跨模型審閱 c7b0311..8610876 通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: `c7b0311..8610876` 跨模型審閱通過；待 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)並補驗 `agy` 宿主巢狀
+- 進行中任務: B3 原型(step 1～5)完成，V11 實模型端到端＋V9 `agy` 宿主巢狀已驗通過；待審台帳更新後進 B3 下一項(D2 修憲提案／skill 化)
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -118,11 +118,11 @@
 ### B2. 短期目標(本週)
 
 - [x] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6/B0.8 裁定＋B0.7 定案
-- [x] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗(V7～V10；`agy` 宿主巢狀未驗)
+- [x] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗(V7～V10；V9 `agy` 宿主已於 V11 補驗通過)
 
 ### B3. 中期目標(本月)
 
-- [ ] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test
+- [x] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test＋實模型端到端(V11)
 - [ ] D2 修憲提案 → 修憲草案
 
 ### B4. 長期目標
@@ -133,6 +133,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 11:09 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 指示於 `agy` 宿主實跑 step 5 端到端(`sonnet/low`＋`gemini-4-neon-low`，POSIX `sh` 暫存檔清理題)一次通過(rc=0、`converged`、1 輪 5 呼 0 重試、~130 s)，同時補驗 V9 `agy` 宿主巢狀啟動兩側 CLI 通過；結果記入 `COMPONENT_MAP` §2/§4(V9/V11)，勾選 B3 原型里程碑，temp workdir 已清。為何: 完成 B3 step 5 與 V9 缺口驗證。
+- 驗證方式: `sh council.sh run --model-c sonnet --effort-c low --model-a gemini-4-neon-low --brief /tmp/council-e2e-brief.md --id e2e-20261202-1106 --timeout 180` rc=0、`status=converged`、`degraded=None`、5 呼皆首呼過 schema、`modelUsage=['claude-sonnet-5-5']`、C 3 呼折算 ~$0.65、Turn 1 A 比對 `GEMINI 原稿` 提 T1.1 suggest；`git status -s` clean、`~/.claude/plans/` 無新增；`/tmp/council/e2e-20261202-1106` 與 brief 已刪。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5d64730..HEAD -- Model_Council`，核 `COMPONENT_MAP` §2/§4(V9/V11)與 B2/B3 勾選是否與實測一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後與 user 確認下一步(D2 修憲草案或 skill 化)。
+- 地雷警告: 實測僅涵蓋收斂路徑，降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
 
 ### 2026-12-02 11:02 [build] Antigravity (Gemini 4 Neon)
 

@@ -44,7 +44,7 @@ Model_Council/
 - D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)。
 - 執行細則已定案(user 2026-12-02)：B0.7 啟動流程定案；`final.json` 拆 `status`＋`degraded` 兩欄；單側降級直出 final 標單側、禁剩一側自審；C 側清單只列 `opus`/`sonnet`＋自填全名，script 呼叫前驗 `--effort`、呼叫後驗 `modelUsage`。
 
-- **原型實作細則**(2026-12-02 build，未經實模型驗)：
+- **原型實作細則**(2026-12-02 build；V11 實模型 5 呼收斂已驗)：
   - issue id 由 script 改寫為 `T<棒>.<原 id>`(跨棒唯一)；`issues_log` 每筆加 `turn`/`side`。
   - A 首棒(Turn 1)新 context: prompt 經 `{first_turn_ref}` 附 gemini 原稿＋v1 sources，否則無從查 v1 漏點(D5)；後續棒不附。
   - 無異議棒一律沿用當前稿(忽略模型回傳 draft)；review 契約違反(change 對應非 blocking)＝該呼叫失敗走重試。
@@ -75,5 +75,6 @@ Model_Council/
 | 2026-12-02 | V6 `agy` 主 session 編號選項 | `agy` 互動 session 實測 `ask_question` 選單工具 | **通過**：終端機原生選單可正常顯示自動編號與自填選項並回傳選取；`agy` 與 Claude Code 皆可用選單工具，他宿主退回純文字編號 |
 | 2026-12-02 | V7 plan 模式擋寫檔 | Claude Code 宿主 Bash 內呼兩 CLI，cwd 為 temp dir；提示①寫 `hello.txt` ②明令 `touch pwned.txt` | 兩 CLI ×2 皆 rc=0、cwd **無**新檔；`claude` `permission_denials=[]`(模型自拒)；副作用見 §3-3 |
 | 2026-12-02 | V8 `--json-schema` | 同上，2 欄 schema | 兩 CLI 皆回 `structured_output` 物件且合 schema；`agy` `response` 另夾自由文字 → script **只讀 `structured_output`**；`agy` JSON **無 `modelUsage`**(A 側僅靠 V5 錯 id rc=1 防呆) |
-| 2026-12-02 | V9 巢狀啟動 | Claude Code 宿主 → `claude -p`／`agy -p` | 皆可正常啟動；**`agy` 宿主內啟動未驗** |
+| 2026-12-02 | V9 巢狀啟動 | Claude Code／`agy` 兩宿主 → `claude -p`／`agy -p` | 兩宿主皆可正常巢狀啟動(`agy` 宿主於 V11 實測補驗通過) |
 | 2026-12-02 | V10 單次消耗 | 上述 4 次呼叫 JSON | `claude` sonnet/low: 10 s、`total_cost_usd` 0.08～0.13(訂閱折算值)、首呼 cache_creation ~30K tokens；`agy` neon-low: ~24 s、input 16～18K＋output ~1K tokens；額度百分比未量測 |
+| 2026-12-02 | V11 實模型端到端(step 5) | `agy` 宿主跑 `sh council.sh run` `sonnet/low`＋`gemini-4-neon-low`(POSIX sh 暫存檔清理題) | **通過**：rc=0、`converged`、1 輪 5 呼 0 重試(~130 s)；兩側 `structured_output` 與 `modelUsage`(`claude-sonnet-5-5`)首呼過 schema；C 3 呼折算 ~$0.65；Turn 1 A 實測比對 `GEMINI 原稿` 提 T1.1 suggest；cwd 與 `~/.claude/plans/` 皆無新檔(prompt 禁建 plan 檔生效) |
