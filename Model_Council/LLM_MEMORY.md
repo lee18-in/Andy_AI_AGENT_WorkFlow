@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 08:43 / 當時階段: plan
+- 最後更新: 2026-12-02 08:47 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 「模型會審」計畫已依 D1～D4 重構(B0～B0.6)，D1～D7 已定案、B0.6 全裁；交接中，待 user 另找 LLM 審本 dir 後切 [build]
-- 阻塞點: 待審 `7ecd8ea..HEAD -- Model_Council`(子工作流骨架＋`COMPONENT_MAP.md` 跨 repo 事實)，user 2026-12-02 08:43 表示另找 LLM 審。
+- 進行中任務: §2.1 跨模型審 `7ecd8ea..292c787` 不通過（未代修），待 user 裁決修補後送審；尚未執行 B2(4A) 與切 `[build]`
+- 阻塞點: 待審未過 `7ecd8ea..292c787 -- Model_Council`（2026-12-02 08:47 審閱不通過：`COMPONENT_MAP.md` §0 與 `README.md` 仍寫舊版「堪用模型／主 session 分發合併」，矛盾定案 D3/D5 與 B0；另有 §3 `Carbon` 無 `xhigh` 等小瑕疵），待 user 裁決。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -104,6 +104,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 08:47 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 審 `7ecd8ea..292c787 -- Model_Council` **不通過**（未代修，留原基準 `7ecd8ea`）。過：Branch A 骨架（`AGENTS.md`＝母倉 v19、僅 6 檔、`workflow_scan` clean）、§1.1 跨 repo／§3 CLI 實查相符、B 區符 D1～D7 與 4A。**不過**：①`COMPONENT_MAP.md` §0 仍寫「堪用模型分發…合併」，矛盾 B0/D3/D5；②`README.md` 仍寫「主 session 合併」。小瑕疵：§3 `Carbon` 無 `xhigh`；D2 殘留 `(B0.4-1)`、B0 標題缺 D5～D7、D4 排末。
+- 驗證方式: `hooksPath=scripts/hooks`；`cmp AGENTS.md ../AGENTS.md` IDENTICAL；`workflow_scan` clean；`diff --stat/--check` 過；核母倉與 `CLI_IDE_Setting`/`MAC` 記憶檔＋`remote -v`；實跑 `which gemini`/`agy`/`claude` help 與 `agy models`。
+- 下一個 agent 該做什麼: 待 user 裁決後修 `COMPONENT_MAP.md` §0、`README.md`（順修小瑕疵），送新 session 審 `7ecd8ea..HEAD -- Model_Council`；審過前勿跑 4A 或切 `[build]`。
+- 地雷警告: 仍 `[plan]`；未 `push`；原基準 `7ecd8ea` 未覆寫。
 
 ### 2026-12-02 08:43 [plan] Claude Code (Opus 5.5)
 
