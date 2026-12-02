@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#build #原型 #審閱｜§7｜10:54 AGY 跨模型審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修復、11:02 重審通過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #待審｜§6｜10:49 B3 原型 step 1～4 交接原文(待審已移 LLM_MEMORY〈阻塞點〉；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V7-V10 #審閱｜§5｜10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#V6 #B0.7 #審閱｜§4｜10:17～10:21 AGY 審 `394d36a..63af680` 通過、V6 通過、B0.7 定案與減重(自 LLM_MEMORY〈C〉移入)
@@ -50,3 +51,7 @@
 - 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 18 項 OK；實 `agy` 零額度 `council.sh list`/`check` 正確(排除 claude-*/orchestrator、錯 effort/haiku rc=2)；實模型 `run` **未驗**。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council` 核 `lib/council.py` 流程是否合 B0.1～B0.3(停止判定、降級、unresolved 取法、plan 檔改「移入 workdir」而非刪)、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後經 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)，並補驗 `agy` 宿主巢狀。
 - 地雷警告: 實模型 JSON 形狀僅依 V8 推定(`structured_output`/`modelUsage`/`is_error`)；`agy` 是否同樣受 `--json-schema` 嚴格約束未驗，script 已自驗兜底；未 `push`。
+
+## 7. 2026-12-02 原型初審不通過（已於 11:01 修復、11:02 重審通過）
+
+- **2026-12-02 10:54**：AGY new session 審 `c7b0311..90625fe` 不通過(`c44effc`)：①Turn 1 A 未附 `drafts["gemini"]`(違 D5) ②`render()` 連環 `str.replace()` 污染佔位字串；另提 3 項非阻塞(補 3 test、降級橫幅前空行、逾時訊息對齊 `timeout+30`)。已於 11:01(`8610876`)全數修妥並於 11:02 重審通過。

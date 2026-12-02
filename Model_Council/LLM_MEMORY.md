@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:01 / 當時階段: build
-- 交接基準 commit: c7b0311 [build] Model_Council 跨模型審閱 cfce1a2..64f5bbc 通過
+- 最後更新: 2026-12-02 11:02 / 當時階段: build
+- 交接基準 commit: 8610876 [build] Model_Council 修 10:54 審不過 2 缺陷（首棒附 gemini 原稿、render 單次替換）＋補 5 test
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 10:54 審不過 2 缺陷已依 user「審 修」修妥＋補 5 test(23 項 OK)，待 new session 重審；審過再跑 step 5 實模型端到端
-- 阻塞點: 待審 `c7b0311..HEAD -- Model_Council`(原型＋11:01 修復；10:54 審不過之①Turn 1 未附 gemini 原稿 ②`render()` 連環替換 已修，待重審確認)。
+- 進行中任務: `c7b0311..8610876` 跨模型審閱通過；待 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)並補驗 `agy` 宿主巢狀
+- 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -134,19 +134,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 11:02 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `c7b0311..8610876 -- Model_Council`(原型＋11:01 修復)**通過**；覆寫基準 `8610876`、清〈阻塞點〉；10:54 移 `ARCHIVE` §7。核過：①Turn 1 A 經 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(後續棒不附，合 D5) ②`render()` 單次 `re.sub`＋lambda 無連環替換污染 ③10:54 3 項非阻塞全清(23 test、降級橫幅前空行、逾時訊息 `timeout+30`) ④流程/停止/降級/3 schema/CLI 旗標/plan 檔移入/`COMPONENT_MAP`/`ARCHIVE` 合 B0.1～B0.3、B0.7、D1～D9，僅動本 dir。
+- 驗證方式: `hooksPath=scripts/hooks`；`diff --stat/--check` clean；`sh -n council.sh` 過；`unittest` 23 項 OK；實 `agy` 零額度 `list`/`check` 過；`git check-ignore -v lib/__pycache__/` 命中 `.gitignore:1`。
+- 下一個 agent 該做什麼: 待 user 同意後跑 step 5(sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)驗實模型 JSON/`--json-schema`/plan 檔移入，並補驗 `agy` 宿主巢狀(V9)。
+- 地雷警告: 實模型 `run` 與 `agy` 宿主巢狀未驗；未 `push`。
+
 ### 2026-12-02 11:01 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user「審 修」裁示(new context 複核 10:54 兩缺陷屬實後)修: ①`lib/council.py` Turn 1 prompt 經新佔位 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(D5 首棒查漏)；②`render()` 改單次 `re.sub`，值內佔位字串不再遭污染；併清非阻塞: 降級橫幅前補空行、逾時訊息改 `timeout+30`；補 5 test(render 污染、首棒附原稿、merge 連敗降級、T5 blocking＋T6 無異議、無異議偷改 draft)。`COMPONENT_MAP` §0/§1/§2 同步。10:49 日誌移 `ARCHIVE` §6 防破 16 KB。
 - 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 23 項 OK；`git stash` 回舊 code 跑 → 新 test 3 項 FAIL(首棒、merge 橫幅、render)，證 test 有效；`git diff --check` clean；實模型 `run` 未驗。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council`(含 10:49 原型全量＋本次修復)，核 B0.1～B0.3 合規、首棒 prompt 內容、`render()` 正確性、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過經 user 同意跑 step 5。
 - 地雷警告: 基準維持 `c7b0311`(前審未過，不覆寫)；未 `push`。
-
-### 2026-12-02 10:54 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `c7b0311..90625fe -- Model_Council` **不通過**(未代修，留基準 `c7b0311`)；順將 10:36 日誌移 `ARCHIVE` §5 防破 16 KB。過：10:36 三項非阻塞全清、`ARCHIVE` §5 與 `.gitignore` 合規、CLI 旗標/預檢/3 schema/plan 檔移入/18 test 與實 `agy` `list`/`check` 過、僅動本 dir。**不過(2 缺陷)**：①`lib/council.py` L319-324 Turn 1 A(新 context)未附 `drafts["gemini"]`，卻要查 v1 是否漏 A 稿，C 若雙漏即無法查出(違 D5)；②L160-165 `render()` 連環 `str.replace()` 且 `brief` 在前，brief/draft 含 `{draft_claude}`/`{current}` 等將遭污染(應改單次 `re.sub`)。非阻塞：補 merge 連敗降級、T5 blocking＋T6 無異議、無異議偷改 draft 3 test；降級橫幅前補空行；逾時訊息對齊 `timeout+30`。
-- 驗證方式: `hooksPath=scripts/hooks`；`diff --stat/--check` clean；`unittest` 18 項 OK；實跑 `list`/`check` 與 `--help` 對齊；`git check-ignore -v lib/__pycache__/` 命中 `.gitignore:1`。
-- 下一個 agent 該做什麼: 待 user 確認後修 2 缺陷＋補 test(併清非阻塞)，再送 new session 審 `c7b0311..HEAD -- Model_Council`；審過前勿跑 step 5。
-- 地雷警告: 基準維持 `c7b0311`；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -157,4 +157,5 @@
 - 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。
 - 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
 - 2026-12-02 10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過 → 已移 `ARCHIVE.md` §5。
-- 2026-12-02 10:49 B3 原型 step 1～4(council.sh＋lib＋schema＋prompt＋18 test) → 已移 `ARCHIVE.md` §6(待審移〈阻塞點〉)。
+- 2026-12-02 10:49 B3 原型 step 1～4(council.sh＋lib＋schema＋prompt＋18 test) → 已移 `ARCHIVE.md` §6。
+- 2026-12-02 10:54 AGY 初審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修、11:02 過) → 已移 `ARCHIVE.md` §7。
