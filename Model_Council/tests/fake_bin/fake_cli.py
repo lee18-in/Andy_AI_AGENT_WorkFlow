@@ -42,14 +42,21 @@ r = scen[n]
 if r.get("plan_file"):
     d = os.environ["COUNCIL_CLAUDE_PLANS_DIR"]
     open(os.path.join(d, "fake-plan-%d.md" % n), "w").write("plan")
+if r.get("stderr"):
+    sys.stderr.write(r["stderr"])
 if "raw" in r:
     sys.stdout.write(r["raw"])
     sys.exit(r.get("rc", 0))
 if r.get("rc"):
-    sys.stderr.write("fake error\n")
+    if not r.get("stderr"):
+        sys.stderr.write("fake error\n")
     sys.exit(r["rc"])
 model = args[args.index("--model") + 1]
-res = {"type": "result", "is_error": False, "structured_output": r["out"]}
+res = {"type": "result", "is_error": False}
+if "out" in r:
+    res["structured_output"] = r["out"]
+if "denied_actions" in r:
+    res["denied_actions"] = r["denied_actions"]
 if side == "claude":
     res["modelUsage"] = {r.get("usage_model", "claude-%s-5-5" % model): {}}
 print(json.dumps(res, ensure_ascii=False))

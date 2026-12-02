@@ -170,6 +170,8 @@ class CouncilTest(unittest.TestCase):
             else:
                 self.assertEqual(a[a.index("--mode") + 1], "plan")
                 self.assertNotIn("--effort", a)  # V2
+                cfg = json.loads(a[a.index("--settings") + 1])
+                self.assertEqual(cfg, {"permissions": {"allow": ["read_file(*)"]}})
 
     def test_blocking_then_converge(self):
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(draft("v2"))],
@@ -339,6 +341,22 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn("--add-dir", p.stderr)
         self.assertEqual(self.calls(), [])
+
+    def test_denied_actions_logged_and_stderr_saved(self):
+        deny = {
+            "denied_actions": [{"action": "run_command", "display_name": "RunCommand"}],
+            "stderr": "jetski: no output produced — tool denied\n",
+        }
+        scen = {"claude": [{"out": draft("c")}], "gemini": [deny, deny]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("權限被拒（denied_actions=run_command）", p.stderr)
+        self.assertIn("jetski: no output produced", p.stderr)
+        r = self.final()
+        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("unresolved", "gemini", 3))
+        err_file = os.path.join(self.work, "t1", "turns", "01-draft-gemini.err.txt")
+        self.assertTrue(os.path.isfile(err_file))
+        self.assertIn("jetski: no output produced", read(err_file))
 
 
 if __name__ == "__main__":

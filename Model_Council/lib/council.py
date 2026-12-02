@@ -34,6 +34,8 @@ DEFAULTS_FILE = os.environ.get(
 C_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 C_ALIASES = ("opus", "sonnet")  # V4：claude 無列模型指令；haiku 會被靜默換 sonnet、fable 需另購（V3）
 A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模型
+# agy -p --mode plan 讀工作區外檔會觸發 headless 自動拒權並直接中止（無 structured_output）；僅放行唯讀 read_file（不影響寫入阻擋）
+AGY_PLAN_SETTINGS = json.dumps({"permissions": {"allow": ["read_file(*)"]}}, separators=(",", ":"))
 BRIEF_LIMIT = 50 * 1024  # B0.1 附件門檻 50 KB
 MAX_TURNS = 6  # 3 輪 × (A＋C)
 SIDE_NAME = {"claude": "Claude(C)", "gemini": "Gemini(A)"}
@@ -198,8 +200,9 @@ class Council(object):
             return [CLAUDE_BIN, "-p", prompt, "--model", self.a.model_c,
                     "--effort", self.a.effort_c, "--permission-mode", "plan",
                     "--output-format", "json", "--json-schema", js] + extra
-        # A 側強度嵌 id 後綴，禁傳 --effort（V2）
+        # A 側強度嵌 id 後綴，禁傳 --effort（V2）；--settings 放行跨目錄唯讀 read_file 防 headless 拒權中止
         return [AGY_BIN, "-p", prompt, "--model", self.a.model_a, "--mode", "plan",
+                "--settings", AGY_PLAN_SETTINGS,
                 "--output-format", "json", "--json-schema", js,
                 "--print-timeout", "%ds" % self.a.timeout] + extra
 
@@ -230,8 +233,12 @@ class Council(object):
                 self._stash_plans(before, tag)
         with open(base + ".out.json", "w", encoding="utf-8") as f:
             f.write(p.stdout)
+        err_text = (p.stderr or "").strip()
+        if err_text:
+            with open(base + ".err.txt", "w", encoding="utf-8") as f:
+                f.write(p.stderr)
         if p.returncode != 0:
-            return None, "rc=%d：%s" % (p.returncode, (p.stderr or p.stdout).strip()[:300])
+            return None, "rc=%d：%s" % (p.returncode, (err_text or p.stdout.strip())[:300])
         try:
             res = json.loads(p.stdout)
         except ValueError:
@@ -245,9 +252,18 @@ class Council(object):
             if not any(self.a.model_c in k for k in used):
                 # V3：別名可能被靜默替換
                 return None, "modelUsage %s 不含所選 %s" % (used, self.a.model_c)
+        denied = res.get("denied_actions")
+        if denied:
+            names = [
+                (d.get("action") or d.get("display_name") or str(d)) if isinstance(d, dict) else str(d)
+                for d in (denied if isinstance(denied, list) else [denied])
+            ]
+            tail = "：" + err_text[:250] if err_text else ""
+            return None, "權限被拒（denied_actions=%s）%s" % (",".join(names), tail)
         out = res.get("structured_output")  # V8：只讀 structured_output
         if out is None:
-            return None, "無 structured_output"
+            tail = "：" + err_text[:250] if err_text else ""
+            return None, "無 structured_output%s" % tail
         err = validate(out, schema) or (extra_check(out) if extra_check else None)
         if err:
             return None, "schema 不符：%s" % err
