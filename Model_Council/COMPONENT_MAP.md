@@ -44,9 +44,16 @@ Model_Council/
    - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort (low|medium|high|xhigh|max)`(與 id 後綴並用行為未驗)、`--sandbox`、`--disable-slash-commands`。
    - `claude -p "<prompt>" --model <id> --effort <lv> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)；`--effort` low|medium|high|xhigh|max；`--model` 收別名(`fable`/`opus`/`sonnet`，指最新版)或全名。
 3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
-4. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
+4. **C 側參數須 script 自驗**(V3/V5)：`claude` 錯 effort 不擋(rc=0 照跑)、別名可能被靜默替換(`haiku`→sonnet) → 呼叫前比對允許值、呼叫後比對 `modelUsage` key；`fable` 需另購 usage credits。
+5. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
 
 ## 4. 驗證台帳
 
 | 日期 | 項目 | 環境/方法 | 結果 |
 |---|---|---|---|
+| 2026-12-02 | V1 `agy models` 解析 | 連跑 3 次比 md5；`od -c` | 3 次輸出相同；stdout 純 `<id>\t<顯示名>` 列；`Fetching available models...` 走 stderr；rc=0 |
+| 2026-12-02 | V2 A 側後綴＋`--effort` | `agy -p` 實打 | 後綴 id＋不同 `--effort` → `conflicts with --effort` rc=1(不呼模型)；家族名(`gemini-4-neon`)＋`--effort` 可跑但非清單 id；只傳後綴 id 可跑 → **A 側只傳後綴 id、禁傳 `--effort`** |
+| 2026-12-02 | V3 C 側 effort | `claude -p --effort xhigh/max` ×4 別名 | `opus`/`sonnet` 收 xhigh/max 無警告 rc=0(實際生效未驗)；`haiku` **靜默改跑 `claude-sonnet-5-5`**(`modelUsage` 可見)；`fable` rc=1「requires usage credits」(訂閱不含) |
+| 2026-12-02 | V4 `claude` 列模型 | `claude --help` Commands | **無**列模型子指令；只能用別名或全名 |
+| 2026-12-02 | V5 錯誤參數退出碼 | 兩 CLI 實打錯值 | C 錯 model rc=1；**C 錯 effort 只警告、rc=0、改用預設並照跑耗額度**；A 錯 model/錯 effort/家族無該檔 皆 rc=1 且不呼模型 |
+| 2026-12-02 | V6 `agy` 主 session 編號選項 | — | **未驗證**：需 user 於 `agy` 互動畫面實測 |

@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 10:06 / 當時階段: plan
-- 交接基準 commit: 1f471e9 [plan] Model_Council 跨模型審閱 f73a8af..8f0e7d8 通過
+- 最後更新: 2026-12-02 10:14 / 當時階段: plan
+- 交接基準 commit: 394d36a [plan] Model_Council 開工前工作包整理：移除修訂履歷、B0.3 對齊 B0.7、撈回遺留待定項
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 開工前工作包整理完成待審；審過後跑 V1～V6＋定 B0.6，通過前禁切 `[build]`
+- 進行中任務: V1～V5 實測完成(記 `COMPONENT_MAP` §4)；待 user 測 V6、裁 B0.6＋B0.8，B0.7 定案前禁切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -60,7 +60,7 @@
 
 ### B0.3 執行環境
 
-- `council.sh` 必填參數: `--model-c <id>`、`--effort-c <lv>`、`--model-a <agy id>`(A 側強度嵌 id 後綴)；缺則報錯退出，**禁**自帶預設。A 側是否另傳 `--effort` 依 V2 結果定。
+- `council.sh` 必填參數: `--model-c <id>`、`--effort-c <lv>`、`--model-a <agy id>`(A 側強度嵌 id 後綴)；缺則報錯退出，**禁**自帶預設。A 側**禁**另傳 `--effort`(V2: 與後綴衝突即報錯)。
 - CLI 呼叫形(`--help` 實查，實效未驗):
   - C: `claude -p --model <id> --effort <lv> --permission-mode plan --output-format json --json-schema <s>`
   - A: `agy -p --model <id> --mode plan --output-format json --json-schema <s> --print-timeout <dur>`
@@ -102,12 +102,13 @@
 - 預設檔: 每機 `~/.config/agent-council/defaults`(不進 git，改即生效免 commit)，鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`；初值 `opus`/`medium`/`gemini-4-neon-high`(Neon 較弱但便宜，以 high 補)。檔缺或值不在當下清單 → 視同無預設、提示失效，**禁**改用他模型。skill dir **禁**放(部署會覆蓋)。
 - 觀察項: 實測若 Neon 幾乎每棒零 blocking(疑跟不上) → 改 Hydrogen 或 Neon xhigh。
 - 開工前驗證(結果記 `COMPONENT_MAP.md` §4):
-  - V1 `agy models` tab 分隔可穩定解析(已見 1 次，待多次確認)
-  - V2 A 側 id 後綴＋`--effort` 並用誰生效
-  - V3 C 側各模型支援哪些 effort
-  - V4 `claude` 有無列模型指令
-  - V5 錯誤 model/effort 時兩 CLI 是否非零退出
-  - V6 `agy` 當主 session 時編號選項可用
+  - V1～V5 已測，結果見 `COMPONENT_MAP.md` §4／§3-4
+  - V6 `agy` 當主 session 時編號選項可用(**待 user 實測**)
+
+### B0.8 V3/V5 衍生待定(未裁)
+
+1. C 側清單是否移除 `fable`(訂閱不可用)與 `haiku`(靜默換 sonnet)。
+2. C 側防呆: script 呼叫前比對 effort 允許值、呼叫後比對 `modelUsage` 與所選模型，不符即判該呼叫失敗。
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -144,6 +145,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 10:14 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後 new session 審 `1f471e9..394d36a -- Model_Council` **通過**：已定案 D1～D9 語意無改(刪除字句皆於 B0.1/B0.2/B0.7/D7 另有載)、B0.3 與 B0.7 一致、`COMPONENT_MAP` §3 去重無漏、ARCHIVE 降序與索引合規。非阻塞: D1 刪「落地位置待 build 前確認」，由 D7 涵蓋。覆寫基準 `394d36a`。後依 user「開工」跑 V1～V5 實測記 `COMPONENT_MAP` §4、§3-4；B0.3 改 A 側禁傳 `--effort`；新增 B0.8 兩待定；10:03 日誌移 ARCHIVE §2。
+- 驗證方式: `git diff --check 1f471e9..HEAD` OK；V1～V5 實跑輸出(`agy models`×3 md5 同、`agy`/`claude -p` 錯值與合法值退出碼、`modelUsage`)；`wc -c` < 16 KB。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 394d36a..HEAD -- Model_Council` 核 §4 台帳與實測描述一致、B0.3/B0.8 未越權改已定案決策。等待 new session（或 /clear 清空 context，建議換模型）審閱；另待 user 於 `agy` 測 V6、裁 B0.6＋B0.8。
+- 地雷警告: 仍 `[plan]`；`claude --effort` 錯值不報錯會照耗額度；三倉均未 `push`。
+
 ### 2026-12-02 10:06 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 要求開工前工作包整理、移除壓縮過程除錯履歷。B 區刪修訂時間戳／改裁／作廢痕跡、已完成 4A、空 B0.6；B0.3 對齊 B0.7(A 側強度嵌 id、去 `--effort-a`、C 側 `--effort` 已知)；併 B0.3 觸發互動入 B0.7；ARCHIVE 09:17 遺留 3 建議撈回(B0.5-4 巢狀啟動、B0.6 兩待定)。`COMPONENT_MAP` §1 補 `ARCHIVE.md`、§2 改 D1～D9、§3 CLI 事實去重；`ARCHIVE` §1 改時間降序；09:53/09:57 日誌移 `ARCHIVE` §2 減重。覆寫基準 `1f471e9`。
@@ -151,16 +159,9 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1f471e9..HEAD -- Model_Council` 核 B 區整理未改動任何已定案決策語意、B0.3 與 B0.7 一致、`COMPONENT_MAP` §3 去重無漏事實。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過後請 user 裁 B0.6 兩項並跑 V1～V6。
 - 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
-### 2026-12-02 10:03 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `f73a8af..8f0e7d8 -- Model_Council` **通過**：`COMPONENT_MAP.md` §3 CLI 實查(`agy models` pipe tab 分隔、模型列、`--effort`/別名)符實測；`ARCHIVE.md` 索引合規且 08:30～09:49 搬移無漏；僅動本 dir。非阻塞順修(留 V1～V6 併清)：①B0.3「Claude 強度旗標未查」與 `--effort-a` 留舊文(待 V2 對齊 B0.7) ②`COMPONENT_MAP` §1 缺 `ARCHIVE.md`、§2 仍寫 D1～D8 ③`ARCHIVE.md` §1 09:46 條排最末。覆寫基準 `8f0e7d8`；僅動本檔(免審)。
-- 驗證方式: `hooksPath=scripts/hooks`；實跑 `agy models`(pipe repr 驗 `\t`)、`agy --help`、`claude --help` 比對；核 `f73a8af` 與 `ARCHIVE.md` 無漏；`git diff --check`、`wc -c` < 16 KB。
-- 下一個 agent 該做什麼: 本 dir 無待審；待 user 指示跑 B0.7 V1～V6 實測(記 `COMPONENT_MAP.md` §4)並順清上述 3 項同步，定案後再切 `[build]`。
-- 地雷警告: 仍 `[plan]`；本檔近 16 KB，下次加日誌前須先減重；三倉均未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
 - 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
-- 2026-12-02 09:53～09:57 D9 定案、B0.7 草稿與 V1～V6 → 已移 `ARCHIVE.md` §2。
+- 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
