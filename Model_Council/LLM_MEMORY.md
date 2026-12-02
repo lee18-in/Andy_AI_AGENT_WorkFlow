@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 10:21 / 當時階段: plan
-- 交接基準 commit: 884674e [plan] Model_Council 跨模型審閱 394d36a..63af680 通過
+- 最後更新: 2026-12-02 10:31 / 當時階段: plan
+- 交接基準 commit: cfce1a2 [plan] Model_Council V6 實測通過、B0.7 定案與記憶減重
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: V1～V6 全數通過、B0.7 已定案(開工閘門齊備)；待審閱後由 user 裁示切 `[build]`
+- 進行中任務: V1～V6 全數通過、B0.7 已定案、`884674e..cfce1a2` 審閱通過(無待審)；待 user 裁示切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -133,6 +133,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:31 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後 new session 跨模型審 `884674e..cfce1a2 -- Model_Council` **通過**：V6 台帳紀錄完整；B0.7 標〈已定案〉僅改步驟 2 宿主描述；B0.6(1A/2A)、B0.8(3A/4A)內容逐條已載 B0.2/B0.3/B0.7 與 `COMPONENT_MAP` §2，移除無漏；`COMPONENT_MAP` §3-2 已對齊 V2、B2 閘門勾選；`ARCHIVE` §3 搬移＋索引頂插、降序合規；B1 D1～D9 未動；僅動本 dir。非阻塞: `ARCHIVE` §3 含 10:17 審閱摘要，與〈C〉10:17 日誌重複，下次封存時去重即可。覆寫基準 `cfce1a2`；僅動本檔(免審)。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check 884674e..HEAD -- .` OK；`wc -c` LLM_MEMORY 13922／COMPONENT_MAP 7069／ARCHIVE 4469 B 皆 < 16 KB；〈C〉約 2.5 KB < 10 KB。
+- 下一個 agent 該做什麼: 本 dir 無待審；請 user 裁示是否切 `[build]`，切後首項跑 B2 CLI 實測(plan 模式擋寫檔、`--json-schema`、巢狀啟動、單次額度)記 `COMPONENT_MAP` §4。
+- 地雷警告: 仍 `[plan]`(未經 user 明示不切)；三倉均未 `push`。
 
 ### 2026-12-02 10:21 [plan] Antigravity (Gemini 4 Neon)
 
