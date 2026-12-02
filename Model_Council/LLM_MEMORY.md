@@ -5,7 +5,7 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:03 / 當時階段: plan
+- 最後更新: 2026-12-02 09:05 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: 08:47 審閱不通過項已依 user 1A 修補，並定案 D8(09:01 改裁為盲抽→C 合併→交替審改)；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；尚未執行 B2(4A) 與切 `[build]`
@@ -42,6 +42,9 @@
 
 - 防來回改: 改回對方前棒因某 issue 所做修改，**須**提新 blocking issue 並引該 issue id 說明，否則禁改回。
 - 輸入瘦身: 每棒只給 brief＋當前稿＋上一棒 issues；全歷史由 script 存 `/tmp/council/<題目id>/`，僅組 final 時用。
+- 每棒獨立 context: script 每棒新起 `claude -p`/`agy -p` 程序，**禁**用 `--continue`/`--resume` 等接續旗標。
+- 主 session 只讀 `final.md`，**禁**讀中間各棒 JSON(防主 context 膨脹)。
+- 附件門檻(暫定，build 實測後調): brief 附 diff/file 合計 > 50 KB → 改附 `git diff --stat`＋相關 hunk 摘要＋file path 清單，模型需全文自行唯讀查閱。
 - 呼叫量: 最少 5 次(2 抽＋1 合＋2 棒)；上限 9 次(2＋1＋6)。僅架構設計、難解 bug、審閱用，小修禁開。
 
 ### B0.2 輸出契約(JSON schema，經 `--json-schema` 強制)
@@ -115,7 +118,7 @@
 
 ### 2026-12-02 08:58 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: 新 session 複審 `7ecd8ea..292c787` 同判不通過(實跑 `agy models` 確認 Carbon 無 xhigh)；user 選 1A 修補：`COMPONENT_MAP.md` §0、`README.md` 改為 C 合併、主 session 不分發不合併；§3 Carbon 改 low～high；D2 去 `(B0.4-1)`、D4 歸位、B0 標題補 D5～D8。D8 經 user 09:01 改裁：A、C 盲抽→C 合併→A/C 交替審改，雙方各 1 棒無 blocking 即收斂，滿 3 輪未過停下交 user；09:03 user 選 1A 補: 無異議須未改稿、改回須新 blocking、每棒輸入瘦身；B0/B0.1/B0.2/B0.5 改寫。
+- 完成了什麼: 新 session 複審 `7ecd8ea..292c787` 同判不通過(實跑 `agy models` 確認 Carbon 無 xhigh)；user 選 1A 修補：`COMPONENT_MAP.md` §0、`README.md` 改為 C 合併、主 session 不分發不合併；§3 Carbon 改 low～high；D2 去 `(B0.4-1)`、D4 歸位、B0 標題補 D5～D8。D8 經 user 09:01 改裁：A、C 盲抽→C 合併→A/C 交替審改，雙方各 1 棒無 blocking 即收斂，滿 3 輪未過停下交 user；09:03 user 選 1A 補: 無異議須未改稿、改回須新 blocking、每棒輸入瘦身；09:05 選 2A 補: 禁接續旗標、主 session 只讀 final.md、附件 >50 KB(暫定)改摘要；B0/B0.1/B0.2/B0.5 改寫。
 - 驗證方式: 未驗證(純計畫文字)；`agy models` 實查 Carbon 僅 low/medium/high。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 08:47 指出兩矛盾＋小瑕疵已修、D8 與 B0.1/B0.2/COMPONENT_MAP §0/§2 一致。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`(未通過審閱不覆寫)；未 `push`。
