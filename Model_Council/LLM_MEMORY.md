@@ -148,24 +148,11 @@
 - 下一個 agent 該做什麼: 本 dir 無待審；請 user 裁示是否切 `[build]`，切後首項跑 B2 CLI 實測(plan 模式擋寫檔、`--json-schema`、巢狀啟動、單次額度)記 `COMPONENT_MAP` §4。
 - 地雷警告: 仍 `[plan]`(未經 user 明示不切)；三倉均未 `push`。
 
-### 2026-12-02 10:21 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 於 `agy` 互動 session 以 `ask_question` 選單工具實測 V6 **通過**(自動編號＋自填選項皆正常回傳)，記 `COMPONENT_MAP` §4；依 user 裁定將 B0.7 標為〈已定案〉並更新步驟 2(`agy` 亦可用選單工具)。順修前次 2 項非阻塞(`COMPONENT_MAP` §3-2 對齊 V2、B2 閘門勾選)；減重：移除已併入之 B0.6/B0.8(摘要入 `COMPONENT_MAP` §2)、10:06/10:14 日誌移 `ARCHIVE` §3。覆寫基準 `884674e`。
-- 驗證方式: `agy` 實時呼叫 `ask_question` 並收到 user 選取回傳(V6)；`git diff --check 884674e..HEAD -- .` OK；`wc -c` 三檔皆 < 16 KB。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 884674e..HEAD -- Model_Council` 核 V6 紀錄、B0.7 定案、B0.6/B0.8 移除無漏、ARCHIVE §3 搬移與索引合規、D1～D9 未動。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過後即可請 user 決定是否切 `[build]`。
-- 地雷警告: 仍 `[plan]`(未經 user 明示不切 `[build]`)；三倉均未 `push`。
-
-### 2026-12-02 10:17 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `394d36a..63af680 -- Model_Council` **通過**：`COMPONENT_MAP` §4 V1～V5 台帳與實測描述一致(抽驗 V1/V2/V4 吻合)、§3-4 防呆結論正確；B0.2/B0.3/B0.7 依 V2 與 B0.6/B0.8 裁定更新，已定案 D1～D9 未動；`ARCHIVE` §2 搬移與索引合規；僅動本 dir。非阻塞順修(留次改併清)：①`COMPONENT_MAP` §3-2 仍留「與 id 後綴並用行為未驗」(V2 已驗) ②B2 閘門列仍寫 V1～V6/B0.6 待辦。覆寫基準 `63af680`；僅動本檔(免審)。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check 394d36a..HEAD -- .` OK；抽驗零額度 CLI(`agy models` stdout/stderr、`agy -p` 後綴與 `--effort` 衝突 rc=1、`claude --help` Commands 無列模型)；`wc -c` 三檔均 < 16 KB。
-- 下一個 agent 該做什麼: 本 dir 無待審；待 user 於 `agy` 實測 V6 並拍板 B0.7 定案(順清上述 2 項與減重 `LLM_MEMORY.md`)後再切 `[build]`。
-- 地雷警告: 仍 `[plan]`；本檔逾 15 KB，下次加日誌前須先壓縮/清已併入之 B0.6/B0.8；三倉均未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
 - 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
 - 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
+- 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
 - 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。
