@@ -1,0 +1,32 @@
+---
+name: agent-council
+description: >-
+  Cross-model council skill: Claude (claude -p) and Gemini (agy -p) mid-tier
+  models blind-draft a topic in parallel, Claude merges, then they alternate
+  review/edit until both raise no objection (max 3 rounds), all dispatched by a
+  deterministic script. Trigger on user shorthand "[會審]" or requests for a
+  cross-model council / second opinion on architecture, hard bugs, or reviews.
+  NOT for small fixes.
+---
+
+# Agent Council (`[會審]`)
+
+Script (`council.sh` in this skill's dir) dispatches, relays, counts, and judges stop conditions; main session NEVER dispatches or merges. Source of truth: `Model_Council/` in `Andy_AI_AGENT_WorkFlow` (this dir is a byte-identical sync via `scripts/sync_skills.sh`; edit there, never here).
+
+## Hard Rules
+
+- Models + effort chosen by user EVERY run (D9). NEVER hardcode or preselect; a valid per-machine default (`~/.config/agent-council/defaults`, keys `C_MODEL`/`C_EFFORT`/`A_MODEL`) may be listed first as `(預設)` but still needs user confirmation.
+- C side = `claude` CLI only; A side = `agy` with Gemini models only—NEVER call Claude through `agy` (D4).
+- Main session is the ONLY writer of repo files and commits; council models run read-only (plan mode). Target repo's `AGENTS.md` stage rules and hooks apply unchanged.
+- Read ONLY the `final.md` path printed by `run`; NEVER read intermediate `turns/` JSON (context bloat).
+- **§2.1 review use**: allowed ONLY if the target dir's `AGENTS.md` §2.1 contains a `Council Review` clause—then follow that clause verbatim (it is the sole rule source; this skill NEVER restates its criteria). Without it, council output is a draft review only and NEVER replaces new-session review.
+
+## Flow
+
+1. **Pre-flight**: Follow target dir `AGENTS.md` §0 (read 3 files). Confirm topic is worth 5–9 model calls (architecture, hard bug, review).
+2. **Brief**: Write `brief.md` in a temp dir (topic / constraints / acceptance criteria / relevant file paths; attach existing draft or `git diff <交接基準 commit>..HEAD -- <dir>` when reviewing). Attachments > 50 KB total → attach `git diff --stat` + relevant hunk summary + path list instead (models may read-only inspect).
+3. **Models**: Run `sh <skill>/council.sh list` (zero quota) and `sh <skill>/council.sh defaults`. Present numbered options (`1A`/`1B`…; use the host's menu tool if available). Note selection principles: both sides same tier, scale together with difficulty, C not weaker than A, never Claude via `agy`. Skip steps the user already gave (`[會審] <題目> C=<model>/<effort> A=<agy id>`).
+4. **Effort**: C side `low|medium|high|xhigh|max`; A side effort is the agy id suffix (pick family, then an existing suffix). NEVER pass `--effort` to A.
+5. **Confirm**: Show topic, both models + effort, estimated 5–9 calls; start ONLY after user confirms.
+6. **Run**: `sh <skill>/council.sh check --model-c <id> --effort-c <lv> --model-a <agy id>`, then `sh <skill>/council.sh run <same args> --brief <brief.md> --id <topic-id>` (long runs may use tmux; NEVER reuse `llm-server`/`comfyui`/`pure-llm-guard` session names). Exit codes: 0 ok / 1 no valid default / 2 arg or preflight error (no model called) / 3 both drafts failed.
+7. **Write back**: Summarize `final.md` (status, degraded side, unresolved blocking, suggestions, both models + effort) into target `LLM_MEMORY.md` per its stage rules; `unresolved` → list blocking items for user ruling, NEVER re-run on your own; `degraded` → mark as single-side, not consensus. Delete the workdir (default `/tmp/council/<id>/`) and brief after write-back.

@@ -11,6 +11,7 @@
 - 配套：補缺漏 CLAUDE／GEMINI 入口；repo 根補缺漏 hook、追加 hook LF rule。既有入口／hook／非空 hooksPath 不覆寫。用 `git rev-parse --git-path hooks` 找有效 default hooks；非 `.sample` file 存在則警告，不切換 hooksPath。
 - 已最新版仍可跑 upgrader 修缺件。子工作流不寫 parent 配套；缺 repo 根 hook 回報需根層處理。缺 COMPONENT_MAP 只回報，不杜撰內容。aux 寫入遇 repo 內 symlink parent 則 HOLD（忽略 OS 上層 symlink 如 macOS `/var`），防越界。
 - dry-run／前置 HOLD 不寫 file/config；檔案寫入失敗可能有部分變更，須依錯誤檢查，不能宣稱回滾。`UPGRADED` 代表升級動作完成，不等於配套全健康；須讀 WARN 與後續 audit。
+- Council：執行檔 SSOT 在 `Model_Council/`（該 dir 23 test 用假 CLI），`sync_skills.sh` 單向複製；母倉 `test_skills.py` `AgentCouncilSkillTests` 4 項：SKILL.md 契約（不重抄 §2.1 判準）、零漂移、副本複製至 temp 以假 CLI 跑 `list`/`check`/`defaults`（驗 D4 拒 claude-* A 側、D9 缺參數 rc=2、無 `__pycache__`）、`--copy` 安裝含 3 支 skill。§2.1 審閱用途以目標倉憲法 `Council Review` 條為唯一判準。
 - Git Sync：先三檔／hooks／dirty-tree 保存，後處理明示簽結；簽結只涵蓋 user 已閱項目。所有 push 分支共用驗證；既有測試須能對應目前 HEAD 內容與環境，否則重跑。D42 語意 merge 測過且獲 push 授權可帶待審推送；保基準與待審、推完停手，禁自審。
 
 ## 測試

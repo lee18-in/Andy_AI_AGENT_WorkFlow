@@ -57,6 +57,13 @@ FAILED=0
 sync_one "src/AI_AGENT_Playbook_Online.md" "skills/agent-workflow/references/playbook-online.md" 0 || FAILED=1
 sync_one "src/AI_AGENT_Playbook_LOCAL.md" "skills/agent-workflow/references/playbook-local.md" 0 || FAILED=1
 sync_one "scripts/check_hooks.sh" "skills/agent-workflow/scripts/check_hooks.sh" 1 || FAILED=1
+# agent-council：原型 SSOT 在 Model_Council/（子工作流自行開發與 test），此處只單向複製執行所需檔
+sync_one "Model_Council/council.sh" "skills/agent-council/council.sh" 1 || FAILED=1
+sync_one "Model_Council/lib/council.py" "skills/agent-council/lib/council.py" 0 || FAILED=1
+for _n in draft merge review; do
+  sync_one "Model_Council/schemas/$_n.json" "skills/agent-council/schemas/$_n.json" 0 || FAILED=1
+  sync_one "Model_Council/prompts/$_n.md" "skills/agent-council/prompts/$_n.md" 0 || FAILED=1
+done
 
 if [ "$CHECK_ONLY" -eq 0 ]; then
   chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_scan.py" 2>/dev/null || true

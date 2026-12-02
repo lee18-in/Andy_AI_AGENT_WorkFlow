@@ -5,14 +5,14 @@
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding。
-- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v19**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v13**)；`skills/`(`agent-workflow`／`agent-git-sync`)。
+- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v19**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v13**)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
 - **Build**：無（純文件＋script／test）。
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
   - `sh tests/run_hook_tests.sh`（模板 6 雙 hook、前提缺失自檢、防空設與 v19 純憲法豁免 51 測項；無 ksh 時 49 PASS＋2 SKIP）
   - `sh tests/run_e2e_playbook_tests.sh`（雙版分支 A/B/C 端對端導入 9 測項）
-  - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh` 零漂移）
-  - `python3 tests/test_skills.py -v`（installer／scan／upgrade temp 回歸 37 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
+  - `sh scripts/sync_skills.sh --check`（驗 `skills/` 與 `src/`/`check_hooks.sh`/`Model_Council/` 會審執行檔零漂移，11 項）
+  - `python3 tests/test_skills.py -v`（installer／scan／upgrade／agent-council temp 回歸 41 測項；無 symlink 權限時原生連結 2 項 SKIP，fallback 照跑）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
@@ -25,9 +25,9 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
-├── scripts/sync_skills.sh       ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗零漂移）
+├── scripts/sync_skills.sh       ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（--check 驗零漂移）
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
-├── skills/{agent-workflow, agent-git-sync}/ ← 標準 Agent Skills（[套WF]/[全同步]；含 workflow_scan.py/workflow_upgrade.py）
+├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF]/[全同步]/[會審]；agent-council 執行檔自 Model_Council/ 同步）
 ├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md} ← Skills 審計與落地契約
 ├── AGENTS.md                    ← 規則層（Online v19，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
@@ -50,6 +50,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D43(無 symlink 權限)**：永久無權限為正式支援環境；受管副本須支援安裝／更新／移除，不要求升權；link／copy 均先暫存備妥再替換保舊；原生連結 SKIP 不阻擋副本驗收。詳見 `docs/skills-runtime.md`。
 - **D44(Online v18/LOCAL v12)**：省 output token 同時讓 user 一次讀懂：(1)雙版 §0 Telegraphic Principle 明訂 file/log 電報體不適用對人回覆，指向 §5；(2)雙版 §5 新增 `Plain Replies`（自然繁中完整白話句、結論先行、必要影響／下一步、刪重複與贅詞不刪背景因果、術語／內部編號按需提供）；(3)§5 `Human Decisions` 將 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。
 - **D45(Online v19/LOCAL v13 — 純憲法同步免寫記憶)**：根除閒置倉記憶檔遭歷次升版洗版與假下壓：(1)雙版 §2.1／Online §4 明訂自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔仍硬擋送審）；(2)模板 6 `scripts/hooks/pre-commit` 新增同層純憲法同步狹義自動放行；(3)`workflow_upgrade.py` 自動升級舊版標準 `pre-commit`（保自訂 hook），目標具 v19 hook 且僅動憲法／轉接頭時完全不碰 `LLM_MEMORY.md`。
+- **D46(第 3 支 Skill `agent-council`，user 2026-12-02「改寫母倉 SKILLS」授權)**：依 `Model_Council` D1/D7 新增 `[會審]`（Claude `claude -p`＋Gemini `agy -p` 盲抽→C 合併→交替審改，script 分發）；SSOT 留 `Model_Council/`（子工作流自有 23 test 與交接），`sync_skills.sh` 單向複製執行檔，`SKILL.md` 只存母倉；**不違 D40 否決 `[審]`**：§2.1 審閱用途只在目標倉憲法 §2.1 具 `Council Review` 條時依該條逐字辦理（Online v20 草案見 `Model_Council/LLM_MEMORY.md` B0.4，未生效），skill 不重抄判準。代價＝skill 清單常駐 token 多 1 支。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷

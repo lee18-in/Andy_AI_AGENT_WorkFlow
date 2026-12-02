@@ -587,6 +587,71 @@ class UpgradeTests(Sandbox):
         self.assertFalse((outside / 'hooks').exists())
 
 
+class AgentCouncilSkillTests(unittest.TestCase):
+    """agent-council：SKILL.md 契約、零漂移、離線自足副本與安裝（假 CLI，零額度）。"""
+    COUNCIL = ROOT / 'skills' / 'agent-council'
+    FAKE = ROOT / 'Model_Council' / 'tests' / 'fake_bin'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.copy = self.base / 'agent-council'
+        shutil.copytree(self.COUNCIL, self.copy, ignore=shutil.ignore_patterns('__pycache__'))
+        state = self.base / 'state'
+        state.mkdir()
+        (self.base / 'scen.json').write_text('{"claude": [], "gemini": []}', encoding='utf-8')
+        self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', FAKE_STATE=str(state),
+                        FAKE_SCENARIO=str(self.base / 'scen.json'),
+                        COUNCIL_CLAUDE_BIN=str(self.FAKE / 'claude'),
+                        COUNCIL_AGY_BIN=str(self.FAKE / 'agy'),
+                        COUNCIL_DEFAULTS_FILE=str(self.base / 'no-defaults'))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def council(self, *args):
+        return command(['sh', self.copy / 'council.sh', *args], env=self.env)
+
+    def test_skill_md_contract(self):
+        text = (self.COUNCIL / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertTrue(text.startswith('---\nname: agent-council\n'))
+        self.assertIn('[會審]', text)
+        # D40：§2.1 判準只認目標倉憲法 Council Review 條，skill 不得重抄
+        self.assertIn('Council Review', text)
+        self.assertNotIn('unresolved `blocking` -> Pass', text)
+
+    def test_sync_zero_drift(self):
+        result = command(['sh', ROOT / 'scripts/sync_skills.sh', '--check'])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('skills/agent-council/lib/council.py', result.stdout)
+        for name in ('council.sh', 'lib/council.py', 'schemas/review.json', 'prompts/review.md'):
+            self.assertTrue((self.COUNCIL / name).is_file(), name)
+
+    def test_copy_runs_offline_list_and_check(self):
+        listed = self.council('list')
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn('gemini-4-neon-low', listed.stdout)
+        self.assertNotIn('orchestrator\t', listed.stdout)
+        self.assertNotIn('claude-opus-5-5-high', listed.stdout)
+        ok = self.council('check', '--model-c', 'sonnet', '--effort-c', 'low', '--model-a', 'gemini-4-neon-low')
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        # D4：A 側禁經 agy 呼 Claude；D9：缺參數不得自帶預設
+        bad = self.council('check', '--model-c', 'sonnet', '--effort-c', 'low', '--model-a', 'claude-opus-5-5-high')
+        self.assertEqual(bad.returncode, 2)
+        missing = self.council('check', '--model-a', 'gemini-4-neon-low')
+        self.assertEqual(missing.returncode, 2)
+        self.assertEqual(self.council('defaults').returncode, 1)
+        self.assertEqual(list(self.copy.rglob('__pycache__')), [])
+
+    def test_install_copy_includes_council(self):
+        target = self.base / 'target'
+        result = command(['sh', ROOT / 'scripts/install_local_skills.sh', '--copy', '--target', target])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ('agent-workflow', 'agent-git-sync', 'agent-council'):
+            self.assertTrue((target / name / 'SKILL.md').is_file(), name)
+        self.assertTrue((target / 'agent-council/council.sh').is_file())
+
+
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):

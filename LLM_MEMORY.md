@@ -5,16 +5,16 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 09:35 / 當時階段: build
-- 交接基準 commit: 450bb6a [plan] Model_Council 記錄 4A 三處待審全數通過
-- 進行中任務: 已將 `Model_Council` D2 寫入 `修憲提案.md`（純提案依 user 2026-11-25 裁定免審），目前無待審；待 user 指示後續或推送。
+- 最後更新: 2026-12-02 11:17 / 當時階段: build
+- 交接基準 commit: 02dcbe9 [build] Model_Council 審閱 5d64730..9d92756 通過（step 5 台帳）＋日誌封存
+- 進行中任務: 新增第 3 支 Skill `agent-council`（D46）待審；D2 Online v20 逐字草案在 `Model_Council/LLM_MEMORY.md` B0.4（待該 dir 審後經 user 授權轉 `修憲草案.md`）。
 - 阻塞點: 無
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
 - **B1 核心決策(D1～D45)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync}/`、`docs/`、`AGENTS.md` v19、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v19),LOCAL(v13)}.md`。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-council}/`、`docs/`、`AGENTS.md` v19、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v19),LOCAL(v13)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發（純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 免寫記憶與免逐倉重審，D45）；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
   - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md`（僅放行同層純憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`，D45），配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 11:16 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「改寫母倉 SKILLS」新增 `skills/agent-council/`（D46）：`SKILL.md`＋`sync_skills.sh` 單向同步 `Model_Council/` 之 `council.sh`/`lib`/`schemas`/`prompts`（SSOT 留子工作流）；同步 `COMPONENT_MAP` §0/§1/D46、`README`（結構＋`[會審]` 觸發列）、`docs/skills-runtime.md`；依 user 授權補 `test_skills` `AgentCouncilSkillTests` 4 項並 `install_local_skills.sh` 部署本機 5 目錄（symlink）。覆寫基準 `02dcbe9`（無待審）。
+- 驗證方式: `sync_skills --check` 11/11；`test_skills` 41 OK(故意改副本→漂移 test FAIL，證有效)；hooks 51/51、E2E 9/9；`Model_Council` 23 OK；真 `agy` 零額度 `list`/`check` rc=0；`install --status` 5 目錄 `[LINK] agent-council`；未跑實模型 `run`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- . ':!Model_Council'`，核 `SKILL.md` 流程合 `Model_Council` B0.1/B0.7/D4/D9、未重抄 §2.1 判準（D40）、`sync_skills.sh` 新條目與 D46 文件一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；已部署(user 授權)，審不過則 `install_local_skills.sh --uninstall` 或移除該 skill 後重跑 install。
+- 地雷警告: `skills/agent-council/` 為同步副本，**禁**直改；未 `push`。
 
 ### 2026-12-02 09:35 [build] Antigravity (Gemini 4 Neon)
 

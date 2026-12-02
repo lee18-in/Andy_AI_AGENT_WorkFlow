@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "conclusion",
+    "rationale",
+    "risks",
+    "unverified",
+    "sources"
+  ],
+  "properties": {
+    "conclusion": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "point",
+          "from"
+        ],
+        "properties": {
+          "point": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "gemini",
+              "both"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

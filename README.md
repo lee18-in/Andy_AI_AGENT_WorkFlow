@@ -44,6 +44,7 @@
 |---|---|---|
 | `[套WF]` / `[套用WF]` / `[WF]` | `agent-workflow` | 先跑 `workflow_scan.py` 盤點單倉、巢狀子工作流或多倉父目錄；依結果自動分派 `SETUP`（分支 A/B）、`UPGRADE`（Online 優先走確定性 `workflow_upgrade.py` `--dry-run`→`--apply`）、`AUDIT`（`check_hooks.sh`＋記憶檔門檻健檢）或 `MISMATCH`（跨變體硬停）。 |
 | `[全同步]` / `推` / `我看過 推` | `agent-git-sync` | Pre-Flight 檢三檔、hooks 與管轄內 dirty tree；有簽結語意先寫純 `LLM_MEMORY.md` 簽結；`fetch` 比對後依 §2 語意合併（`AGENTS.md`／`目前階段`／業務二選一硬停問人），過共用驗證閘門後才 `push`（不代審、不自審；語意合併測過可依 D42 帶待審推送並停手）。 |
+| `[會審] <題目>` | `agent-council` | 由 `council.sh` 讓 Claude（`claude -p`）與 Gemini（`agy -p`）各自作答、Claude 合併後輪流審改至雙方無異議（滿 3 輪交 user）；兩側模型與強度每次由 user 挑選並確認後才啟動，主 session 只讀 `final.md`。目標倉憲法 §2.1 具 `Council Review` 條前，結果僅作草稿互審、不取代 §2.1 審閱。 |
 
 > 註：不另設 `[審]` Skill——審閱規則常駐於各倉 `AGENTS.md` §2.1，避免雙份維護與每輪額外清單 token 消耗。
 
@@ -83,16 +84,17 @@ Andy_AI_AGENT_WorkFlow/
 │   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v13，無 Git 快照）
 ├── skills/                              ← 【交付物】標準 Agent Skills
 │   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{workflow_scan.py, workflow_upgrade.py, check_hooks.sh} + references/）
-│   └── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
+│   ├── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
+│   └── agent-council/                   ← [會審]（SKILL.md；council.sh／lib／schemas／prompts 自 Model_Council/ 同步）
 ├── scripts/
 │   ├── hooks/{pre-commit, commit-msg}   ← 本倉啟用之模板 6 Git Hook（core.hooksPath=scripts/hooks）
 │   ├── check_hooks.sh                   ← 單倉／多倉 core.hooksPath 健檢（預設唯讀，--fix 僅修空值倉）
-│   ├── sync_skills.sh                   ← 單向同步 src/ 與 check_hooks.sh 至 skills/（--check 驗零漂移）
+│   ├── sync_skills.sh                   ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（--check 驗零漂移）
 │   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
 └── tests/
     ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與 v19 豁免回歸（51 測項）
     ├── run_e2e_playbook_tests.sh        ← Online／LOCAL 分支 A/B/C 與跨變體守衛 E2E（9 測項）
-    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（37 測項）
+    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（含 agent-council，41 測項）
     └── extract_template.py              ← 自 Playbook 抽取模板供測試使用
 ```
 
@@ -114,7 +116,7 @@ Andy_AI_AGENT_WorkFlow/
 於 repo 根目錄執行（改動 `src/` 或 `scripts/check_hooks.sh` 時必先跑 `sh scripts/sync_skills.sh`）：
 
 ```sh
-sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/、check_hooks.sh 逐 byte 一致
+sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/、check_hooks.sh、Model_Council/ 會審執行檔逐 byte 一致
 sh tests/run_hook_tests.sh          # Git Hook 與 §0 自檢回歸測試（Windows 用 Git Bash）
 sh tests/run_e2e_playbook_tests.sh  # Online / LOCAL Playbook 端對端導入測試
 python3 tests/test_skills.py -v     # Skills installer / scanner / upgrader 沙盒回歸測試
