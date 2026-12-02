@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:43 / 當時階段: build
+- 最後更新: 2026-12-02 14:20 / 當時階段: build
 - 交接基準 commit: 5489721 [build] 記錄 Model_Council --add-dir 改動使用者已審閱結案
-- 進行中任務: 已結案 `3fff7ba` 並於 `skills/agent-council/SKILL.md` Step 6 補跨工作區 `--add-dir` 必傳指示（待審）。
-- 阻塞點: 無
+- 進行中任務: 同步 `Model_Council` `871a7d2`(agy A 側寬權限＋拒權重試糾正)至 `skills/agent-council/` 並推送（待審）。
+- 阻塞點: ①11:43 待審 `5489721..ea9072e`：`skills/agent-council/SKILL.md` Step 6 `--add-dir` 指示清晰且不違 D40（自〈F〉11:43 下壓）。
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 14:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 授權跑 `sh scripts/sync_skills.sh` 單向同步 `Model_Council` `871a7d2`（`agy` A 側 `command(*)`＋deny 黑名單、拒權重試附糾正提示、prompt 改允許唯讀終端查詢）至 `skills/agent-council/{lib/council.py,prompts/*.md}`；本機 symlink 即時生效。11:43 待審下壓〈阻塞點〉。
+- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 全 OK；`python3 tests/test_skills.py` OK；子 dir 28/28 test 與 V13 實機見 `Model_Council/COMPONENT_MAP.md`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff ea9072e..HEAD -- skills/agent-council`，核與 `Model_Council/` 逐 byte 一致；併審〈阻塞點〉①。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 授權帶待審直推（push≠審結）；A 側放行 command 後非唯讀沙箱（user 裁 1A）。
 
 ### 2026-12-02 11:43 [build] Antigravity (Gemini 4 Neon)
 

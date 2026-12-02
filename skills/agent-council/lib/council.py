@@ -34,6 +34,29 @@ DEFAULTS_FILE = os.environ.get(
 C_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 C_ALIASES = ("opus", "sonnet")  # V4：claude 無列模型指令；haiku 會被靜默換 sonnet、fable 需另購（V3）
 A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模型
+# agy -p --mode plan headless 遇未放行工具會直接中止整輪（無 structured_output）→ 放行 read_file＋全部 command（user 2026-12-02 裁 1A）
+# 黑名單 deny 優先於 allow、被擋只回工具錯誤不中止；但只比對指令名（含 && 各段），bash -c／python3／find -delete 可繞過，
+# 且放行 command 後 plan 模式不再擋寫（V13）→ 屬 user 接受之風險，靠 git 歷史回復
+AGY_DENY_COMMANDS = (
+    "rm", "rmdir", "unlink", "shred", "truncate", "mv", "dd", "mkfs", "newfs_apfs", "newfs_exfat",
+    "diskutil", "sudo", "chmod", "chown", "kill", "killall", "pkill", "launchctl",
+    "bash", "sh", "zsh",
+    "git clean", "git reset", "git checkout", "git restore", "git switch", "git rm", "git mv",
+    "git push", "git commit", "git rebase", "git merge", "git stash", "git branch -D", "git branch -d",
+    "git tag -d", "git update-ref", "git filter-branch", "git gc", "git prune", "git reflog expire",
+    "gh repo delete", "gh release delete",
+)
+AGY_PLAN_SETTINGS = json.dumps({"permissions": {
+    "allow": ["read_file(*)", "command(*)"],
+    "deny": ["command(%s)" % c for c in AGY_DENY_COMMANDS],
+}}, separators=(",", ":"))
+# denied_actions 失敗後重試附加的糾正提示；{names}＝被拒 action
+DENIED_RETRY_HINT = (
+    "\n\n===== 重試糾正 =====\n"
+    "上一次呼叫因嘗試呼叫被沙盒拒絕的工具（denied_actions={names}）而中止；"
+    "本次嚴禁再呼叫該工具，改以 read_file、唯讀終端指令與 brief 現有內容完成作答，"
+    "無法直接驗證者列入 unverified。\n"
+)
 BRIEF_LIMIT = 50 * 1024  # B0.1 附件門檻 50 KB
 MAX_TURNS = 6  # 3 輪 × (A＋C)
 SIDE_NAME = {"claude": "Claude(C)", "gemini": "Gemini(A)"}
@@ -198,8 +221,9 @@ class Council(object):
             return [CLAUDE_BIN, "-p", prompt, "--model", self.a.model_c,
                     "--effort", self.a.effort_c, "--permission-mode", "plan",
                     "--output-format", "json", "--json-schema", js] + extra
-        # A 側強度嵌 id 後綴，禁傳 --effort（V2）
+        # A 側強度嵌 id 後綴，禁傳 --effort（V2）；--settings 放行 read_file＋command、黑名單擋破壞性指令，防 headless 拒權中止
         return [AGY_BIN, "-p", prompt, "--model", self.a.model_a, "--mode", "plan",
+                "--settings", AGY_PLAN_SETTINGS,
                 "--output-format", "json", "--json-schema", js,
                 "--print-timeout", "%ds" % self.a.timeout] + extra
 
@@ -210,6 +234,7 @@ class Council(object):
             return set()
 
     def _once(self, side, tag, prompt, schema_name, extra_check):
+        """回 (out, err, denied)；denied＝被拒 action 名 list（無則空），供 call() 重試附糾正提示。"""
         schema = self.schemas[schema_name]
         before = self._plans() if side == "claude" else None
         with self.lock:
@@ -222,36 +247,49 @@ class Council(object):
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                universal_newlines=True, timeout=self.a.timeout + 30)
         except subprocess.TimeoutExpired:
-            return None, "逾時 %ds" % (self.a.timeout + 30)
+            return None, "逾時 %ds" % (self.a.timeout + 30), []
         except OSError as e:
-            return None, "無法執行：%s" % e
+            return None, "無法執行：%s" % e, []
         finally:
             if before is not None:
                 self._stash_plans(before, tag)
         with open(base + ".out.json", "w", encoding="utf-8") as f:
             f.write(p.stdout)
+        err_text = (p.stderr or "").strip()
+        if err_text:
+            with open(base + ".err.txt", "w", encoding="utf-8") as f:
+                f.write(p.stderr)
         if p.returncode != 0:
-            return None, "rc=%d：%s" % (p.returncode, (p.stderr or p.stdout).strip()[:300])
+            return None, "rc=%d：%s" % (p.returncode, (err_text or p.stdout.strip())[:300]), []
         try:
             res = json.loads(p.stdout)
         except ValueError:
-            return None, "stdout 非 JSON"
+            return None, "stdout 非 JSON", []
         if not isinstance(res, dict):
-            return None, "stdout 非 JSON object"
+            return None, "stdout 非 JSON object", []
         if res.get("is_error"):
-            return None, "is_error：%s" % str(res.get("result"))[:300]
+            return None, "is_error：%s" % str(res.get("result"))[:300], []
         if side == "claude":
             used = list((res.get("modelUsage") or {}).keys())
             if not any(self.a.model_c in k for k in used):
                 # V3：別名可能被靜默替換
-                return None, "modelUsage %s 不含所選 %s" % (used, self.a.model_c)
+                return None, "modelUsage %s 不含所選 %s" % (used, self.a.model_c), []
+        denied = res.get("denied_actions")
+        if denied:
+            names = [
+                (d.get("action") or d.get("display_name") or str(d)) if isinstance(d, dict) else str(d)
+                for d in (denied if isinstance(denied, list) else [denied])
+            ]
+            tail = "：" + err_text[:250] if err_text else ""
+            return None, "權限被拒（denied_actions=%s）%s" % (",".join(names), tail), names
         out = res.get("structured_output")  # V8：只讀 structured_output
         if out is None:
-            return None, "無 structured_output"
+            tail = "：" + err_text[:250] if err_text else ""
+            return None, "無 structured_output%s" % tail, []
         err = validate(out, schema) or (extra_check(out) if extra_check else None)
         if err:
-            return None, "schema 不符：%s" % err
-        return out, None
+            return None, "schema 不符：%s" % err, []
+        return out, None, []
 
     def _stash_plans(self, before, tag):
         """V7：claude plan 模式會寫 ~/.claude/plans/；本次新增者移入 workdir（不刪，可追回）。"""
@@ -269,10 +307,15 @@ class Council(object):
 
     def call(self, side, tag, prompt, schema_name, extra_check=None):
         """失敗重試 1 次（B0.3）；仍敗回 None。"""
+        denied = []
         for attempt in (1, 2):
             t = tag if attempt == 1 else tag + "-retry"
+            p = prompt
+            if denied:
+                # 原樣重送必再踩同一拒權（V13）；重試附糾正提示
+                p = prompt + DENIED_RETRY_HINT.format(names=",".join(denied))
             log("呼叫 %s %s（第 %d 次）" % (SIDE_NAME[side], tag, attempt))
-            out, err = self._once(side, t, prompt, schema_name, extra_check)
+            out, err, denied = self._once(side, t, p, schema_name, extra_check)
             if out is not None:
                 return out
             log("%s %s 失敗：%s" % (SIDE_NAME[side], tag, err))
