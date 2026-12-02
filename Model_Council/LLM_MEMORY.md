@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:24 / 當時階段: plan
-- 交接基準 commit: 99ba812 [build] §2.1 跨模型審閱 4586a00..7ecd8ea 通過（macOS Bash 3.2 與 /var 相容修補）
+- 最後更新: 2026-12-02 09:36 / 當時階段: plan
+- 交接基準 commit: e21120f [build] 記入 Model_Council D2 修憲提案並壓縮舊日誌
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 09:24 4A 三處待審（母倉／CLI_IDE_Setting／MAC）全通過；剩 4A 後段（D2 修憲提案＋對側反向登記），未切 `[build]`
+- 進行中任務: 4A 全數完成（三處待審過、D2 已寫入母倉 `修憲提案.md`、`ko-cli` 拆立獨立倉並完成三處反向登記）；本 dir `COMPONENT_MAP.md` 更新待 new session 審閱，未切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -97,7 +97,7 @@
 
 ### B2. 短期目標(本週)
 
-- [ ] 4A 執行: 依序審 ①母倉 `4586a00..HEAD`(macOS Bash 3.2 修補，跑全套 test) ②`Development_Learning_Notes/CLI_IDE_Setting` 頂筆 23:57 ③同 repo `MAC` 頂筆 23:00～23:01；各依該 dir 憲法 §2.1 記結論，通過後才寫 D2 修憲提案(母倉 `修憲提案.md`)與對側反向登記(user 已授權 1A/2A)
+- [x] 4A 執行（2026-12-02 完成）: ①母倉／`CLI_IDE_Setting`／`MAC` 三處待審全通過 ②D2 寫入母倉 `修憲提案.md`（`e21120f`）③`ko-cli` 拆立獨立私有倉 `lee18-in/ko-cli`（`5ad0324`）並於 `ko-cli`／`CLI_IDE_Setting`／`MAC` 完成反向登記
 - [ ] user 切 [build] 後開工(首項 CLI 實測)
 - [ ] 實測 CLI: plan 模式擋寫檔、`--json-schema` 生效、單次額度消耗，記 `COMPONENT_MAP.md` §4
 
@@ -115,6 +115,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 09:36 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 完成 4A 後段＋`ko-cli` 獨立拆倉連動：①母倉 `修憲提案.md` 記入 D2（`e21120f`，純提案免審）；②依 user `1A`＋`1B 2B 3A` 建獨立私有倉 `~/Github/ko-cli`（`lee18-in/ko-cli`，`5ad0324`，Online v19）並於 `ko-cli`/`CLI_IDE_Setting`/`MAC` 完成反向登記（`16b1d1a`、`20a8fe4`）；③同步更新本 dir `COMPONENT_MAP.md` §1.1 指向新倉，覆寫基準 `e21120f`；壓縮 08:58～09:14 舊日誌入〈D〉減重（防破 16 KB）。
+- 驗證方式: `hooksPath=scripts/hooks`；`ko-cli` unittest 64/64 OK、`~/.local/bin/{ko,cli}` 指向新倉；`git diff --check`/大小過（本檔 <16 KB）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e21120f..HEAD -- Model_Council` 核 `COMPONENT_MAP.md` §1.1 與 B2 勾選及舊日誌封存無遺失；審過後待 user 切 `[build]` 開跑首項 CLI 實測（含巢狀啟動測試）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 仍 `[plan]`；三倉（母倉、`Development_Learning_Notes`、`ko-cli`）均未 `push`。
+
 ### 2026-12-02 09:24 [plan] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依 user「審」完成 4A 前段三處 §2.1 跨模型審閱並各於該 dir `LLM_MEMORY.md` 記結案（全通過）：①母倉 `4586a00..7ecd8ea`（`99ba812`）②`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）③`MAC` `11f98ca..53ab1da`。僅更新本檔記錄進度並覆寫基準 `99ba812`（免審）。
@@ -129,29 +136,9 @@
 - 下一個 agent 該做什麼: 執行 B2 第 1 項(4A)；build 首項 CLI 實測時順加「agy 內呼 `claude -p`、claude 內呼 `agy -p`」巢狀啟動測試。
 - 地雷警告: 仍 `[plan]`；未 `push`。
 
-### 2026-12-02 09:14 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 選 1A 修補 09:07 審閱不通過 2 項：①B0.2 拆清 3 份模型 `--json-schema`(`draft`/`merge`/`review`)與 script 組裝 `final.json`(`{status, rounds, final_draft, sources, issues_log, unresolved_blocking, suggestions}`)，對齊 B0.1/B3；②B1 D5 改對齊 D8 第 2 步合併(`sources` 標出處防偏袒，issue/分歧由接力與 script `final` 保留)。另精簡 B0.6 並將 08:30～08:47 舊日誌壓入〈已封存結論〉，本檔壓回 16 KB 以下。
-- 驗證方式: 未驗證（純計畫文字）；`git diff --check`、bytes 量測確認本檔與各條目符合上限。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 09:07 指出之 B0.2 `final` schema 與 D5 已對齊 D8、本檔減重無遺失紅線或事實。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`（未過審不覆寫）；未 `push`。
-
-### 2026-12-02 09:07 [plan] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 審 `7ecd8ea..e817909 -- Model_Council` **不通過**（未代修，留基準 `7ecd8ea`）。過：08:47 指正項(`COMPONENT_MAP.md` §0/§3、`README.md`、D2/D4/B0 標題)全修妥；Branch A 骨架 clean；D8 呼叫數與收斂邏輯自洽。**不過**（D8 改寫遺留 2 矛盾）：①B0.2 `final` 仍列舊版模型欄位 `{consensus, disagreements[{..,recommend}], recommendation, open_questions}`，但 B0.1/B0.2 規定 script 組 `final`、不呼模型，上游無此欄位；②B1 D5 仍寫「合併 prompt 引 issue id／分歧表」，但 D8 合併在盲抽後第 2 步尚無 issue id（防偏袒已改 `sources`＋A 首棒查漏）。另本檔已 ~15.4 KB，下次易破 16 KB。
-- 驗證方式: `hooksPath=scripts/hooks`；`cmp AGENTS.md ../AGENTS.md` IDENTICAL；`workflow_scan.py` clean；`diff --stat/--check` 過；逐行核 `32a9ea5..HEAD` 與 B0/B1/COMPONENT_MAP/README；量測 bytes。
-- 下一個 agent 該做什麼: 待 user 裁決後修補 B0.2 `final` schema 與 B1 D5，順手減重 `LLM_MEMORY.md`，再送新 session 審 `7ecd8ea..HEAD -- Model_Council`；審過前勿跑 4A 或切 `[build]`。
-- 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`；未 `push`。
-
-### 2026-12-02 08:58 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: 新 session 複審 `7ecd8ea..292c787` 同判不通過(實跑 `agy models` 確認 Carbon 無 xhigh)；user 選 1A 修補：`COMPONENT_MAP.md` §0、`README.md` 改為 C 合併、主 session 不分發不合併；§3 Carbon 改 low～high；D2 去 `(B0.4-1)`、D4 歸位、B0 標題補 D5～D8。D8 經 user 09:01 改裁：A、C 盲抽→C 合併→A/C 交替審改，雙方各 1 棒無 blocking 即收斂，滿 3 輪未過停下交 user；09:03 user 選 1A 補: 無異議須未改稿、改回須新 blocking、每棒輸入瘦身；09:05 選 2A 補: 禁接續旗標、主 session 只讀 final.md、附件 >50 KB(暫定)改摘要；B0/B0.1/B0.2/B0.5 改寫。
-- 驗證方式: 未驗證(純計畫文字)；`agy models` 實查 Carbon 僅 low/medium/high。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7ecd8ea..HEAD -- Model_Council`，核 08:47 指出兩矛盾＋小瑕疵已修、D8 與 B0.1/B0.2/COMPONENT_MAP §0/§2 一致。審過後執行 B2 第 1 項(4A)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
-- 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`(未通過審閱不覆寫)；未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
+- **2026-12-02 08:58～09:14（D8 定案與兩輪審修）**：08:58 修補 08:47 初審矛盾（`COMPONENT_MAP` §0/§3 Carbon 無 xhigh、`README`）並依 user 09:01～09:05 改裁定案 D8 單一接力流程；09:07 跨模型審揪出 B0.2 `final` schema 與 D5 殘留舊流程矛盾；09:14 依 user 1A 修妥並減重，已於 09:17 跨模型審閱通過（`cb50f37`）。
 - **2026-12-02 08:30～08:47（建倉與初審）**：於母倉下建 Branch A Online 子工作流 `Model_Council/`（6 檔，`AGENTS.md` v19 與母倉逐 byte 相同，沿用母倉 `core.hooksPath=scripts/hooks`）；user 裁定 D1～D7 與 4A；實查本機 CLI 與他 repo（`pull --ff-only` 至 `1c2c5ad`）寫入 `COMPONENT_MAP.md`。08:47 跨模型初審 `7ecd8ea..292c787` 判不通過（`COMPONENT_MAP.md` §0 與 `README.md` 矛盾 D3/D5，另有 Carbon xhigh 等小瑕疵），已於 08:58 全部修補並於 09:07 確認。

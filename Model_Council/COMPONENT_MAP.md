@@ -22,11 +22,12 @@ Model_Council/
 
 - Git hook：沿用母倉根 `scripts/hooks/`(`core.hooksPath=scripts/hooks`)；`pre-commit` 依最近成對錨點判本 dir 管轄。
 
-### 1.1 跨 repo 相關資料夾(唯讀參考；他 repo＝`~/Github/Development_Learning_Notes`，remote `lee18-in/Development_Learning_Notes`)
+### 1.1 跨 repo 相關資料夾(唯讀參考；皆已完成對側反向登記)
 
-- **`CLI_IDE_Setting/`**(user 自建 LLM 協作 CLI 工具)：`ko-cli/`＝純 Python 3.9+ stdlib `ko`(AI CLI 控制台)＋`cli`(tmux 多工器)，`~/.local/bin/{ko,cli}` symlink 至此；各家 CLI 權限旗標表見 `ai-agent-cli-execution-guide.md`；部署速查 `ko-cli-deploy-guide.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
-  - 會審可借用: tmux 常駐/多開模式(`cli`)、各 CLI 旗標表、`DEFAULT_PROTECTED_SESSIONS`(會審若開 tmux session 須避撞 `llm-server`/`comfyui`/`pure-llm-guard`)。
-- **`MAC/`**(mini 本地 LLM 部署)：Mac mini M6 32GB；雙主力 MLX `Qwen3.8-27B-4bit+MTP`(`27b`)／`Qwen3.6-35B-A3B-4bit+MTP`(`35b`)；router `http://127.0.0.1:8080`(區網 `http://192.168.50.207:8080`)，端點 `/health`、`/v1/router/status`、`/v1/router/switch`；Claude Code 走 `claude-local` 直連；SOP `本地LLM-32GB-4bit.md`、KV 上限 `本地LLM-KV上限實測報告.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
+- **`~/Github/ko-cli`**（獨立私有倉 `lee18-in/ko-cli`，2026-12-02 自 `CLI_IDE_Setting/ko-cli/` 拆出）：純 Python 3.9+ stdlib `ko`(AI CLI 控制台)＋`cli`(tmux 多工器)，`~/.local/bin/{ko,cli}` symlink 至此；新機部署速查 `docs/ko-cli-deploy-guide.md`；契約真相源＝該倉 `COMPONENT_MAP.md`。
+  - 會審可借用: tmux 常駐/多開模式(`cli`)、`DEFAULT_PROTECTED_SESSIONS`(會審若開 tmux session 須避撞 `llm-server`/`comfyui`/`pure-llm-guard`)。
+- **`~/Github/Development_Learning_Notes/CLI_IDE_Setting/`**（remote `lee18-in/Development_Learning_Notes`）：各家 CLI 權限旗標表見 `ai-agent-cli-execution-guide.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
+- **`~/Github/Development_Learning_Notes/MAC/`**(mini 本地 LLM 部署)：Mac mini M6 32GB；雙主力 MLX `Qwen3.8-27B-4bit+MTP`(`27b`)／`Qwen3.6-35B-A3B-4bit+MTP`(`35b`)；router `http://127.0.0.1:8080`(區網 `http://192.168.50.207:8080`)，端點 `/health`、`/v1/router/status`、`/v1/router/switch`；Claude Code 走 `claude-local` 直連；SOP `本地LLM-32GB-4bit.md`、KV 上限 `本地LLM-KV上限實測報告.md`；契約真相源＝該 dir `COMPONENT_MAP.md`。
   - 會審相關紅線(引自對側，本 dir 未重驗): 桌面登入時 KV 保守檔(`35b` ≤81920、`27b` ≤65536)；Claude Code 直連**嚴禁 `auto` 權限模式**(分類器 ~33K tokens 撞爆 32K)；`MAX_OUTPUT_TOKENS=8192`；`llm-server` 與 ComfyUI 32GB 禁雙開；Claude Code 自動壓縮下限 100K 致 ≤96K 檔位被墊高。
 - 改動同步: 上列為他 repo 事實，引用前以對側 `COMPONENT_MAP.md` 為準；本 dir 不得改他 repo(需 user 授權)。
 
