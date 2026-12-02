@@ -5,7 +5,7 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 08:36 / 當時階段: plan
+- 最後更新: 2026-12-02 08:39 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: 初始化專案與 AI Agent 工作流；規劃「模型會審」(堪用模型分發→Claude/Gemini 中型模型多次抽卡互審→合併) 工作流
@@ -62,6 +62,7 @@ user 出題
 | D1 | 封裝為第 3 支 skill `agent-council`(`[會審]` 觸發＋`council.sh`)，置母倉 `skills/`(落地位置待 build 前確認) | 各倉共用、可寫 test；代價＝skill 清單常駐 token | 已定案(user 2026-12-02 選 1A) |
 | D2 | 會審(user 觸發＋跨模型＋全新 context)可兼作 §2.1 審閱 | 省另開 session；**須先修憲**(B0.4-1)，修憲生效前不得使用 | 已定案(user 2026-12-02 選 2B)，待修憲 |
 | D3 | 最終合併由中型模型之一負責，非堪用模型 | 品質優先，接受每題多 1 次額度 | 已定案(user 2026-12-02 選 3B) |
+| D4 | 雙 CLI 分流串接: Claude 側一律 `claude -p`(Claude 訂閱)；Gemini 側 `agy -p` **僅選 Gemini 模型**，禁經 `agy` 呼 Claude 模型；稿件由 script 落檔互傳 | user 2026-12-02 告知 `agy` 內 Claude 額度很少 | 已定案(user 2026-12-02) |
 
 ### B2. 短期目標(本週)
 
@@ -82,7 +83,7 @@ user 出題
 
 ### 2026-12-02 08:36 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
+- 完成了什麼: user 裁定 1A/2B/3B 寫入 B1(D1～D3)，08:39 補 D4(雙 CLI 分流，`agy` 禁呼 Claude)；串接 `Development_Learning_Notes/{CLI_IDE_Setting,MAC}` 相關契約入 `COMPONENT_MAP.md` §1/§3；`--help` 實查發現本機無 `gemini` CLI、改走 `agy`，修正流程於 B0.3。
 - 驗證方式: `agy --help`／`agy models`／`claude --help`／`claude --version`(2.1.311)／`which gemini`(not found) 實查；他 repo 內容僅讀本機 clone(落後 `origin/main` 1 commit，該 commit 只增 `ko-cli-deploy-guide.md` 等，已 `git show` 讀)。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`COMPONENT_MAP.md` §1/§3 新增跨 repo 事實是否皆有實查依據。另待 user 授權 B0.4 兩項(母倉修憲提案、對側反向登記)。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
 - 地雷警告: 前筆待審已下壓〈阻塞點〉；未改他 repo、未改母倉。

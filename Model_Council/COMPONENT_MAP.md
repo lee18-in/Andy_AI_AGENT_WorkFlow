@@ -41,6 +41,7 @@ Model_Council/
    - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort`、`--sandbox`、`--disable-slash-commands`。
    - `claude -p "<prompt>" --model <id> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)。
 3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
+4. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
 
 ## 4. 驗證台帳
 
