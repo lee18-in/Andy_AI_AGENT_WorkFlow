@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:57 / 當時階段: plan
+- 最後更新: 2026-12-02 10:01 / 當時階段: plan
 - 交接基準 commit: f73a8af [plan] Model_Council 記錄 ko-cli §4 補件審閱通過（user 1A 2B）並減重日誌
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: B0.7 啟動流程草稿待 user 裁 B0.6 三項＋V1～V6 實測；通過前禁切 `[build]`
+- 進行中任務: B0.7 選項已裁(10:01)，待 V1～V6 實測；通過前禁切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -84,21 +84,21 @@
 
 ### B0.6 待 user 決定
 
-1. A 側 `gemini-pro-orchestrator*` 是否列入選項：1A 排除(推薦，非單一模型行為難預期)｜1B 列入
-2. 預檢: 2A 只比對清單(推薦，零額度)｜2B 每側試打 1 次極短 prompt(多 2 次額度，保證可呼叫)
-3. 挑選四原則(等級對等、依難度升降、C 側不弱於 A、不經 agy 呼 Claude)當選項附註: 3A 顯示(推薦)｜3B 不顯示
+（B0.7 三項＋預設值已於 10:01 裁定(user 1A 2A 3A 4A 5A)，見 B0.7；目前無待決項）
 
 ### B0.7 啟動流程(D9 細化；草稿，2026-12-02 09:57；**定案＋V1～V6 實測通過前禁切 [build]**)
 
 ```
 0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
-1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`，D4)；C 側無列模型指令(待 V4)，列 `--help` 所示別名 fable/opus/sonnet＋允許自填全名
-2. 選模型 編號選項(1A/1B…)；Claude Code 可用選單工具，其他宿主純文字編號；**禁**預選
+1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`(D4)與 `gemini-pro-orchestrator*`(非單一模型))；C 側無列模型指令(待 V4)，列 `--help` 所示別名 fable/opus/sonnet＋允許自填全名
+2. 選模型 編號選項(1A/1B…)；Claude Code 可用選單工具，其他宿主純文字編號；user 預設檔有效時該組排首位標「(預設)」仍須 user 確認，否則**禁**預選；附註挑選四原則(兩側等級對等、依難度同升降、C 側不弱於 A、不經 agy 呼 Claude)
 3. 選強度 C 側 `--effort` low|medium|high|xhigh|max(各模型實支援待 V3)；A 側強度嵌於 id 後綴 → 先選家族(Neon/Carbon/Hydrogen)再選該家族實有後綴，**不**另傳 `--effort`(並用行為待 V2)
 4. 確認  顯示題目、兩側模型＋強度、預估 5～9 次呼叫 → user 確認才啟動
-5. 預檢  script 驗參數在清單內，不合即退(方式待 user 決定)
+5. 預檢  script 只比對清單(零額度)，不合即退；**不**試打
 ```
 
+- 預設檔: 每機 `~/.config/agent-council/defaults`(不進 git，改即生效免 commit)，鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`；user 初值 `opus`/`medium`/`gemini-4-neon-high`(理由: Neon 較弱但便宜，以 high 補)。檔缺或值不在當下清單 → 視同無預設、提示失效，**禁**改用他模型。skill dir **禁**放(部署會覆蓋)。
+- 觀察項: 實測若 Neon 幾乎每棒零 blocking(疑跟不上) → 改 Hydrogen 或 Neon xhigh。
 - 開工前驗證(結果記 `COMPONENT_MAP.md` §4)：V1 `agy models` tab 分隔可穩定解析(09:57 已見，待多次確認)；V2 A 側 id 後綴＋`--effort` 並用誰生效；V3 C 側各模型支援哪些 effort；V4 `claude` 有無列模型指令；V5 錯誤 model/effort 時兩 CLI 是否非零退出；V6 `agy` 當主 session 時編號選項可用。
 - 待 user 決定: 見 B0.6。
 
@@ -113,7 +113,7 @@
 | D5 | 合併者固定 Claude 側(`claude -p`)；第 2 步合併 prompt 須於 `sources` 逐點標註出處(`claude|gemini|both`)、不得省略任一方論點（issue 紀錄與未解分歧由後續接力與 script 組裝的 `final` 保留） | Claude 訂閱額度穩、判準一致；偏袒風險由 `sources` 標出處＋A 首棒查漏抑制 | 已定案(user 2026-12-02 選 1A；09:14 選 1A 對齊 D8) |
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案(user 2026-12-02 選 2A) |
 | D7 | 原型先做於本 dir(`Model_Council/`)，穩定後依 D1 搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案(user 2026-12-02 選 3A) |
-| D9 | 會審 C、A 模型＋強度每次由 user 手挑：觸發後先選模型、再選強度；script 必填參數、無預設，主 session 只列選項不代選 | 廠商約每月改版改名，寫死需 2～3 週改一次 skill | 已定案(user 2026-12-02 09:53；09:55 補強度與兩段選項) |
+| D9 | 會審 C、A 模型＋強度每次由 user 手挑：觸發後先選模型、再選強度；script 必填參數、程式碼無預設；預設僅存 user 每機設定檔(B0.7)且仍須確認，主 session 只列選項不代選 | 廠商約每月改版改名，寫死需 2～3 週改一次 skill | 已定案(user 2026-12-02 09:53；09:55 補強度與兩段選項) |
 | D8 | 會審單一流程: A、C 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒(雙方各 1)無 blocking 即收斂；無異議＝無 blocking 且未改稿(suggest 只列不套用)；改回對方修改須新 blocking；每棒只給當前稿＋上棒 issues；滿 3 輪(6 棒)未過則停並交 user 裁決(B0.1) | 雙稿保留多樣性、C 合併後單稿好追；上限防無限互審、卡關交真人 | 已定案(user 2026-12-02 09:01 改裁＋09:03 選 1A 補 3 規則；原 08:58 2A 雙模式作廢) |
 
 ### B2. 短期目標(本週)
@@ -139,9 +139,9 @@
 
 ### 2026-12-02 09:57 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 要求啟動流程先設計＋驗證才開工 → 新增 B0.7 草稿(觸發→清單→選模型→選強度→確認→預檢)、V1～V6 驗證清單、B2 開工閘門、B0.6 三待決項；實查 `agy models`／兩 CLI `--help` 寫入 `COMPONENT_MAP.md` §3(A 側強度嵌 id 後綴、C 側 `--effort`＋別名)；〈D〉移新建 `ARCHIVE.md` 防破 16 KB。
+- 完成了什麼: user 要求啟動流程先設計＋驗證才開工 → 新增 B0.7 草稿(觸發→清單→選模型→選強度→確認→預檢)、V1～V6 驗證清單、B2 開工閘門、B0.6 三待決項；實查 `agy models`／兩 CLI `--help` 寫入 `COMPONENT_MAP.md` §3(A 側強度嵌 id 後綴、C 側 `--effort`＋別名)；〈D〉移新建 `ARCHIVE.md` 防破 16 KB。10:01 user 裁 1A(排除 orchestrator) 2A(預檢只比清單) 3A(附註四原則) 4A＋5A(預設存每機 `~/.config/agent-council/defaults`，初值 opus/medium＋neon-high)，寫入 B0.7(僅本檔)。
 - 驗證方式: `agy models`、`claude --help`、`agy --help` 實際輸出；`git diff --check`；`wc -c`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f73a8af..HEAD -- Model_Council` 核 `COMPONENT_MAP.md` §3 新增 CLI 事實與實查輸出相符、`ARCHIVE.md` 搬移無遺失。等待 new session（或 /clear 清空 context，建議換模型）審閱；之後待 user 裁 B0.6 三項並跑 V1～V6。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f73a8af..HEAD -- Model_Council` 核 `COMPONENT_MAP.md` §3 新增 CLI 事實與實查輸出相符、`ARCHIVE.md` 搬移無遺失。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過後跑 V1～V6。
 - 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
 ### 2026-12-02 09:53 [plan] Claude Code (Opus 5.5)
