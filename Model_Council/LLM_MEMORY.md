@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 10:01 / 當時階段: plan
-- 交接基準 commit: f73a8af [plan] Model_Council 記錄 ko-cli §4 補件審閱通過（user 1A 2B）並減重日誌
+- 最後更新: 2026-12-02 10:03 / 當時階段: plan
+- 交接基準 commit: 8f0e7d8 [plan] Model_Council 記錄 B0.7 裁定：排除 orchestrator、清單預檢、每機預設檔
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: B0.7 選項已裁(10:01)，待 V1～V6 實測；通過前禁切 `[build]`
+- 進行中任務: f73a8af..8f0e7d8 審閱通過；待跑 V1～V6 實測與 B0.7 定案，通過前禁切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -136,6 +136,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:03 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `f73a8af..8f0e7d8 -- Model_Council` **通過**：`COMPONENT_MAP.md` §3 CLI 實查(`agy models` pipe tab 分隔、模型列、`--effort`/別名)符實測；`ARCHIVE.md` 索引合規且 08:30～09:49 搬移無漏；僅動本 dir。非阻塞順修(留 V1～V6 併清)：①B0.3「Claude 強度旗標未查」與 `--effort-a` 留舊文(待 V2 對齊 B0.7) ②`COMPONENT_MAP` §1 缺 `ARCHIVE.md`、§2 仍寫 D1～D8 ③`ARCHIVE.md` §1 09:46 條排最末。覆寫基準 `8f0e7d8`；僅動本檔(免審)。
+- 驗證方式: `hooksPath=scripts/hooks`；實跑 `agy models`(pipe repr 驗 `\t`)、`agy --help`、`claude --help` 比對；核 `f73a8af` 與 `ARCHIVE.md` 無漏；`git diff --check`、`wc -c` < 16 KB。
+- 下一個 agent 該做什麼: 本 dir 無待審；待 user 指示跑 B0.7 V1～V6 實測(記 `COMPONENT_MAP.md` §4)並順清上述 3 項同步，定案後再切 `[build]`。
+- 地雷警告: 仍 `[plan]`；本檔近 16 KB，下次加日誌前須先減重；三倉均未 `push`。
 
 ### 2026-12-02 09:57 [plan] Claude Code (Opus 5.5)
 
