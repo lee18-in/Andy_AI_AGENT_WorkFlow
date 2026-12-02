@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案（通用版）
 
-> Playbook 版本：**v19**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
+> Playbook 版本：**v20**（版本紀錄見文末〈版本紀錄〉小節）／變體：**online**（目標專案有在用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_LOCAL.md` 比大小。
 >
@@ -169,7 +169,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **online** 變體，只能用來升級同樣標記為 `online` 的專案。
   * 若標記為 `local` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（online＝commit／`git diff`／Git Hook；local＝`_handover/` 快照資料夾），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是本地版，請改用 `AI_AGENT_Playbook_LOCAL.md`。
   * 若**沒有** `Playbook-Variant` 標記（v6 以前導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是 commit 還是快照資料夾來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v19、local 目前 v13），`local v13` 不是「比 online v19 舊」，兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（online 目前 v20、local 目前 v13），`local v13` 不是「比 online v19 舊」，兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
 
@@ -203,7 +203,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 19 -->
+<!-- Playbook-Version: 20 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -273,7 +273,11 @@ Permissions follow stage regardless of tool/model; ONLY user may switch—agent 
   2. Log contains claimed test/verification records.
   - **Pass**: Log conclusion in new entry, remove from〈阻塞點〉, then resume work.
   - **Fail**: NEVER self-fix prior edits; log issues, halt, and await ruling (per §5 if human decision needed).
-- **No Self-Review**: Agent writing `需要審閱` MUST NEVER self-review its just-committed edits in **same uncleared context** (nor delegate review to subagent); **halt after commit** and write `等待 new session（或 /clear 清空 context，建議換模型）審閱`—full `/clear` context wipe (NOT `/compact`) + re-reading 3 files from scratch counts as new session.
+- **No Self-Review**: Agent writing `需要審閱` MUST NEVER self-review its just-committed edits in **same uncleared context** (nor delegate review to subagent; sole exception: Council Review below); **halt after commit** and write `等待 new session（或 /clear 清空 context，建議換模型）審閱`—full `/clear` context wipe (NOT `/compact`) + re-reading 3 files from scratch counts as new session.
+- **Council Review**: User-triggered `agent-council` (`[會審]`) MAY replace new-session review, even when launched by the writing session right after commit, ONLY if: models from >= 2 different vendors; every turn a fresh read-only (plan-mode) process, NEVER `--continue`/`--resume`; brief = 3 files + `git diff <交接基準 commit>..HEAD -- <this dir>`. Main session ONLY relays brief and copies `final.md` verdict verbatim—NEVER overrides, edits, or re-runs to fish for Pass:
+  * `converged` with 0 unresolved `blocking` -> Pass (log `會審通過` + each side's model/effort; `suggest` listed, NOT applied).
+  * `unresolved` -> Fail (NEVER self-fix; log issues, halt, await ruling).
+  * `degraded` (single side) NEVER counts -> fall back to new-session review.
 - **Dual-Track Closure**:
   * **User Sign-Off (Post-hoc)**: User states "我看過，結案" (or equivalent) -> log time & `使用者已審閱結案`, remove from〈阻塞點〉(equals new-session pass).
   * **User Exemption (Pre-hoc)**: User states "本次不需審閱" -> log `使用者於 <時間> 明示豁免本次審閱` and continue; agent NEVER self-exempts.
@@ -617,3 +621,8 @@ fi
 * **v19**（2026-11-27）：純 Branch C 憲法同步免寫 `LLM_MEMORY.md` 與免逐倉重審，根除閒置倉記憶檔遭升版日誌洗版膨脹。**升級時 `AGENTS.md` 與模板 6 `scripts/hooks/pre-commit` 需一併覆蓋。**
   1. **§2.1／§4 狹義豁免（D45）**：自最新 Playbook 純同步覆蓋 `AGENTS.md`（及單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md`、免下壓待審與免逐倉重審（版本歷程由 `git log -- AGENTS.md` 留存；手改 `AGENTS.md` 或混改任何其他檔案仍須依規則寫日誌並送審）。
   2. **模板 6 `scripts/hooks/pre-commit` 同步放行純憲法同步**：當工作流根目錄（成對存在 `AGENTS.md`＋`LLM_MEMORY.md`）本次 staged 檔案僅含該層 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 時免驗該層 `LLM_MEMORY.md`；混改任何其他檔案、非工作流目錄或拆除 `AGENTS.md` 仍維持硬擋（補 `tests/run_hook_tests.sh` 第 13 節 7 項回歸測試；並將比對抽為 `is_exempt_const_file()` 避開 macOS `/bin/sh` Bash 3.2.57 `$(...)` 內 `case` 語法錯）。
+
+* **v20**（2026-12-02）：user 觸發之跨模型會審可兼作 §2.1 審閱，省另開獨立 session 摩擦，同時維持跨模型與獨立 context 隔離紅線。**升級時 `AGENTS.md` 需整份覆蓋。**
+  1. **§2.1 新增 `Council Review`（D47，源 `Model_Council` D2）**：`agent-council`（`[會審]`）於 ≥2 家廠商模型、每棒新起唯讀程序（禁 `--continue`/`--resume`）、brief＝三檔＋`git diff <交接基準 commit>..HEAD` 時，可取代 new-session 審閱，寫 code 之 session 亦可於 commit 後經 user 觸發自啟；主 session 只轉交 brief 並照抄 `final.md` 結論，禁改判、禁重跑撈 Pass：`converged` 且 0 未解 `blocking`＝Pass、`unresolved`＝Fail（禁自修，停手待裁）、`degraded`（單側）不算數改走 new session。
+  2. **`No Self-Review` 加例外括號**：「禁派 subagent 代審」唯一例外＝上述 Council Review。
+  3. **單一真相源（不違 D40）**：判準只寫憲法 §2.1；`agent-council` `SKILL.md` 只引本條、不重抄。LOCAL 版無 `git diff` 可作 brief，維持 v13 不動。

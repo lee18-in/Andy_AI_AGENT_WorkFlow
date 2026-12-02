@@ -620,6 +620,18 @@ class AgentCouncilSkillTests(unittest.TestCase):
         self.assertIn('Council Review', text)
         self.assertNotIn('unresolved `blocking` -> Pass', text)
 
+    def test_constitution_single_source(self):
+        # v20 D47：Council Review 條只在 Online 模板 §2.1；LOCAL 不動（3A）；SKILL 引用之條名須真實存在
+        online = (ROOT / 'src/AI_AGENT_Playbook_Online.md').read_text(encoding='utf-8')
+        local = (ROOT / 'src/AI_AGENT_Playbook_LOCAL.md').read_text(encoding='utf-8')
+        tpl = online.split('### 模板 1', 1)[1].split('### 模板 2', 1)[0]
+        sec = tpl.split('### 2.1 Review Loop', 1)[1].split('## 3.', 1)[0]
+        self.assertIn('- **Council Review**:', sec)
+        self.assertIn('sole exception: Council Review below', sec)
+        self.assertNotIn('Council Review', local.split('### 模板 1', 1)[1].split('### 模板 2', 1)[0])
+        agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
+        self.assertIn('- **Council Review**:', agents)
+
     def test_sync_zero_drift(self):
         result = command(['sh', ROOT / 'scripts/sync_skills.sh', '--check'])
         self.assertEqual(result.returncode, 0, result.stderr)
