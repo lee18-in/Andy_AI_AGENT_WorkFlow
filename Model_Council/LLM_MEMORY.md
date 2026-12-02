@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 10:49 / 當時階段: build
+- 最後更新: 2026-12-02 10:54 / 當時階段: build
 - 交接基準 commit: c7b0311 [build] Model_Council 跨模型審閱 cfce1a2..64f5bbc 通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: `[build]` B3 原型 step 1～4 完成(假 CLI test 18 項過)；待審閱＋step 5 實模型端到端(需 user 同意耗額度)
-- 阻塞點: 無
+- 進行中任務: §2.1 審 `c7b0311..90625fe` 不通過（未代修），待 user 確認修復 2 缺陷後重送審；審過再跑 step 5 實模型端到端
+- 阻塞點: 待審未過 `c7b0311..90625fe -- Model_Council`（10:54 審不過：①Turn 1 Gemini 新 context 未附 `drafts["gemini"]`，D5「A 首棒查漏」失效；②`render()` 連環 `str.replace()` 致 brief/draft 內佔位字串遭後續替換污染），待 user 確認修復。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -134,19 +134,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 10:54 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `c7b0311..90625fe -- Model_Council` **不通過**(未代修，留基準 `c7b0311`)；順將 10:36 日誌移 `ARCHIVE` §5 防破 16 KB。過：10:36 三項非阻塞全清、`ARCHIVE` §5 與 `.gitignore` 合規、CLI 旗標/預檢/3 schema/plan 檔移入/18 test 與實 `agy` `list`/`check` 過、僅動本 dir。**不過(2 缺陷)**：①`lib/council.py` L319-324 Turn 1 A(新 context)未附 `drafts["gemini"]`，卻要查 v1 是否漏 A 稿，C 若雙漏即無法查出(違 D5)；②L160-165 `render()` 連環 `str.replace()` 且 `brief` 在前，brief/draft 含 `{draft_claude}`/`{current}` 等將遭污染(應改單次 `re.sub`)。非阻塞：補 merge 連敗降級、T5 blocking＋T6 無異議、無異議偷改 draft 3 test；降級橫幅前補空行；逾時訊息對齊 `timeout+30`。
+- 驗證方式: `hooksPath=scripts/hooks`；`diff --stat/--check` clean；`unittest` 18 項 OK；實跑 `list`/`check` 與 `--help` 對齊；`git check-ignore -v lib/__pycache__/` 命中 `.gitignore:1`。
+- 下一個 agent 該做什麼: 待 user 確認後修 2 缺陷＋補 test(併清非阻塞)，再送 new session 審 `c7b0311..HEAD -- Model_Council`；審過前勿跑 step 5。
+- 地雷警告: 基準維持 `c7b0311`；未 `push`。
+
 ### 2026-12-02 10:49 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: ①整理: 10:31/10:35 日誌移 `ARCHIVE` §5、覆寫基準 `c7b0311`、清 10:36 三項非阻塞 ②B3 原型 step 1～4: `council.sh`(sh 薄殼)＋`lib/council.py`(list/defaults/check/run，盲抽平行→C 合併→A/C 接力→停止判定→`final.json`/`final.md`)＋`schemas/` 3 份＋`prompts/` 3 份＋`tests/`(假 CLI)＋`.gitignore`；`COMPONENT_MAP` §0/§1/§2 補 build/test 指令、契約、實作細則。為何: 依 B3。
 - 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 18 項 OK；實 `agy` 零額度 `council.sh list`/`check` 正確(排除 claude-*/orchestrator、錯 effort/haiku rc=2)；實模型 `run` **未驗**。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council` 核 `lib/council.py` 流程是否合 B0.1～B0.3(停止判定、降級、unresolved 取法、plan 檔改「移入 workdir」而非刪)、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後經 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)，並補驗 `agy` 宿主巢狀。
 - 地雷警告: 實模型 JSON 形狀僅依 V8 推定(`structured_output`/`modelUsage`/`is_error`)；`agy` 是否同樣受 `--json-schema` 嚴格約束未驗，script 已自驗兜底；未 `push`。
-
-### 2026-12-02 10:36 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `cfce1a2..64f5bbc -- Model_Council` **通過**：切 `[build]` 合規、B 區已定案未動(僅勾 B2)；`COMPONENT_MAP` §3-3/§4 V7～V10 詳實且與日誌一致(誠實標 `agy` 巢狀與額度百分比未驗)；`ARCHIVE` §4 搬移＋索引頂插合規；僅動本 dir。非阻塞(留次改併清)：①`COMPONENT_MAP` §0 仍寫 `[plan]`、§4 V7～V10 排 V6 前 ②〈D〉§4 排 §3 前 ③`ARCHIVE` §3/§4 重複 10:17 摘要。覆寫基準 `64f5bbc`；僅動本檔(免審)。
-- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check cfce1a2..HEAD -- .` OK；`git diff --stat` 僅本 dir 3 檔；`wc -c` 三檔 < 16 KB(本檔 ~15.2 KB)、〈C〉< 10 KB。
-- 下一個 agent 該做什麼: 本 dir 無待審；開工 B3 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test(納入 plan 檔清理、`< /dev/null`、只讀 `structured_output`、C 側防呆)，順補驗 `agy` 宿主巢狀啟動並清上述非阻塞項。
-- 地雷警告: 本檔逾 15 KB(上限 16 KB)，下次加日誌前須先壓縮舊日誌；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -156,4 +156,4 @@
 - 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
 - 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。
 - 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
-- 2026-12-02 10:31～10:35 審 `884674e..cfce1a2` 通過、切 build、V7～V10 實測 → 已移 `ARCHIVE.md` §5。
+- 2026-12-02 10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過 → 已移 `ARCHIVE.md` §5。

@@ -3,7 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
-2026-12-02｜#build #V7-V10 #審閱｜§5｜10:31～10:35 審 `884674e..cfce1a2` 通過、切 build、V7～V10 CLI 實測(自 LLM_MEMORY〈C〉移入)
+2026-12-02｜#build #V7-V10 #審閱｜§5｜10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#V6 #B0.7 #審閱｜§4｜10:17～10:21 AGY 審 `394d36a..63af680` 通過、V6 通過、B0.7 定案與減重(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#整理 #V1-V5 #B0.6 #B0.8 #審閱｜§3｜10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#D9 #B0.7 #審閱｜§2｜09:53～10:03 D9 手挑模型＋強度、B0.7 啟動流程草稿、V1～V6、AGY 審通過(自 LLM_MEMORY〈C〉移入)
@@ -37,5 +37,6 @@
 
 ## 5. 2026-12-02 切 build 與 V7～V10
 
-- **2026-12-02 10:35**：user 10:32 明示切 `[build]`；V7～V10 CLI 實測入 `COMPONENT_MAP` §3-3/§4(plan 模式未寫 cwd、`--json-schema` 生效、Claude Code 宿主巢狀 OK、單次耗時/token)；發現 repo 外 plan 檔副作用、`claude -p` 須 `< /dev/null`；10:36 AGY 審 `cfce1a2..64f5bbc` 通過(`c7b0311`)，3 項非阻塞於 10:45 清。
+- **2026-12-02 10:36**：AGY new session 審 `cfce1a2..64f5bbc` 通過(`c7b0311`)；3 項非阻塞(`COMPONENT_MAP` §0 階段/§4 順序、〈D〉順序、`ARCHIVE` §3/§4 重複)已於 10:49 清。
+- **2026-12-02 10:35**：user 10:32 明示切 `[build]`；V7～V10 CLI 實測入 `COMPONENT_MAP` §3-3/§4(plan 模式未寫 cwd、`--json-schema` 生效、Claude Code 宿主巢狀 OK、單次耗時/token)；發現 repo 外 plan 檔副作用、`claude -p` 須 `< /dev/null`。
 - **2026-12-02 10:31**：Claude Code new session 審 `884674e..cfce1a2` 通過(`87d8a3a`)；非阻塞: ARCHIVE §3/§4 重複 10:17 摘要(10:45 去重)。
