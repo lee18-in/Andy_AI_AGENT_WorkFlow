@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:53 / 當時階段: plan
+- 最後更新: 2026-12-02 09:58 / 當時階段: plan
 - 交接基準 commit: f73a8af [plan] Model_Council 記錄 ko-cli §4 補件審閱通過（user 1A 2B）並減重日誌
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 全倉待審已清；D9(模型每次 user 手挑)定案；依 user 2B 暫維持 `[plan]`
+- 進行中任務: B0.7 啟動流程草稿待 user 裁 B0.6 三項＋V1～V6 實測；通過前禁切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -84,7 +84,23 @@
 
 ### B0.6 待 user 決定
 
-（前項已全數裁定 → D1～D8 與 B2 第 1 項 4A；目前無待決項）
+1. A 側 `gemini-pro-orchestrator*` 是否列入選項：1A 排除(推薦，非單一模型行為難預期)｜1B 列入
+2. 預檢: 2A 只比對清單(推薦，零額度)｜2B 每側試打 1 次極短 prompt(多 2 次額度，保證可呼叫)
+3. 挑選四原則(等級對等、依難度升降、C 側不弱於 A、不經 agy 呼 Claude)當選項附註: 3A 顯示(推薦)｜3B 不顯示
+
+### B0.7 啟動流程(D9 細化；草稿，2026-12-02 09:58；**定案＋V1～V6 實測通過前禁切 [build]**)
+
+```
+0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
+1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`，D4)；C 側無列模型指令(待 V4)，列 `--help` 所示別名 fable/opus/sonnet＋允許自填全名
+2. 選模型 編號選項(1A/1B…)；Claude Code 可用選單工具，其他宿主純文字編號；**禁**預選
+3. 選強度 C 側 `--effort` low|medium|high|xhigh|max(各模型實支援待 V3)；A 側強度嵌於 id 後綴 → 先選家族(Neon/Carbon/Hydrogen)再選該家族實有後綴，**不**另傳 `--effort`(並用行為待 V2)
+4. 確認  顯示題目、兩側模型＋強度、預估 5～9 次呼叫 → user 確認才啟動
+5. 預檢  script 驗參數在清單內，不合即退(方式待 user 決定)
+```
+
+- 開工前驗證(結果記 `COMPONENT_MAP.md` §4)：V1 `agy models` tab 分隔可穩定解析(09:57 已見，待多次確認)；V2 A 側 id 後綴＋`--effort` 並用誰生效；V3 C 側各模型支援哪些 effort；V4 `claude` 有無列模型指令；V5 錯誤 model/effort 時兩 CLI 是否非零退出；V6 `agy` 當主 session 時編號選項可用。
+- 待 user 決定: 見 B0.6。
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -103,6 +119,7 @@
 ### B2. 短期目標(本週)
 
 - [x] 4A 執行（2026-12-02 完成）: ①母倉／`CLI_IDE_Setting`／`MAC` 三處待審全通過 ②D2 寫入母倉 `修憲提案.md`（`e21120f`）③`ko-cli` 拆立獨立私有倉 `lee18-in/ko-cli`（`5ad0324`）並於 `ko-cli`／`CLI_IDE_Setting`／`MAC` 完成反向登記
+- [ ] B0.7 啟動流程定案＋V1～V6 實測(開工閘門)
 - [ ] user 切 [build] 後開工(首項 CLI 實測)
 - [ ] 實測 CLI: plan 模式擋寫檔、`--json-schema` 生效、單次額度消耗，記 `COMPONENT_MAP.md` §4
 
@@ -119,6 +136,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 09:58 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 要求啟動流程先設計＋驗證才開工 → 新增 B0.7 草稿(觸發→清單→選模型→選強度→確認→預檢)、V1～V6 驗證清單、B2 開工閘門、B0.6 三待決項；實查 `agy models`／兩 CLI `--help` 寫入 `COMPONENT_MAP.md` §3(A 側強度嵌 id 後綴、C 側 `--effort`＋別名)；〈D〉移新建 `ARCHIVE.md` 防破 16 KB。
+- 驗證方式: `agy models`、`claude --help`、`agy --help` 實際輸出；`git diff --check`；`wc -c`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f73a8af..HEAD -- Model_Council` 核 `COMPONENT_MAP.md` §3 新增 CLI 事實與實查輸出相符、`ARCHIVE.md` 搬移無遺失。等待 new session（或 /clear 清空 context，建議換模型）審閱；之後待 user 裁 B0.6 三項並跑 V1～V6。
+- 地雷警告: 仍 `[plan]`；三倉均未 `push`。
 
 ### 2026-12-02 09:53 [plan] Claude Code (Opus 5.5)
 
@@ -145,8 +169,4 @@
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
-- **2026-12-02 09:36～09:38（4A 後段與跨模型審）**：AGY 完成 4A 後段：D2 寫母倉 `修憲提案.md`（`e21120f`）、`ko-cli` 拆獨立私有倉 `lee18-in/ko-cli`（`5ad0324`）並反向登記（`16b1d1a`、`20a8fe4`）、本 dir `COMPONENT_MAP.md` §1.1 指新倉。09:38 new session 審 `e21120f..041c6b9` 通過；順審他倉：`ko-cli` 漏紅線、`CLI_IDE_Setting` 死連結，已於 09:46～09:49 補件審結。
-
-- **2026-12-02 09:17～09:24（B0.2/D5 複審通過與 4A 前段）**：09:17 跨模型審 `7ecd8ea..d64abf1` 通過（B0.2 3 schema＋`final.json`、D5 `sources`、減重無漏）；遺留 3 項 build 非阻塞建議：①`status` 單值無法同表 `degraded`＋`converged` ②單側降級後接力規則未定 ③build 首項須加測宿主（`agy`/`claude`）內巢狀啟動對側 CLI。09:24 完成 4A 前段三處跨模型審閱全通過：母倉 `4586a00..7ecd8ea`（`99ba812`）、`CLI_IDE_Setting` `53ab1da..1c2c5ad`（`9199a8f`）、`MAC` `11f98ca..53ab1da`。
-- **2026-12-02 08:58～09:14（D8 定案與兩輪審修）**：08:58 修補 08:47 初審矛盾（`COMPONENT_MAP` §0/§3 Carbon 無 xhigh、`README`）並依 user 09:01～09:05 改裁定案 D8 單一接力流程；09:07 跨模型審揪出 B0.2 `final` schema 與 D5 殘留舊流程矛盾；09:14 依 user 1A 修妥並減重，已於 09:17 跨模型審閱通過（`cb50f37`）。
-- **2026-12-02 08:30～08:47（建倉與初審）**：於母倉下建 Branch A Online 子工作流 `Model_Council/`（6 檔，`AGENTS.md` v19 與母倉逐 byte 相同，沿用母倉 `core.hooksPath=scripts/hooks`）；user 裁定 D1～D7 與 4A；實查本機 CLI 與他 repo（`pull --ff-only` 至 `1c2c5ad`）寫入 `COMPONENT_MAP.md`。08:47 跨模型初審 `7ecd8ea..292c787` 判不通過（`COMPONENT_MAP.md` §0 與 `README.md` 矛盾 D3/D5，另有 Carbon xhigh 等小瑕疵），已於 08:58 全部修補並於 09:07 確認。
+- 2026-12-02 08:30～09:38 建倉、D1～D8 定案與多輪審閱 → 已移 `ARCHIVE.md` §1。

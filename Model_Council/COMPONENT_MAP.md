@@ -41,6 +41,7 @@ Model_Council/
 2. **headless 旗標(2026-12-02 `--help` 實查，實效未驗)**：
    - `agy -p "<prompt>" --model <id> --mode plan --output-format json [--json-schema <schema|path>] [--print-timeout <dur>]`；另有 `--effort`、`--sandbox`、`--disable-slash-commands`。
    - `claude -p "<prompt>" --model <id> --permission-mode plan --output-format json [--json-schema <schema>]`(Claude Code `2.1.311`)。
+   - **2026-12-02 09:57 實查補**：`agy models` 輸出 tab 分隔 `<id>\t<顯示名>`，強度嵌 id 後綴(`gemini-4-neon-{low,medium,high,xhigh}`、`gemini-4-carbon-{low,medium,high}`、`gemini-4-hydrogen-{low,medium,high,xhigh}`)，另有 `gemini-pro-orchestrator{,-neon,-argon}`、`claude-{opus,sonnet}-5-5-{low,medium,high}`；`agy --help` 另有 `--effort (low|medium|high|xhigh|max)`，與 id 後綴並用行為未驗。`claude --help`：`--effort <level>`(low|medium|high|xhigh|max)；`--model` 收別名(`fable`/`opus`/`sonnet`，指最新版)或全名。
 3. 訂閱額度、限流、`--mode plan` 是否真擋寫檔：**未驗證**，build 前須實測記入〈4. 驗證台帳〉。
 4. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
 
