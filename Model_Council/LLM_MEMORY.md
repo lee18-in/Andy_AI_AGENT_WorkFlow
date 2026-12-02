@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 10:16 / 當時階段: plan
-- 交接基準 commit: 394d36a [plan] Model_Council 開工前工作包整理：移除修訂履歷、B0.3 對齊 B0.7、撈回遺留待定項
+- 最後更新: 2026-12-02 10:17 / 當時階段: plan
+- 交接基準 commit: 63af680 [plan] Model_Council 記錄 B0.6/B0.8 裁定：final 拆欄、降級直出、C 側清單與防呆
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: V1～V5 實測完成(記 `COMPONENT_MAP` §4)；B0.6/B0.8 已裁；待審閱＋user 測 V6，B0.7 定案前禁切 `[build]`
+- 進行中任務: 394d36a..63af680 審閱通過(無待審)；V1～V5 完、B0.6/B0.8 已裁；待 user 測 V6 並定案 B0.7，定案前禁切 `[build]`
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -145,6 +145,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:17 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `394d36a..63af680 -- Model_Council` **通過**：`COMPONENT_MAP` §4 V1～V5 台帳與實測描述一致(抽驗 V1/V2/V4 吻合)、§3-4 防呆結論正確；B0.2/B0.3/B0.7 依 V2 與 B0.6/B0.8 裁定更新，已定案 D1～D9 未動；`ARCHIVE` §2 搬移與索引合規；僅動本 dir。非阻塞順修(留次改併清)：①`COMPONENT_MAP` §3-2 仍留「與 id 後綴並用行為未驗」(V2 已驗) ②B2 閘門列仍寫 V1～V6/B0.6 待辦。覆寫基準 `63af680`；僅動本檔(免審)。
+- 驗證方式: `hooksPath=scripts/hooks`；`git diff --check 394d36a..HEAD -- .` OK；抽驗零額度 CLI(`agy models` stdout/stderr、`agy -p` 後綴與 `--effort` 衝突 rc=1、`claude --help` Commands 無列模型)；`wc -c` 三檔均 < 16 KB。
+- 下一個 agent 該做什麼: 本 dir 無待審；待 user 於 `agy` 實測 V6 並拍板 B0.7 定案(順清上述 2 項與減重 `LLM_MEMORY.md`)後再切 `[build]`。
+- 地雷警告: 仍 `[plan]`；本檔逾 15 KB，下次加日誌前須先壓縮/清已併入之 B0.6/B0.8；三倉均未 `push`。
 
 ### 2026-12-02 10:14 [plan] Claude Code (Opus 5.5)
 
