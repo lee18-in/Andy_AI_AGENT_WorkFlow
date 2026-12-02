@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:20 / 當時階段: build
-- 交接基準 commit: 02dcbe9 [build] Model_Council 審閱 5d64730..9d92756 通過（step 5 台帳）＋日誌封存
-- 進行中任務: Online v20（D47）已升版並全倉同步；`agent-council`（D46）與 v20 兩批待審。
-- 阻塞點: 待審 `02dcbe9..e404044`（11:16 新增 `agent-council` skill＋sync／test／本機部署；核 `SKILL.md` 合 B0.1/B0.7/D4/D9、不重抄 §2.1、`sync_skills.sh` 條目）
+- 最後更新: 2026-12-02 11:21 / 當時階段: build
+- 交接基準 commit: 91f61c0 [build] 記錄 Online v20 全倉同步結果
+- 進行中任務: Online v20(D47)與 `agent-council`(D46)已落地、全倉同步並結案；無進行中任務。
+- 阻塞點: 無
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 於 11:21 明示「不審了…我就相信你了」→ 記 `使用者已審閱結案`(user 明示免審結案，**未經實際審閱**)，涵蓋 母倉 `02dcbe9..91f61c0`(D46 skill＋D47 v20＋全倉同步)；清〈阻塞點〉，覆寫基準 `91f61c0`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍內最後一次全套 test 見前筆紀錄。
+- 下一個 agent 該做什麼: 無；如需他機使用，user 授權 `push` 後於他機 `git pull`＋`sh scripts/install_local_skills.sh`。
+- 地雷警告: 上列改動未經獨立審閱即結案；日後若發現 v20/`agent-council` 缺陷依一般 `[maintain]` 流程修；未 `push`。
 
 ### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
 
