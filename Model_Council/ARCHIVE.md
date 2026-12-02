@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#add-dir #結案｜§12｜11:21 免審結案、11:39 `--add-dir` 透傳實作與 11:43 user 結案(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#D2 #v20 #skill｜§11｜11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20(11:21 user 免審結案；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#審閱｜§10｜11:11 new session 審 `5d64730..9d92756`(step 5 台帳)通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V9 #V11｜§9｜11:09 step 5 實模型端到端＋agy 宿主巢狀通過(11:11 審過；自 LLM_MEMORY〈C〉移入)
@@ -109,3 +110,26 @@
 - 驗證方式: 草案為純文字未驗；`unittest` 23 項 OK(本 dir code 未改)。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- Model_Council`，核 B0.4 草案是否合 D2/D8/D40、1A 是否與 `No Self-Review` 精神衝突、Pass/Fail/degraded 判準是否與 `final.json` 契約一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過再經 user 授權搬母倉 `修憲草案.md`。
 - 地雷警告: 修憲未生效前會審**不得**當 §2.1 審閱用；未 `push`。
+
+## 12. 2026-12-02 免審結案與 `--add-dir` 透傳
+
+#### 2026-12-02 11:43 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user 於 11:42 明示「結案」→ 記 `使用者已審閱結案`，涵蓋 `a8c8c7e..8ed2996`(`--add-dir` 透傳與 2 項 test)；清〈阻塞點〉，覆寫基準 `3fff7ba`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；前筆 25/25 unittest 結果已於 `8ed2996` 驗過。
+- 下一個 agent 該做什麼: 無。
+- 地雷警告: 未 `push`。
+
+#### 2026-12-02 11:39 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 實戰跨 repo 會審查出 `agy -p --mode plan` 讀工作區外檔案觸發 `user denied permission for read_file(...)` 致無 `structured_output`；依 user 1A 於 `lib/council.py`、`council.sh` 新增可重複 `--add-dir <dir>`(啟動前驗存在、轉絕對路徑、透傳 `claude` 與 `agy`)，補 2 項 unittest(`test_add_dir_forwarded`、`test_add_dir_missing_rejected`)，並記地雷與契約入 `COMPONENT_MAP.md` §0/§1/§3-6。將 11:15/11:20 移入 `ARCHIVE.md` §11 防破 16 KB，並修復 11:21 條目誤落 HTML 註解內。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3 -m unittest discover -s tests -v` 25/25 OK；`git diff --check` 過；實模型跨 repo `--add-dir` 尚未實跑。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a8c8c7e..HEAD -- Model_Council`，核 `--add-dir` 參數驗證、兩側 CLI 透傳位置與 2 項 test；審過後依 user 授權於母倉跑 `sh scripts/sync_skills.sh`＋`--check` 及 `install_local_skills.sh` 刷新 skill 副本。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 母倉 `skills/agent-council/` 與 `~/.gemini/config/skills/agent-council/` 尚未同步(依 §4 不越界)；未 `push`。
+
+#### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 於 11:21 明示「不審了…我就相信你了」→ 記 `使用者已審閱結案`(user 明示免審結案，**未經實際審閱**)，涵蓋 本 dir `02dcbe9..00c911a`(D2 草案、skill 發佈契約、升 v20)；清〈阻塞點〉，覆寫基準 `91f61c0`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍內最後一次全套 test 見前筆紀錄。
+- 下一個 agent 該做什麼: 無；可擇一實戰 `[會審]` 驗 v20 `Council Review` 流程，或補測降級／滿 6 棒實模型路徑。
+- 地雷警告: 上列改動未經獨立審閱即結案；日後若發現 v20/`agent-council` 缺陷依一般 `[maintain]` 流程修；未 `push`。
