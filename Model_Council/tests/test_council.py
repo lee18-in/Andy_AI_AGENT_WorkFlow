@@ -171,7 +171,10 @@ class CouncilTest(unittest.TestCase):
                 self.assertEqual(a[a.index("--mode") + 1], "plan")
                 self.assertNotIn("--effort", a)  # V2
                 cfg = json.loads(a[a.index("--settings") + 1])
-                self.assertEqual(cfg, {"permissions": {"allow": ["read_file(*)"]}})
+                perm = cfg["permissions"]
+                self.assertEqual(perm["allow"], ["read_file(*)", "command(*)"])  # user 裁 1A
+                for d in ("command(rm)", "command(bash)", "command(git reset)", "command(git push)"):
+                    self.assertIn(d, perm["deny"])
 
     def test_blocking_then_converge(self):
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(draft("v2"))],
@@ -357,6 +360,36 @@ class CouncilTest(unittest.TestCase):
         err_file = os.path.join(self.work, "t1", "turns", "01-draft-gemini.err.txt")
         self.assertTrue(os.path.isfile(err_file))
         self.assertIn("jetski: no output produced", read(err_file))
+
+    def test_denied_retry_appends_hint_and_converges(self):
+        # V13：首呼 denied_actions=command → 重試 prompt 附糾正提示，非原樣重送
+        deny = {"denied_actions": [{"action": "command", "display_name": "Bash"}]}
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(draft("v1"))],
+                "gemini": [deny, {"out": draft("g")}, quiet(draft("v1"))]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        r = self.final()
+        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("converged", None, 6))
+        g = [c for c in self.calls() if c["side"] == "gemini"]
+        first, retry, turn1 = (c["args"][c["args"].index("-p") + 1] for c in g)
+        self.assertNotIn("重試糾正", first)
+        self.assertIn("重試糾正", retry)
+        self.assertIn("denied_actions=command", retry)
+        self.assertTrue(retry.startswith(first))
+        self.assertNotIn("重試糾正", turn1)
+        saved = read(os.path.join(self.work, "t1", "turns", "01-draft-gemini-retry.prompt.md"))
+        self.assertIn("denied_actions=command", saved)
+
+    def test_non_denied_retry_prompt_unchanged(self):
+        # 非拒權失敗（schema 不符等）重試維持原 prompt
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(draft("v1"))],
+                "gemini": [{"rc": 1}, {"out": draft("g")}, quiet(draft("v1"))]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        g = [c for c in self.calls() if c["side"] == "gemini"]
+        a0 = g[0]["args"]
+        a1 = g[1]["args"]
+        self.assertEqual(a0[a0.index("-p") + 1], a1[a1.index("-p") + 1])
 
 
 if __name__ == "__main__":

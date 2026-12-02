@@ -7,7 +7,7 @@
 - **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無需建置；入口 `sh council.sh {list|defaults|check|run}`(`-h` 看參數)。
-- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，26 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，28 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。
 - **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
@@ -64,7 +64,9 @@ Model_Council/
 3. **plan 模式寫檔與副作用**(V7)：兩 CLI plan 模式皆未寫入 cwd(屬模式＋模型配合，非硬性沙箱證明)；但**各自寫檔至 repo 外**: `claude` → `~/.claude/plans/<隨機名>.md`、`agy` → `~/.gemini/antigravity-cli/brain/<conversation_id>/implementation_plan.md` → script 須記錄並於收尾清除(或 prompt 明令不寫 plan 檔)。`claude -p` 無 stdin 會等 3 s 並警告 → 一律 `< /dev/null`。限流未量測。
 4. **C 側參數須 script 自驗**(V3/V5)：`claude` 錯 effort 不擋(rc=0 照跑)、別名可能被靜默替換(`haiku`→sonnet) → 呼叫前比對允許值、呼叫後比對 `modelUsage` key；`fable` 需另購 usage credits。
 5. **`agy` 內 Claude 模型額度很少**(user 2026-12-02 告知，未量測)：D4 規定 Claude 側只走 `claude` CLI。
-6. **`agy -p` 非互動權限攔截地雷**(2026-12-02 實測)：`agy -p --mode plan` 遇任一未授權操作(讀工作區外檔或複合 shell 指令如 `;`/`|`)會直接中止並回 `rc=0`/`status=SUCCESS`/`response=""`/無 `structured_output`，真實原因在 JSON `denied_actions` 與 `stderr`(`jetski: no output produced`)；解法：① `lib/council.py` 呼叫 `agy` 一律加 `--settings '{"permissions":{"allow":["read_file(*)"]}}'`(僅放行唯讀 `read_file`，實測 V7 寫檔仍擋)，並保留 `--add-dir`；② `_once()` 優先判 `denied_actions` 並落檔 `.err.txt`；③ `prompts/*.md` 指示優先 `read_file`、避複合 shell 指令。
+6. **`agy -p` 非互動權限攔截地雷**(2026-12-02 實測)：`agy -p --mode plan` 遇任一未授權操作(讀工作區外檔或複合 shell 指令如 `;`/`|`)會直接中止並回 `rc=0`/`status=SUCCESS`/`response=""`/無 `structured_output`，真實原因在 JSON `denied_actions` 與 `stderr`(`jetski: no output produced`)；解法：① `lib/council.py` `AGY_PLAN_SETTINGS` 放行 `read_file(*)`＋`command(*)`，`deny` 黑名單 `AGY_DENY_COMMANDS` 擋破壞性指令(user 2026-12-02 裁 1A：A 側寬權限，風險靠 git 歷史回復)；② `_once()` 優先判 `denied_actions` 並落檔 `.err.txt`；③ `prompts/*.md` 允許唯讀終端查詢、嚴禁寫檔/刪除/改 git 狀態；④ `call()` 首呼因 `denied_actions` 失敗時重試 prompt 尾附 `DENIED_RETRY_HINT`，**禁**原樣重送。
+   - **權限規則事實**(V13 實測)：`command(<指令>)` 以完整 token 錨定比對，可限子指令(`command(git show)` 放行 `git show`、不含 `git log`)；`deny` 優先於 `allow`，且 deny 命中只回工具錯誤給模型、**不中止整輪**(未放行才中止)；deny 比對含 `&&` 各段，但**不**看包裝內容(`find -delete`、`python3 -c os.remove` 可繞過；`bash -c` 已列 deny)。
+   - **放行 command 即失 plan 防寫**：未列 deny 之寫入(如 `git show --output=<檔>`、`python3` 寫檔)實際生效 → A 側非唯讀沙箱，僅 prompt 約束＋黑名單；C 側 `claude --permission-mode plan` 仍擋。
 
 ## 4. 驗證台帳
 
@@ -82,3 +84,4 @@ Model_Council/
 | 2026-12-02 | V10 單次消耗 | 上述 4 次呼叫 JSON | `claude` sonnet/low: 10 s、`total_cost_usd` 0.08～0.13(訂閱折算值)、首呼 cache_creation ~30K tokens；`agy` neon-low: ~24 s、input 16～18K＋output ~1K tokens；額度百分比未量測 |
 | 2026-12-02 | V11 實模型端到端(step 5) | `agy` 宿主跑 `sh council.sh run` `sonnet/low`＋`gemini-4-neon-low`(POSIX sh 暫存檔清理題) | **通過**：rc=0、`converged`、1 輪 5 呼 0 重試(~130 s)；兩側 `structured_output` 與 `modelUsage`(`claude-sonnet-5-5`)首呼過 schema；C 3 呼折算 ~$0.65；Turn 1 A 實測比對 `GEMINI 原稿` 提 T1.1 suggest；cwd 與 `~/.claude/plans/` 皆無新檔(prompt 禁建 plan 檔生效) |
 | 2026-12-02 | V12 `agy` 跨目錄 `--settings` 與 V7 覆核 | `agy -p --mode plan --settings '{"permissions":{"allow":["read_file(*)"]}}'` 讀外倉＋試寫 temp dir | **通過**：無 `--add-dir` 跨倉 `read_file` 正常回 `structured_output`；temp dir 試 `touch`/寫檔 0 新檔(V7 維持)；無 `--settings` 拒權實測確回 `rc=0`＋`denied_actions`＋stderr 提示 |
+| 2026-12-02 | V13 `agy` 權限規則與 1A 寬權限 | 拋棄式 repo `agy -p` neon-low 實打多組 `--settings`；`council.sh run` `sonnet/medium`＋`gemini-4-neon-medium`＋`--add-dir` 母倉 skill dir | 子指令限定可行但 `git show/diff --output=` 繞 plan 寫檔；`command(*)`＋deny：`rm`/`bash -c`/`git reset --hard`/`git clean` 擋且不中止、`python3`/`find -delete` 可繞；嚴格版會審 converged 1 輪 5 呼、1A 版 converged 2 輪 6 呼，A 側皆 0 `denied_actions`、0 重試 |

@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#agy #權限 #denied｜§14｜13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #異常｜§13｜13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 實戰異常(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#add-dir #結案｜§12｜11:21 免審結案、11:39 `--add-dir` 透傳實作與 11:43 user 結案(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#D2 #v20 #skill｜§11｜11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20(11:21 user 免審結案；自 LLM_MEMORY〈C〉移入)
@@ -143,3 +144,12 @@
 - 驗證方式: `hooksPath=scripts/hooks`；實測 `council.sh run` stderr 紀錄兩次 `Gemini(A) 01-draft-gemini 失敗：無 structured_output`（`/tmp/council/cli-ide-setting-cleanup` 已依 skill 規範於寫回雙倉後刪除，未讀中間 `turns/` JSON）；`git diff --check` 過；本檔 <16 KB。
 - 下一個 agent 該做什麼: 在本 dir 實測復現 `agy -p --model gemini-4-neon-high --mode plan --output-format json --json-schema schemas/draft.json --add-dir <外目錄>`（對照不帶 `--add-dir`、檢查 `agy` 對 `--add-dir` 實效、schema 輸出或 `response` 內容），定位並修復 A 側無 `structured_output` 根因；修後同步母倉 skill 與本機安裝。
 - 地雷警告: 本次僅補記故障現象，未動 code（免審）；未 `push`。
+
+## 14. 2026-12-02 13:18 `agy -p` 唯讀放行與 denied_actions 診斷
+
+- **原標題**：2026-12-02 13:18 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 調閱 11:47 兩次失敗 `agy` transcript 並實測復現，確認根因：`agy -p --mode plan` 遇未授權 `read_file`（跨出 `--add-dir` 讀母倉）或複合 `run_command` 會直接中止並回 `rc=0`＋`denied_actions`＋無 `structured_output`（詳見 `COMPONENT_MAP.md` §3-6）。修正：①`lib/council.py` 呼叫 `agy` 加 `--settings '{"permissions":{"allow":["read_file(*)"]}}'`、`_once()` 優先檢查 `denied_actions` 並將非空 `stderr` 存 `turns/<tag>.err.txt`；②`prompts/{draft,merge,review}.md` 指示優先 `read_file`、避免複合 shell 指令；③補 `tests/test_council.py` 與 `fake_cli.py`（共 26 項）及 `COMPONENT_MAP.md` §3-6/V12。
+- 驗證方式: `hooksPath=scripts/hooks`；`python3 -m unittest discover -s tests -v` 26/26 OK；實測 `agy -p` 帶 `--settings` 跨倉 `read_file` 成功回 `structured_output`、temp dir 試寫檔 0 新檔（V7 維持）；無 `--settings` 拒權實測確回 `denied_actions`；`git diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`lib/council.py` `--settings` 與 `denied_actions`/stderr 處理、`prompts/*.md` 規則與 26 項測試。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；通過後依 user 授權於母倉跑 `sh scripts/sync_skills.sh`＋`--check` 並重裝本機 skill。
+- 地雷警告: 本次未動母倉 `skills/agent-council/`（須授權且待審閱後同步）；未 `push`。
