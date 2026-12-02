@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:09 / 當時階段: build
-- 交接基準 commit: 5d64730 [build] Model_Council 跨模型審閱 c7b0311..8610876 通過
+- 最後更新: 2026-12-02 11:11 / 當時階段: build
+- 交接基準 commit: 9d92756 [build] Model_Council step 5 實模型端到端與 agy 宿主巢狀驗證通過（V9/V11）
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: B3 原型(step 1～5)完成，V11 實模型端到端＋V9 `agy` 宿主巢狀已驗通過；待審台帳更新後進 B3 下一項(D2 修憲提案／skill 化)
+- 進行中任務: B3 原型(step 1～5)完成且審結；待 user 選下一步(B3 D2 修憲草案或 B4 skill 化)
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -134,26 +134,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 11:11 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session(/clear 後)審 `5d64730..9d92756 -- Model_Council`(11:09 step 5 台帳更新)**通過**；覆寫基準 `9d92756`；11:01/11:02 日誌移 `ARCHIVE` §8 防 `LLM_MEMORY` 破 16 KB。核過：①僅動 `LLM_MEMORY`/`COMPONENT_MAP` 文件，無 code 改動 ②V9/V11 台帳、§2「V11 已驗」、B2/B3 勾選與 11:09 日誌所述實測一致 ③V11「prompt 禁建 plan 檔」對應 `prompts/{draft,merge,review}.md` 第 4 行確有明令。
+- 驗證方式: `hooksPath=scripts/hooks`；`unittest` 23 項 OK；`~/.claude/plans/` 空、`/tmp/council` 無殘留；V11 實跑數據(rc/費用/秒數)本 session 未重跑，依 11:09 紀錄。
+- 下一個 agent 該做什麼: 與 user 確認下一步：B3 D2 修憲草案，或 B4 `agent-council` skill 化(搬母倉需 user 授權，D7)。
+- 地雷警告: 降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
+
 ### 2026-12-02 11:09 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依 user 指示於 `agy` 宿主實跑 step 5 端到端(`sonnet/low`＋`gemini-4-neon-low`，POSIX `sh` 暫存檔清理題)一次通過(rc=0、`converged`、1 輪 5 呼 0 重試、~130 s)，同時補驗 V9 `agy` 宿主巢狀啟動兩側 CLI 通過；結果記入 `COMPONENT_MAP` §2/§4(V9/V11)，勾選 B3 原型里程碑，temp workdir 已清。為何: 完成 B3 step 5 與 V9 缺口驗證。
 - 驗證方式: `sh council.sh run --model-c sonnet --effort-c low --model-a gemini-4-neon-low --brief /tmp/council-e2e-brief.md --id e2e-20261202-1106 --timeout 180` rc=0、`status=converged`、`degraded=None`、5 呼皆首呼過 schema、`modelUsage=['claude-sonnet-5-5']`、C 3 呼折算 ~$0.65、Turn 1 A 比對 `GEMINI 原稿` 提 T1.1 suggest；`git status -s` clean、`~/.claude/plans/` 無新增；`/tmp/council/e2e-20261202-1106` 與 brief 已刪。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5d64730..HEAD -- Model_Council`，核 `COMPONENT_MAP` §2/§4(V9/V11)與 B2/B3 勾選是否與實測一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後與 user 確認下一步(D2 修憲草案或 skill 化)。
 - 地雷警告: 實測僅涵蓋收斂路徑，降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
-
-### 2026-12-02 11:02 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審 `c7b0311..8610876 -- Model_Council`(原型＋11:01 修復)**通過**；覆寫基準 `8610876`、清〈阻塞點〉；10:54 移 `ARCHIVE` §7。核過：①Turn 1 A 經 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(後續棒不附，合 D5) ②`render()` 單次 `re.sub`＋lambda 無連環替換污染 ③10:54 3 項非阻塞全清(23 test、降級橫幅前空行、逾時訊息 `timeout+30`) ④流程/停止/降級/3 schema/CLI 旗標/plan 檔移入/`COMPONENT_MAP`/`ARCHIVE` 合 B0.1～B0.3、B0.7、D1～D9，僅動本 dir。
-- 驗證方式: `hooksPath=scripts/hooks`；`diff --stat/--check` clean；`sh -n council.sh` 過；`unittest` 23 項 OK；實 `agy` 零額度 `list`/`check` 過；`git check-ignore -v lib/__pycache__/` 命中 `.gitignore:1`。
-- 下一個 agent 該做什麼: 待 user 同意後跑 step 5(sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)驗實模型 JSON/`--json-schema`/plan 檔移入，並補驗 `agy` 宿主巢狀(V9)。
-- 地雷警告: 實模型 `run` 與 `agy` 宿主巢狀未驗；未 `push`。
-
-### 2026-12-02 11:01 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「審 修」裁示(new context 複核 10:54 兩缺陷屬實後)修: ①`lib/council.py` Turn 1 prompt 經新佔位 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(D5 首棒查漏)；②`render()` 改單次 `re.sub`，值內佔位字串不再遭污染；併清非阻塞: 降級橫幅前補空行、逾時訊息改 `timeout+30`；補 5 test(render 污染、首棒附原稿、merge 連敗降級、T5 blocking＋T6 無異議、無異議偷改 draft)。`COMPONENT_MAP` §0/§1/§2 同步。10:49 日誌移 `ARCHIVE` §6 防破 16 KB。
-- 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 23 項 OK；`git stash` 回舊 code 跑 → 新 test 3 項 FAIL(首棒、merge 橫幅、render)，證 test 有效；`git diff --check` clean；實模型 `run` 未驗。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council`(含 10:49 原型全量＋本次修復)，核 B0.1～B0.3 合規、首棒 prompt 內容、`render()` 正確性、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過經 user 同意跑 step 5。
-- 地雷警告: 基準維持 `c7b0311`(前審未過，不覆寫)；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -166,3 +159,4 @@
 - 2026-12-02 10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過 → 已移 `ARCHIVE.md` §5。
 - 2026-12-02 10:49 B3 原型 step 1～4(council.sh＋lib＋schema＋prompt＋18 test) → 已移 `ARCHIVE.md` §6。
 - 2026-12-02 10:54 AGY 初審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修、11:02 過) → 已移 `ARCHIVE.md` §7。
+- 2026-12-02 11:01～11:02 修 2 缺陷＋補 5 test、AGY 重審 `c7b0311..8610876` 過 → 已移 `ARCHIVE.md` §8。

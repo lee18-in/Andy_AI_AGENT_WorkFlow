@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#build #原型 #審閱｜§8｜11:01 修 2 缺陷＋補 5 test、11:02 AGY 重審 `c7b0311..8610876` 通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #審閱｜§7｜10:54 AGY 跨模型審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修復、11:02 重審通過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #待審｜§6｜10:49 B3 原型 step 1～4 交接原文(待審已移 LLM_MEMORY〈阻塞點〉；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V7-V10 #審閱｜§5｜10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過(自 LLM_MEMORY〈C〉移入)
@@ -55,3 +56,19 @@
 ## 7. 2026-12-02 原型初審不通過（已於 11:01 修復、11:02 重審通過）
 
 - **2026-12-02 10:54**：AGY new session 審 `c7b0311..90625fe` 不通過(`c44effc`)：①Turn 1 A 未附 `drafts["gemini"]`(違 D5) ②`render()` 連環 `str.replace()` 污染佔位字串；另提 3 項非阻塞(補 3 test、降級橫幅前空行、逾時訊息對齊 `timeout+30`)。已於 11:01(`8610876`)全數修妥並於 11:02 重審通過。
+
+## 8. 2026-12-02 原型修復與重審通過
+
+#### 2026-12-02 11:02 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審 `c7b0311..8610876 -- Model_Council`(原型＋11:01 修復)**通過**；覆寫基準 `8610876`、清〈阻塞點〉；10:54 移 `ARCHIVE` §7。核過：①Turn 1 A 經 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(後續棒不附，合 D5) ②`render()` 單次 `re.sub`＋lambda 無連環替換污染 ③10:54 3 項非阻塞全清(23 test、降級橫幅前空行、逾時訊息 `timeout+30`) ④流程/停止/降級/3 schema/CLI 旗標/plan 檔移入/`COMPONENT_MAP`/`ARCHIVE` 合 B0.1～B0.3、B0.7、D1～D9，僅動本 dir。
+- 驗證方式: `hooksPath=scripts/hooks`；`diff --stat/--check` clean；`sh -n council.sh` 過；`unittest` 23 項 OK；實 `agy` 零額度 `list`/`check` 過；`git check-ignore -v lib/__pycache__/` 命中 `.gitignore:1`。
+- 下一個 agent 該做什麼: 待 user 同意後跑 step 5(sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)驗實模型 JSON/`--json-schema`/plan 檔移入，並補驗 `agy` 宿主巢狀(V9)。
+- 地雷警告: 實模型 `run` 與 `agy` 宿主巢狀未驗；未 `push`。
+
+#### 2026-12-02 11:01 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「審 修」裁示(new context 複核 10:54 兩缺陷屬實後)修: ①`lib/council.py` Turn 1 prompt 經新佔位 `{first_turn_ref}` 附 gemini 原稿＋v1 sources(D5 首棒查漏)；②`render()` 改單次 `re.sub`，值內佔位字串不再遭污染；併清非阻塞: 降級橫幅前補空行、逾時訊息改 `timeout+30`；補 5 test(render 污染、首棒附原稿、merge 連敗降級、T5 blocking＋T6 無異議、無異議偷改 draft)。`COMPONENT_MAP` §0/§1/§2 同步。10:49 日誌移 `ARCHIVE` §6 防破 16 KB。
+- 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 23 項 OK；`git stash` 回舊 code 跑 → 新 test 3 項 FAIL(首棒、merge 橫幅、render)，證 test 有效；`git diff --check` clean；實模型 `run` 未驗。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council`(含 10:49 原型全量＋本次修復)，核 B0.1～B0.3 合規、首棒 prompt 內容、`render()` 正確性、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過經 user 同意跑 step 5。
+- 地雷警告: 基準維持 `c7b0311`(前審未過，不覆寫)；未 `push`。
