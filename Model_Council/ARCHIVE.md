@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#審閱｜§10｜11:11 new session 審 `5d64730..9d92756`(step 5 台帳)通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #V9 #V11｜§9｜11:09 step 5 實模型端到端＋agy 宿主巢狀通過(11:11 審過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #審閱｜§8｜11:01 修 2 缺陷＋補 5 test、11:02 AGY 重審 `c7b0311..8610876` 通過(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#build #原型 #審閱｜§7｜10:54 AGY 跨模型審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修復、11:02 重審通過；自 LLM_MEMORY〈C〉移入)
@@ -82,3 +83,12 @@
 - 驗證方式: `sh council.sh run --model-c sonnet --effort-c low --model-a gemini-4-neon-low --brief /tmp/council-e2e-brief.md --id e2e-20261202-1106 --timeout 180` rc=0、`status=converged`、`degraded=None`、5 呼皆首呼過 schema、`modelUsage=['claude-sonnet-5-5']`、C 3 呼折算 ~$0.65、Turn 1 A 比對 `GEMINI 原稿` 提 T1.1 suggest；`git status -s` clean、`~/.claude/plans/` 無新增；`/tmp/council/e2e-20261202-1106` 與 brief 已刪。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5d64730..HEAD -- Model_Council`，核 `COMPONENT_MAP` §2/§4(V9/V11)與 B2/B3 勾選是否與實測一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後與 user 確認下一步(D2 修憲草案或 skill 化)。
 - 地雷警告: 實測僅涵蓋收斂路徑，降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
+
+## 10. 2026-12-02 step 5 台帳審閱通過
+
+#### 2026-12-02 11:11 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session(/clear 後)審 `5d64730..9d92756 -- Model_Council`(11:09 step 5 台帳更新)**通過**；覆寫基準 `9d92756`；11:01/11:02 日誌移 `ARCHIVE` §8 防 `LLM_MEMORY` 破 16 KB。核過：①僅動 `LLM_MEMORY`/`COMPONENT_MAP` 文件，無 code 改動 ②V9/V11 台帳、§2「V11 已驗」、B2/B3 勾選與 11:09 日誌所述實測一致 ③V11「prompt 禁建 plan 檔」對應 `prompts/{draft,merge,review}.md` 第 4 行確有明令。
+- 驗證方式: `hooksPath=scripts/hooks`；`unittest` 23 項 OK；`~/.claude/plans/` 空、`/tmp/council` 無殘留；V11 實跑數據(rc/費用/秒數)本 session 未重跑，依 11:09 紀錄。
+- 下一個 agent 該做什麼: 與 user 確認下一步：B3 D2 修憲草案，或 B4 `agent-council` skill 化(搬母倉需 user 授權，D7)。
+- 地雷警告: 降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。

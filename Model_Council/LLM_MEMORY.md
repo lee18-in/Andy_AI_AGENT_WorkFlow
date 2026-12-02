@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:15 / 當時階段: build
+- 最後更新: 2026-12-02 11:20 / 當時階段: build
 - 交接基準 commit: 02dcbe9 [build] Model_Council 審閱 5d64730..9d92756 通過（step 5 台帳）＋日誌封存
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D2 Online v20 §2.1 逐字草案已寫 B0.4(待審)；`agent-council` 經母倉 `sync_skills.sh` 同步至 `skills/agent-council/`(母倉另 commit，母倉另審)
-- 阻塞點: 無
+- 進行中任務: D2 已隨母倉 Online v20(D47)生效；`agent-council` 已部署本機；兩批待審
+- 阻塞點: 待審 `02dcbe9..19fd11b`（11:15 D2 修憲逐字草案 B0.4＋`COMPONENT_MAP` §1 skill 發佈契約）
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -71,23 +71,13 @@
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
 - 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
 
-### B0.4 憲法相容與 D2 修憲草案(草稿，user 2026-12-02 裁 1A/2A/3A/4A)
+### B0.4 憲法相容與 D2 修憲(已生效 Online v20，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)
 
 - 生效前: 中型模型一律 plan/唯讀；只主 session 寫檔與 commit；會審＝草稿互審，**不等於** §2.1，build 後仍需 new session 審。
 - 裁定: 1A 寫 code 之 session 可經 user 觸發自啟會審(只轉交 brief、照抄結論)；2A 不過＝照 §2.1 Fail 停手待裁、禁自修；3A 僅改 Online(LOCAL 無 git diff 作 brief，維持 v13)；4A 草案先寫此處，定案後搬母倉 `修憲草案.md`(需 user 授權)。
 - 單一真相源(D40): 規則只寫憲法 §2.1；`agent-council` SKILL.md 只引 §2.1，**禁**重抄判準。
-- **Online v20 §2.1 逐字草案**:
-  1. 改 `No Self-Review` 括號: `(nor delegate review to subagent; sole exception: Council Review below)`
-  2. 於 `Dual-Track Closure` 前插:
-
-```
-- **Council Review**: User-triggered `agent-council` (`[會審]`) MAY replace new-session review, even when launched by the writing session right after commit, ONLY if: models from >= 2 different vendors; every turn a fresh read-only (plan-mode) process, NEVER `--continue`/`--resume`; brief = 3 files + `git diff <交接基準 commit>..HEAD -- <this dir>`. Main session ONLY relays brief and copies `final.md` verdict verbatim—NEVER overrides, edits, or re-runs to fish for Pass:
-  * `converged` with 0 unresolved `blocking` -> Pass (log `會審通過` + each side's model/effort; `suggest` listed, NOT applied).
-  * `unresolved` -> Fail (NEVER self-fix; log issues, halt, await ruling).
-  * `degraded` (single side) NEVER counts -> fall back to new-session review.
-```
-
-- 版本: Online v19→v20；LOCAL v13 不動；升版時同步模板 1、版本紀錄、`skills/agent-workflow/references`(`sync_skills.sh`)。
+- 條文: 逐字已落地母倉 Playbook Online v20 模板 1 §2.1(`Council Review` 條＋`No Self-Review` 例外括號)；以該處為準，此處不重抄。
+- 版本: Online v19→v20(D47，2026-12-02 已升並全倉同步)；LOCAL v13 不動。
 
 ### B0.5 風險
 
@@ -115,7 +105,7 @@
 | # | 決策 | 理由 | 狀態 |
 |---|------|------|------|
 | D1 | 封裝為第 3 支 skill `agent-council`(`[會審]` 觸發＋`council.sh`)，置母倉 `skills/` | 各倉共用、可寫 test；代價＝skill 清單常駐 token | 已定案 |
-| D2 | 會審(user 觸發＋跨模型＋全新 context)可兼作 §2.1 審閱 | 省另開 session；**須先修憲**(B0.4)，生效前不得使用 | 已定案，待修憲 |
+| D2 | 會審(user 觸發＋跨模型＋全新 context)可兼作 §2.1 審閱 | 省另開 session；**須先修憲**(B0.4)，生效前不得使用 | 已定案，Online v20 生效 |
 | D3 | 最終合併由中型模型之一負責，非堪用模型 | 品質優先，接受每題多 1 次額度 | 已定案 |
 | D4 | Claude 側一律 `claude -p`；Gemini 側 `agy -p` **僅選 Gemini 模型**，禁經 `agy` 呼 Claude；稿件由 script 落檔互傳 | `agy` 內 Claude 額度很少 | 已定案 |
 | D5 | 合併者固定 Claude 側；合併 prompt 須於 `sources` 逐點標出處(`claude|gemini|both`)、不得省略任一方論點 | 額度穩、判準一致；偏袒由 `sources`＋A 首棒查漏抑制 | 已定案 |
@@ -145,19 +135,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 授權照推薦執行：B0.4 草案逐字落地母倉 Online v20(D47，母倉另 commit)；本 dir `AGENTS.md` 經 `workflow_upgrade` 升 v20；B0.4/D2 狀態改已生效；B0.4 說明 4A 搬 `修憲草案.md` 改為直接升版。
+- 驗證方式: 本 dir `AGENTS.md` 與母倉逐 byte 相同(`cmp`)；unittest 23 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 19fd11b..HEAD -- Model_Council`，並審〈阻塞點〉`02dcbe9..19fd11b`；新 session 可試用 `[會審]` 依 v20 `Council Review` 條審母倉 v20 批次(模型＋強度須 user 挑)。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: `LLM_MEMORY.md` 近 16 KB，下一手先封存；未 `push`。
+
 ### 2026-12-02 11:15 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user「全 A 開工」(1A/2A/3A/4A)寫 D2 修憲逐字草案(Online v20 §2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號)入 B0.4；B0.5 刪已解風險；11:09 日誌移 `ARCHIVE` §9。依 user「改寫母倉 SKILLS」，原型維持本 dir 為 SSOT，由母倉 `sync_skills.sh` 單向同步至 `skills/agent-council/`(D7 搬遷改採同步，避免雙份維護；母倉側另 commit，含 4 test＋依 user 授權部署本機 5 目錄)；`COMPONENT_MAP` §1 加 skill 發佈契約。
 - 驗證方式: 草案為純文字未驗；`unittest` 23 項 OK(本 dir code 未改)。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- Model_Council`，核 B0.4 草案是否合 D2/D8/D40、1A 是否與 `No Self-Review` 精神衝突、Pass/Fail/degraded 判準是否與 `final.json` 契約一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；審過再經 user 授權搬母倉 `修憲草案.md`。
 - 地雷警告: 修憲未生效前會審**不得**當 §2.1 審閱用；未 `push`。
-
-### 2026-12-02 11:11 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: new session(/clear 後)審 `5d64730..9d92756 -- Model_Council`(11:09 step 5 台帳更新)**通過**；覆寫基準 `9d92756`；11:01/11:02 日誌移 `ARCHIVE` §8 防 `LLM_MEMORY` 破 16 KB。核過：①僅動 `LLM_MEMORY`/`COMPONENT_MAP` 文件，無 code 改動 ②V9/V11 台帳、§2「V11 已驗」、B2/B3 勾選與 11:09 日誌所述實測一致 ③V11「prompt 禁建 plan 檔」對應 `prompts/{draft,merge,review}.md` 第 4 行確有明令。
-- 驗證方式: `hooksPath=scripts/hooks`；`unittest` 23 項 OK；`~/.claude/plans/` 空、`/tmp/council` 無殘留；V11 實跑數據(rc/費用/秒數)本 session 未重跑，依 11:09 紀錄。
-- 下一個 agent 該做什麼: 與 user 確認下一步：B3 D2 修憲草案，或 B4 `agent-council` skill 化(搬母倉需 user 授權，D7)。
-- 地雷警告: 降級/滿 6 棒路徑仍僅假 CLI 驗；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -172,3 +162,4 @@
 - 2026-12-02 10:54 AGY 初審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修、11:02 過) → 已移 `ARCHIVE.md` §7。
 - 2026-12-02 11:01～11:02 修 2 缺陷＋補 5 test、AGY 重審 `c7b0311..8610876` 過 → 已移 `ARCHIVE.md` §8。
 - 2026-12-02 11:09 step 5 實模型端到端 V9/V11(11:11 審過) → 已移 `ARCHIVE.md` §9。
+- 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
