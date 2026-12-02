@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:14 / 當時階段: plan
-- 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
+- 最後更新: 2026-12-02 09:17 / 當時階段: plan
+- 交接基準 commit: d64abf1 [plan] Model_Council 依 1A 修補 B0.2 final schema 與 D5 並減重記憶檔
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 09:07 審閱不通過項已依 user 1A 修補（B0.2 `final` schema、B1 D5）並減重本檔；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；未執行 4A 或切 `[build]`
-- 阻塞點: 待審 `7ecd8ea..HEAD -- Model_Council`（含 09:07 不通過項 B0.2/D5 修補與本檔減重），審過前勿跑 4A 或切 `[build]`。
+- 進行中任務: 09:17 §2.1 審 `7ecd8ea..d64abf1` 通過；下一步 B2 第 1 項(4A)，未切 `[build]`
+- 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -114,6 +114,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 09:17 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session(/clear)跨模型審 `7ecd8ea..d64abf1 -- Model_Council` **通過**。①B0.2 拆 3 份模型 schema＋script 組 `final.json`，欄位皆有上游來源，與 B0.1 第 5 步、B0.3 `degraded` 一致；②D5 改 `sources` 標出處，與 D8 第 2 步、B0.5-3、COMPONENT_MAP §2 一致；③減重後封存摘要保留 `1c2c5ad`、D1～D7、初審結論，無遺失紅線。建議(非阻塞，build 時定)：`status` 單值無法同表 `degraded`＋`converged`；單側降級後接力如何進行未定；宿主(agy/claude)內巢狀啟動對側 CLI 未驗。
+- 驗證方式: `cmp AGENTS.md ../AGENTS.md` IDENTICAL；`hooksPath=scripts/hooks`；`git diff --check` 過；逐行核 `db18407..d64abf1` diff 與 B0/B1/COMPONENT_MAP/README；本檔 bytes 量測。
+- 下一個 agent 該做什麼: 執行 B2 第 1 項(4A)；build 首項 CLI 實測時順加「agy 內呼 `claude -p`、claude 內呼 `agy -p`」巢狀啟動測試。
+- 地雷警告: 仍 `[plan]`；未 `push`。
 
 ### 2026-12-02 09:14 [plan] Antigravity (Gemini 4 Neon)
 
