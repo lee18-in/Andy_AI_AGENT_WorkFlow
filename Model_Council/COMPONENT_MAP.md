@@ -28,6 +28,8 @@ Model_Council/
 
 - **council.sh 契約**：退出碼 0 成功／1 無有效預設／2 參數或預檢錯(不呼模型)／3 兩側盲抽皆敗；`run` stdout 只印 `final.md` 路徑，進度走 stderr；中間產物 `<workdir>/<id>/{brief.md,turns/,side_effects/,final.json,final.md}`(預設 `/tmp/council`)；`--id` 已存在即拒(防覆寫)。
 
+- **skill 發佈契約**：本 dir 為 `agent-council` 唯一 SSOT；母倉 `scripts/sync_skills.sh` 單向複製 `council.sh`/`lib/council.py`/`schemas/*`/`prompts/*` 至母倉 `skills/agent-council/`(`SKILL.md` 只存母倉)；改上列檔後**必**於母倉根跑 `sh scripts/sync_skills.sh`＋`--check`，**禁**直改 `skills/agent-council/` 副本。
+
 - Git hook：沿用母倉根 `scripts/hooks/`(`core.hooksPath=scripts/hooks`)；`pre-commit` 依最近成對錨點判本 dir 管轄。
 
 ### 1.1 跨 repo 相關資料夾(唯讀參考；皆已完成對側反向登記)
