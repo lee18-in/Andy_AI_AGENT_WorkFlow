@@ -6,9 +6,9 @@
 
 - **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
-- **Build**：無（新專案，待後續規劃）
-- **Test**：無（新專案，待後續規劃）
-- **程式碼慣例**：無（新專案，待後續規劃）
+- **Build**：無需建置；入口 `sh council.sh {list|defaults|check|run}`(`-h` 看參數)。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，18 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。
+- **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
 
@@ -18,8 +18,15 @@ Model_Council/
 ├── CLAUDE.md / GEMINI.md ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md
 ├── ARCHIVE.md           ← 封存區(頂部索引，按需查)
-└── README.md
+├── README.md
+├── council.sh           ← 入口(POSIX sh)→ lib/council.py
+├── lib/council.py       ← 清單/預檢/分發接力/停止判定/final 組裝
+├── schemas/{draft,merge,review}.json  ← B0.2 模型輸出契約(經 --json-schema 傳；script 另自驗)
+├── prompts/{draft,merge,review}.md    ← prompt 範本；佔位 `{name}` 以 str.replace 填(brief 含大括號，禁 str.format)
+└── tests/               ← test_council.py＋fake_bin/{claude,agy,fake_cli.py}
 ```
+
+- **council.sh 契約**：退出碼 0 成功／1 無有效預設／2 參數或預檢錯(不呼模型)／3 兩側盲抽皆敗；`run` stdout 只印 `final.md` 路徑，進度走 stderr；中間產物 `<workdir>/<id>/{brief.md,turns/,side_effects/,final.json,final.md}`(預設 `/tmp/council`)；`--id` 已存在即拒(防覆寫)。
 
 - Git hook：沿用母倉根 `scripts/hooks/`(`core.hooksPath=scripts/hooks`)；`pre-commit` 依最近成對錨點判本 dir 管轄。
 
@@ -36,6 +43,13 @@ Model_Council/
 
 - D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)。
 - 執行細則已定案(user 2026-12-02)：B0.7 啟動流程定案；`final.json` 拆 `status`＋`degraded` 兩欄；單側降級直出 final 標單側、禁剩一側自審；C 側清單只列 `opus`/`sonnet`＋自填全名，script 呼叫前驗 `--effort`、呼叫後驗 `modelUsage`。
+
+- **原型實作細則**(2026-12-02 build，未經實模型驗)：
+  - issue id 由 script 改寫為 `T<棒>.<原 id>`(跨棒唯一)；`issues_log` 每筆加 `turn`/`side`。
+  - 無異議棒一律沿用當前稿(忽略模型回傳 draft)；review 契約違反(change 對應非 blocking)＝該呼叫失敗走重試。
+  - 失敗定義：rc≠0、逾時、非 JSON、`is_error`、無 `structured_output`、schema 不符、C 側 `modelUsage` key 不含所選模型；重試 1 次。
+  - 滿 6 棒未收斂: `unresolved_blocking`＝第 6 棒 blocking，若無則取第 5 棒 blocking(末次修改未經對方 2 棒確認)；側敗降級: 取上一棒 blocking。
+  - claude plan 檔副作用: 每次呼叫前後比對 `~/.claude/plans/` 新增檔，**移入** workdir `side_effects/claude_plans/`(不刪，誤搬可追回)；`agy` brain dir 不動。
 
 ## 3. 環境隱性條件與地雷
 

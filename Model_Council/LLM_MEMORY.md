@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 10:45 / 當時階段: build
+- 最後更新: 2026-12-02 10:49 / 當時階段: build
 - 交接基準 commit: c7b0311 [build] Model_Council 跨模型審閱 cfce1a2..64f5bbc 通過
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: `[build]` B3 原型 `council.sh`＋3 份 schema＋prompt＋回歸 test 實作中
+- 進行中任務: `[build]` B3 原型 step 1～4 完成(假 CLI test 18 項過)；待審閱＋step 5 實模型端到端(需 user 同意耗額度)
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -133,6 +133,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 10:49 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: ①整理: 10:31/10:35 日誌移 `ARCHIVE` §5、覆寫基準 `c7b0311`、清 10:36 三項非阻塞 ②B3 原型 step 1～4: `council.sh`(sh 薄殼)＋`lib/council.py`(list/defaults/check/run，盲抽平行→C 合併→A/C 接力→停止判定→`final.json`/`final.md`)＋`schemas/` 3 份＋`prompts/` 3 份＋`tests/`(假 CLI)＋`.gitignore`；`COMPONENT_MAP` §0/§1/§2 補 build/test 指令、契約、實作細則。為何: 依 B3。
+- 驗證方式: `python3 -W error::ResourceWarning -m unittest discover -s tests` 18 項 OK；實 `agy` 零額度 `council.sh list`/`check` 正確(排除 claude-*/orchestrator、錯 effort/haiku rc=2)；實模型 `run` **未驗**。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c7b0311..HEAD -- Model_Council` 核 `lib/council.py` 流程是否合 B0.1～B0.3(停止判定、降級、unresolved 取法、plan 檔改「移入 workdir」而非刪)、test 覆蓋。等待 new session（或 /clear 清空 context，建議換模型）審閱；審後經 user 同意跑 step 5(最便宜組合 sonnet/low＋neon-low 實打 1 題，5～9 次呼叫)，並補驗 `agy` 宿主巢狀。
+- 地雷警告: 實模型 JSON 形狀僅依 V8 推定(`structured_output`/`modelUsage`/`is_error`)；`agy` 是否同樣受 `--json-schema` 嚴格約束未驗，script 已自驗兜底；未 `push`。
 
 ### 2026-12-02 10:36 [build] Antigravity (Gemini 4 Neon)
 

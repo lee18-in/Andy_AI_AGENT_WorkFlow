@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""council.sh 回歸 test：假 CLI（tests/fake_bin）＋temp dir，不耗額度。
+
+執行：python3 -m unittest discover -s tests -v（於 Model_Council/）
+"""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAKE = os.path.join(ROOT, "tests", "fake_bin")
+OK_ARGS = ["--model-c", "opus", "--effort-c", "medium", "--model-a", "gemini-4-neon-high"]
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def draft(tag):
+    return {"conclusion": "結論-" + tag, "rationale": ["r-" + tag], "risks": [], "unverified": []}
+
+
+def merged(tag="v1"):
+    d = draft(tag)
+    d["sources"] = [{"point": "p1", "from": "both"}]
+    return d
+
+
+def quiet(cur, suggest=False):
+    issues = [{"id": "1", "severity": "suggest", "target": "risks", "reason": "可補"}] if suggest else []
+    return {"out": {"issues": issues, "changes": [], "draft": cur}}
+
+
+def block(new_tag):
+    return {"out": {"issues": [{"id": "1", "severity": "blocking", "target": "conclusion", "reason": "錯"}],
+                    "changes": [{"issue_id": "1", "change": "改結論"}], "draft": draft(new_tag)}}
+
+
+class CouncilTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="council-test-")
+        self.state = os.path.join(self.tmp, "state")
+        self.plans = os.path.join(self.tmp, "plans")
+        self.work = os.path.join(self.tmp, "work")
+        for d in (self.state, self.plans):
+            os.makedirs(d)
+        self.brief = os.path.join(self.tmp, "brief.md")
+        with open(self.brief, "w", encoding="utf-8") as f:
+            f.write("題目：測試 {大括號} 不得被吃掉\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def sh(self, args, scen=None):
+        env = dict(os.environ,
+                   COUNCIL_CLAUDE_BIN=os.path.join(FAKE, "claude"),
+                   COUNCIL_AGY_BIN=os.path.join(FAKE, "agy"),
+                   COUNCIL_CLAUDE_PLANS_DIR=self.plans,
+                   COUNCIL_DEFAULTS_FILE=os.path.join(self.tmp, "defaults"),
+                   FAKE_STATE=self.state,
+                   FAKE_SCENARIO=os.path.join(self.tmp, "scen.json"))
+        with open(env["FAKE_SCENARIO"], "w", encoding="utf-8") as f:
+            json.dump(scen or {"claude": [], "gemini": []}, f, ensure_ascii=False)
+        return subprocess.run(["sh", os.path.join(ROOT, "council.sh")] + args, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              universal_newlines=True, timeout=60)
+
+    def run_council(self, scen, extra=()):
+        p = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--id", "t1",
+                                         "--workdir", self.work] + list(extra), scen)
+        return p
+
+    def final(self):
+        with open(os.path.join(self.work, "t1", "final.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def calls(self):
+        path = os.path.join(self.state, "calls.jsonl")
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as f:
+            return [json.loads(l) for l in f]
+
+    # ---------- 參數與預檢：一律不呼模型 ----------
+
+    def test_missing_required_args(self):
+        p = self.sh(["run", "--model-c", "opus", "--brief", self.brief])
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_bad_effort_c_rejected(self):
+        # V5：claude 錯 effort rc=0 照跑 → script 須先擋
+        p = self.sh(["check", "--model-c", "opus", "--effort-c", "huge", "--model-a", "gemini-4-neon-high"])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("--effort-c", p.stderr)
+
+    def test_model_a_excluded(self):
+        for m in ("claude-opus-5-5-high", "gemini-pro-orchestrator", "gemini-9-nope"):
+            p = self.sh(["check", "--model-c", "opus", "--effort-c", "low", "--model-a", m])
+            self.assertEqual(p.returncode, 2, m)
+
+    def test_model_c_alias_rejected(self):
+        p = self.sh(["check", "--model-c", "haiku", "--effort-c", "low", "--model-a", "gemini-4-neon-high"])
+        self.assertEqual(p.returncode, 2)
+
+    def test_list_filters(self):
+        p = self.sh(["list"])
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("gemini-4-neon-high", p.stdout)
+        self.assertNotIn("gemini-pro-orchestrator", p.stdout)
+        self.assertNotIn("claude-opus-5-5-high", p.stdout)
+
+    def test_defaults(self):
+        self.assertEqual(self.sh(["defaults"]).returncode, 1)
+        with open(os.path.join(self.tmp, "defaults"), "w") as f:
+            f.write("C_MODEL=opus\nC_EFFORT=medium\nA_MODEL=gemini-4-neon-high\n")
+        p = self.sh(["defaults"])
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("A_MODEL=gemini-4-neon-high", p.stdout)
+        with open(os.path.join(self.tmp, "defaults"), "w") as f:
+            f.write("C_MODEL=opus\nC_EFFORT=medium\nA_MODEL=gemini-0-gone\n")
+        p = self.sh(["defaults"])
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("失效", p.stdout)
+
+    def test_brief_over_50kb_rejected(self):
+        with open(self.brief, "w") as f:
+            f.write("x" * (50 * 1024 + 1))
+        p = self.run_council({"claude": [], "gemini": []})
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    # ---------- 流程 ----------
+
+    def test_converge_min_5_calls(self):
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1, suggest=True)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        r = self.final()
+        self.assertEqual((r["status"], r["degraded"], r["rounds"], r["calls"]), ("converged", None, 1, 5))
+        self.assertEqual(r["final_draft"], v1)
+        self.assertEqual(r["sources"], [{"point": "p1", "from": "both"}])
+        self.assertEqual(len(r["suggestions"]), 1)
+        md = read(p.stdout.strip())
+        self.assertIn("C=`opus`/`medium`", md)
+        self.assertNotIn("單側結論", md)
+        # brief 大括號原樣進 prompt
+        pr = read(os.path.join(self.work, "t1", "turns", "01-draft-claude.prompt.md"))
+        self.assertIn("{大括號}", pr)
+
+    def test_cli_flags(self):
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        for c in self.calls():
+            a = c["args"]
+            self.assertTrue(c["stdin_devnull"], c)
+            self.assertFalse({"--continue", "--resume", "-c", "-r"} & set(a), a)
+            self.assertIn("--json-schema", a)
+            if c["side"] == "claude":
+                self.assertEqual(a[a.index("--permission-mode") + 1], "plan")
+                self.assertEqual(a[a.index("--effort") + 1], "medium")
+            else:
+                self.assertEqual(a[a.index("--mode") + 1], "plan")
+                self.assertNotIn("--effort", a)  # V2
+
+    def test_blocking_then_converge(self):
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(draft("v2"))],
+                "gemini": [{"out": draft("g")}, block("v2"), quiet(draft("v2"))]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        r = self.final()
+        self.assertEqual((r["status"], r["rounds"], r["calls"]), ("converged", 2, 6))
+        self.assertEqual(r["final_draft"], draft("v2"))
+        self.assertEqual(r["issues_log"][0]["id"], "T1.1")
+
+    def test_unresolved_after_6_turns(self):
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}] + [block("c%d" % i) for i in range(3)],
+                "gemini": [{"out": draft("g")}] + [block("g%d" % i) for i in range(3)]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        r = self.final()
+        self.assertEqual((r["status"], r["rounds"], r["calls"]), ("unresolved", 3, 9))
+        self.assertEqual(r["final_draft"], draft("c2"))
+        self.assertEqual([i["id"] for i in r["unresolved_blocking"]], ["T6.1"])
+        # 劇本未多給：證明第 7 棒未呼叫（禁自行再跑）
+
+    def test_draft_side_fails_twice_degraded(self):
+        scen = {"claude": [{"out": draft("c")}], "gemini": [{"rc": 1}, {"rc": 1}]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0)
+        r = self.final()
+        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("unresolved", "gemini", 3))
+        self.assertEqual(r["final_draft"], draft("c"))
+        self.assertIn("單側結論，非雙方共識", read(p.stdout.strip()))
+
+    def test_both_drafts_fail(self):
+        p = self.run_council({"claude": [{"rc": 1}, {"rc": 1}], "gemini": [{"rc": 1}, {"rc": 1}]})
+        self.assertEqual(p.returncode, 3)
+
+    def test_review_fail_degraded_no_self_review(self):
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, {"rc": 1}, {"rc": 1}],
+                "gemini": [{"out": draft("g")}, block("g1")]}
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        r = self.final()
+        self.assertEqual((r["degraded"], r["status"], r["calls"]), ("claude", "unresolved", 6))
+        self.assertEqual(r["final_draft"], draft("g1"))
+        self.assertEqual([i["id"] for i in r["unresolved_blocking"]], ["T1.1"])
+        self.assertNotEqual(r["final_draft"], v1)
+
+    def test_model_usage_mismatch_retry(self):
+        # V3：haiku 被靜默換 sonnet 之類 → modelUsage 不符判失敗並重試
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c"), "usage_model": "claude-sonnet-5-5"}, {"out": draft("c")},
+                           {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("modelUsage", p.stderr)
+        self.assertEqual(self.final()["calls"], 6)
+
+    def test_schema_and_contract_violation_retry(self):
+        v1 = draft("v1")
+        bad_change = {"out": {"issues": [], "changes": [{"issue_id": "1", "change": "偷改"}], "draft": draft("x")}}
+        scen = {"claude": [{"raw": "not json"}, {"out": draft("c")}, {"out": draft("缺 sources")},
+                           {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, bad_change, quiet(v1)]}
+        p = self.run_council(scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        r = self.final()
+        self.assertEqual((r["status"], r["calls"]), ("converged", 8))
+        self.assertEqual(r["final_draft"], v1)
+
+    def test_plan_file_side_effect_stashed(self):
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c"), "plan_file": True}, {"out": merged()}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, quiet(v1)]}
+        with open(os.path.join(self.plans, "user-own.md"), "w") as f:
+            f.write("keep")
+        self.assertEqual(self.run_council(scen).returncode, 0)
+        self.assertEqual(os.listdir(self.plans), ["user-own.md"])
+        stash = os.path.join(self.work, "t1", "side_effects", "claude_plans")
+        self.assertEqual(os.listdir(stash), ["01-draft-claude__fake-plan-0.md"])
+
+    def test_workdir_exists_refused(self):
+        os.makedirs(os.path.join(self.work, "t1"))
+        p = self.run_council({"claude": [], "gemini": []})
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
