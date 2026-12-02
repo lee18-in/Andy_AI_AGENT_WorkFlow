@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 11:41 / 當時階段: build
-- 交接基準 commit: 8ed2996 [build] 新增 --add-dir 透傳解決跨 repo 會審讀檔被擋
-- 進行中任務: 已依 user 授權同步 `Model_Council` `--add-dir` 至 `skills/agent-council/` 並刷新本機 5 目錄 symlink（待審）。
+- 最後更新: 2026-12-02 11:43 / 當時階段: build
+- 交接基準 commit: 5489721 [build] 記錄 Model_Council --add-dir 改動使用者已審閱結案
+- 進行中任務: 已結案 `3fff7ba` 並於 `skills/agent-council/SKILL.md` Step 6 補跨工作區 `--add-dir` 必傳指示（待審）。
 - 阻塞點: 無
 - 已解除: 2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-02 11:43 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: ①user 於 11:42 明示「結案」→ 記 `使用者已審閱結案`，涵蓋 `8ed2996..3fff7ba`（skill 副本同步）；覆寫基準 `5489721`。②依 user「改讓我下次不要遇到相同問題」於 `skills/agent-council/SKILL.md` Step 6 補 `--add-dir <dir>` 參數與跨工作區必傳指示（防 `agy -p --mode plan` 讀 cwd 外檔案遭權限檢查擋掉；本機 5 目錄皆為 symlink 即時生效）。
+- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 11/11 OK；`python3 tests/test_skills.py -v` 42/42 OK；`git diff --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5489721..HEAD -- . ':!Model_Council'`，核 `skills/agent-council/SKILL.md` Step 6 `--add-dir` 指示清晰且不違 D40。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`。
 
 ### 2026-12-02 11:41 [build] Antigravity (Gemini 4 Neon)
 
