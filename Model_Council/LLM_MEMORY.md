@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: plan
-- 最後更新: 2026-12-02 09:05 / 當時階段: plan
+- 最後更新: 2026-12-02 09:07 / 當時階段: plan
 - 交接基準 commit: 7ecd8ea Merge remote-tracking branch 'origin/main'
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 08:47 審閱不通過項已依 user 1A 修補，並定案 D8(09:01 改裁為盲抽→C 合併→交替審改)；待 new session 審 `7ecd8ea..HEAD -- Model_Council`；尚未執行 B2(4A) 與切 `[build]`
-- 阻塞點: 待審 `7ecd8ea..HEAD -- Model_Council`(含 08:47 不通過項修補＋D8)，審過前勿跑 4A 或切 `[build]`。
+- 進行中任務: §2.1 審 `7ecd8ea..e817909` 不通過（未代修），待 user 裁決修補 B0.2 與 D5 後送審；未執行 4A 或切 `[build]`
+- 阻塞點: 待審未過 `7ecd8ea..e817909 -- Model_Council`（09:07 審不過：①B0.2 `final` schema 殘留模型語意欄位，矛盾「script 組、不呼模型」；②D5 仍寫「合併引用 issue id／分歧表」，矛盾 D8 第 2 步合併無 issue id），待 user 裁決。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -115,6 +115,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-02 09:07 [plan] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 審 `7ecd8ea..e817909 -- Model_Council` **不通過**（未代修，留基準 `7ecd8ea`）。過：08:47 指正項(`COMPONENT_MAP.md` §0/§3、`README.md`、D2/D4/B0 標題)全修妥；Branch A 骨架 clean；D8 呼叫數與收斂邏輯自洽。**不過**（D8 改寫遺留 2 矛盾）：①B0.2 `final` 仍列舊版模型欄位 `{consensus, disagreements[{..,recommend}], recommendation, open_questions}`，但 B0.1/B0.2 規定 script 組 `final`、不呼模型，上游無此欄位；②B1 D5 仍寫「合併 prompt 引 issue id／分歧表」，但 D8 合併在盲抽後第 2 步尚無 issue id（防偏袒已改 `sources`＋A 首棒查漏）。另本檔已 ~15.4 KB，下次易破 16 KB。
+- 驗證方式: `hooksPath=scripts/hooks`；`cmp AGENTS.md ../AGENTS.md` IDENTICAL；`workflow_scan.py` clean；`diff --stat/--check` 過；逐行核 `32a9ea5..HEAD` 與 B0/B1/COMPONENT_MAP/README；量測 bytes。
+- 下一個 agent 該做什麼: 待 user 裁決後修補 B0.2 `final` schema 與 B1 D5，順手減重 `LLM_MEMORY.md`，再送新 session 審 `7ecd8ea..HEAD -- Model_Council`；審過前勿跑 4A 或切 `[build]`。
+- 地雷警告: 仍 `[plan]`；基準維持 `7ecd8ea`；未 `push`。
 
 ### 2026-12-02 08:58 [plan] Claude Code (Opus 5.5)
 
