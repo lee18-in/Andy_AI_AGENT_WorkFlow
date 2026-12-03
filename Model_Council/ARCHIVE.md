@@ -3,6 +3,8 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-02｜#agy #權限 #1A #審閱｜§16｜14:17 agy 寬權限＋拒權重試糾正(2026-12-03 08:53 審閱通過；自 LLM_MEMORY〈C〉移入)
+2026-12-02｜#結案 #agy #同步｜§15｜13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 skill(2026-12-03 自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #denied｜§14｜13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #異常｜§13｜13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 實戰異常(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#add-dir #結案｜§12｜11:21 免審結案、11:39 `--add-dir` 透傳實作與 11:43 user 結案(自 LLM_MEMORY〈C〉移入)
@@ -153,3 +155,21 @@
 - 驗證方式: `hooksPath=scripts/hooks`；`python3 -m unittest discover -s tests -v` 26/26 OK；實測 `agy -p` 帶 `--settings` 跨倉 `read_file` 成功回 `structured_output`、temp dir 試寫檔 0 新檔（V7 維持）；無 `--settings` 拒權實測確回 `denied_actions`；`git diff --check` 過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`lib/council.py` `--settings` 與 `denied_actions`/stderr 處理、`prompts/*.md` 規則與 26 項測試。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；通過後依 user 授權於母倉跑 `sh scripts/sync_skills.sh`＋`--check` 並重裝本機 skill。
 - 地雷警告: 本次未動母倉 `skills/agent-council/`（須授權且待審閱後同步）；未 `push`。
+
+## 15. 2026-12-02 13:23 user 結案與母倉同步
+
+#### 2026-12-02 13:23 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user 於 13:23 明示「直接推 當我看過 我直接測最準」→ 記 `使用者已審閱結案`，涵蓋 `7cd4bc3..50ccce6`（`agy -p` `--settings` 唯讀放行與 `denied_actions`/stderr 診斷），覆寫基準 `50ccce6`；並依 user 前輪指示已於母倉跑 `sync_skills.sh`（`--check` 全過）與 `install_local_skills.sh` 刷新本機 symlink。13:09 舊日誌封存入 `ARCHIVE.md` §13 防破 16 KB。
+- 驗證方式: 純記憶更新（免新審閱）；前筆 `50ccce6` 26/26 unittest 與 V12 實測結果沿用有效；`git diff --check` 過；本檔 <16 KB；準備推送 `origin/main`。
+- 下一個 agent 該做什麼: 無（待 user 實測；母倉 `skills/agent-council/` 4 檔同步變更留在工作樹，需於母倉根另行提交推送）。
+- 地雷警告: 依 §4 未改動母倉 `LLM_MEMORY.md`，故母倉 `skills/agent-council/` 4 檔尚未提交。
+
+## 16. 2026-12-02 14:17 agy 寬權限與拒權重試
+
+#### 2026-12-02 14:17 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 根治 A 側 `denied_actions=command` 降級：①`lib/council.py` `AGY_PLAN_SETTINGS` 改放行 `read_file(*)`＋`command(*)`，`AGY_DENY_COMMANDS` 黑名單擋破壞性指令(user 14:1x 裁 1A，接受 `python3`/`find -delete` 可繞之風險)；②`call()` 首呼拒權時重試 prompt 附 `DENIED_RETRY_HINT`；③`prompts/*.md` 改允許唯讀終端查詢、嚴禁寫/刪/改 git；④+2 test。為何改見 `COMPONENT_MAP.md` §3-6/V13。舊 13:18 日誌移 `ARCHIVE.md` §14。
+- 驗證方式: `python3 -m unittest discover -s tests` 28/28 OK；V13 `agy` 權限實打＋2 次實機 `council.sh run`(A=`gemini-4-neon-medium`)皆 converged、A 側 0 `denied_actions`；母倉 `sync_skills.sh --check` 過。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`AGY_PLAN_SETTINGS` 黑名單完整度、`_once()` 回傳改 3-tuple 與 `call()` 重試、prompt 措辭、28 test。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉副本已提交 `e035dad` 並依 user 授權帶待審推送(push≠審結)；user 明示不改全域 `~/.gemini/antigravity-cli/settings.json`(平日以 YOLO 參數啟動 `agy`)，會審僅靠 script 自帶 `--settings`。

@@ -5,15 +5,15 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-02 14:46 / 當時階段: build
-- 交接基準 commit: e6a2f36 [build] 審結 skill 同步並加 MIT 授權（LICENSE、skill frontmatter、README）
+- 最後更新: 2026-12-03 08:53 / 當時階段: build
+- 交接基準 commit: 808367c [build] 記錄 MIT 授權使用者已審閱結案
 - 進行中任務: （無）
 - 阻塞點: （無）
-- 已解除: 2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D45)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B1 核心決策(D1～D48)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
 - **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-council}/`、`docs/`、`AGENTS.md` v20、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v20),LOCAL(v13)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發（純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 免寫記憶與免逐倉重審，D45）；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 令「整理無效記憶後審最後修改」：①子 dir `Model_Council` 待審 `871a7d2` 經 new session 審閱通過＋該 dir 過時記憶整理(詳其日誌)；②本檔 B1 決策範圍 `D1～D45`→`D1～D48`；覆寫基準 `808367c`。
+- 驗證方式: `hooksPath=scripts/hooks`(雲端容器自檢補設)；`sync_skills.sh --check` rc=0；`test_skills` 42 OK；`Model_Council` unittest 28 OK。
+- 下一個 agent 該做什麼: 無。
+- 地雷警告: 未 `push`。
 
 ### 2026-12-02 14:46 [build] Claude Code (Opus 5.5)
 

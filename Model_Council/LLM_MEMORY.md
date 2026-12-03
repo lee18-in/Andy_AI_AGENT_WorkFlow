@@ -5,17 +5,17 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-02 14:17 / 當時階段: build
-- 交接基準 commit: 881e723 [build] 記錄 agy -p 跨目錄權限修復使用者已審閱結案並封存 13:09 日誌
+- 最後更新: 2026-12-03 08:53 / 當時階段: build
+- 交接基準 commit: 808367c [build] 記錄 MIT 授權使用者已審閱結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: A 側 `agy` 寬權限(1A)＋拒權重試糾正已提交(`871a7d2`)、同步母倉(`e035dad`)並推送；待 new session 審閱。
+- 進行中任務: （無）
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
-### B0. 目標與角色(草稿)
+### B0. 目標與角色(已定案)
 
-- 目標: 一題由 Claude、Gemini 兩中型模型先各自盲抽、C 合併成一稿，再接力審改至雙方無異議；結論寫回現有工作流。D2 修憲生效後，同機制兼作 §2.1 commit 審閱。
+- 目標: 一題由 Claude、Gemini 兩中型模型先各自盲抽、C 合併成一稿，再接力審改至雙方無異議；結論寫回現有工作流。Online v20 起同機制可兼作 §2.1 commit 審閱(D2/D47)。
 - 角色:
   - **主 session**: 任一互動工具；寫 brief、列選項、啟動 script、把 final 寫回目標倉記憶、commit。**唯一可寫 repo 者**；**不**分發、**不**合併。
   - **C(Claude 側)**: `claude -p`(Claude 訂閱，D4)。
@@ -38,7 +38,7 @@
            - 滿 3 輪(6 棒)仍未收斂 → 停，未解 blocking 列表交 user 裁決，**禁**自行再跑
 5. final   script 組 final.json/final.md(終稿＋全 issue 紀錄＋未解分歧)；不呼模型
 6. 寫回    主 session 摘要寫目標倉 LLM_MEMORY〈B〉；user 拍板〈已定案〉→ [build]
-7. 審閱模式(D2，修憲後才啟用): brief 附 `git diff <基準>..HEAD`，終稿判 pass/fail，主 session 記錄
+7. 審閱模式(D2，Online v20 已啟用；判準以目標倉 §2.1 `Council Review` 條為準): brief 附 `git diff <基準>..HEAD`，終稿判 pass/fail，主 session 記錄
 ```
 
 - 防來回改: 改回對方前棒因某 issue 所做修改，**須**提新 blocking issue 並引該 issue id 說明，否則禁改回。
@@ -61,7 +61,7 @@
 ### B0.3 執行環境
 
 - `council.sh` 必填參數: `--model-c <id>`、`--effort-c <lv>`、`--model-a <agy id>`(A 側強度嵌 id 後綴)；缺則報錯退出，**禁**自帶預設。A 側**禁**另傳 `--effort`(V2: 與後綴衝突即報錯)。
-- CLI 呼叫形(`--help` 實查，實效未驗):
+- CLI 呼叫形(實效 V7～V13 已驗；A 另帶 `--settings` 權限 JSON，見 `COMPONENT_MAP.md` §3-6):
   - C: `claude -p --model <id> --effort <lv> --permission-mode plan --output-format json --json-schema <s>`
   - A: `agy -p --model <id> --mode plan --output-format json --json-schema <s> --print-timeout <dur>`
 - C 側防呆: 呼叫前比對 `--effort` 允許值(`claude` 錯值 rc=0 照跑)；呼叫後比對 `modelUsage` key 與所選模型，不符即判該呼叫失敗(走失敗處理)。
@@ -73,8 +73,8 @@
 
 ### B0.4 憲法相容與 D2 修憲(已生效 Online v20，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)
 
-- 生效前: 中型模型一律 plan/唯讀；只主 session 寫檔與 commit；會審＝草稿互審，**不等於** §2.1，build 後仍需 new session 審。
-- 裁定: 1A 寫 code 之 session 可經 user 觸發自啟會審(只轉交 brief、照抄結論)；2A 不過＝照 §2.1 Fail 停手待裁、禁自修；3A 僅改 Online(LOCAL 無 git diff 作 brief，維持 v13)；4A 草案先寫此處，定案後搬母倉 `修憲草案.md`(需 user 授權)。
+- 寫入權: 只主 session 寫檔與 commit；C 側 plan 擋寫，A 側放行 command 後非唯讀沙箱(僅 prompt＋黑名單約束，`COMPONENT_MAP.md` §3-6)。
+- 裁定: 1A 寫 code 之 session 可經 user 觸發自啟會審(只轉交 brief、照抄結論)；2A 不過＝照 §2.1 Fail 停手待裁、禁自修；3A 僅改 Online(LOCAL 無 git diff 作 brief，維持 v13)；4A 草案寫此處；實際未建 `修憲草案.md`，直接升版(D47)。
 - 單一真相源(D40): 規則只寫憲法 §2.1；`agent-council` SKILL.md 只引 §2.1，**禁**重抄判準。
 - 條文: 逐字已落地母倉 Playbook Online v20 模板 1 §2.1(`Council Review` 條＋`No Self-Review` 例外括號)；以該處為準，此處不重抄。
 - 版本: Online v19→v20(D47，2026-12-02 已升並全倉同步)；LOCAL v13 不動。
@@ -124,30 +124,23 @@
 ### B3. 中期目標(本月)
 
 - [x] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test＋實模型端到端(V11)
-- [x] D2 修憲提案 → 修憲草案(逐字稿見 B0.4，待審；搬母倉 `修憲草案.md` 待 user 授權)
+- [x] D2 修憲提案 → 直接升 Online v20(D47，2026-12-02 11:21 user 免審結案)
 
 ### B4. 長期目標
 
 - [ ] `agent-council` skill 化並經 `install_local_skills.sh` 部署各機(本機已部署；他機 `git pull` 後重跑 install)
-- [ ] D2 修憲生效後啟用審閱模式(B0.1 第 7 步)
+- [x] D2 審閱模式隨 Online v20 生效(B0.1 第 7 步；`SKILL.md` 依目標倉 §2.1 判定)
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
-### 2026-12-02 14:17 [build] Claude Code (Opus 5.5)
+### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: 根治 A 側 `denied_actions=command` 降級：①`lib/council.py` `AGY_PLAN_SETTINGS` 改放行 `read_file(*)`＋`command(*)`，`AGY_DENY_COMMANDS` 黑名單擋破壞性指令(user 14:1x 裁 1A，接受 `python3`/`find -delete` 可繞之風險)；②`call()` 首呼拒權時重試 prompt 附 `DENIED_RETRY_HINT`；③`prompts/*.md` 改允許唯讀終端查詢、嚴禁寫/刪/改 git；④+2 test。為何改見 `COMPONENT_MAP.md` §3-6/V13。舊 13:18 日誌移 `ARCHIVE.md` §14。
-- 驗證方式: `python3 -m unittest discover -s tests` 28/28 OK；V13 `agy` 權限實打＋2 次實機 `council.sh run`(A=`gemini-4-neon-medium`)皆 converged、A 側 0 `denied_actions`；母倉 `sync_skills.sh --check` 過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`AGY_PLAN_SETTINGS` 黑名單完整度、`_once()` 回傳改 3-tuple 與 `call()` 重試、prompt 措辭、28 test。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉副本已提交 `e035dad` 並依 user 授權帶待審推送(push≠審結)；user 明示不改全域 `~/.gemini/antigravity-cli/settings.json`(平日以 YOLO 參數啟動 `agy`)，會審僅靠 script 自帶 `--settings`。
-
-### 2026-12-02 13:23 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: user 於 13:23 明示「直接推 當我看過 我直接測最準」→ 記 `使用者已審閱結案`，涵蓋 `7cd4bc3..50ccce6`（`agy -p` `--settings` 唯讀放行與 `denied_actions`/stderr 診斷），覆寫基準 `50ccce6`；並依 user 前輪指示已於母倉跑 `sync_skills.sh`（`--check` 全過）與 `install_local_skills.sh` 刷新本機 symlink。13:09 舊日誌封存入 `ARCHIVE.md` §13 防破 16 KB。
-- 驗證方式: 純記憶更新（免新審閱）；前筆 `50ccce6` 26/26 unittest 與 V12 實測結果沿用有效；`git diff --check` 過；本檔 <16 KB；準備推送 `origin/main`。
-- 下一個 agent 該做什麼: 無（待 user 實測；母倉 `skills/agent-council/` 4 檔同步變更留在工作樹，需於母倉根另行提交推送）。
-- 地雷警告: 依 §4 未改動母倉 `LLM_MEMORY.md`，故母倉 `skills/agent-council/` 4 檔尚未提交。
+- 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
+- 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
+- 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
+- 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -167,3 +160,5 @@
 - 2026-12-02 11:21～11:43 免審結案、`--add-dir` 透傳實作與 user 結案 → 已移 `ARCHIVE.md` §12。
 - 2026-12-02 13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 異常 → 已移 `ARCHIVE.md` §13。
 - 2026-12-02 13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案) → 已移 `ARCHIVE.md` §14。
+- 2026-12-02 13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 → 已移 `ARCHIVE.md` §15。
+- 2026-12-02 14:17 agy 寬權限(1A)＋拒權重試糾正(2026-12-03 08:53 審閱通過) → 已移 `ARCHIVE.md` §16。
