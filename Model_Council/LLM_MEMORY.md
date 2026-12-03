@@ -5,8 +5,8 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-03 09:02 / 當時階段: build
-- 交接基準 commit: b08daba Merge pull request #2 from lee18-in/claude/tender-cannon-iapoju
+- 最後更新: 2026-12-03 15:05 / 當時階段: build
+- 交接基準 commit: 594c03d [build] 記錄 agy deny 黑名單使用者已審閱結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: （無）
 - 阻塞點: 無
@@ -135,26 +135,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-03 15:05 [build] Claude Code
+
+- 完成了什麼: 全倉健檢發現本檔 16,536 B 超 16 KB，依 §0 將 12-03 08:53／08:58 日誌原文移 `ARCHIVE.md` §17／§18 並補索引與 D 區指路（含漏記之 §14～§16）；無待審，覆寫交接基準。
+- 驗證方式: `python3 -m unittest discover -s tests` 28 OK；`wc -c` 本檔 <16 KB。
+- 下一個 agent 該做什麼: 無；新 deny 項仍未經實機 `agy` 驗證，會審誤擋時依 `[maintain]` 調整。
+- 地雷警告: 本倉分支 `claude/bold-euler-cjuedu` 無 upstream（未推送）。
+
 ### 2026-12-03 09:02 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 於 09:02 明示「當我看過，改了測，有問題遇到再說」→ 記 `使用者已審閱結案`，涵蓋 `808367c..0efafa1`(agy deny 黑名單補 10 項)；覆寫基準 `b08daba`。
 - 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍最後一次 test 見前筆(28 OK／42 OK／`--check` rc=0)。
 - 下一個 agent 該做什麼: 無；新 deny 項未經實機 `agy` 驗證，日後會審出現誤擋依 `[maintain]` 調整。
 - 地雷警告: 未經獨立審閱即結案(user 明示)。
-
-### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「禁用清單依照建議做」於 `lib/council.py` `AGY_DENY_COMMANDS` 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`(堵 08:53 審閱 suggest 所列改檔/改 git 狀態漏洞)；test 加 4 項 deny 斷言；`COMPONENT_MAP` §3-6 記代價；母倉 `sync_skills.sh` 同步副本。prompt 內 `python3` 範例未動(user 未令)。
-- 驗證方式: unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；未實機跑 `agy`(新 deny 項實效未驗)。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- Model_Council`，核新增 deny 項無誤擋必要唯讀查詢(`sed -n`/`git config --get` 被擋屬已知代價)、test 斷言與副本一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
-
-### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
-- 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
-- 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
-- 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -173,6 +166,8 @@
 - 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。
 - 2026-12-02 11:21～11:43 免審結案、`--add-dir` 透傳實作與 user 結案 → 已移 `ARCHIVE.md` §12。
 - 2026-12-02 13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 異常 → 已移 `ARCHIVE.md` §13。
+- 2026-12-02 13:18～14:17 `agy -p` 唯讀放行、user 結案同步、寬權限＋拒權重試 → 已移 `ARCHIVE.md` §14～§16。
+- 2026-12-03 08:53～08:58 審 `881e723..808367c` 過、deny 黑名單補 10 項(09:02 user 結案) → 已移 `ARCHIVE.md` §17～§18。
 - 2026-12-02 13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案) → 已移 `ARCHIVE.md` §14。
 - 2026-12-02 13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 → 已移 `ARCHIVE.md` §15。
 - 2026-12-02 14:17 agy 寬權限(1A)＋拒權重試糾正(2026-12-03 08:53 審閱通過) → 已移 `ARCHIVE.md` §16。

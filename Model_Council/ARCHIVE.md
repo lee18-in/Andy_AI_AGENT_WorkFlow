@@ -3,6 +3,8 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-03｜#agy #deny #結案｜§18｜08:58 deny 黑名單補 cp/tee/sed 與 git 改狀態指令(09:02 user 結案；自 LLM_MEMORY〈C〉移入)
+2026-12-03｜#審閱 #記憶整理｜§17｜08:53 new session 審 `881e723..808367c` 通過並整理過時記憶(自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #1A #審閱｜§16｜14:17 agy 寬權限＋拒權重試糾正(2026-12-03 08:53 審閱通過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#結案 #agy #同步｜§15｜13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 skill(2026-12-03 自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #denied｜§14｜13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案；自 LLM_MEMORY〈C〉移入)
@@ -173,3 +175,21 @@
 - 驗證方式: `python3 -m unittest discover -s tests` 28/28 OK；V13 `agy` 權限實打＋2 次實機 `council.sh run`(A=`gemini-4-neon-medium`)皆 converged、A 側 0 `denied_actions`；母倉 `sync_skills.sh --check` 過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`AGY_PLAN_SETTINGS` 黑名單完整度、`_once()` 回傳改 3-tuple 與 `call()` 重試、prompt 措辭、28 test。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉副本已提交 `e035dad` 並依 user 授權帶待審推送(push≠審結)；user 明示不改全域 `~/.gemini/antigravity-cli/settings.json`(平日以 YOLO 參數啟動 `agy`)，會審僅靠 script 自帶 `--settings`。
+
+## 17. 2026-12-03 08:53 審閱通過與記憶整理
+
+#### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
+- 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
+- 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
+- 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。
+
+## 18. 2026-12-03 08:58 agy deny 黑名單補強
+
+#### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「禁用清單依照建議做」於 `lib/council.py` `AGY_DENY_COMMANDS` 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`(堵 08:53 審閱 suggest 所列改檔/改 git 狀態漏洞)；test 加 4 項 deny 斷言；`COMPONENT_MAP` §3-6 記代價；母倉 `sync_skills.sh` 同步副本。prompt 內 `python3` 範例未動(user 未令)。
+- 驗證方式: unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；未實機跑 `agy`(新 deny 項實效未驗)。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- Model_Council`，核新增 deny 項無誤擋必要唯讀查詢(`sed -n`/`git config --get` 被擋屬已知代價)、test 斷言與副本一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
