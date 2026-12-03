@@ -173,7 +173,8 @@ class CouncilTest(unittest.TestCase):
                 cfg = json.loads(a[a.index("--settings") + 1])
                 perm = cfg["permissions"]
                 self.assertEqual(perm["allow"], ["read_file(*)", "command(*)"])  # user 裁 1A
-                for d in ("command(rm)", "command(bash)", "command(git reset)", "command(git push)"):
+                for d in ("command(rm)", "command(bash)", "command(git reset)", "command(git push)",
+                          "command(cp)", "command(sed)", "command(git pull)", "command(git config)"):
                     self.assertIn(d, perm["deny"])
 
     def test_blocking_then_converge(self):

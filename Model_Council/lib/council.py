@@ -38,11 +38,12 @@ A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模�
 # 黑名單 deny 優先於 allow、被擋只回工具錯誤不中止；但只比對指令名（含 && 各段），bash -c／python3／find -delete 可繞過，
 # 且放行 command 後 plan 模式不再擋寫（V13）→ 屬 user 接受之風險，靠 git 歷史回復
 AGY_DENY_COMMANDS = (
-    "rm", "rmdir", "unlink", "shred", "truncate", "mv", "dd", "mkfs", "newfs_apfs", "newfs_exfat",
+    "rm", "rmdir", "unlink", "shred", "truncate", "mv", "cp", "tee", "sed", "dd", "mkfs", "newfs_apfs", "newfs_exfat",
     "diskutil", "sudo", "chmod", "chown", "kill", "killall", "pkill", "launchctl",
     "bash", "sh", "zsh",
     "git clean", "git reset", "git checkout", "git restore", "git switch", "git rm", "git mv",
     "git push", "git commit", "git rebase", "git merge", "git stash", "git branch -D", "git branch -d",
+    "git pull", "git cherry-pick", "git revert", "git am", "git apply", "git config", "git worktree",
     "git tag -d", "git update-ref", "git filter-branch", "git gc", "git prune", "git reflog expire",
     "gh repo delete", "gh release delete",
 )
