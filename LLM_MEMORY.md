@@ -35,6 +35,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 令補 `Model_Council` agy deny 黑名單 10 項(詳該 dir 日誌)，`sync_skills.sh` 同步 `skills/agent-council/lib/council.py` 副本。
+- 驗證方式: `sync_skills.sh --check` rc=0；`test_skills` 42 OK；`Model_Council` unittest 28 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- skills/agent-council`，核副本與 `Model_Council/lib/council.py` 逐 byte 一致；併審 `Model_Council` 同筆。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
+
 ### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 令「整理無效記憶後審最後修改」：①子 dir `Model_Council` 待審 `871a7d2` 經 new session 審閱通過＋該 dir 過時記憶整理(詳其日誌)；②本檔 B1 決策範圍 `D1～D45`→`D1～D48`；覆寫基準 `808367c`。

@@ -135,6 +135,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「禁用清單依照建議做」於 `lib/council.py` `AGY_DENY_COMMANDS` 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`(堵 08:53 審閱 suggest 所列改檔/改 git 狀態漏洞)；test 加 4 項 deny 斷言；`COMPONENT_MAP` §3-6 記代價；母倉 `sync_skills.sh` 同步副本。prompt 內 `python3` 範例未動(user 未令)。
+- 驗證方式: unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；未實機跑 `agy`(新 deny 項實效未驗)。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- Model_Council`，核新增 deny 項無誤擋必要唯讀查詢(`sed -n`/`git config --get` 被擋屬已知代價)、test 斷言與副本一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
+
 ### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
