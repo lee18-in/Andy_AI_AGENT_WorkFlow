@@ -41,7 +41,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
 ```
 
-## 2. 核心決策與否決理由（D1～D49 已定案）
+## 2. 核心決策與否決理由（D1～D50 已定案）
 
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
@@ -56,6 +56,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D47(Online v20 — 會審兼作 §2.1 審閱，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)**：§2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號（條文逐字見 Playbook 模板 1）；寫 code 之 session 可經 user 觸發自啟、主 session 只轉交照抄、Fail 停手禁自修、`degraded` 不算；LOCAL 無 `git diff` 作 brief 維持 v13（否決同改 LOCAL）；判準單一真相源在憲法，`test_skills.py` `test_constitution_single_source` 守。一次性 `修憲草案.md` 未建立（草案逐字稿已在 `Model_Council/LLM_MEMORY.md` B0.4 審查軌跡，直接升版）。
 - **D48(授權 MIT，user 2026-12-02 裁 1A)**：根目錄 `LICENSE`(MIT，`Copyright (c) 2026 Lee Andy (lee18-in)`)涵蓋全倉含 `Model_Council/`；`skills/*/SKILL.md` frontmatter 加 `license: MIT`；`README.md` 加 badge、結構列與〈授權〉節。否決 Apache-2.0(條文長、改檔需註記)、文件程式分授權(維護兩份)、copyleft(阻企業採用)。
 - **D49(模型代號單一真相源，user 2026-12-09 裁 1A＋授權直接開工)**：`config/models.json` 定 4 側(C claude／A agy／O codex／G grok)×12 代號(CF/CO/CS、AC/AN/AH、OA/OS/OL、G7/G6/G5)、等級 S/A/B、強度 L/M/H/X(X＝xhigh；模型不支援時往下降，`efforts` 白名單設 model 或 side 層：AC 無 X、G 整側只到 H(2026-12-09 實打 `grok --effort xhigh` 報 unknown))；廠商改名只改此檔，各機 `git pull` 生效。A 側 id 存家族名、強度以後綴接。否決：放 `Model_Council/`(他工具難共用)、塞 skill dir(Windows 無 symlink 時副本過期)。消費端：`Model_Council` D10、ko-cli。**部署**：skill 複製安裝(Windows 無 symlink 權限)時往上找不到 repo，`council.py` 末段改讀安裝標記檔 `.agent-workflow-source` 反推 `<repo>/config/models.json`(Git Bash `/c/` 路徑自轉 `C:/`)，**免各機手設**；他機 `git pull` 後仍須重跑 `install_local_skills.sh` 刷新副本；`MODELS_FILE` 僅作覆寫用。ko-cli 自找 `<github>/Andy_AI_AGENT_WorkFlow/config/models.json` 免設。
+- **D50(省 token harness 化，user 2026-12-09 15:10 裁)**：採「重複手工步驟→script、可機判規則→檢查 script、test 只印摘要、會審自動記錄」(計畫見 `LLM_MEMORY.md`〈C〉P1～P4)；檢查走 skill 稽核**不動** `scripts/hooks/`(模板 6 原文，改須修憲)。否決(user 判不安全)：縮減 `AGENTS.md` 細節移 skill、`COMPONENT_MAP.md` 改只必讀〈六十秒〉。不做：自建 agent 迴圈(屬底層 harness)、harness 層強制沙箱(test 已內建 temp 沙箱，token 只耗於讀入輸出)。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
