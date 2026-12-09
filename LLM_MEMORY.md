@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 15:14 / 當時階段: build
-- 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
-- 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD`(標記檔查找＋D50)；審過後依〈C〉P1～P4 開工。
-- 阻塞點: `1a82732..HEAD` 待審閱；ko-cli 倉 `57edfb7..HEAD` 待審(該倉日誌)。
-- 已解除: 2026-12-09 14:16 user 實測 S/A/B 各級後簽結 `594c03d..1a82732`(D49)；2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-09 15:25 / 當時階段: build
+- 交接基準 commit: 13cf835 [build] 更正 D50 第 1/2 項為暫緩非否決
+- 進行中任務: （無；D50 P1～P4 待 user 確認審閱建議後開工）
+- 阻塞點: （無）
+- 已解除: 2026-12-09 15:25 new session 跨模型(Gemini 4 Neon)審閱 `1a82732..13cf835` 通過(含子 dir `Model_Council` 與 `ko-cli` `57edfb7..eccf5bf`)；2026-12-09 14:16 user 實測 S/A/B 各級後簽結 `594c03d..1a82732`(D49)；2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審閱 `1a82732..13cf835`（`skills/agent-council/lib/council.py` 標記檔查找副本＋`COMPONENT_MAP.md` D49/D50＋〈C〉D50 計畫）→**通過**：副本與 `Model_Council` 逐 byte 一致、D50 措辭符 user 裁示；清〈阻塞點〉、覆寫基準 `13cf835`。另附 D50 P1～P4 實作前避雷建議（P1 拆 `--start`/`--log` 防違 §2 覆寫基準、P2 共用 `workflow_scan` 且 1200 B 採 WARN、P3 納 `sync_skills --check`＋Win 無 `sh` 標 SKIP、P4 加 env 覆寫隔離 test＋記 `degraded`）。
+- 驗證方式: macOS 27.2.1：`hooksPath=scripts/hooks`；`sync_skills.sh --check` 11/11 OK；`test_skills.py` 42/42 OK(0 skip)；`run_hook_tests.sh` 51/51 PASS；`run_e2e_playbook_tests.sh` 9/9 PASS；`Model_Council` 37/37 OK；實跑 `council.sh list`/`check --tier S/A/B` 過。
+- 下一個 agent 該做什麼: 依〈C〉P1→P4 實作 D50（採上列避雷建議）；另 `COMPONENT_MAP.md` 已 15.8 KB（距 16 KB 僅剩 549 B），寫入新紀錄前須先搬移舊台帳/明細。
+- 地雷警告: 僅本地提交未 `push`；本檔 B1 仍寫 `D1～D48`（實為 D50），下次改檔順修。
 
 ### 2026-12-09 15:10 [build] Claude Code (Opus 5.5)
 
