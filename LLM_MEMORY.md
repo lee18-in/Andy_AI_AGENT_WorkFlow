@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 15:10 / 當時階段: build
+- 最後更新: 2026-12-09 15:14 / 當時階段: build
 - 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
 - 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD`(標記檔查找＋D50)；審過後依〈C〉P1～P4 開工。
 - 阻塞點: `1a82732..HEAD` 待審閱；ko-cli 倉 `57edfb7..HEAD` 待審(該倉日誌)。
@@ -24,12 +24,13 @@
 
 - [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
 - [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
-- [ ] **省 token harness 化(已定案 D50，user 2026-12-09 15:10 裁 3/4/5 同意、1/2 否決)**，依序小步做、每步跑 test：
+- [ ] **省 token harness 化(已定案 D50，user 2026-12-09 15:10 裁 3/4/5 同意；1/2 暫緩)**，依序小步做、每步跑 test：
   - P1 交接 script `skills/agent-workflow/scripts/handover.py`：自動取本機時間、`git log -1` 填基準、產日誌骨架(4 欄＋標題格式)、檢大小門檻並提示封存；輸出精簡。
   - P2 檢查 script(同 dir)：驗日誌標題 regex、4 欄必填、單筆 ≤~1200 B、〈交接日誌〉>10 KB、三檔/`ARCHIVE.md` >16 KB、`ARCHIVE.md` 索引存在；由 `agent-workflow` 稽核呼叫；**禁**改 `scripts/hooks/`。
   - P3 統一 test runner(如 `scripts/run_tests.py`)：跑 `test_skills.py`＋`Model_Council` unittest(＋hooks/E2E)，成功每套 1 行、失敗只印失敗項，`--verbose` 看全文。
   - P4 會審紀錄：`Model_Council/lib/council.py` 每次 `run` 結束附 1 行 JSONL 至本機(如 `~/.config/agent-council/runs.jsonl`：日期/id/兩側模型＋強度/呼叫數/status)，`sync_skills.sh` 同步；ko-cli 同款紀錄另於該倉做。
   - 完成後：`SKILL.md`/`README.md`/`COMPONENT_MAP.md` 同步指令用法。
+- [ ] 暫緩(user 15:14 更正：非否決，大綱看來暫覺不安全)：①`AGENTS.md` 細節移 skill——agent 建議 P2 上線後只縮「已有 script 機檢」之條文，語意紅線(禁自審等)留原文；②`COMPONENT_MAP.md` 只必讀〈六十秒〉——風險較高，須先把全部紅線濃縮入〈六十秒〉並試用；皆於 P1～P4 跑數週後再評估，屬修憲。
 - [ ] 待議(未裁)：test 後 `git status` 髒檢查；會審試 Zen/PAL MCP consensus；ko-cli 對比 Claude Squad 等；減輕交接日誌負擔；規則遵守統計 script(3B)。
 
 ## D. 中期目標
@@ -44,7 +45,7 @@
 
 ### 2026-12-09 15:10 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 討論 harness 化後裁 3/4/5 同意、1/2 否決 → `COMPONENT_MAP.md` 記 D50(含否決理由)；〈C〉寫定案計畫 P1～P4 與未裁待議。無 code 改動。
+- 完成了什麼: user 討論 harness 化後裁 3/4/5 同意、1/2 暫緩(15:14 user 更正非否決) → `COMPONENT_MAP.md` 記 D50；〈C〉寫定案計畫 P1～P4 與未裁待議。無 code 改動。
 - 驗證方式: 純文件；`COMPONENT_MAP.md` 15.9 KB <16 KB。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1a82732..HEAD -- . ':!Model_Council'`(併 14:20 標記檔查找)，核 D50 措辭與 user 裁示一致。審過後依〈C〉P1→P4 逐項實作，每步跑 test、P4 改 `Model_Council` SSOT 後 `sync_skills.sh`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；P1/P2 輸出務必精簡(省 token 為本計畫目的)。
