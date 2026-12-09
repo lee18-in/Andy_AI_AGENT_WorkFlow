@@ -1,0 +1,35 @@
+{
+  "_comment": "模型代號與強度單一真相源（母倉 D49）。廠商改名只改 models 內 id；會審（Model_Council）與 ko-cli 皆讀此檔。A 側 id 為家族名，強度以後綴接上（如 gemini-4-neon + H → gemini-4-neon-high）。",
+  "version": 2,
+  "updated": "2026-12-09",
+  "efforts": {"L": "low", "M": "medium", "H": "high", "X": "xhigh"},
+  "sides": {
+    "C": {"name": "Claude", "cli": "claude", "model_flag": "--model",
+          "effort": {"kind": "flag", "flag": "--effort"}},
+    "A": {"name": "Antigravity (Gemini)", "cli": "agy", "model_flag": "--model",
+          "effort": {"kind": "suffix", "sep": "-"}},
+    "O": {"name": "Codex (OpenAI)", "cli": "codex", "model_flag": "-m",
+          "effort": {"kind": "config", "flag": "-c", "key": "model_reasoning_effort"}},
+    "G": {"name": "Grok Build", "cli": "grok", "model_flag": "-m",
+          "effort": {"kind": "flag", "flag": "--effort"}}
+  },
+  "models": {
+    "CF": {"side": "C", "id": "fable"},
+    "CO": {"side": "C", "id": "opus"},
+    "CS": {"side": "C", "id": "sonnet"},
+    "AC": {"side": "A", "id": "gemini-4-carbon", "efforts": ["L", "M", "H"]},
+    "AN": {"side": "A", "id": "gemini-4-neon"},
+    "AH": {"side": "A", "id": "gemini-4-hydrogen"},
+    "OA": {"side": "O", "id": "gpt-6.2-astra"},
+    "OS": {"side": "O", "id": "gpt-6.2-sol"},
+    "OL": {"side": "O", "id": "gpt-6-luna"},
+    "G7": {"side": "G", "id": "grok-4.7"},
+    "G6": {"side": "G", "id": "grok-4.6"},
+    "G5": {"side": "G", "id": "grok-4.5"}
+  },
+  "tiers": {
+    "S": {"C": "CF", "A": "AC", "O": "OA", "G": "G7"},
+    "A": {"C": "CO", "A": "AN", "O": "OS", "G": "G6"},
+    "B": {"C": "CS", "A": "AH", "O": "OL", "G": "G5"}
+  }
+}

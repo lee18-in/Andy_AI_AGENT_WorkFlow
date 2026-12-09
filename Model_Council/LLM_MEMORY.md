@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-03 09:02 / 當時階段: build
-- 交接基準 commit: b08daba Merge pull request #2 from lee18-in/claude/tender-cannon-iapoju
+- 最後更新: 2026-12-09 13:52 / 當時階段: build
+- 交接基準 commit: 594c03d [build] 記錄 agy deny 黑名單使用者已審閱結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: （無）
-- 阻塞點: 無
+- 進行中任務: 等待 new session 審閱 `594c03d..HEAD -- Model_Council`(D10)。
+- 阻塞點: `594c03d..HEAD` D10 待審閱。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -71,20 +71,6 @@
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
 - 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
 
-### B0.4 憲法相容與 D2 修憲(已生效 Online v20，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)
-
-- 寫入權: 只主 session 寫檔與 commit；C 側 plan 擋寫，A 側放行 command 後非唯讀沙箱(僅 prompt＋黑名單約束，`COMPONENT_MAP.md` §3-6)。
-- 裁定: 1A 寫 code 之 session 可經 user 觸發自啟會審(只轉交 brief、照抄結論)；2A 不過＝照 §2.1 Fail 停手待裁、禁自修；3A 僅改 Online(LOCAL 無 git diff 作 brief，維持 v13)；4A 草案寫此處；實際未建 `修憲草案.md`，直接升版(D47)。
-- 單一真相源(D40): 規則只寫憲法 §2.1；`agent-council` SKILL.md 只引 §2.1，**禁**重抄判準。
-- 條文: 逐字已落地母倉 Playbook Online v20 模板 1 §2.1(`Council Review` 條＋`No Self-Review` 例外括號)；以該處為準，此處不重抄。
-- 版本: Online v19→v20(D47，2026-12-02 已升並全倉同步)；LOCAL v13 不動。
-
-### B0.5 風險
-
-1. 訂閱額度與限流未量測；`agy` 內 Claude 額度少(D4 已迴避)。
-2. C 合併偏袒自家稿 → `sources`＋A 首棒查漏(已實作)。
-3. (已解) plan 模式擋寫檔 V7、宿主巢狀 V9 均過。
-
 ### B0.7 啟動流程(D9 細化；已定案)
 
 ```
@@ -112,19 +98,19 @@
 | D6 | 本地 Qwen 暫不納入會審 | 先跑通雙雲，降低複雜度與 mini KV 限制干擾 | 已定案 |
 | D7 | 原型先做於本 dir，穩定後搬母倉 `skills/agent-council/`(搬遷需 user 授權＋母倉待審先處理) | 不碰母倉未結待審；代價＝最後搬一次 | 已定案 |
 | D8 | 單一流程: 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒無異議收斂；改回對方修改須新 blocking；滿 3 輪(6 棒)未過交 user(B0.1) | 雙稿保留多樣性、單稿好追；上限防無限互審 | 已定案 |
-| D9 | C、A 模型＋強度每次 user 手挑(先模型後強度)；script 必填、程式碼無預設；預設僅存每機設定檔且仍須確認(B0.7) | 廠商約每月改版改名，寫死需頻繁改 skill | 已定案 |
+| D9 | C、A 模型＋強度每次 user 手挑(先模型後強度)；script 必填、程式碼無預設；預設僅存每機設定檔且仍須確認(B0.7) | 廠商約每月改版改名，寫死需頻繁改 skill | 已定案；模型部分由 D10 修訂 |
+| D10 | 模型名改由母倉 `config/models.json`(單一真相源，母倉 D49)提供 S/A/B 等級；`--tier` 取 C/A 模型，明示 `--model-c`/`--model-a` 優先覆寫；強度仍每次手挑；開跑前仍列實際組合給 user 確認；程式碼仍禁寫死模型名 | 改名只改 1 檔、各機 `git pull` 生效；保留 D9「程式碼無模型名」本意 | 已定案(user 2026-12-09 授權直接開工) |
 
-(D1～D9 皆 user 2026-12-02 裁定)
+(D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09)
 
-### B2. 短期目標(本週)
+### B0.9 會審等級(D10；已定案)
 
-- [x] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6/B0.8 裁定＋B0.7 定案
-- [x] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗(V7～V10；V9 `agy` 宿主已於 V11 補驗通過)
+- 等級: S＝C `CF`(fable)＋A `AC`；A＝`CO`(opus)＋`AN`；B＝`CS`(sonnet)＋`AH`(實際 id 見母倉 `config/models.json`)。
+- 對照檔查找序: `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔鍵 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層找 `config/models.json`；找不到且用 `--tier` → rc=2。
+- 強度(user 2026-12-09 追加)：`--effort L|M|H|X`(X＝xhigh)兩側共用；A 側 id 存家族名＋後綴；模型不支援即逐側往下降(無 X 降 H)。
+- `fable` 納入 C 側允許別名(S 級需要；需另購額度屬 user 已知)。
 
-### B3. 中期目標(本月)
-
-- [x] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test＋實模型端到端(V11)
-- [x] D2 修憲提案 → 直接升 Online v20(D47，2026-12-02 11:21 user 免審結案)
+### B0.4～B0.5、B2/B3(全完成)：已移 `ARCHIVE.md` §17(D2 修憲軌跡、風險 3 項：額度限流未量測、C 合併偏袒→`sources`＋A 首棒查漏、plan 擋寫已解)
 
 ### B4. 長期目標
 
@@ -135,26 +121,12 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
-### 2026-12-03 09:02 [build] Claude Code (Opus 5.5)
+### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 於 09:02 明示「當我看過，改了測，有問題遇到再說」→ 記 `使用者已審閱結案`，涵蓋 `808367c..0efafa1`(agy deny 黑名單補 10 項)；覆寫基準 `b08daba`。
-- 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍最後一次 test 見前筆(28 OK／42 OK／`--check` rc=0)。
-- 下一個 agent 該做什麼: 無；新 deny 項未經實機 `agy` 驗證，日後會審出現誤擋依 `[maintain]` 調整。
-- 地雷警告: 未經獨立審閱即結案(user 明示)。
-
-### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「禁用清單依照建議做」於 `lib/council.py` `AGY_DENY_COMMANDS` 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`(堵 08:53 審閱 suggest 所列改檔/改 git 狀態漏洞)；test 加 4 項 deny 斷言；`COMPONENT_MAP` §3-6 記代價；母倉 `sync_skills.sh` 同步副本。prompt 內 `python3` 範例未動(user 未令)。
-- 驗證方式: unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；未實機跑 `agy`(新 deny 項實效未驗)。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- Model_Council`，核新增 deny 項無誤擋必要唯讀查詢(`sed -n`/`git config --get` 被擋屬已知代價)、test 斷言與副本一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
-
-### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
-- 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
-- 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
-- 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。
+- 完成了什麼: user 授權直接開工 D10：`lib/council.py` 加 `--tier S|A|B`、`--effort L|M|H|X`、`--models-file`，讀母倉 `config/models.json`，強度不支援逐側降級；`--effort-c`/`--model-*` 改非必填(明示優先)；`fable` 入 C 別名；`list` 列等級；test 28→36(+7 in-process、+1 subprocess)；`fake_bin/*.cmd`＋`fake_cli.py` Windows `st_rdev` 相容；記憶檔 >16 KB 減重(B0.4/B0.5/B2/B3/舊日誌移 `ARCHIVE.md` §17)。
+- 驗證方式: Windows：`TierLibTest` 7/7 OK；全套 36 案 18 OK＋18 流程 FAIL(同 `594c03d` 基準 18 FAIL，屬 `.cmd` 拆多行參數)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- Model_Council`，核 `apply_tier` 優先序、降級邏輯、`--effort` 無 `--tier` 擋下；於 macOS 跑全套 36 項。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；Windows 流程 test 無法驗(見 `COMPONENT_MAP.md` §0)。
 
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
@@ -171,6 +143,7 @@
 - 2026-12-02 11:09 step 5 實模型端到端 V9/V11(11:11 審過) → 已移 `ARCHIVE.md` §9。
 - 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
 - 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。
+- 2026-12-03 08:53～09:02 審 `881e723..808367c` 過、deny 補 10 項、user 結案 → 已移 `ARCHIVE.md` §17。
 - 2026-12-02 11:21～11:43 免審結案、`--add-dir` 透傳實作與 user 結案 → 已移 `ARCHIVE.md` §12。
 - 2026-12-02 13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 異常 → 已移 `ARCHIVE.md` §13。
 - 2026-12-02 13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案) → 已移 `ARCHIVE.md` §14。

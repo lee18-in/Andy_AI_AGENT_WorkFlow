@@ -9,9 +9,11 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAKE = os.path.join(ROOT, "tests", "fake_bin")
+EXT = ".cmd" if os.name == "nt" else ""  # Windows 無 WSL：改用 .cmd 假 CLI
 OK_ARGS = ["--model-c", "opus", "--effort-c", "medium", "--model-a", "gemini-4-neon-high"]
 
 
@@ -57,8 +59,8 @@ class CouncilTest(unittest.TestCase):
 
     def sh(self, args, scen=None):
         env = dict(os.environ,
-                   COUNCIL_CLAUDE_BIN=os.path.join(FAKE, "claude"),
-                   COUNCIL_AGY_BIN=os.path.join(FAKE, "agy"),
+                   COUNCIL_CLAUDE_BIN=os.path.join(FAKE, "claude" + EXT),
+                   COUNCIL_AGY_BIN=os.path.join(FAKE, "agy" + EXT),
                    COUNCIL_CLAUDE_PLANS_DIR=self.plans,
                    COUNCIL_DEFAULTS_FILE=os.path.join(self.tmp, "defaults"),
                    FAKE_STATE=self.state,
@@ -391,6 +393,148 @@ class CouncilTest(unittest.TestCase):
         a0 = g[0]["args"]
         a1 = g[1]["args"]
         self.assertEqual(a0[a0.index("-p") + 1], a1[a1.index("-p") + 1])
+
+    # ---------- D10 會審等級（subprocess；POSIX 假 CLI） ----------
+
+    def test_tier_check_fills_models_and_override(self):
+        mf = os.path.join(self.tmp, "models.json")
+        with open(mf, "w", encoding="utf-8") as f:
+            json.dump(TIER_DATA, f)
+        p = self.sh(["check", "--tier", "A", "--effort", "H", "--models-file", mf])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("C=opus/high A=gemini-4-neon-high", p.stdout)
+        # 明示 --model-c／--effort-c 優先於 --tier／--effort
+        p = self.sh(["check", "--tier", "A", "--effort", "H", "--model-c", "sonnet", "--effort-c", "low",
+                     "--models-file", mf])
+        self.assertIn("C=sonnet/low A=gemini-4-neon-high", p.stdout)
+        # B 級 A 側 id 不在假 agy 清單 → 預檢擋下；--tier 缺 --effort → 擋
+        for args in (["--tier", "B", "--effort", "L"], ["--tier", "A"]):
+            p = self.sh(["check"] + args + ["--models-file", mf])
+            self.assertEqual(p.returncode, 2, args)
+        self.assertEqual(self.calls(), [])
+
+
+TIER_DATA = {
+    "efforts": {"L": "low", "M": "medium", "H": "high", "X": "xhigh"},
+    "sides": {"C": {"effort": {"kind": "flag", "flag": "--effort"}},
+              "A": {"effort": {"kind": "suffix", "sep": "-"}}},
+    "models": {
+        "CF": {"side": "C", "id": "fable"}, "CO": {"side": "C", "id": "opus"},
+        "CS": {"side": "C", "id": "sonnet"},
+        "AC": {"side": "A", "id": "gemini-4-carbon", "efforts": ["L", "M", "H"]},
+        "AN": {"side": "A", "id": "gemini-4-neon"}, "AH": {"side": "A", "id": "gemini-4-hydrogen"},
+    },
+    "tiers": {"S": {"C": "CF", "A": "AC"}, "A": {"C": "CO", "A": "AN"}, "B": {"C": "CS", "A": "AH"}},
+}
+
+
+def load_lib():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("council_lib", os.path.join(ROOT, "lib", "council.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TierLibTest(unittest.TestCase):
+    """D10 等級／強度解析（in-process，不需假 CLI，Windows 亦可跑）。"""
+
+    def setUp(self):
+        self.lib = load_lib()
+        self.tmp = tempfile.mkdtemp(prefix="council-tier-")
+        self.mf = os.path.join(self.tmp, "models.json")
+        self.write(TIER_DATA)
+        self.env = mock.patch.dict(os.environ, {}, clear=False)
+        self.env.start()
+        os.environ.pop(self.lib.MODELS_FILE_ENV, None)
+        self.lib.DEFAULTS_FILE = os.path.join(self.tmp, "defaults")
+
+    def tearDown(self):
+        self.env.stop()
+        shutil.rmtree(self.tmp)
+
+    def write(self, data):
+        with open(self.mf, "w", encoding="utf-8") as f:
+            if isinstance(data, str):
+                f.write(data)
+            else:
+                json.dump(data, f)
+
+    def test_resolve_each_tier_and_effort(self):
+        r = self.lib.resolve_tier
+        self.assertEqual(r("S", self.mf, "H")[:3], ("fable", "high", "gemini-4-carbon-high"))
+        self.assertEqual(r("A", self.mf, "M")[:3], ("opus", "medium", "gemini-4-neon-medium"))
+        self.assertEqual(r("B", self.mf, "L")[:3], ("sonnet", "low", "gemini-4-hydrogen-low"))
+        self.assertEqual(r("A", self.mf, "X")[:3], ("opus", "xhigh", "gemini-4-neon-xhigh"))
+        self.assertEqual(r("S", self.mf)[:3], ("fable", None, "gemini-4-carbon"))  # list 用：不帶強度
+        self.assertTrue(self.lib.c_model_ok("fable"))
+
+    def test_x_downgrades_only_unsupported_side(self):
+        mc, ec, ma, note = self.lib.resolve_tier("S", self.mf, "X")
+        self.assertEqual((ec, ma), ("xhigh", "gemini-4-carbon-high"))  # C 維持 X，A 降 H
+        self.assertIn("AC 無 X 自動降為 H", note)
+
+    def test_downgrade_skips_to_nearest_lower(self):
+        data = json.loads(json.dumps(TIER_DATA))
+        data["models"]["AC"]["efforts"] = ["L"]
+        self.write(data)
+        self.assertEqual(self.lib.resolve_tier("S", self.mf, "X")[2], "gemini-4-carbon-low")
+        data["models"]["AC"]["efforts"] = ["X"]
+        self.write(data)
+        with self.assertRaises(self.lib.CouncilError):  # 無更低可用 → 報錯
+            self.lib.resolve_tier("S", self.mf, "H")
+
+    def test_resolve_errors(self):
+        E = self.lib.CouncilError
+        with self.assertRaises(E):
+            self.lib.resolve_tier("X", self.mf, "H")
+        with self.assertRaises(E):
+            self.lib.resolve_tier("S", self.mf, "Z")
+        with self.assertRaises(E):
+            self.lib.resolve_tier("S", os.path.join(self.tmp, "missing.json"), "H")
+        bad = json.loads(json.dumps(TIER_DATA))
+        bad["models"]["AC"]["side"] = "C"
+        self.write(bad)
+        with self.assertRaises(E):  # 代號側別不符
+            self.lib.resolve_tier("S", self.mf, "H")
+        self.write("{broken")
+        with self.assertRaises(E):
+            self.lib.resolve_tier("S", self.mf, "H")
+
+    def test_find_models_file_order(self):
+        other = os.path.join(self.tmp, "other.json")
+        with open(self.lib.DEFAULTS_FILE, "w", encoding="utf-8") as f:
+            f.write("MODELS_FILE=%s\n" % other)
+        self.assertEqual(self.lib.find_models_file(), os.path.abspath(other))
+        os.environ[self.lib.MODELS_FILE_ENV] = self.mf
+        self.assertEqual(self.lib.find_models_file(), os.path.abspath(self.mf))
+        self.assertEqual(self.lib.find_models_file("/x/explicit.json"), os.path.abspath("/x/explicit.json"))
+
+    def test_repo_models_file_found_and_valid(self):
+        # 無任何指定時，自 lib/ 往上找到母倉 config/models.json（本 repo 實檔），三級×四強度皆可解析
+        found = self.lib.find_models_file()
+        self.assertTrue(found and found.endswith(os.path.join("config", "models.json")), found)
+        for t in self.lib.TIERS:
+            for e in ("L", "M", "H", "X"):
+                self.lib.resolve_tier(t, found, e)
+
+    def test_apply_tier_fill_override_and_missing(self):
+        import argparse
+        E = self.lib.CouncilError
+
+        def ns(**kw):
+            base = dict(tier=None, effort=None, models_file=self.mf, model_c=None, effort_c=None, model_a=None)
+            base.update(kw)
+            return argparse.Namespace(**base)
+
+        a = ns(tier="S", effort="M", model_a="gemini-x")
+        self.assertIn("S 級", self.lib.apply_tier(a))
+        self.assertEqual((a.model_c, a.effort_c, a.model_a), ("fable", "medium", "gemini-x"))
+        for bad in (ns(model_c="opus"), ns(tier="S"), ns(effort="H", model_c="opus", effort_c="low", model_a="g")):
+            with self.assertRaises(E):
+                self.lib.apply_tier(bad)
+        a = ns(model_c="opus", effort_c="low", model_a="gemini-4-neon-low")  # 舊用法不受影響
+        self.assertIsNone(self.lib.apply_tier(a))
 
 
 if __name__ == "__main__":

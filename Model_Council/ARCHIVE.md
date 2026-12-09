@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-09｜#D2 #風險 #deny #結案｜§17｜B0.4 D2 修憲軌跡、B0.5 風險、B2/B3 完成項、12-03 08:53～09:02 三筆日誌(自 LLM_MEMORY 搬入減重)
 2026-12-02｜#agy #權限 #1A #審閱｜§16｜14:17 agy 寬權限＋拒權重試糾正(2026-12-03 08:53 審閱通過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#結案 #agy #同步｜§15｜13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 skill(2026-12-03 自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#agy #權限 #denied｜§14｜13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案；自 LLM_MEMORY〈C〉移入)
@@ -173,3 +174,50 @@
 - 驗證方式: `python3 -m unittest discover -s tests` 28/28 OK；V13 `agy` 權限實打＋2 次實機 `council.sh run`(A=`gemini-4-neon-medium`)皆 converged、A 側 0 `denied_actions`；母倉 `sync_skills.sh --check` 過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`AGY_PLAN_SETTINGS` 黑名單完整度、`_once()` 回傳改 3-tuple 與 `call()` 重試、prompt 措辭、28 test。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: A 側放行 command 後 plan 模式不再擋寫，非唯讀沙箱；母倉副本已提交 `e035dad` 並依 user 授權帶待審推送(push≠審結)；user 明示不改全域 `~/.gemini/antigravity-cli/settings.json`(平日以 YOLO 參數啟動 `agy`)，會審僅靠 script 自帶 `--settings`。
+
+## 17. 2026-12-09 自 LLM_MEMORY 搬入(減重 >16 KB)
+
+#### B0.4 憲法相容與 D2 修憲(已生效 Online v20，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)
+
+- 寫入權: 只主 session 寫檔與 commit；C 側 plan 擋寫，A 側放行 command 後非唯讀沙箱(僅 prompt＋黑名單約束，`COMPONENT_MAP.md` §3-6)。
+- 裁定: 1A 寫 code 之 session 可經 user 觸發自啟會審(只轉交 brief、照抄結論)；2A 不過＝照 §2.1 Fail 停手待裁、禁自修；3A 僅改 Online(LOCAL 無 git diff 作 brief，維持 v13)；4A 草案寫此處；實際未建 `修憲草案.md`，直接升版(D47)。
+- 單一真相源(D40): 規則只寫憲法 §2.1；`agent-council` SKILL.md 只引 §2.1，**禁**重抄判準。
+- 條文: 逐字已落地母倉 Playbook Online v20 模板 1 §2.1(`Council Review` 條＋`No Self-Review` 例外括號)；以該處為準，此處不重抄。
+- 版本: Online v19→v20(D47，2026-12-02 已升並全倉同步)；LOCAL v13 不動。
+
+#### B0.5 風險
+
+1. 訂閱額度與限流未量測；`agy` 內 Claude 額度少(D4 已迴避)。
+2. C 合併偏袒自家稿 → `sources`＋A 首棒查漏(已實作)。
+3. (已解) plan 模式擋寫檔 V7、宿主巢狀 V9 均過。
+
+#### B2. 短期目標(本週)
+
+- [x] 開工閘門: V1～V6 實測(記 `COMPONENT_MAP.md` §4)＋B0.6/B0.8 裁定＋B0.7 定案
+- [x] user 切 [build] 後首項 CLI 實測: plan 模式擋寫檔、`--json-schema` 生效、巢狀啟動、單次額度消耗(V7～V10；V9 `agy` 宿主已於 V11 補驗通過)
+
+#### B3. 中期目標(本月)
+
+- [x] [build] 本 dir 原型 `council.sh`＋3 份 schema＋prompt 範本＋temp 回歸 test＋實模型端到端(V11)
+- [x] D2 修憲提案 → 直接升 Online v20(D47，2026-12-02 11:21 user 免審結案)
+
+#### 2026-12-03 09:02 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 於 09:02 明示「當我看過，改了測，有問題遇到再說」→ 記 `使用者已審閱結案`，涵蓋 `808367c..0efafa1`(agy deny 黑名單補 10 項)；覆寫基準 `b08daba`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍最後一次 test 見前筆(28 OK／42 OK／`--check` rc=0)。
+- 下一個 agent 該做什麼: 無；新 deny 項未經實機 `agy` 驗證，日後會審出現誤擋依 `[maintain]` 調整。
+- 地雷警告: 未經獨立審閱即結案(user 明示)。
+
+#### 2026-12-03 08:58 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「禁用清單依照建議做」於 `lib/council.py` `AGY_DENY_COMMANDS` 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`(堵 08:53 審閱 suggest 所列改檔/改 git 狀態漏洞)；test 加 4 項 deny 斷言；`COMPONENT_MAP` §3-6 記代價；母倉 `sync_skills.sh` 同步副本。prompt 內 `python3` 範例未動(user 未令)。
+- 驗證方式: unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；未實機跑 `agy`(新 deny 項實效未驗)。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 808367c..HEAD -- Model_Council`，核新增 deny 項無誤擋必要唯讀查詢(`sed -n`/`git config --get` 被擋屬已知代價)、test 斷言與副本一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 1A 推送 `claude/tender-cannon-iapoju`(push≠審結)。
+
+#### 2026-12-03 08:53 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: ①new session 審閱 `881e723..808367c -- Model_Council`(14:17 `871a7d2` agy 寬權限＋拒權重試)→**通過**：`_once()` 全 return 改 3-tuple 無遺漏、唯一呼叫端 `call()` 已接；僅 `denied_actions` 時重試附 `DENIED_RETRY_HINT`(`{names}` 為唯一佔位符)；deny 黑名單合 user 1A 已接受風險；改動與 `COMPONENT_MAP` §3-6/V13 一致。②整理過時記憶：B0 改已定案、D2 審閱模式/B3/B4 標完成、B0.3/B0.4 舊「實效未驗/生效前」措辭更新；13:23／14:17 日誌移 `ARCHIVE.md` §15／§16；覆寫基準 `808367c`。
+- 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
+- 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
+- 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。

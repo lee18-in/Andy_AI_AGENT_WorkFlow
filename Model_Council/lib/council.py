@@ -32,7 +32,10 @@ DEFAULTS_FILE = os.environ.get(
     "COUNCIL_DEFAULTS_FILE", os.path.expanduser("~/.config/agent-council/defaults"))
 
 C_EFFORTS = ("low", "medium", "high", "xhigh", "max")
-C_ALIASES = ("opus", "sonnet")  # V4：claude 無列模型指令；haiku 會被靜默換 sonnet、fable 需另購（V3）
+C_ALIASES = ("fable", "opus", "sonnet")  # V4：claude 無列模型指令；haiku 會被靜默換 sonnet；fable 需另購（V3，D10 S 級納入）
+TIERS = ("S", "A", "B")
+MODELS_FILE_ENV = "COUNCIL_MODELS_FILE"
+MODELS_FILE_REL = os.path.join("config", "models.json")  # 母倉單一真相源（D10／母倉 D49）
 A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模型
 # agy -p --mode plan headless 遇未放行工具會直接中止整輪（無 structured_output）→ 放行 read_file＋全部 command（user 2026-12-02 裁 1A）
 # 黑名單 deny 優先於 allow、被擋只回工具錯誤不中止；但只比對指令名（含 && 各段），bash -c／python3／find -delete 可繞過，
@@ -120,11 +123,11 @@ def preflight(model_c, effort_c, model_a, a_models=None):
         raise CouncilError("；".join(errs))
 
 
-def read_defaults():
-    """回傳 (dict, 失效原因或 None)；檔缺視同無預設。"""
-    if not os.path.isfile(DEFAULTS_FILE):
-        return {}, "預設檔不存在：%s" % DEFAULTS_FILE
+def read_defaults_raw():
+    """只解析預設檔 KEY=VALUE（不驗證）；檔缺回空 dict。"""
     d = {}
+    if not os.path.isfile(DEFAULTS_FILE):
+        return d
     with open(DEFAULTS_FILE, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -132,6 +135,96 @@ def read_defaults():
                 continue
             k, v = line.split("=", 1)
             d[k.strip()] = v.strip().strip('"').strip("'")
+    return d
+
+
+def find_models_file(explicit=None):
+    """查找序（B0.9）：--models-file > env > 預設檔 MODELS_FILE > 自 lib/ 實體路徑往上 ≤4 層；找不到回 None。"""
+    for cand in (explicit, os.environ.get(MODELS_FILE_ENV), read_defaults_raw().get("MODELS_FILE")):
+        if cand:
+            return os.path.abspath(os.path.expanduser(cand))
+    cur = os.path.dirname(os.path.realpath(__file__))
+    for _ in range(4):
+        cur = os.path.dirname(cur)
+        p = os.path.join(cur, MODELS_FILE_REL)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def load_models(models_file):
+    if not models_file or not os.path.isfile(models_file):
+        raise CouncilError("找不到模型對照檔 config/models.json（可用 --models-file、%s 或預設檔 MODELS_FILE= 指定）"
+                           % MODELS_FILE_ENV)
+    try:
+        with open(models_file, encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data.get("efforts"), dict):
+            raise KeyError("efforts")
+        return data
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise CouncilError("模型對照檔格式錯（%s）：%s" % (models_file, e))
+
+
+def effort_name(data, code):
+    """強度代號 L|M|H|X → low|medium|high|xhigh（以對照檔 efforts 為準）。"""
+    names = data["efforts"]
+    if code not in names:
+        raise CouncilError("--effort 須為 %s：%r" % ("|".join(names), code))
+    return names[code]
+
+
+def resolve_tier(tier, models_file, effort=None):
+    """回傳 (model_c, effort_c, model_a, 說明)。A 側 id＝家族名＋後綴強度；effort=None 時 effort_c/model_a 後綴留空。"""
+    if tier not in TIERS:
+        raise CouncilError("--tier 須為 %s：%r" % ("|".join(TIERS), tier))
+    data = load_models(models_file)
+    try:
+        row = data["tiers"][tier]
+        picked = {}
+        for side in ("C", "A"):
+            code = row[side]
+            m = data["models"][code]
+            if m.get("side") != side or not m.get("id"):
+                raise KeyError(code)
+            picked[side] = (code, m)
+        sep = data["sides"]["A"]["effort"].get("sep", "-")
+    except (KeyError, TypeError, AttributeError) as e:
+        raise CouncilError("模型對照檔格式錯（%s）：%s" % (models_file, e))
+    (cc, mc), (ac, ma) = picked["C"], picked["A"]
+    effort_c, model_a, notes = None, ma["id"], []
+    if effort is not None:
+        effort_name(data, effort)  # 驗代號
+        got = {}
+        for side, (code, m) in picked.items():
+            e = effort_downgrade(data, effort, m.get("efforts"))
+            if e != effort:
+                notes.append("%s 無 %s 自動降為 %s" % (code, effort, e))
+            got[side] = effort_name(data, e)
+        effort_c, model_a = got["C"], ma["id"] + sep + got["A"]
+    note = "%s 級：C=%s(%s%s) A=%s(%s)" % (
+        tier, cc, mc["id"], "/" + effort_c if effort_c else "", ac, model_a)
+    if notes:
+        note += "；" + "；".join(notes)
+    return mc["id"], effort_c, model_a, note
+
+
+def effort_downgrade(data, effort, allowed):
+    """模型不支援所選強度時往下降至最近可用者（user 2026-12-09：無 X 降 H）；無可用者報錯。"""
+    if allowed is None or effort in allowed:
+        return effort
+    order = list(data["efforts"])  # 由低到高：L M H X
+    for e in reversed(order[:order.index(effort)]):
+        if e in allowed:
+            return e
+    raise CouncilError("強度 %s 以下皆不可用（可用：%s）" % (effort, "|".join(allowed)))
+
+
+def read_defaults():
+    """回傳 (dict, 失效原因或 None)；檔缺視同無預設。"""
+    if not os.path.isfile(DEFAULTS_FILE):
+        return {}, "預設檔不存在：%s" % DEFAULTS_FILE
+    d = read_defaults_raw()
     missing = [k for k in ("C_MODEL", "C_EFFORT", "A_MODEL") if not d.get(k)]
     if missing:
         return {}, "預設檔缺鍵：%s" % ",".join(missing)
@@ -444,9 +537,32 @@ def render_final_md(res, a):
 # ---------- CLI ----------
 
 def add_model_args(p):
-    p.add_argument("--model-c", required=True, help="Claude 側模型（opus/sonnet 或 claude-* 全名）")
-    p.add_argument("--effort-c", required=True, help="Claude 側強度 " + "|".join(C_EFFORTS))
-    p.add_argument("--model-a", required=True, help="Gemini 側 agy 模型 id（含強度後綴）")
+    p.add_argument("--tier", default=None, help="會審等級 %s：自 config/models.json 取兩側模型（D10）" % "|".join(TIERS))
+    p.add_argument("--models-file", default=None, help="模型對照檔路徑（預設自動查找，B0.9）")
+    p.add_argument("--model-c", default=None, help="Claude 側模型（%s 或 claude-* 全名；優先於 --tier）"
+                   % "/".join(C_ALIASES))
+    p.add_argument("--effort", default=None, help="兩側統一強度代號 L|M|H|X（配 --tier；X＝xhigh）")
+    p.add_argument("--effort-c", default=None, help="Claude 側強度 %s（優先於 --effort）" % "|".join(C_EFFORTS))
+    p.add_argument("--model-a", default=None, help="Gemini 側 agy 模型 id（含強度後綴；優先於 --tier）")
+
+
+def apply_tier(a):
+    """--tier/--effort 補齊未明示之兩側模型與 C 強度；仍缺則報錯（不呼模型）。回傳等級說明或 None。"""
+    note = None
+    if a.effort and not a.tier:
+        raise CouncilError("--effort 須配 --tier（無等級時用 --effort-c 與含後綴 --model-a）")
+    if a.tier:
+        if not a.effort and not (a.effort_c and a.model_a):
+            raise CouncilError("--tier 須配 --effort L|M|H|X")
+        mc, ec, ma, note = resolve_tier(a.tier, find_models_file(a.models_file), a.effort)
+        a.model_c = a.model_c or mc
+        a.effort_c = a.effort_c or ec
+        a.model_a = a.model_a or ma
+    missing = [n for n, v in (("--model-c", a.model_c), ("--effort-c", a.effort_c), ("--model-a", a.model_a))
+               if not v]
+    if missing:
+        raise CouncilError("缺 %s（或改用 --tier %s --effort L|M|H|X）" % ("、".join(missing), "|".join(TIERS)))
+    return note
 
 
 def main(argv=None):
@@ -480,6 +596,14 @@ def main(argv=None):
             print("# A（agy，已排除 claude-*/orchestrator；強度嵌 id 後綴）")
             for mid, name in list_a_models():
                 print("A\t%s\t%s" % (mid, name))
+            mf = find_models_file()
+            if mf:
+                print("# 等級（%s）" % mf)
+                for t in TIERS:
+                    try:
+                        print("T\t%s" % resolve_tier(t, mf)[3])
+                    except CouncilError as e:
+                        print("T\t%s 級：%s" % (t, e))
             return 0
         if a.cmd == "defaults":
             d, why = read_defaults()
@@ -488,6 +612,9 @@ def main(argv=None):
                 return 1
             print("C_MODEL=%s\nC_EFFORT=%s\nA_MODEL=%s" % (d["C_MODEL"], d["C_EFFORT"], d["A_MODEL"]))
             return 0
+        a.tier_note = apply_tier(a)
+        if a.tier_note:
+            log(a.tier_note)
         preflight(a.model_c, a.effort_c, a.model_a)
         if a.cmd == "check":
             print("預檢通過：C=%s/%s A=%s" % (a.model_c, a.effort_c, a.model_a))
@@ -529,6 +656,9 @@ def main(argv=None):
     res["calls"] = c.calls
     res["models"] = {"claude": {"model": a.model_c, "effort": a.effort_c},
                      "gemini": {"model": a.model_a}}
+    if a.tier:
+        res["models"]["tier"] = a.tier
+        res["models"]["effort"] = a.effort
     fj = os.path.join(a.workdir_topic, "final.json")
     fm = os.path.join(a.workdir_topic, "final.md")
     with open(fj, "w", encoding="utf-8") as f:

@@ -7,3 +7,4 @@ skills/agent-workflow/scripts/workflow_scan.py text eol=lf
 skills/agent-workflow/scripts/workflow_upgrade.py text eol=lf
 tests/*.sh text eol=lf
 tests/*.py text eol=lf
+Model_Council/tests/fake_bin/*.cmd text eol=crlf

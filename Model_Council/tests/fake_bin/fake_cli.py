@@ -28,9 +28,12 @@ n = int(open(cnt_file).read()) if os.path.exists(cnt_file) else 0
 open(cnt_file, "w").write(str(n + 1))
 
 st = os.fstat(0)
-devnull = os.stat(os.devnull)
-rec = {"side": side, "n": n, "args": args,
-       "stdin_devnull": (st.st_rdev == devnull.st_rdev)}
+if hasattr(st, "st_rdev"):
+    stdin_devnull = st.st_rdev == os.stat(os.devnull).st_rdev
+else:  # Windows 無 st_rdev：NUL 為字元裝置（管線／檔案皆非）
+    import stat as _stat
+    stdin_devnull = _stat.S_ISCHR(st.st_mode)
+rec = {"side": side, "n": n, "args": args, "stdin_devnull": stdin_devnull}
 with open(os.path.join(state, "calls.jsonl"), "a") as f:
     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 

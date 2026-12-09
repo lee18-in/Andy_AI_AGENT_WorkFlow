@@ -23,6 +23,7 @@
 Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Notes 拆出）
 ├── .gitattributes               ← 鎖定全部 shell/Python script text eol=lf（防 Linux dash CRLF 死鎖）
 ├── LICENSE                      ← MIT 授權全文（D48）
+├── config/models.json           ← 模型代號／等級／強度單一真相源（D49；會審與 ko-cli 讀取）
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
@@ -40,7 +41,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
 ```
 
-## 2. 核心決策與否決理由（D1～D47 已定案）
+## 2. 核心決策與否決理由（D1～D49 已定案）
 
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
@@ -54,6 +55,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D46(第 3 支 Skill `agent-council`，user 2026-12-02「改寫母倉 SKILLS」授權)**：依 `Model_Council` D1/D7 新增 `[會審]`（Claude `claude -p`＋Gemini `agy -p` 盲抽→C 合併→交替審改，script 分發）；SSOT 留 `Model_Council/`（子工作流自有 23 test 與交接），`sync_skills.sh` 單向複製執行檔，`SKILL.md` 只存母倉；**不違 D40 否決 `[審]`**：§2.1 審閱用途只在目標倉憲法 §2.1 具 `Council Review` 條時依該條逐字辦理（Online v20 草案見 `Model_Council/LLM_MEMORY.md` B0.4，未生效），skill 不重抄判準。代價＝skill 清單常駐 token 多 1 支。
 - **D47(Online v20 — 會審兼作 §2.1 審閱，user 2026-12-02 裁 1A/2A/3A/4A＋授權照推薦執行)**：§2.1 新增 `Council Review` 條＋`No Self-Review` 例外括號（條文逐字見 Playbook 模板 1）；寫 code 之 session 可經 user 觸發自啟、主 session 只轉交照抄、Fail 停手禁自修、`degraded` 不算；LOCAL 無 `git diff` 作 brief 維持 v13（否決同改 LOCAL）；判準單一真相源在憲法，`test_skills.py` `test_constitution_single_source` 守。一次性 `修憲草案.md` 未建立（草案逐字稿已在 `Model_Council/LLM_MEMORY.md` B0.4 審查軌跡，直接升版）。
 - **D48(授權 MIT，user 2026-12-02 裁 1A)**：根目錄 `LICENSE`(MIT，`Copyright (c) 2026 Lee Andy (lee18-in)`)涵蓋全倉含 `Model_Council/`；`skills/*/SKILL.md` frontmatter 加 `license: MIT`；`README.md` 加 badge、結構列與〈授權〉節。否決 Apache-2.0(條文長、改檔需註記)、文件程式分授權(維護兩份)、copyleft(阻企業採用)。
+- **D49(模型代號單一真相源，user 2026-12-09 裁 1A＋授權直接開工)**：`config/models.json` 定 4 側(C claude／A agy／O codex／G grok)×12 代號(CF/CO/CS、AC/AN/AH、OA/OS/OL、G7/G6/G5)、等級 S/A/B、強度 L/M/H/X(X＝xhigh；模型不支援時往下降，`efforts` 白名單如 AC 無 X)；廠商改名只改此檔，各機 `git pull` 生效。A 側 id 存家族名、強度以後綴接。否決：放 `Model_Council/`(他工具難共用)、塞 skill dir(Windows 無 symlink 時副本過期)。消費端：`Model_Council` D10、ko-cli。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
