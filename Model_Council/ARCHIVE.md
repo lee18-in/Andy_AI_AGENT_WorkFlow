@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-09｜#D10 #tier #結案｜§19｜13:52 D10 `--tier/--effort` 實作交接原文(14:16 user 實測簽結；自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D2 #風險 #deny #結案｜§17｜B0.4 D2 修憲軌跡、B0.5 風險、B2/B3 完成項、12-03 08:53～09:02 三筆日誌(自 LLM_MEMORY 搬入減重)
 2026-12-02｜#agy #權限 #1A #審閱｜§16｜14:17 agy 寬權限＋拒權重試糾正(2026-12-03 08:53 審閱通過；自 LLM_MEMORY〈C〉移入)
 2026-12-02｜#結案 #agy #同步｜§15｜13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 skill(2026-12-03 自 LLM_MEMORY〈C〉移入)
@@ -221,3 +222,12 @@
 - 驗證方式: `hooksPath=scripts/hooks`(本雲端容器自檢補設)；unittest 28/28 OK；母倉 `sync_skills.sh --check` rc=0、`test_skills` 42 OK；`git diff --check` 過。
 - 下一個 agent 該做什麼: 無。可選 suggest(未套用)：deny 補 `cp`/`tee`/`sed`/`git pull`/`git cherry-pick`/`git revert`/`git am`/`git apply`/`git config`/`git worktree`；prompt 範例移除 `python3`(黑名單已知繞道)。
 - 地雷警告: A 側仍非唯讀沙箱(user 1A)；未 `push`。
+
+## 19. 2026-12-09 D10 等級／強度實作
+
+#### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 授權直接開工 D10：`lib/council.py` 加 `--tier S|A|B`、`--effort L|M|H|X`、`--models-file`，讀母倉 `config/models.json`，強度不支援逐側降級；`--effort-c`/`--model-*` 改非必填(明示優先)；`fable` 入 C 別名；`list` 列等級；test 28→36(+7 in-process、+1 subprocess)；Windows 免 WSL：`bin_argv()` 遇 `.py` 以 python 直跑(`fake_bin/{claude,agy}.py`，棄 `.cmd` 因 cmd.exe 拆多行參數)＋`fake_cli.py` 無 `st_rdev` 相容；強度白名單支援 side 層(Grok 整側 L/M/H)；記憶檔 >16 KB 減重(B0.4/B0.5/B2/B3/舊日誌移 `ARCHIVE.md` §17)。
+- 驗證方式: Windows 全套 36/36 OK(基準 `594c03d` 同環境 18 FAIL)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- Model_Council`，核 `apply_tier` 優先序、降級邏輯、`--effort` 無 `--tier` 擋下；於 macOS 跑全套 36 項。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；本機已重裝 skill 副本並設 `MODELS_FILE`(複製安裝必要，見 `COMPONENT_MAP.md` §2)；user 將自行實測會審。

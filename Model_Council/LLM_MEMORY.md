@@ -135,13 +135,6 @@
 - 下一個 agent 該做什麼: 無。
 - 地雷警告: 未 `push`。
 
-### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 授權直接開工 D10：`lib/council.py` 加 `--tier S|A|B`、`--effort L|M|H|X`、`--models-file`，讀母倉 `config/models.json`，強度不支援逐側降級；`--effort-c`/`--model-*` 改非必填(明示優先)；`fable` 入 C 別名；`list` 列等級；test 28→36(+7 in-process、+1 subprocess)；Windows 免 WSL：`bin_argv()` 遇 `.py` 以 python 直跑(`fake_bin/{claude,agy}.py`，棄 `.cmd` 因 cmd.exe 拆多行參數)＋`fake_cli.py` 無 `st_rdev` 相容；強度白名單支援 side 層(Grok 整側 L/M/H)；記憶檔 >16 KB 減重(B0.4/B0.5/B2/B3/舊日誌移 `ARCHIVE.md` §17)。
-- 驗證方式: Windows 全套 36/36 OK(基準 `594c03d` 同環境 18 FAIL)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- Model_Council`，核 `apply_tier` 優先序、降級邏輯、`--effort` 無 `--tier` 擋下；於 macOS 跑全套 36 項。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`；本機已重裝 skill 副本並設 `MODELS_FILE`(複製安裝必要，見 `COMPONENT_MAP.md` §2)；user 將自行實測會審。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
@@ -154,6 +147,8 @@
 - 2026-12-02 10:49 B3 原型 step 1～4(council.sh＋lib＋schema＋prompt＋18 test) → 已移 `ARCHIVE.md` §6。
 - 2026-12-02 10:54 AGY 初審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修、11:02 過) → 已移 `ARCHIVE.md` §7。
 - 2026-12-02 11:01～11:02 修 2 缺陷＋補 5 test、AGY 重審 `c7b0311..8610876` 過 → 已移 `ARCHIVE.md` §8。
+- 2026-12-09 13:52 D10 `--tier/--effort` 實作(14:16 user 實測簽結) → 已移 `ARCHIVE.md` §19。
+- 2026-12-03 15:05 遠端減重搬 12-03 日誌(與本機 §17 重複，merge 取 §17 超集) → 見 `ARCHIVE.md` §17。
 - 2026-12-02 11:09 step 5 實模型端到端 V9/V11(11:11 審過) → 已移 `ARCHIVE.md` §9。
 - 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
 - 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。
