@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 16:59 / 當時階段: build
-- 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
+- 最後更新: 2026-12-09 20:45 / 當時階段: build
+- 交接基準 commit: a23ac05 [build] 完成 D50 省 token harness 化（共用層＋P1～P4＋統一測試）
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 等待 new session 審閱 `12529c7..HEAD -- Model_Council`（D50 P4 `runs.jsonl`）。
-- 阻塞點: `12529c7..HEAD` 待審閱（D50 P4 會審 JSONL 紀錄）。
+- 進行中任務: 無（D50 P4 會審通過結案）。
+- 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -121,6 +121,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-09 20:45 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（`C=opus/medium`、`A=gemini-4-neon-xhigh`，`converged`、2 輪 6 呼、`degraded=None`）會審 `12529c7..HEAD -- Model_Council`（D50 P4 `runs.jsonl`）→ **會審通過（PASS，0 blocking）**：`append_run_log()` 僅於 run 前置通過後執行、best-effort、涵蓋正常／降級／exit 3／非預期例外、15 欄不含 brief、測試以 `COUNCIL_RUNS_FILE` 隔離、兩份 `lib/council.py` 與 `AGENTS.md` 逐 byte 一致。清〈阻塞點〉、覆寫基準 `a23ac05`；14:16～15:25 舊日誌封存 `ARCHIVE.md` §20。suggest（`CouncilError` 帶 `degraded`、`finally` 同步 `calls`、`HOME` 覆寫、`timeout=60`）未套用。
+- 驗證方式: `agent-council` `d50-review-20261209-2025`（`final.md`）；純記憶／封存檔更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（下次改 `COMPONENT_MAP.md` 前須先封存/分流，現 15,365 B >93%）。
+- 地雷警告: 未 `push`；主倉同場會審未通過（B1/B2），不影響本 dir 結案。
+
 ### 2026-12-09 16:59 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依會審定案實作 D50 Step 5（P4）：`lib/council.py` 新增 `append_run_log()`（`COUNCIL_RUNS_FILE` 覆寫、空字串停用、預設 `~/.config/agent-council/runs.jsonl`、15 欄緊湊 JSONL 不含 brief、`try/except/finally` 涵蓋正常／降級／兩側皆敗 `exit_code=3`／非預期例外 `exit_code=1`、best-effort 不中斷主流程）；`tests/test_council.py` 全案隔離並補 `RunLogTest` 4 案（37→41）；同步 `COMPONENT_MAP.md`（測項 41、v21、契約）。
@@ -135,29 +142,8 @@
 - 下一個 agent 該做什麼: 執行 D50 Step 5（P4 `runs.jsonl`＋`COUNCIL_RUNS_FILE` 隔離測試）。
 - 地雷警告: 僅本地提交未 `push`。
 
-### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: new session 跨模型審閱 `1a82732..13cf835 -- Model_Council`（`models_file_from_marker()`＋1 test＋B0.9/D10 同步）→**通過**：查找序與 B0.9 一致、標記缺失回 None 不拋錯、Win `/c/` 轉換正確、母倉副本逐 byte 一致；清〈阻塞點〉、覆寫基準 `13cf835`。
-- 驗證方式: macOS 27.2.1：`python3 -m unittest discover -s tests -v` 37/37 OK；實跑 `council.sh list` 與 `check --tier S --effort X`(AC 降 H)／`A M`／`B L` 全過。
-- 下一個 agent 該做什麼: 無；實作母倉 D50 P4(`runs.jsonl`)時須加 env 覆寫隔離 unittest 防污染真實設定檔。
-- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` §0 測項數 36→37、§1 `AGENTS.md` v19→v20 下次順修。
-
-### 2026-12-09 14:20 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「他機免手設、做完直推」：`find_models_file` 末段加 `models_file_from_marker()` 讀複製安裝標記 `.agent-workflow-source` 反推母倉對照檔(Windows 轉 `/c/`→`C:/`)；B0.9 查找序追加；`COMPONENT_MAP.md` D10 同步；+1 test。
-- 驗證方式: `test_models_file_from_copy_marker` OK；母倉已裝副本無預設檔下 `list` 列三級；unittest 37 OK。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1a82732..HEAD -- Model_Council`，核查找序與 B0.9 一致、標記缺失回 None 不拋錯。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 授權帶待審直推。
-
-### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732 -- Model_Council`(D10 `--tier/--effort`、強度降級、`.py` 假 CLI)；new session 讀 diff 無異議；清〈阻塞點〉，覆寫基準 `1a82732`。
-- 驗證方式: user 實機逐級(S/A/B)測；unittest 36 OK；母倉 `sync_skills.sh --check` rc=0。
-- 下一個 agent 該做什麼: 無。
-- 地雷警告: 未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
-- 2026-12-02～12-09 歷史交接（D1～D10 定案、V1～V13、原型實作、`--add-dir`、agy 寬權限與 deny 黑名單、D10 `--tier/--effort`）全數已封存至同 dir `ARCHIVE.md` §1～§19（請先讀頂部 `## 0. 索引總表`）。
+- 2026-12-02～12-09 歷史交接（D1～D10 定案、V1～V13、原型實作、`--add-dir`、agy 寬權限與 deny 黑名單、D10 `--tier/--effort` 與 marker 反推）全數已封存至同 dir `ARCHIVE.md` §1～§20（請先讀頂部 `## 0. 索引總表`）。

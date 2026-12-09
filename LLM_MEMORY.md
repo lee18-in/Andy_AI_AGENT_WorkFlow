@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 16:59 / 當時階段: build
+- 最後更新: 2026-12-09 20:45 / 當時階段: build
 - 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
-- 進行中任務: 等待 new session 審閱 `12529c7..HEAD`（D50 Step 1～5 全數完工）。
-- 阻塞點: `12529c7..HEAD` 待審閱（D50 省 token harness 化 P1～P4）。
+- 進行中任務: 會審 `12529c7..HEAD` 不通過（B1/B2 blocking），停手待 user 裁決後由後續 session 修正。
+- 阻塞點: `12529c7..HEAD` 會審不通過（2 項 blocking：`_workflow_lib.py` B1 `push_down_pending_review` 末欄吃空行／二次下壓壞格式與 `workflow_upgrade.py` 同型缺陷、B2 `detect_pending_review` 單筆誤計為 2）；待裁決後修正再審。
 - 已解除: 2026-12-09 16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 20:45 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（`C=opus/medium`、`A=gemini-4-neon-xhigh`，`converged`、2 輪 6 呼、`degraded=None`）會審 `12529c7..HEAD -- . ':!Model_Council'` → **不通過（FAIL）**。2 項 blocking 皆於 `_workflow_lib.py`：(B1) `push_down_pending_review()`（L309/L320–333）於末欄首次下壓吃章節空行，二次／多行阻塞點因 `strip()` 壞格式（`workflow_upgrade.py` L448/L450 同型；`test_log_push_down_idempotent_and_guards` 僅呼 1 次缺冪等／二次測）；(B2) `detect_pending_review()`（L256–279）`strip()` 丟縮排致摘要與原文重複計數，單筆誤報 `BACKLOG>=2`。其餘過；suggest 未套用。
+- 驗證方式: `agent-council` `d50-review-20261209-2025`（`final.md`，兩側唯讀重現 B1/B2）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 等候 user 裁決後修 B1/B2（含 `workflow_upgrade.py` 共用與回歸測），再送審 `12529c7..HEAD`；基準維持 `12529c7`。
+- 地雷警告: 依 §2.1 審敗禁自修已停手；`COMPONENT_MAP.md` 已 15,555 B（>93%），下次寫前須封存/分流；未 `push`。
 
 ### 2026-12-09 16:59 [build] Antigravity (Gemini 4 Neon)
 

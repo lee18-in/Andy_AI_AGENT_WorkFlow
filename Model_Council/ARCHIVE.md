@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-09｜#D10 #marker #審閱 #結案｜§20｜14:16～15:25 D10 user 實測簽結、`models_file_from_marker()` 實作與跨模型審過(自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D10 #tier #結案｜§19｜13:52 D10 `--tier/--effort` 實作交接原文(14:16 user 實測簽結；自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D2 #風險 #deny #結案｜§17｜B0.4 D2 修憲軌跡、B0.5 風險、B2/B3 完成項、12-03 08:53～09:02 三筆日誌(自 LLM_MEMORY 搬入減重)
 2026-12-02｜#agy #權限 #1A #審閱｜§16｜14:17 agy 寬權限＋拒權重試糾正(2026-12-03 08:53 審閱通過；自 LLM_MEMORY〈C〉移入)
@@ -231,3 +232,26 @@
 - 驗證方式: Windows 全套 36/36 OK(基準 `594c03d` 同環境 18 FAIL)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- Model_Council`，核 `apply_tier` 優先序、降級邏輯、`--effort` 無 `--tier` 擋下；於 macOS 跑全套 36 項。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；本機已重裝 skill 副本並設 `MODELS_FILE`(複製安裝必要，見 `COMPONENT_MAP.md` §2)；user 將自行實測會審。
+
+## 20. 2026-12-09 D10 簽結與 marker 反推審結
+
+#### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審閱 `1a82732..13cf835 -- Model_Council`（`models_file_from_marker()`＋1 test＋B0.9/D10 同步）→**通過**：查找序與 B0.9 一致、標記缺失回 None 不拋錯、Win `/c/` 轉換正確、母倉副本逐 byte 一致；清〈阻塞點〉、覆寫基準 `13cf835`。
+- 驗證方式: macOS 27.2.1：`python3 -m unittest discover -s tests -v` 37/37 OK；實跑 `council.sh list` 與 `check --tier S --effort X`(AC 降 H)／`A M`／`B L` 全過。
+- 下一個 agent 該做什麼: 無；實作母倉 D50 P4(`runs.jsonl`)時須加 env 覆寫隔離 unittest 防污染真實設定檔。
+- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` §0 測項數 36→37、§1 `AGENTS.md` v19→v20 下次順修。
+
+#### 2026-12-09 14:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「他機免手設、做完直推」：`find_models_file` 末段加 `models_file_from_marker()` 讀複製安裝標記 `.agent-workflow-source` 反推母倉對照檔(Windows 轉 `/c/`→`C:/`)；B0.9 查找序追加；`COMPONENT_MAP.md` D10 同步；+1 test。
+- 驗證方式: `test_models_file_from_copy_marker` OK；母倉已裝副本無預設檔下 `list` 列三級；unittest 37 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1a82732..HEAD -- Model_Council`，核查找序與 B0.9 一致、標記缺失回 None 不拋錯。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 授權帶待審直推。
+
+#### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732 -- Model_Council`(D10 `--tier/--effort`、強度降級、`.py` 假 CLI)；new session 讀 diff 無異議；清〈阻塞點〉，覆寫基準 `1a82732`。
+- 驗證方式: user 實機逐級(S/A/B)測；unittest 36 OK；母倉 `sync_skills.sh --check` rc=0。
+- 下一個 agent 該做什麼: 無。
+- 地雷警告: 未 `push`。
