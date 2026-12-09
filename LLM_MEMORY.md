@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 14:20 / 當時階段: build
+- 最後更新: 2026-12-09 15:04 / 當時階段: build
 - 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
 - 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD`(複製安裝標記檔查找)。
 - 阻塞點: `1a82732..HEAD` 待審閱；ko-cli 倉 `57edfb7..HEAD` 待審(該倉日誌)。
@@ -24,6 +24,12 @@
 
 - [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
 - [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
+- [ ] **討論中(未定案，禁開工；user 2026-12-09 15:04 令「先記起來，全部討論完再開工」)**：省 token 優先下之 harness 化
+  - 背景：測試已於 test code 內建 temp 沙箱(不耗 token，token 只耗於讀入 context 之輸出)→ **不**另加 harness 層強制沙箱。
+  - 1(推薦)：統一 test script，成功只印 1 行摘要、失敗才印失敗項；`--verbose` 看全文。
+  - 2(可選)：test 後自動 `git status` 檢查，repo 被弄髒即 FAIL(+~1 s)。
+  - 3(不推薦)：Claude Code hooks 擋測試指令——只綁單一廠商、與 1/2 重疊。
+  - 同場待議：會審改試 Zen/PAL MCP consensus、ko-cli 對比 Claude Squad 等現成工具、減輕交接日誌維護負擔(須 user 裁示)。
 
 ## D. 中期目標
 
