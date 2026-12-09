@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 20:51 / 當時階段: build
-- 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
-- 進行中任務: 已依 user 裁決修正 B1/B2 並補回歸測試，等待 new session（或會審）重審 `12529c7..HEAD`。
-- 阻塞點: `12529c7..HEAD` 待重審（D50 省 token harness 化 P1～P4＋B1/B2 修正；`Model_Council` P4 已會審結案）。
-- 已解除: 2026-12-09 16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-09 21:01 / 當時階段: build
+- 交接基準 commit: 827c094 [build] 修正 D50 會審 blocking 缺陷 B1/B2 並補齊回歸測試
+- 進行中任務: 無（D50 省 token harness 化全數會審通過結案）。
+- 阻塞點: 無
+- 已解除: 2026-12-09 21:01 會審通過 `12529c7..827c094`(D50 P1～P4＋B1/B2，`Model_Council` 20:45 過)；16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -24,7 +24,7 @@
 
 - [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
 - [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
-- [x] **省 token harness 化(已定案 D50，2026-12-09 會審定案並完成 Step 0→5 實作，待審閱)**：
+- [x] **省 token harness 化(已定案 D50，2026-12-09 Step 0→5 實作＋B1/B2 修正均已會審通過結案)**：
   - P1 交接 script `skills/agent-workflow/scripts/handover.py`：自動取本機時間、`git log -1` 填基準、產日誌骨架(4 欄＋標題格式)、檢大小門檻並提示封存；輸出精簡。
   - P2 檢查 script(同 dir)：驗日誌標題 regex、4 欄必填、單筆 ≤~1200 B、〈交接日誌〉>10 KB、三檔/`ARCHIVE.md` >16 KB、`ARCHIVE.md` 索引存在；由 `agent-workflow` 稽核呼叫；**禁**改 `scripts/hooks/`。
   - P3 統一 test runner(如 `scripts/run_tests.py`)：跑 `test_skills.py`＋`Model_Council` unittest(＋hooks/E2E)，成功每套 1 行、失敗只印失敗項，`--verbose` 看全文。
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 21:01 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（`C=opus/medium`、`A=gemini-4-neon-high`，`converged`、1 輪 5 呼、`degraded=None`）複審 `12529c7..HEAD -- . ':!Model_Council'` → **會審通過（PASS，0 blocking）**。B1（`push_down_pending_review` 保留縮排與章節空行、`workflow_upgrade.py` 共用）、B2（`detect_pending_review` 排除縮排原文行）、回歸測試、hooks 零改動、0 `__pycache__`、SSOT 逐 byte 一致與日誌驗證紀錄全過。清〈阻塞點〉、覆寫基準 `827c094`。suggest（`top_base..HEAD` 去重、手寫縮排邊界、`workflow_upgrade` `changed`、`COMPONENT_MAP` 55→56、端對端補測、`(?:\n[ \t]*)+\Z`）未套用。
+- 驗證方式: `agent-council` `d50-rereview-20261209-2055`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（主倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先封存/分流，現 15,555 B >93%）。
+- 地雷警告: 僅本地提交未 `push`；無 symlink 機器 `git pull` 後須重跑 `install_local_skills.sh`。
 
 ### 2026-12-09 20:51 [build] Antigravity (Gemini 4 Neon)
 
