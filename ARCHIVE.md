@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-09｜#驗證台帳 #v18 #v19 #D43｜錨點：`## 2026-12-09 封存：v18/v19 驗證台帳（2026-11-27）`｜Windows 實機相容修補與 Online v18/v19、LOCAL v12/v13 驗收紀錄
 - 2026-11-27｜#v17 #D40 #Skills #驗證台帳｜錨點：`## 2026-11-27 封存：D1～D39 決策明細、G 區舊封存與 v17 台帳`｜D1～D39 歷史決策詳文、08-11～11-26 舊 G 區結論與 v17 前段驗證台帳
 - 2026-11-27｜#驗證台帳 #v11 #v16 #D40｜錨點：`## 2026-11-27 封存：歷史驗證台帳（2026-08-11 ～ 2026-11-26）`｜v11～v16 與 D40 初版測試與驗收紀錄
 - 2026-11-24｜#已解除 #審閱 #v9 #v14｜錨點：`## 2026-11-24 封存：A 區歷史〈已解除〉紀錄（2026-08-11 ～ 2026-11-24）`｜A 區已結案待審與歷次升版審閱歷史清單
@@ -168,3 +169,13 @@
 | 2026-11-27 | D40 巢狀子目錄修補（`1A 2A`） | 子工作流與空目錄沙盒實測+`sync_skills --check`+雙套件 | `workflow_scan` 向上尋 `git_root` 消假 `MISMATCH`、`check_hooks` 子目錄回退倉根且 `0 倉 exit 2`、42/42 & 9/9 PASS |
 | 2026-11-27 | Online v17/LOCAL v11 驗收 | Linux aarch64 雙套件+`sync_skills --check`+`check_hooks`+`workflow_scan`+逐 byte 核對 | 42/42(ksh SKIP 2)、9/9 PASS，3/3 SSOT、8 倉 hooks OK、本倉 v17 clean (Online 12,791 B/93L、LOCAL 10,404 B/86L) |
 | 2026-11-27 | `workflow_upgrade.py` 與跨平台修補驗收 | `/tmp` 11+4 情境沙盒(Hook/無根 monorepo/CRLF/中文空白路徑/Win 引號)+全機 dry-run+雙套件 | 全數 PASS、全機 35/35 `UP_TO_DATE`、3/3 SSOT、42/42 & 9/9 PASS |
+
+---
+
+## 2026-12-09 封存：v18/v19 驗證台帳（2026-11-27）
+
+| 日期 | 項目 | 環境/方法 | 結果 |
+|---|---|---|---|
+| 2026-11-27 | Windows 實機全套驗證＋3 項相容修補 | Win PowerShell + Python 3.13 + Git Bash (`core.autocrlf=true`) 雙套件＋21 項沙盒＋Skills 安裝沙盒 | 42/42、9/9、21/21、3/3 SSOT、3/3 `check_hooks` 全 PASS；修 `run_e2e` MSYS2 路徑傳參、`install_local_skills` Win fallback 與 `.gitattributes` LF |
+| 2026-11-27 | D43 複審(`802b0e5..96cca3d`)＋Online v18／LOCAL v12 正式升版＋Skills 修補 | Linux aarch64：`test_skills`＋`run_hook_tests`＋`run_e2e`＋`sync_skills --check`＋`check_hooks`＋`workflow_scan`＋逐 byte 核對 | 1A 複審 29/29 PASS；升版與修下壓尾端空白／階段註解解析／動態版號後 31/31、42/42(ksh SKIP 2)、9/9、3/3 SSOT、8/8 hooks 全 PASS（Online 13,278 B/95L、LOCAL 10,891 B/88L） |
+| 2026-11-27 | Online v19／LOCAL v13（D45 純憲法同步免寫記憶）＋新版 `pre-commit`＋`workflow_upgrade` | Linux aarch64：全套雙套件＋`test_skills`＋`sync_skills --check`＋逐 byte 核對 | 49/49(ksh SKIP 2)、9/9、33/33(0 SKIP)、3/3 SSOT 全 PASS（Online 13,590 B/95L、LOCAL 11,047 B/88L） |

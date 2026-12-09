@@ -5,16 +5,16 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 15:25 / 當時階段: build
-- 交接基準 commit: 13cf835 [build] 更正 D50 第 1/2 項為暫緩非否決
-- 進行中任務: （無；D50 P1～P4 待 user 確認審閱建議後開工）
-- 阻塞點: （無）
+- 最後更新: 2026-12-09 15:30 / 當時階段: build
+- 交接基準 commit: c3e4d58 [build] 跨模型審閱 1a82732..13cf835 通過並記錄 D50 實作前建議
+- 進行中任務: 等待 new session 審閱 `c3e4d58..HEAD`(Online v21/LOCAL v14)；審過後依〈C〉P1～P4 開工。
+- 阻塞點: `c3e4d58..HEAD` 待審閱（Online v21／LOCAL v14 升版）。
 - 已解除: 2026-12-09 15:25 new session 跨模型(Gemini 4 Neon)審閱 `1a82732..13cf835` 通過(含子 dir `Model_Council` 與 `ko-cli` `57edfb7..eccf5bf`)；2026-12-09 14:16 user 實測 S/A/B 各級後簽結 `594c03d..1a82732`(D49)；2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
-- **B1 核心決策(D1～D48)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-council}/`、`docs/`、`AGENTS.md` v20、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v20),LOCAL(v13)}.md`。
+- **B1 核心決策(D1～D51)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
+- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-council}/`、`docs/`、`AGENTS.md` v21、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v21),LOCAL(v14)}.md`。
 - **B3 契約摘要**：
   - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發（純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 免寫記憶與免逐倉重審，D45）；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
   - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md`（僅放行同層純憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`，D45），配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 15:30 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 裁 1B 升 Online v21／LOCAL v14（D51）：雙版 §5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`，除非操作／決策必需或追問否則略檔名／hash／測試明細）；同步 `skills/`、`README.md`、`COMPONENT_MAP.md`（併封存 v18/v19 台帳入 `ARCHIVE.md` 防爆 16 KB）；`workflow_upgrade --apply` 全 9 倉 39 處升 v21 並分階段 commit（他倉純憲法同步免寫記憶，D45）。
+- 驗證方式: `sync_skills.sh --check` 11/11 OK；`test_skills.py` 42/42 OK；`run_hook_tests.sh` 51/51 PASS；`run_e2e_playbook_tests.sh` 9/9 PASS；`Model_Council` 37/37 OK；`COMPONENT_MAP.md` 15,558 B <16 KB；全 9 倉 39 處 `UP_TO_DATE`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c3e4d58..HEAD -- . ':!Model_Council'`，核 v21/v14 §5 條文、雙版同步點與 `ARCHIVE.md` 封存索引。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 全 9 倉皆僅本地提交未 `push`；v21 依 user 1B 裁示已同步全倉，審不過須回退各倉 `AGENTS.md`。
 
 ### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
 

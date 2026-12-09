@@ -4,7 +4,7 @@
 
 # 導入指南：將多 agent 工作流套用到專案
 
-> Playbook 版本：**v13**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
+> Playbook 版本：**v14**（版本紀錄見文末〈版本紀錄〉小節）／變體：**local**（目標專案完全不用 git）
 >
 > 變體版本號各自獨立，不可與 `AI_AGENT_Playbook_Online.md` 比大小。
 >
@@ -184,7 +184,7 @@
 - **先比對變體，再比對版本**：讀出目標專案 `AGENTS.md` 的 `<!-- Playbook-Variant: -->` 標記。本檔是 **local** 變體，只能用來升級同樣標記為 `local` 的專案。
   * 若標記為 `online` → **立即停手回報使用者**，不做任何修改。兩個變體的交接機制整套不同（local＝`_handover/` 快照資料夾；online＝commit／`git diff`／Git Hook），拿錯變體升級會把目標專案的機制換成不相容的另一套。使用者要的若是線上版，請改用 `AI_AGENT_Playbook_Online.md`。
   * 若**沒有** `Playbook-Variant` 標記（v1 導入的專案都沒有）→ 不要猜。看該專案 `AGENTS.md` §2 的交接機制寫的是快照資料夾還是 commit 來判定，並在回報中說明判定依據，讓使用者確認後再繼續。
-  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v13、online 目前 v20），兩者無可比性。
+  * **絕對不要拿版本號大小跨變體比較**：兩份變體各自維護獨立的整數序列（local 目前 v14、online 目前 v21），兩者無可比性。
 - 變體相符後，讀出 `Playbook-Version: N`，對照本檔目前版本（見文首與文末〈版本紀錄〉）。
 * 若該專案的 `AGENTS.md` 帶有版本標記、但條文明顯不是本 Playbook 的內容（例如交接機制不是 `_handover/` 快照），代表它是另一套 Playbook 建立的。**停手回報使用者**，說明套用本版會把原有交接機制整套換掉；未取得確認前不做任何修改。
 * 若版本相同 → 回報「已是最新版本，不需升級」，結束，不做任何修改。
@@ -218,7 +218,7 @@
 ### 模板 1：AGENTS.md
 
 ```markdown
-<!-- Playbook-Version: 13 -->
+<!-- Playbook-Version: 14 -->
 <!-- Playbook-Variant: local -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -304,7 +304,7 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 
 ## 5. Human Decisions & Corrections
 
-- **Plain Replies**: Minimize output tokens while keeping replies understandable on first read. Use natural Traditional Chinese sentences. Lead with the conclusion; explain concrete impact and the next action when relevant. Cut repetition and filler, not necessary context or cause-and-effect. Avoid unexplained jargon and internal IDs; include technical details only when needed to decide, act, or verify.
+- **Plain Replies**: Minimize output tokens while keeping replies understandable on first read. Use natural Traditional Chinese sentences. Default to <=10 short lines: lead with the conclusion, concrete impact, and next action; omit file paths, commit hashes, and test/command breakdowns unless needed to act/decide or user asks to expand. Cut repetition and filler, not necessary context or cause-and-effect. Avoid unexplained jargon and internal IDs.
 
 - **Human Decisions (Global)**: Number pending items (`1.` `2.`…) and options (`1A` `1B`…), stating ONLY brief point, recommendation, and brief, plain-language real pros/cons (pure defects: state fix directly—NEVER list "zero change" as a pro or editing code/scripts as a con; ONLY real trade-offs or added per-turn always-read context/token cost are cons); expand details ONLY after user ruling or option callout (log capped at ~1200 bytes with summary only).
 - **User Corrections (Current Turn's Just-Given Answer ONLY)**: If user flags an undisputed error, acknowledge briefly, fix directly, and continue—NEVER waste tokens explaining; snapshotted handovers and〈已定案〉plans still follow §1/§2.1.
@@ -513,3 +513,5 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
   2. **§5 新增 Plain Replies 並微調 Human Decisions**：規範對人回覆以自然繁中完整白話句精簡 output token、結論先行並說明必要影響與下一步，刪重複與贅詞但保留背景／因果，術語與內部編號僅於有助決策／操作／查證時提供；Human Decisions 之 `ultra-short real pros/cons` 改為 `brief, plain-language real pros/cons`（保留編號、真實取捨與純缺陷直陳修法規則）。
 
 * **v13**（2026-11-27）：對齊 Online v19（D45），純 Branch C 憲法同步（僅覆蓋 `AGENTS.md` 或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md` 與免審閱（升級前基準快照仍保留）；手改 `AGENTS.md` 或混改其他檔案仍照常紀錄與送審。**升級時 `AGENTS.md` 需整份覆蓋。**
+
+* **v14**（2026-12-09）：對齊 Online v21（D51），§5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`），略去非必要檔名、hash 與測試明細，等使用者追問再展開。**升級時 `AGENTS.md` 需整份覆蓋。**

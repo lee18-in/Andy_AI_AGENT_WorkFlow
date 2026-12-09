@@ -5,7 +5,7 @@
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding。
-- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v20**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v13**)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
+- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v21**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v14**)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
 - **Build**：無（純文件＋script／test）。
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
@@ -31,7 +31,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
 ├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF]/[全同步]/[會審]；agent-council 執行檔自 Model_Council/ 同步）
 ├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md} ← Skills 審計與落地契約
-├── AGENTS.md                    ← 規則層（Online v20，精簡英文）
+├── AGENTS.md                    ← 規則層（Online v21，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
 ├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
@@ -41,7 +41,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
 ```
 
-## 2. 核心決策與否決理由（D1～D50 已定案）
+## 2. 核心決策與否決理由（D1～D51 已定案）
 
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
@@ -57,6 +57,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D48(授權 MIT，user 2026-12-02 裁 1A)**：根目錄 `LICENSE`(MIT，`Copyright (c) 2026 Lee Andy (lee18-in)`)涵蓋全倉含 `Model_Council/`；`skills/*/SKILL.md` frontmatter 加 `license: MIT`；`README.md` 加 badge、結構列與〈授權〉節。否決 Apache-2.0(條文長、改檔需註記)、文件程式分授權(維護兩份)、copyleft(阻企業採用)。
 - **D49(模型代號單一真相源，user 2026-12-09 裁 1A＋授權直接開工)**：`config/models.json` 定 4 側(C claude／A agy／O codex／G grok)×12 代號(CF/CO/CS、AC/AN/AH、OA/OS/OL、G7/G6/G5)、等級 S/A/B、強度 L/M/H/X(X＝xhigh；模型不支援時往下降，`efforts` 白名單設 model 或 side 層：AC 無 X、G 整側只到 H(2026-12-09 實打 `grok --effort xhigh` 報 unknown))；廠商改名只改此檔，各機 `git pull` 生效。A 側 id 存家族名、強度以後綴接。否決：放 `Model_Council/`(他工具難共用)、塞 skill dir(Windows 無 symlink 時副本過期)。消費端：`Model_Council` D10、ko-cli。**部署**：skill 複製安裝(Windows 無 symlink 權限)時往上找不到 repo，`council.py` 末段改讀安裝標記檔 `.agent-workflow-source` 反推 `<repo>/config/models.json`(Git Bash `/c/` 路徑自轉 `C:/`)，**免各機手設**；他機 `git pull` 後仍須重跑 `install_local_skills.sh` 刷新副本；`MODELS_FILE` 僅作覆寫用。ko-cli 自找 `<github>/Andy_AI_AGENT_WorkFlow/config/models.json` 免設。
 - **D50(省 token harness 化，user 2026-12-09 15:10 裁)**：採「重複手工步驟→script、可機判規則→檢查 script、test 只印摘要、會審自動記錄」(計畫見 `LLM_MEMORY.md`〈C〉P1～P4)；檢查走 skill 稽核**不動** `scripts/hooks/`(模板 6 原文，改須修憲)。暫緩(非否決，見 `LLM_MEMORY.md`〈C〉待議)：縮減 `AGENTS.md`、`COMPONENT_MAP.md` 只必讀〈六十秒〉。不做：自建 agent 迴圈(屬底層 harness)、harness 層強制沙箱(test 已內建 temp 沙箱，token 只耗於讀入輸出)。
+- **D51(Online v21/LOCAL v14 — 對人回覆預設篇幅上限，user 2026-12-09 裁 1B)**：雙版 §5 `Plain Replies` 補預設上限 `Default to <=10 short lines`（結論、具體影響、下一步先行；除非操作／決策必需或使用者追問，略去檔名路徑、commit hash 與測試／指令明細），根除 AI 回覆傾倒技術細節致難讀與浪費 output token（代價：每輪常駐多 ~18 tokens）。全 9 倉純憲法同步（D45 免寫各倉記憶）。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
@@ -72,10 +73,8 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 
 ## 4. 驗證台帳
 
-> 2026-08-11～11-27 v17 前段驗證紀錄已封存至同 dir `ARCHIVE.md`。
+> 2026-08-11～11-27 v19 前段驗證紀錄已封存至同 dir `ARCHIVE.md`。
 
 | 日期 | 項目 | 環境/方法 | 結果 |
 |---|---|---|---|
-| 2026-11-27 | Windows 實機全套驗證＋3 項相容修補 | Win PowerShell + Python 3.13 + Git Bash (`core.autocrlf=true`) 雙套件＋21 項沙盒＋Skills 安裝沙盒 | 42/42、9/9、21/21、3/3 SSOT、3/3 `check_hooks` 全 PASS；修 `run_e2e` MSYS2 路徑傳參、`install_local_skills` Win fallback 與 `.gitattributes` LF |
-| 2026-11-27 | D43 複審(`802b0e5..96cca3d`)＋Online v18／LOCAL v12 正式升版＋Skills 修補 | Linux aarch64：`test_skills`＋`run_hook_tests`＋`run_e2e`＋`sync_skills --check`＋`check_hooks`＋`workflow_scan`＋逐 byte 核對 | 1A 複審 29/29 PASS；升版與修下壓尾端空白／階段註解解析／動態版號後 31/31、42/42(ksh SKIP 2)、9/9、3/3 SSOT、8/8 hooks 全 PASS（Online 13,278 B/95L、LOCAL 10,891 B/88L） |
-| 2026-11-27 | Online v19／LOCAL v13（D45 純憲法同步免寫記憶）＋新版 `pre-commit`＋`workflow_upgrade` | Linux aarch64：全套雙套件＋`test_skills`＋`sync_skills --check`＋逐 byte 核對 | 49/49(ksh SKIP 2)、9/9、33/33(0 SKIP)、3/3 SSOT 全 PASS（Online 13,590 B/95L、LOCAL 11,047 B/88L） |
+| 2026-12-09 | Online v21／LOCAL v14（D51 回覆預設上限）＋全 9 倉同步 | macOS 27.2.1：`sync_skills --check`＋`test_skills`＋`run_hook_tests`＋`run_e2e`＋`Model_Council` unittest＋全機 `workflow_upgrade` | 11/11 SSOT、42/42(0 skip)、51/51、9/9、37/37 全 PASS；全 9 倉 `UP_TO_DATE`（Online 14,443 B/99L） |

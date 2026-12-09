@@ -13,8 +13,8 @@
 本倉以自身 dogfooding 標準三層工作流（`AGENTS.md` + `LLM_MEMORY.md` + `COMPONENT_MAP.md`），並產出兩類交付物：
 
 1. **獨立 Playbook 文件（`src/`）**：單檔複製貼給任何 LLM Agent 即可導入，分有 Git 與無 Git 雙變體：
-   - **`src/AI_AGENT_Playbook_Online.md`**（**v20**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
-   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v13**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
+   - **`src/AI_AGENT_Playbook_Online.md`**（**v21**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
+   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v14**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
 2. **標準 Agent Skills（`skills/`）**：封裝 `[套WF]`（導入／升級／健檢）與 `[全同步]`／`推`（雙向同步與語意合併），搭配確定性 Python／POSIX sh 工具取代多輪人工貼文。
 
 ---
@@ -69,7 +69,7 @@
 ```
 Andy_AI_AGENT_WorkFlow/
 ├── .gitattributes                       ← 鎖定 shell／Python script text eol=lf（防 Linux dash CRLF 死鎖）
-├── AGENTS.md                            ← 本倉憲法（Online v20，精簡英文）
+├── AGENTS.md                            ← 本倉憲法（Online v21，精簡英文）
 ├── CLAUDE.md / GEMINI.md                ← 工具入口轉接頭（@./AGENTS.md）
 ├── LLM_MEMORY.md                        ← 會衰減層：目前狀態、交接基準、交接日誌
 ├── COMPONENT_MAP.md                     ← 不衰減層：六十秒進入狀況、結構契約、決策、地雷、驗證台帳
@@ -83,8 +83,8 @@ Andy_AI_AGENT_WorkFlow/
 │   ├── skills-logic-audit-2026-11-27.md ← Skills 9 項邏輯審計事證與裁定
 │   └── skills-runtime.md                ← Skills 落地契約、測試覆蓋與跨 OS 限制
 ├── src/                                 ← 【交付物】獨立 Playbook 母本（SSOT）
-│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v20，Git）
-│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v13，無 Git 快照）
+│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v21，Git）
+│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v14，無 Git 快照）
 ├── skills/                              ← 【交付物】標準 Agent Skills
 │   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{workflow_scan.py, workflow_upgrade.py, check_hooks.sh} + references/）
 │   ├── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
