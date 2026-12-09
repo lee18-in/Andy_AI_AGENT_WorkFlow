@@ -124,7 +124,7 @@
 ### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732 -- Model_Council`(D10 `--tier/--effort`、強度降級、`.py` 假 CLI)；new session 讀 diff 無異議；清〈阻塞點〉，覆寫基準 `1a82732`。
-- 驗證方式: user 實機逐級(S/A/B)測；母倉 `sync_skills.sh --check` rc=0。
+- 驗證方式: user 實機逐級(S/A/B)測；unittest 36 OK；母倉 `sync_skills.sh --check` rc=0。
 - 下一個 agent 該做什麼: 無。
 - 地雷警告: 未 `push`。
 

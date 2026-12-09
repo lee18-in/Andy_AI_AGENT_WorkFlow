@@ -38,7 +38,7 @@
 ### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732`(D49 `config/models.json`＋`agent-council` 同步＋子 dir D10)；new session 另已讀 diff 無異議(tier 解析、強度降級、`.py` 假 CLI)；清〈阻塞點〉，覆寫基準 `1a82732`；壓縮 12-02 舊日誌入〈G〉。
-- 驗證方式: `sync_skills.sh --check` rc=0(11/11)；user 實機逐級(S/A/B)測會審代號。
+- 驗證方式: `sync_skills.sh --check` rc=0(11/11)；Windows `test_skills.py` 42 OK(3 skipped)；`Model_Council` unittest 36 OK；user 實機逐級(S/A/B)測會審代號。
 - 下一個 agent 該做什麼: 無；ko-cli 消費 D49 待 user 指示；macOS 未跑 `test_skills.py`。
 - 地雷警告: 未 `push`；他機 `git pull` 後須重跑 `install_local_skills.sh`，複製模式機另設 `MODELS_FILE`。
 
