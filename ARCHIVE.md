@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-09｜#封存 #v17 #v20 #D49 #D50｜錨點：`## 2026-12-09 封存：11-27～12-09 已結案交接摘要`｜11-27～12-02 G 區結論與 12-03～12-09 D49/D50/標記檔審結紀錄
 - 2026-12-09｜#驗證台帳 #v18 #v19 #D43｜錨點：`## 2026-12-09 封存：v18/v19 驗證台帳（2026-11-27）`｜Windows 實機相容修補與 Online v18/v19、LOCAL v12/v13 驗收紀錄
 - 2026-11-27｜#v17 #D40 #Skills #驗證台帳｜錨點：`## 2026-11-27 封存：D1～D39 決策明細、G 區舊封存與 v17 台帳`｜D1～D39 歷史決策詳文、08-11～11-26 舊 G 區結論與 v17 前段驗證台帳
 - 2026-11-27｜#驗證台帳 #v11 #v16 #D40｜錨點：`## 2026-11-27 封存：歷史驗證台帳（2026-08-11 ～ 2026-11-26）`｜v11～v16 與 D40 初版測試與驗收紀錄
@@ -179,3 +180,12 @@
 | 2026-11-27 | Windows 實機全套驗證＋3 項相容修補 | Win PowerShell + Python 3.13 + Git Bash (`core.autocrlf=true`) 雙套件＋21 項沙盒＋Skills 安裝沙盒 | 42/42、9/9、21/21、3/3 SSOT、3/3 `check_hooks` 全 PASS；修 `run_e2e` MSYS2 路徑傳參、`install_local_skills` Win fallback 與 `.gitattributes` LF |
 | 2026-11-27 | D43 複審(`802b0e5..96cca3d`)＋Online v18／LOCAL v12 正式升版＋Skills 修補 | Linux aarch64：`test_skills`＋`run_hook_tests`＋`run_e2e`＋`sync_skills --check`＋`check_hooks`＋`workflow_scan`＋逐 byte 核對 | 1A 複審 29/29 PASS；升版與修下壓尾端空白／階段註解解析／動態版號後 31/31、42/42(ksh SKIP 2)、9/9、3/3 SSOT、8/8 hooks 全 PASS（Online 13,278 B/95L、LOCAL 10,891 B/88L） |
 | 2026-11-27 | Online v19／LOCAL v13（D45 純憲法同步免寫記憶）＋新版 `pre-commit`＋`workflow_upgrade` | Linux aarch64：全套雙套件＋`test_skills`＋`sync_skills --check`＋逐 byte 核對 | 49/49(ksh SKIP 2)、9/9、33/33(0 SKIP)、3/3 SSOT 全 PASS（Online 13,590 B/95L、LOCAL 11,047 B/88L） |
+
+---
+
+## 2026-12-09 封存：11-27～12-09 已結案交接摘要
+
+- 12-09 13:52～15:25：D49 `config/models.json`＋`agent-council` 三級強度與 `.py` 假 CLI（14:16 user 實測簽結 `594c03d..1a82732`）；`models_file_from_marker()` 標記檔反推對照檔＋D50 省 token harness 化定案計畫（15:25 跨模型 Neon 審 `1a82732..13cf835` 通過，詳 `COMPONENT_MAP.md` D49/D50）。
+- 12-03 08:53～09:02：審 `Model_Council` `871a7d2` 通過；補 agy deny 黑名單 10 項並同步 `skills/agent-council/`（09:02 user 簽結 `808367c..0efafa1` 併 `b08daba`）。
+- 12-02 11:16～14:46：D46 新增 `agent-council` skill、D47 升 Online v20 全倉同步（11:21 user 免審結案）；`--add-dir` 指示與副本同步（14:29 new session 審過）；D48 MIT 授權（14:46 user 簽結）。詳 `COMPONENT_MAP.md` D46～D48。
+- 11-27 09:22～12-02 09:35：D40 巢狀修補、D41 v17/v11、Win 實機相容修補、D42 九項修補、D43 無 symlink 受管副本、D44 v18/v12、D45 v19/v13 純憲法同步免寫記憶、macOS Bash 3.2／`/var` 相容全數審結（詳 `COMPONENT_MAP.md` D40～D45、`docs/skills-runtime.md`）。
