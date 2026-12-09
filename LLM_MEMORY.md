@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 14:05 / 當時階段: build
-- 交接基準 commit: 594c03d [build] 記錄 agy deny 黑名單使用者已審閱結案
-- 進行中任務: 等待 new session 審閱 `594c03d..HEAD`(D49 `config/models.json`＋`agent-council` 同步；`347e6fc`、`ad3bedb`)；user 自行實測中。
-- 阻塞點: `594c03d..HEAD` D49 待審閱。
-- 已解除: 2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-09 14:16 / 當時階段: build
+- 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
+- 進行中任務: 無；ko-cli 消費端 D49 尚未做。
+- 阻塞點: 無。
+- 已解除: 2026-12-09 14:16 user 實測 S/A/B 各級後簽結 `594c03d..1a82732`(D49)；2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -34,6 +34,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732`(D49 `config/models.json`＋`agent-council` 同步＋子 dir D10)；new session 另已讀 diff 無異議(tier 解析、強度降級、`.py` 假 CLI)；清〈阻塞點〉，覆寫基準 `1a82732`；壓縮 12-02 舊日誌入〈G〉。
+- 驗證方式: `sync_skills.sh --check` rc=0(11/11)；user 實機逐級(S/A/B)測會審代號。
+- 下一個 agent 該做什麼: 無；ko-cli 消費 D49 待 user 指示；macOS 未跑 `test_skills.py`。
+- 地雷警告: 未 `push`；他機 `git pull` 後須重跑 `install_local_skills.sh`，複製模式機另設 `MODELS_FILE`。
 
 ### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
 
@@ -63,65 +70,10 @@
 - 下一個 agent 該做什麼: 無。
 - 地雷警告: 未 `push`。
 
-### 2026-12-02 14:46 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 於 14:46 明示「不用審了 我看過」→ 記 `使用者已審閱結案`，涵蓋 `3c86498..e6a2f36`(D48 MIT 授權)；覆寫基準 `e6a2f36`。另 user 詢問 plugin/marketplace 跨 CLI 打包後裁定暫不做，僅自用(本機 symlink 已涵蓋 5 目錄)。
-- 驗證方式: 純 `LLM_MEMORY.md` 更新；`hooksPath=scripts/hooks`；`git status` 乾淨。
-- 下一個 agent 該做什麼: 無。
-- 地雷警告: 本筆未 `push`。
-
-### 2026-12-02 14:29 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: ①new session 審閱 `5489721..3c86498`(〈阻塞點〉① `--add-dir` 指示＋14:20 skill 副本同步)→**通過**：Step 6 `--add-dir` 與 `council.py` argparse/透傳一致、未重抄 §2.1(不違 D40)；副本與 `Model_Council/` 逐 byte 一致；清〈阻塞點〉，覆寫基準 `3c86498`。②依 user 裁 1A 加 MIT 授權(D48)：根 `LICENSE`、3 支 `SKILL.md` frontmatter `license: MIT`、`README` badge/結構列/〈授權〉節、`COMPONENT_MAP` D48＋結構列。
-- 驗證方式: `hooksPath=scripts/hooks`；`sync_skills --check` 11/11 OK；`test_skills` 42 OK；hooks 51/51；E2E 9/9；`git diff --check` 過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3c86498..HEAD -- .`，核 `LICENSE` 為 MIT 標準原文、版權人 `Lee Andy (lee18-in)` 正確、frontmatter `license` 欄不破 skill 載入。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`；GitHub 授權偵測需 push 後生效。
-
-### 2026-12-02 14:20 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 授權跑 `sh scripts/sync_skills.sh` 單向同步 `Model_Council` `871a7d2`（`agy` A 側 `command(*)`＋deny 黑名單、拒權重試附糾正提示、prompt 改允許唯讀終端查詢）至 `skills/agent-council/{lib/council.py,prompts/*.md}`；本機 symlink 即時生效。11:43 待審下壓〈阻塞點〉。
-- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 全 OK；`python3 tests/test_skills.py` OK；子 dir 28/28 test 與 V13 實機見 `Model_Council/COMPONENT_MAP.md`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff ea9072e..HEAD -- skills/agent-council`，核與 `Model_Council/` 逐 byte 一致；併審〈阻塞點〉①。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 授權帶待審直推（push≠審結）；A 側放行 command 後非唯讀沙箱（user 裁 1A）。
-
-### 2026-12-02 11:43 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: ①user 於 11:42 明示「結案」→ 記 `使用者已審閱結案`，涵蓋 `8ed2996..3fff7ba`（skill 副本同步）；覆寫基準 `5489721`。②依 user「改讓我下次不要遇到相同問題」於 `skills/agent-council/SKILL.md` Step 6 補 `--add-dir <dir>` 參數與跨工作區必傳指示（防 `agy -p --mode plan` 讀 cwd 外檔案遭權限檢查擋掉；本機 5 目錄皆為 symlink 即時生效）。
-- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 11/11 OK；`python3 tests/test_skills.py -v` 42/42 OK；`git diff --check` 過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5489721..HEAD -- . ':!Model_Council'`，核 `skills/agent-council/SKILL.md` Step 6 `--add-dir` 指示清晰且不違 D40。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 僅本地提交未 `push`。
-
-### 2026-12-02 11:41 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 授權於母倉跑 `sh scripts/sync_skills.sh` 單向同步 `Model_Council` `8ed2996`(`--add-dir` 透傳)至 `skills/agent-council/{council.sh,lib/council.py}`，並跑 `install_local_skills.sh` 刷新本機 5 目錄 symlink；覆寫基準 `8ed2996`（前無待審）。
-- 驗證方式: `hooksPath=scripts/hooks`；`sh scripts/sync_skills.sh --check` 11/11 OK；`python3 tests/test_skills.py -v` 42/42 OK；`install_local_skills.sh --status` 5 目錄 `[LINK] agent-council`；`git diff --check` 過。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 8ed2996..HEAD -- . ':!Model_Council'`，核 `skills/agent-council/` 與 `Model_Council/` 逐 byte 一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 依 user 授權帶待審直推（D42，push≠審結）；`Model_Council` `8ed2996` 本身亦仍待審。
-
-### 2026-12-02 11:21 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 於 11:21 明示「不審了…我就相信你了」→ 記 `使用者已審閱結案`(user 明示免審結案，**未經實際審閱**)，涵蓋 母倉 `02dcbe9..91f61c0`(D46 skill＋D47 v20＋全倉同步)；清〈阻塞點〉，覆寫基準 `91f61c0`。
-- 驗證方式: 純 `LLM_MEMORY.md` 更新；結案範圍內最後一次全套 test 見前筆紀錄。
-- 下一個 agent 該做什麼: 無；如需他機使用，user 授權 `push` 後於他機 `git pull`＋`sh scripts/install_local_skills.sh`。
-- 地雷警告: 上列改動未經獨立審閱即結案；日後若發現 v20/`agent-council` 缺陷依一般 `[maintain]` 流程修；未 `push`。
-
-### 2026-12-02 11:20 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「授權照推薦執行、全倉部屬、加測試」升 Online v20（D47）：模板 1 §2.1 加 `Council Review`＋`No Self-Review` 例外、版號/版本紀錄、LOCAL 內 online 版號參照；`修憲提案.md` 移出已落地 D2；`workflow_upgrade --apply` 本倉＋`Model_Council` 升 v20；補 `test_constitution_single_source`；同步 `skills/`、`README`、`COMPONENT_MAP` D47。他倉 36 dir 純憲法同步已於各倉 commit（免寫記憶，D45）。
-- 驗證方式: `test_skills` 42 OK、hooks 51/51、E2E 9/9、SSOT 11/11、`Model_Council` 23 OK、`check_hooks` 9 倉 OK；`~/Github` apply 36 UPGRADED／0 HOLD，8 倉按管轄階段分 14 commit(僅 `AGENTS.md`，`git commit -- <path>`)；複查 38 dir `UP_TO_DATE`、各倉 `AGENTS.md` 無未提交。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e404044..HEAD -- . ':!Model_Council'`，核 v20 條文與 `Model_Council` B0.4 草案一致、版本紀錄、單一真相源 test；另審〈阻塞點〉`02dcbe9..e404044`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: v20 未經獨立審閱即生效並同步全倉（user 授權照推薦執行）；審不過須回退各倉 `AGENTS.md`；未 `push`。
-
-### 2026-12-02 11:16 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user「改寫母倉 SKILLS」新增 `skills/agent-council/`（D46）：`SKILL.md`＋`sync_skills.sh` 單向同步 `Model_Council/` 之 `council.sh`/`lib`/`schemas`/`prompts`（SSOT 留子工作流）；同步 `COMPONENT_MAP` §0/§1/D46、`README`（結構＋`[會審]` 觸發列）、`docs/skills-runtime.md`；依 user 授權補 `test_skills` `AgentCouncilSkillTests` 4 項並 `install_local_skills.sh` 部署本機 5 目錄（symlink）。覆寫基準 `02dcbe9`（無待審）。
-- 驗證方式: `sync_skills --check` 11/11；`test_skills` 41 OK(故意改副本→漂移 test FAIL，證有效)；hooks 51/51、E2E 9/9；`Model_Council` 23 OK；真 `agy` 零額度 `list`/`check` rc=0；`install --status` 5 目錄 `[LINK] agent-council`；未跑實模型 `run`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 02dcbe9..HEAD -- . ':!Model_Council'`，核 `SKILL.md` 流程合 `Model_Council` B0.1/B0.7/D4/D9、未重抄 §2.1 判準（D40）、`sync_skills.sh` 新條目與 D46 文件一致。等待 new session（或 /clear 清空 context，建議換模型）審閱；已部署(user 授權)，審不過則 `install_local_skills.sh --uninstall` 或移除該 skill 後重跑 install。
-- 地雷警告: `skills/agent-council/` 為同步副本，**禁**直改；未 `push`。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～11-26 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-02 11:16～14:46：D46 新增 `agent-council` skill、D47 升 Online v20 全倉同步(11:21 user 免審結案)；`--add-dir` 指示與副本同步(14:29 new session 審過)；D48 MIT 授權(14:46 user 簽結)。詳 `COMPONENT_MAP.md` D46～D48。
 > - 11-27 20:57～12-02 09:35：user 簽結 `fa3d508..4586a00`；Hydrogen 修 macOS Bash 3.2／`/var` 相容(37 測)，09:23 跨模型審結 `4586a00..7ecd8ea`；09:35 D2 會審兼 §2.1 寫入 `修憲提案.md`(免審，後成 D47 v20)。詳 `COMPONENT_MAP.md` D45～D47、`docs/skills-runtime.md`。
 > - 11-27 14:37～15:15：D43 複審過、升 Online v18／LOCAL v12（D44）並 `git rm 修憲草案.md`、`workflow_upgrade.py` 修補與 v19／v13（D45）實作，後於 20:57 user 簽結、21:45～09:23 macOS 修補審結（詳 `COMPONENT_MAP.md` D44/D45、`docs/skills-runtime.md`）。
 > - 11-27 14:16：Codex 依 D43 修 `install_local_skills.sh` 暫存替換與無 symlink 權限受管副本保舊並補 test（29 項），後於 14:37 複審通過（詳 `COMPONENT_MAP.md` D43／`docs/skills-runtime.md`）。
