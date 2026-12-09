@@ -61,11 +61,12 @@ Use progressive disclosure: read **only** the playbook matching the target's var
 
 ### Case C: `AUDIT` (Already Latest Version)
 1. For Online/Git targets (skip for pure LOCAL directories), run `sh <SKILL_DIR>/scripts/check_hooks.sh "<TARGET_OR_BASE_DIR>"` (works on a single Git repo, nested subdir, or multi-repo parent dir; read-only first; use `--fix` ONLY if empty `core.hooksPath` with valid `scripts/hooks/` exists—NEVER overwrite custom non-empty values).
-2. Report any threshold breaches:
-   - `LLM_MEMORY.md` log `>10 KB` or total `>16 KB`
-   - `COMPONENT_MAP.md` `>16 KB`
-   - `ARCHIVE.md` `>16 KB` missing top `## 0. 索引總表`
+2. Run `python3 <SKILL_DIR>/scripts/workflow_check.py "<TARGET_DIR>"` (add `--strict` to fail on warnings; NEVER touches `scripts/hooks/*`) to verify log format/4 fields, ~1200 B soft limit, memory/log/COMPONENT_MAP/ARCHIVE thresholds, and top index.
 3. For missing Online scaffolding, preview then run the upgrader even at the latest version; it repairs missing assets without changing the version. Fix breaches only if user asks or within current stage authority; otherwise report actionable findings clearly. Before any empty-hooksPath fix, inspect effective default hooks with `git rev-parse --git-path hooks`; preserve existing non-sample hooks and report the conflict.
+
+### Handover Helper (`handover.py`)
+- Pre-work baseline overwrite (only when 0 pending reviews, §2 D25): `python3 <SKILL_DIR>/scripts/handover.py start "<DIR>" [--write]` (dry-run by default; hard-holds on dirty scope or pending review).
+- Post-work log skeleton/prepend (NEVER modifies baseline): `python3 <SKILL_DIR>/scripts/handover.py log "<DIR>" --tool "<TOOL>" [--review] [--push-down|--resolved] [--write]`.
 
 ## Hard Safety Rails
 

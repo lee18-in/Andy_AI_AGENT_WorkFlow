@@ -604,7 +604,8 @@ class AgentCouncilSkillTests(unittest.TestCase):
                         FAKE_SCENARIO=str(self.base / 'scen.json'),
                         COUNCIL_CLAUDE_BIN=str(self.FAKE / ('claude.py' if os.name == 'nt' else 'claude')),
                         COUNCIL_AGY_BIN=str(self.FAKE / ('agy.py' if os.name == 'nt' else 'agy')),
-                        COUNCIL_DEFAULTS_FILE=str(self.base / 'no-defaults'))
+                        COUNCIL_DEFAULTS_FILE=str(self.base / 'no-defaults'),
+                        COUNCIL_RUNS_FILE=str(self.base / 'runs.jsonl'))
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -662,6 +663,384 @@ class AgentCouncilSkillTests(unittest.TestCase):
         for name in ('agent-workflow', 'agent-git-sync', 'agent-council'):
             self.assertTrue((target / name / 'SKILL.md').is_file(), name)
         self.assertTrue((target / 'agent-council/council.sh').is_file())
+
+
+class HandoverTests(Sandbox):
+    SCRIPT = SKILL / 'scripts' / 'handover.py'
+
+    def run_ho(self, *args):
+        return command([sys.executable, self.SCRIPT, *args])
+
+    def _init_online(self, name='ho', stage='build', blocker='無', top='無', crlf=False):
+        repo = self.repo(name)
+        self.workflow(repo, stage=stage, blocker=blocker, top=top, crlf=crlf)
+        (repo / 'COMPONENT_MAP.md').write_text('# Map\n\n## 0. 六十秒進入狀況\n- ok\n', encoding='utf-8')
+        git(repo, 'add', 'AGENTS.md', 'LLM_MEMORY.md', 'COMPONENT_MAP.md')
+        git(repo, 'commit', '-q', '-m', '[build] init')
+        head = git(repo, 'log', '-1', '--format=%h %s')
+        llm = repo / 'LLM_MEMORY.md'
+        raw = llm.read_bytes().replace(b'deadbee old', head.encode('utf-8'))
+        llm.write_bytes(raw)
+        git(repo, 'add', 'LLM_MEMORY.md')
+        git(repo, 'commit', '-q', '-m', '[build] set base')
+        return repo
+
+    def test_start_dry_run_no_write_and_write_idempotent(self):
+        repo = self._init_online('s1')
+        llm = repo / 'LLM_MEMORY.md'
+        orig_bytes = llm.read_bytes()
+        orig_mtime = llm.stat().st_mtime_ns
+        r = self.run_ho('start', repo, '--now', '2026-12-09 16:00')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(llm.read_bytes(), orig_bytes)
+        self.assertEqual(llm.stat().st_mtime_ns, orig_mtime)
+
+        r2 = self.run_ho('start', repo, '--write', '--now', '2026-12-09 16:00')
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        head = git(repo, 'log', '-1', '--format=%h %s')
+        self.assertIn(f'- 交接基準 commit: {head}', llm.read_text(encoding='utf-8'))
+        self.assertIn('- 最後更新: 2020-01-01 00:00', llm.read_text(encoding='utf-8'))
+        r3 = self.run_ho('start', repo, '--write', '--now', '2026-12-09 16:01')
+        self.assertEqual(r3.returncode, 0)
+        self.assertIn('already up-to-date', r3.stdout)
+
+    def test_start_pending_review_hold_and_backlog_dedup(self):
+        repo = self._init_online(
+            's2',
+            top='本次改動需要審閱：`git diff abc1234..HEAD` 核對。',
+            blocker='2020-01-01 00:00 需要審閱（基準 `abc1234..HEAD`）',
+        )
+        r = self.run_ho('start', repo, '--write', '--now', '2026-12-09 16:00')
+        self.assertEqual(r.returncode, 3)
+        self.assertIn('HOLD:PENDING_REVIEW', r.stdout)
+        self.assertNotIn('BACKLOG>=2', r.stdout)
+
+        # Distinct second blocker triggers BACKLOG>=2
+        llm = repo / 'LLM_MEMORY.md'
+        txt = llm.read_text(encoding='utf-8').replace(
+            '2020-01-01 00:00 需要審閱（基準 `abc1234..HEAD`）',
+            '\n  - 2019-12-31 23:00 需要審閱（基準 `1111111..HEAD`）',
+        )
+        llm.write_text(txt, encoding='utf-8')
+        git(repo, 'add', 'LLM_MEMORY.md')
+        git(repo, 'commit', '-q', '-m', '[build] add second blocker')
+        r2 = self.run_ho('start', repo, '--now', '2026-12-09 16:00')
+        self.assertEqual(r2.returncode, 3)
+        self.assertIn('WARN:BACKLOG>=2', r2.stdout)
+
+    def test_start_dirty_scope_and_nested_exclusion(self):
+        repo = self._init_online('s3')
+        child = repo / 'sub'
+        child.mkdir()
+        self.workflow(child, stage='build')
+        # Dirty inside nested child must NOT block root start
+        (child / 'foo.txt').write_text('dirty child\n', encoding='utf-8')
+        r = self.run_ho('start', repo, '--now', '2026-12-09 16:00')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('WARN:OUTSIDE_DIRTY', r.stdout)
+        # Dirty in root scope blocks start
+        (repo / 'app.py').write_text('x = 1\n', encoding='utf-8')
+        r2 = self.run_ho('start', repo, '--write', '--now', '2026-12-09 16:00')
+        self.assertEqual(r2.returncode, 3)
+        self.assertIn('HOLD:DIRTY_TREE', r2.stdout)
+
+    def test_start_allows_memory_only_dirty_after_resolved_log(self):
+        repo = self._init_online('s4', top='本次改動需要審閱：核對。')
+        r_log = self.run_ho(
+            'log', repo, '--tool', 'Tester', '--resolved', '--write',
+            '--done', '審閱通過', '--verify', 'OK', '--next', '無',
+            '--now', '2026-12-09 16:00',
+        )
+        self.assertEqual(r_log.returncode, 0, r_log.stdout + r_log.stderr)
+        # Now LLM_MEMORY.md is uncommitted, start --write must succeed with WARN
+        r_start = self.run_ho('start', repo, '--write', '--now', '2026-12-09 16:01')
+        self.assertEqual(r_start.returncode, 0, r_start.stdout + r_start.stderr)
+        self.assertIn('WARN:MEMORY_UNCOMMITTED', r_start.stdout)
+        self.assertIn('baseline updated:', r_start.stdout)
+
+    def test_start_local_mode_and_invalid_baseline(self):
+        local_dir = self.base / 'local_proj'
+        local_dir.mkdir()
+        (local_dir / 'AGENTS.md').write_text(
+            '<!-- Playbook-Version: 14 -->\n<!-- Playbook-Variant: local -->\n# AGENTS\n',
+            encoding='utf-8',
+        )
+        (local_dir / 'LLM_MEMORY.md').write_text(
+            '# Memory\n\n## A. 目前狀態\n- 目前階段: plan\n- 最後更新: 2020-01-01 00:00 / 當時階段: plan\n'
+            '- 上一次交接快照: 2020-01-01-plan\n- 阻塞點: 無\n\n## C. 交接日誌\n\n'
+            '### 2020-01-01 00:00 [plan] Test\n\n- 完成了什麼: init\n- 驗證方式: ok\n'
+            '- 下一個 agent 該做什麼: 無\n- 地雷警告: 無\n',
+            encoding='utf-8',
+        )
+        (local_dir / 'COMPONENT_MAP.md').write_text('# Map\n\n## 0. 六十秒進入狀況\n', encoding='utf-8')
+        r = self.run_ho('start', local_dir, '--write', '--now', '2026-12-09 16:00')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('LOCAL mode', r.stdout)
+
+        # Invalid baseline + pending review -> HOLD:BASELINE
+        repo = self._init_online('s5', top='本次改動需要審閱：check')
+        llm = repo / 'LLM_MEMORY.md'
+        llm.write_text(
+            llm.read_text(encoding='utf-8').replace(
+                git(repo, 'log', '-1', '--format=%h %s'), 'deadbeef0 invalid'
+            ),
+            encoding='utf-8',
+        )
+        # Note: prior commit's hash was in baseline, replace with bogus hex
+        txt = llm.read_text(encoding='utf-8')
+        import re as _re
+        txt = _re.sub(r'^- 交接基準 commit:.*$', '- 交接基準 commit: 0000000 bogus', txt, flags=_re.M)
+        llm.write_text(txt, encoding='utf-8')
+        git(repo, 'add', 'LLM_MEMORY.md')
+        git(repo, 'commit', '-q', '-m', '[build] bad base')
+        r2 = self.run_ho('start', repo, '--now', '2026-12-09 16:00')
+        self.assertEqual(r2.returncode, 3)
+        self.assertIn('HOLD:BASELINE', r2.stdout)
+
+    def test_log_preserves_baseline_crlf_and_c_section(self):
+        repo = self._init_online('s6', crlf=True)
+        llm = repo / 'LLM_MEMORY.md'
+        # Switch section header to ## C. 交接日誌 to test dynamic chapter support
+        orig = llm.read_bytes().replace('## F. 交接日誌'.encode(), '## C. 交接日誌'.encode())
+        llm.write_bytes(orig)
+        git(repo, 'add', 'LLM_MEMORY.md')
+        git(repo, 'commit', '-q', '-m', '[build] use C section')
+
+        base_line_before = [
+            ln for ln in llm.read_text(encoding='utf-8').splitlines()
+            if ln.startswith('- 交接基準 commit:')
+        ][0]
+        r = self.run_ho(
+            'log', repo, '--tool', 'Tester', '--review', '--write',
+            '--done', '實作完成', '--verify', 'OK', '--next', '核對邏輯',
+            '--now', '2026-12-09 16:10',
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        after_raw = llm.read_bytes()
+        self.assertIn(b'\r\n', after_raw)
+        after_txt = after_raw.decode('utf-8').replace('\r\n', '\n')
+        base_line_after = [
+            ln for ln in after_txt.splitlines()
+            if ln.startswith('- 交接基準 commit:')
+        ][0]
+        # D25: log NEVER modifies baseline commit
+        self.assertEqual(base_line_before, base_line_after)
+        self.assertIn('- 最後更新: 2026-12-09 16:10 / 當時階段: build', after_txt)
+        self.assertIn('本次改動需要審閱：', after_txt)
+        self.assertIn('（核對邏輯）', after_txt)
+
+    def test_log_push_down_idempotent_and_guards(self):
+        repo = self._init_online('s7', top='本次改動需要審閱：old check')
+        # Missing --push-down / --resolved -> HOLD
+        r1 = self.run_ho('log', repo, '--tool', 'Tester', '--write', '--now', '2026-12-09 16:10')
+        self.assertEqual(r1.returncode, 3)
+        self.assertIn('HOLD:PUSH_DOWN_REQUIRED', r1.stdout)
+
+        # Stage mismatch -> HOLD; takeover allowed (最後更新 keeps declared stage)
+        r_bad = self.run_ho('log', repo, '--tool', 'Tester', '--stage', 'plan', '--now', '2026-12-09 16:10')
+        self.assertEqual(r_bad.returncode, 3)
+        self.assertIn('HOLD:STAGE_MISMATCH', r_bad.stdout)
+
+        # Time order -> HOLD
+        r_time = self.run_ho('log', repo, '--tool', 'Tester', '--now', '2020-01-01 00:00')
+        self.assertEqual(r_time.returncode, 3)
+        self.assertIn('HOLD:TIME_ORDER', r_time.stdout)
+
+        # --push-down with --stage takeover succeeds and is idempotent
+        r2 = self.run_ho(
+            'log', repo, '--tool', 'Tester', '--stage', 'takeover', '--push-down', '--write',
+            '--done', 'WIP', '--verify', '未驗證', '--next', '繼續',
+            '--now', '2026-12-09 16:10',
+        )
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        txt = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        self.assertIn('- 最後更新: 2026-12-09 16:10 / 當時階段: build', txt)
+        self.assertIn('2020-01-01 00:00 需要審閱', txt)
+        self.assertEqual(list((SKILL / 'scripts').rglob('__pycache__')), [])
+
+
+class WorkflowCheckTests(Sandbox):
+    SCRIPT = SKILL / 'scripts' / 'workflow_check.py'
+
+    def run_chk(self, *args):
+        return command([sys.executable, self.SCRIPT, *args])
+
+    def _make_dir(self, name='wf', llm_text=None, cmap_text='# Map\n\n## 0. 六十秒進入狀況\n- ok\n'):
+        d = self.base / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / 'AGENTS.md').write_text('<!-- Playbook-Version: 21 -->\n<!-- Playbook-Variant: online -->\n# AGENTS\n', encoding='utf-8')
+        if llm_text is None:
+            llm_text = (
+                '# Memory\n\n## A. 目前狀態\n- 目前階段: build\n- 阻塞點: 無\n\n'
+                '## C. 交接日誌\n\n'
+                '### 2026-12-09 16:00 [build] Tester\n\n'
+                '- 完成了什麼: done\n- 驗證方式: ok\n'
+                '- 下一個 agent 該做什麼: 無\n- 地雷警告: 無\n'
+            )
+        (d / 'LLM_MEMORY.md').write_text(llm_text, encoding='utf-8')
+        if cmap_text is not None:
+            (d / 'COMPONENT_MAP.md').write_text(cmap_text, encoding='utf-8')
+        return d
+
+    def test_clean_single_line_output_and_verbose(self):
+        d = self._make_dir('clean1')
+        r = self.run_chk(d)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.strip(), 'OK: 1 workflow dir(s) clean')
+        rv = self.run_chk(d, '--verbose')
+        self.assertEqual(rv.returncode, 0)
+        self.assertIn('LLM=', rv.stdout)
+
+    def test_first_entry_fail_old_entry_warn_and_multiline_field(self):
+        # Valid multiline + fullwidth colon + bold + Agent uppercase on #1; bad #2 -> WARN only
+        txt = (
+            '# Memory\n\n## F. 交接日誌\n\n'
+            '### 2026-12-09 16:10 [build] Tool\n\n'
+            '- **完成了什麼**：\n  - item 1\n'
+            '- 驗證方式：ok\n- 下一個 Agent 該做什麼: 無\n- 地雷警告: 無\n\n'
+            '### 2026-12-09 15:00 bad header\n\n'
+            '- 完成了什麼: old\n'
+        )
+        d = self._make_dir('fmt1', llm_text=txt)
+        r = self.run_chk(d)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn('[WARN] entry#2 BAD_HEADER', r.stdout)
+        rs = self.run_chk(d, '--strict')
+        self.assertEqual(rs.returncode, 1)
+
+        # Bad #1 (placeholder <待填) -> FAIL
+        txt_bad = txt.replace('item 1', '<待填：內容>')
+        d2 = self._make_dir('fmt2', llm_text=txt_bad)
+        r2 = self.run_chk(d2)
+        self.assertEqual(r2.returncode, 1)
+        self.assertIn('[FAIL] entry#1 BAD_FIELD(完成了什麼)', r2.stdout)
+
+    def test_exact_size_boundaries_and_archive_index(self):
+        d = self._make_dir('bound')
+        # Exact 16384B COMPONENT_MAP -> PASS; 16385B -> FAIL
+        head = '# Map\n\n## 0. 六十秒進入狀況\n'
+        (d / 'COMPONENT_MAP.md').write_bytes(head.encode() + b'a' * (16384 - len(head.encode())))
+        self.assertEqual(self.run_chk(d).returncode, 0)
+        (d / 'COMPONENT_MAP.md').write_bytes(head.encode() + b'a' * (16385 - len(head.encode())))
+        r = self.run_chk(d)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('COMPONENT_MAP.md=16385B(>16KB)', r.stdout)
+        (d / 'COMPONENT_MAP.md').write_text(head, encoding='utf-8')
+
+        # ARCHIVE > 16KB without index -> FAIL; with index -> PASS
+        (d / 'ARCHIVE.md').write_bytes(b'# Arch\n' + b'x' * 17000)
+        r_no_idx = self.run_chk(d)
+        self.assertEqual(r_no_idx.returncode, 1)
+        self.assertIn('NO_INDEX', r_no_idx.stdout)
+        (d / 'ARCHIVE.md').write_bytes('# Arch\n\n## 0. 索引總表\n'.encode() + b'x' * 17000)
+        self.assertEqual(self.run_chk(d).returncode, 0)
+
+        # AGENTS.md > 16KB -> WARN only
+        (d / 'AGENTS.md').write_bytes(b'# A\n' + b'z' * 17000)
+        r_ag = self.run_chk(d)
+        self.assertEqual(r_ag.returncode, 0)
+        self.assertIn('[WARN] AGENTS.md=', r_ag.stdout)
+
+    def test_entry_soft_limit_time_order_and_empty_log(self):
+        # Entry > 1200B -> WARN
+        big = '測' * 450  # 1350 UTF-8 bytes
+        txt = (
+            '# M\n\n## C. 交接日誌\n\n'
+            f'### 2026-12-09 16:00 [build] Tool\n\n- 完成了什麼: {big}\n'
+            '- 驗證方式: ok\n- 下一個 agent 該做什麼: 無\n- 地雷警告: 無\n'
+        )
+        d = self._make_dir('big', llm_text=txt)
+        r = self.run_chk(d)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn('ENTRY_SIZE=', r.stdout)
+
+        # #1 < #2 time order -> FAIL
+        txt_ord = (
+            '# M\n\n## C. 交接日誌\n\n'
+            '### 2026-12-09 15:00 [build] Tool\n\n- 完成了什麼: a\n- 驗證方式: ok\n- 下一個 agent 該做什麼: 無\n- 地雷警告: 無\n\n'
+            '### 2026-12-09 16:00 [build] Tool\n\n- 完成了什麼: b\n- 驗證方式: ok\n- 下一個 agent 該做什麼: 無\n- 地雷警告: 無\n'
+        )
+        d2 = self._make_dir('ord', llm_text=txt_ord)
+        r2 = self.run_chk(d2)
+        self.assertEqual(r2.returncode, 1)
+        self.assertIn('TIME_ORDER', r2.stdout)
+
+        # 0 entries -> WARN (no crash); no workflow dirs -> exit 2
+        d3 = self._make_dir('empty_log', llm_text='# M\n\n## C. 交接日誌\n')
+        r3 = self.run_chk(d3)
+        self.assertEqual(r3.returncode, 0)
+        self.assertIn('NO_LOG_ENTRIES', r3.stdout)
+        empty_dir = self.base / 'nowf'
+        empty_dir.mkdir()
+        self.assertEqual(self.run_chk(empty_dir).returncode, 2)
+
+
+class RunTestsRunnerTests(Sandbox):
+    RUNNER = ROOT / 'scripts' / 'run_tests.py'
+
+    def _fake_repo(self, name='fake_repo', fail_skills=False):
+        r = self.base / name
+        (r / 'scripts').mkdir(parents=True)
+        (r / 'tests').mkdir(parents=True)
+        (r / 'Model_Council' / 'tests').mkdir(parents=True)
+        (r / 'scripts' / 'sync_skills.sh').write_text(
+            '#!/bin/sh\necho "[OK] a == b"\nexit 0\n', encoding='utf-8'
+        )
+        sk_body = (
+            'import unittest\nclass T(unittest.TestCase):\n'
+            f'    def test_one(self): self.assertTrue({not fail_skills})\n'
+            'unittest.main()\n'
+        )
+        (r / 'tests' / 'test_skills.py').write_text(sk_body, encoding='utf-8')
+        (r / 'Model_Council' / 'tests' / 'test_c.py').write_text(
+            'import unittest\nclass C(unittest.TestCase):\n'
+            '    def test_ok(self): self.assertEqual(1, 1)\n',
+            encoding='utf-8',
+        )
+        (r / 'tests' / 'run_hook_tests.sh').write_text(
+            '#!/bin/sh\necho "通過 3 項，失敗 0 項"\nexit 0\n', encoding='utf-8'
+        )
+        (r / 'tests' / 'run_e2e_playbook_tests.sh').write_text(
+            '#!/bin/sh\necho "PASS: 2"\necho "FAIL: 0"\nexit 0\n', encoding='utf-8'
+        )
+        return r
+
+    def test_all_pass_six_lines_and_no_pycache(self):
+        fake = self._fake_repo('rt1')
+        res = command([sys.executable, self.RUNNER, '--repo', fake])
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 6, res.stdout)
+        self.assertIn('--- OK: 5 PASS, 0 FAIL, 0 SKIP', lines[-1])
+        self.assertEqual(list(fake.rglob('__pycache__')), [])
+
+    def test_failure_excerpt_only_unknown_and_no_sh_skip(self):
+        fake = self._fake_repo('rt2', fail_skills=True)
+        res = command([sys.executable, self.RUNNER, '--repo', fake, '--only', 'skills,council'])
+        self.assertEqual(res.returncode, 1)
+        self.assertIn('[FAIL] skills', res.stdout)
+        self.assertIn('[PASS] council', res.stdout)
+        self.assertIn('FAIL: test_one', res.stdout)
+
+        bad = command([sys.executable, self.RUNNER, '--repo', fake, '--only', 'bogus'])
+        self.assertEqual(bad.returncode, 2)
+
+        # Simulate no POSIX sh -> SKIP returns 4; --allow-skip returns 0; FAIL overrides SKIP (1)
+        env = os.environ.copy()
+        env['RUN_TESTS_SH'] = ''
+        r_skip = command([sys.executable, self.RUNNER, '--repo', fake, '--only', 'sync,council'], env=env)
+        self.assertEqual(r_skip.returncode, 4, r_skip.stdout)
+        self.assertIn('[SKIP] sync', r_skip.stdout)
+        self.assertIn('INCOMPLETE', r_skip.stdout)
+
+        r_allow = command(
+            [sys.executable, self.RUNNER, '--repo', fake, '--only', 'sync,council', '--allow-skip'],
+            env=env,
+        )
+        self.assertEqual(r_allow.returncode, 0, r_allow.stdout)
+
+        r_fail = command([sys.executable, self.RUNNER, '--repo', fake, '--only', 'sync,skills'], env=env)
+        self.assertEqual(r_fail.returncode, 1, r_fail.stdout)
 
 
 if __name__ == '__main__':

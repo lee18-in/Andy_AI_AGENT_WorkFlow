@@ -28,48 +28,31 @@ import subprocess
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {
-    ".git",
-    "node_modules",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "dist",
-    "build",
-    ".next",
-    "_handover",
-}
+sys.dont_write_bytecode = True
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
-RE_VER = re.compile(r"<!--\s*Playbook-Version:\s*(\d+)\s*-->")
-RE_VAR = re.compile(r"<!--\s*Playbook-Variant:\s*(\w+)\s*-->")
-RE_LOG_SEC = re.compile(
-    r"(^## [A-Z]\. 交接日誌.*?)(\n---|\n## [A-Z]\. |\Z)", re.M | re.S
-)
-RE_ARCHIVE_IDX = re.compile(r"^##\s*0\.\s*索引總表", re.M)
-RE_TOP_ENTRY = re.compile(r"(^### .+?)(?=\n### |\n---|\Z)", re.M | re.S)
-RE_ENTRY_DT = re.compile(r"^###\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})\b")
+import _workflow_lib as _wl  # noqa: E402
 
-LLM_MAX_BYTES = 16384
-LOG_MAX_BYTES = 10240
-CMAP_MAX_BYTES = 16384
-ARCHIVE_MAX_BYTES = 16384
-ENTRY_MAX_BYTES = 1200
+SKIP_DIRS = _wl.SKIP_DIRS
+RE_VER = _wl.RE_VER
+RE_VAR = _wl.RE_VAR
+RE_LOG_SEC = _wl.RE_LOG_SEC
+RE_ARCHIVE_IDX = _wl.RE_ARCHIVE_IDX
+RE_TOP_ENTRY = _wl.RE_TOP_ENTRY
+RE_ENTRY_DT = _wl.RE_ENTRY_DT
 
+LLM_MAX_BYTES = _wl.LLM_MAX_BYTES
+LOG_MAX_BYTES = _wl.LOG_MAX_BYTES
+CMAP_MAX_BYTES = _wl.CMAP_MAX_BYTES
+ARCHIVE_MAX_BYTES = _wl.ARCHIVE_MAX_BYTES
+ENTRY_MAX_BYTES = _wl.ENTRY_WARN_BYTES
 
-def run_git(repo: Path, *args: str) -> tuple[int, str]:
-    try:
-        res = subprocess.run(
-            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
-        return res.returncode, res.stdout.strip()
-    except OSError:
-        return 1, ""
+run_git = _wl.run_git
+configure_utf8_stdio = _wl.configure_utf8_stdio
+find_git_root = _wl.find_git_root
+memory_field = _wl.memory_field
 
 
 def format_cmd(argv: list[str]) -> str:
@@ -78,29 +61,8 @@ def format_cmd(argv: list[str]) -> str:
     return " ".join(shlex.quote(a) for a in argv)
 
 
-def configure_utf8_stdio() -> None:
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(encoding="utf-8", errors="replace")
-            except OSError:
-                pass
-
-
-def find_git_root(path: Path) -> Path | None:
-    for p in (path, *path.parents):
-        if (p / ".git").exists():
-            return p
-    return None
-
-
 def find_workflow_dirs(root: Path) -> list[Path]:
-    found: list[Path] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        cur = Path(dirpath)
-        if "AGENTS.md" in filenames and "LLM_MEMORY.md" in filenames:
-            found.append(cur)
+    found = _wl.find_workflow_dirs(root, include_root=False)
     return found if found else [root]
 
 
@@ -161,24 +123,16 @@ def check_auxiliary_bloat(wf_dir: Path) -> list[str]:
     cmap = wf_dir / "COMPONENT_MAP.md"
     if cmap.is_file():
         cb = cmap.stat().st_size
-        if cb >= CMAP_MAX_BYTES:
-            issues.append(f"COMPONENT_MAP={cb}B(>=16KB)")
+        if cb > CMAP_MAX_BYTES:
+            issues.append(f"COMPONENT_MAP={cb}B(>16KB)")
     arch = wf_dir / "ARCHIVE.md"
     if arch.is_file():
         ab = arch.stat().st_size
-        if ab >= ARCHIVE_MAX_BYTES:
+        if ab > ARCHIVE_MAX_BYTES:
             head = arch.read_text(encoding="utf-8", errors="replace")[:4096]
             if not RE_ARCHIVE_IDX.search(head):
                 issues.append(f"ARCHIVE={ab}B(NO_INDEX)")
     return issues
-
-
-def memory_field(text: str, name: str) -> re.Match | None:
-    # 只吃欄位內空白；保留縮排列點直到下一個頂層欄位／section。
-    return re.search(
-        rf"^(- {re.escape(name)}:[ \t]*)([^\n]*(?:\n(?!- |## |---)[^\n]*)*)",
-        text, re.M,
-    )
 
 
 def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], bool, list[str]]:
@@ -538,10 +492,10 @@ def process_dir(
     proj_log_b = len(log_out.encode("utf-8"))
 
     bloat_issues = check_auxiliary_bloat(wf_dir)
-    if proj_llm_b >= LLM_MAX_BYTES:
-        bloat_issues.insert(0, f"LLM_MEMORY={proj_llm_b}B(>=16KB)")
-    if proj_log_b >= LOG_MAX_BYTES:
-        bloat_issues.insert(0, f"LOG={proj_log_b}B(>=10KB)")
+    if proj_llm_b > LLM_MAX_BYTES:
+        bloat_issues.insert(0, f"LLM_MEMORY={proj_llm_b}B(>16KB)")
+    if proj_log_b > LOG_MAX_BYTES:
+        bloat_issues.insert(0, f"LOG={proj_log_b}B(>10KB)")
 
     if bloat_issues and not args.allow_bloat:
         return (

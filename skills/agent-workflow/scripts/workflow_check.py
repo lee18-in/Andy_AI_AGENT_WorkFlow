@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Compliance checker for agent-workflow (P2).
+
+Checks workflow memory/archive size thresholds, handover log header regex,
+4 required fields, entry byte soft limit (~1200B WARN), timestamp ordering,
+COMPONENT_MAP 60s section, and ARCHIVE index. NEVER touches scripts/hooks/*.
+
+Exit codes:
+  0  Clean (0 FAIL; with --strict also 0 WARN)
+  1  One or more FAIL (or WARN under --strict)
+  2  Argument / target error or no workflow dirs found
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import _workflow_lib as _wl  # noqa: E402
+
+
+def check_workflow_dir(wf_dir: Path) -> tuple[list[tuple[str, str]], dict[str, int]]:
+    findings: list[tuple[str, str]] = []
+    sizes: dict[str, int] = {}
+
+    agents = wf_dir / "AGENTS.md"
+    if agents.is_file():
+        ab = agents.stat().st_size
+        sizes["AGENTS"] = ab
+        if ab > _wl.AGENTS_MAX_BYTES:
+            findings.append(("WARN", f"AGENTS.md={ab}B(>16KB)"))
+
+    cmap = wf_dir / "COMPONENT_MAP.md"
+    if not cmap.is_file():
+        findings.append(("FAIL", "NO_COMPONENT_MAP"))
+    else:
+        cb = cmap.stat().st_size
+        sizes["CMAP"] = cb
+        if cb > _wl.CMAP_MAX_BYTES:
+            findings.append(("FAIL", f"COMPONENT_MAP.md={cb}B(>16KB)"))
+        head2k = cmap.read_text(encoding="utf-8", errors="replace")[:2048]
+        if "六十秒進入狀況" not in head2k:
+            findings.append(("WARN", "NO_60S_SECTION in COMPONENT_MAP.md"))
+
+    arch = wf_dir / "ARCHIVE.md"
+    if arch.is_file():
+        arb = arch.stat().st_size
+        sizes["ARCHIVE"] = arb
+        if arb > _wl.ARCHIVE_MAX_BYTES:
+            head4k = arch.read_text(encoding="utf-8", errors="replace")[:4096]
+            if not _wl.RE_ARCHIVE_IDX.search(head4k):
+                findings.append(("FAIL", f"ARCHIVE.md={arb}B(>16KB, NO_INDEX)"))
+
+    llm = wf_dir / "LLM_MEMORY.md"
+    raw = llm.read_bytes()
+    sizes["LLM"] = len(raw)
+    if len(raw) > _wl.LLM_MAX_BYTES:
+        findings.append(("FAIL", f"LLM_MEMORY.md={len(raw)}B(>16KB)"))
+
+    text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    m_log = _wl.RE_LOG_SEC.search(text)
+    if not m_log:
+        findings.append(("FAIL", "MISSING_LOG_SECTION"))
+        return findings, sizes
+
+    log_sec = m_log.group(1)
+    log_b = len(log_sec.encode("utf-8"))
+    sizes["LOG"] = log_b
+    if log_b > _wl.LOG_MAX_BYTES:
+        findings.append(("FAIL", f"LOG={log_b}B(>10KB)"))
+
+    entries = _wl.split_log_entries(log_sec)
+    if not entries:
+        findings.append(("WARN", "NO_LOG_ENTRIES"))
+        return findings, sizes
+
+    dts: list[str] = []
+    for idx, entry in enumerate(entries, start=1):
+        sev = "FAIL" if idx == 1 else "WARN"
+        hdr = entry.splitlines()[0].strip() if entry else ""
+        if not _wl.RE_ENTRY_HDR.match(hdr):
+            findings.append((sev, f"entry#{idx} BAD_HEADER: {hdr[:60]}"))
+        m_dt = _wl.RE_ENTRY_DT.match(hdr)
+        dts.append(m_dt.group(1) if m_dt else "")
+
+        for label, label_re in _wl.ENTRY_FIELDS:
+            val = _wl.extract_entry_field(entry, label_re)
+            if val is None or not val or "<待填" in val:
+                findings.append((sev, f"entry#{idx} BAD_FIELD({label})"))
+
+        eb = len((entry + "\n").encode("utf-8"))
+        if eb > _wl.ENTRY_WARN_BYTES:
+            findings.append(("WARN", f"entry#{idx} ENTRY_SIZE={eb}B(>1200B)"))
+
+    # Timestamp descending order checks
+    for i in range(len(dts) - 1):
+        d1, d2 = dts[i], dts[i + 1]
+        if not d1 or not d2:
+            continue
+        if i == 0:
+            if d1 < d2:
+                findings.append(("FAIL", f"TIME_ORDER: #1({d1}) < #2({d2})"))
+            elif d1 == d2:
+                findings.append(("WARN", f"TIME_DUP: #1({d1}) == #2({d2})"))
+        else:
+            if d1 <= d2:
+                findings.append(("WARN", f"TIME_ORDER_OLD: #{i+1}({d1}) <= #{i+2}({d2})"))
+
+    return findings, sizes
+
+
+def _label_for(wf_dir: Path, root: Path) -> str:
+    git_root = _wl.find_git_root(wf_dir)
+    if git_root is not None:
+        rel = "." if wf_dir == git_root else wf_dir.relative_to(git_root).as_posix()
+        return git_root.name if rel == "." else f"{git_root.name}/{rel}"
+    rel = "." if wf_dir == root else wf_dir.relative_to(root).as_posix()
+    return root.name if rel == "." else f"{root.name}/{rel}"
+
+
+def main() -> int:
+    _wl.configure_utf8_stdio()
+    parser = argparse.ArgumentParser(
+        description="Compliance checker for agent-workflow directories."
+    )
+    parser.add_argument("target", nargs="?", default=".", help="Target dir (default: CWD)")
+    parser.add_argument("--strict", action="store_true", help="Treat WARN as FAIL (exit 1)")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Show clean dirs & sizes")
+    args = parser.parse_args()
+
+    target = Path(args.target).resolve()
+    if not target.is_dir():
+        print(f"ERROR: directory not found: {target}", file=sys.stderr)
+        return 2
+
+    wf_dirs: list[Path] = []
+    seen: set[Path] = set()
+    for t in _wl.discover_targets(target):
+        for d in _wl.find_workflow_dirs(t, include_root=False):
+            if d not in seen:
+                seen.add(d)
+                wf_dirs.append(d)
+
+    if not wf_dirs:
+        print(f"ERROR: no workflow directories found under {target}", file=sys.stderr)
+        return 2
+
+    total_fail = 0
+    total_warn = 0
+    blocks: list[str] = []
+
+    for d in wf_dirs:
+        findings, sizes = check_workflow_dir(d)
+        fails = [f for f in findings if f[0] == "FAIL"]
+        warns = [f for f in findings if f[0] == "WARN"]
+        total_fail += len(fails)
+        total_warn += len(warns)
+        label = _label_for(d, target)
+        size_str = " ".join(f"{k}={v}B" for k, v in sizes.items())
+        if findings or args.verbose:
+            hdr_tag = "FAIL" if fails else ("WARN" if warns else "OK")
+            lines = [f"[{hdr_tag}] {label}" + (f" ({size_str})" if args.verbose else "")]
+            for sev, msg in findings:
+                lines.append(f"  [{sev}] {msg}")
+            blocks.append("\n".join(lines))
+
+    if total_fail == 0 and total_warn == 0 and not args.verbose:
+        print(f"OK: {len(wf_dirs)} workflow dir(s) clean")
+        return 0
+
+    for blk in blocks:
+        print(blk)
+    print(
+        f"--- Summary: {len(wf_dirs)} workflow dir(s) | FAIL={total_fail} | WARN={total_warn} ---"
+    )
+    if total_fail > 0 or (args.strict and total_warn > 0):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

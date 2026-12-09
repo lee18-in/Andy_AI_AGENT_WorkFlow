@@ -68,6 +68,8 @@ done
 if [ "$CHECK_ONLY" -eq 0 ]; then
   chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_scan.py" 2>/dev/null || true
   chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_upgrade.py" 2>/dev/null || true
+  chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/handover.py" 2>/dev/null || true
+  chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_check.py" 2>/dev/null || true
 fi
 
 exit "$FAILED"

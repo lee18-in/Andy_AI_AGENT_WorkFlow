@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 16:50 / 當時階段: build
+- 最後更新: 2026-12-09 16:59 / 當時階段: build
 - 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
-- 進行中任務: D50 省 token harness 化（Step 0→5，依 2026-12-09 會審定案規格實作）。
-- 阻塞點: （無）
+- 進行中任務: 等待 new session 審閱 `12529c7..HEAD`（D50 Step 1～5 全數完工）。
+- 阻塞點: `12529c7..HEAD` 待審閱（D50 省 token harness 化 P1～P4）。
 - 已解除: 2026-12-09 16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -24,7 +24,7 @@
 
 - [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
 - [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
-- [ ] **省 token harness 化(已定案 D50，user 2026-12-09 15:10 裁 3/4/5 同意；1/2 暫緩)**，依序小步做、每步跑 test：
+- [x] **省 token harness 化(已定案 D50，2026-12-09 會審定案並完成 Step 0→5 實作，待審閱)**：
   - P1 交接 script `skills/agent-workflow/scripts/handover.py`：自動取本機時間、`git log -1` 填基準、產日誌骨架(4 欄＋標題格式)、檢大小門檻並提示封存；輸出精簡。
   - P2 檢查 script(同 dir)：驗日誌標題 regex、4 欄必填、單筆 ≤~1200 B、〈交接日誌〉>10 KB、三檔/`ARCHIVE.md` >16 KB、`ARCHIVE.md` 索引存在；由 `agent-workflow` 稽核呼叫；**禁**改 `scripts/hooks/`。
   - P3 統一 test runner(如 `scripts/run_tests.py`)：跑 `test_skills.py`＋`Model_Council` unittest(＋hooks/E2E)，成功每套 1 行、失敗只印失敗項，`--verbose` 看全文。
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 16:59 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依會審定案完成 D50 Step 1～5：①抽 `_workflow_lib.py`（門檻 `>`、共用 regex／待審、防 `__pycache__`）重構 scan/upgrade；②P1 `handover.py`（`start`/`log` 隔離基準、巢狀排除、原子寫）；③P2 `workflow_check.py`（合規閘門、不動 hooks）；④P3 `scripts/run_tests.py`（5 套 6 行、Win `sh` 偵測與 SKIP exit 4）；⑤P4 同步 `skills/agent-council/lib/council.py`；同步文件與 `test_skills.py`（42→55）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 55、council 41、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 12529c7..HEAD -- . ':!Model_Council'`（併審 `Model_Council` P4），核 D25 基準隔離、P2 門檻與 P3 退出碼。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`；無 symlink 機器 `git pull` 後須重跑 `install_local_skills.sh`。
 
 ### 2026-12-09 16:50 [build] Antigravity (Gemini 4 Neon)
 

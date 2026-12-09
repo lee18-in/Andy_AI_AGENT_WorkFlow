@@ -8,46 +8,25 @@ multiple git repos, reporting Playbook version, recommended action
 
 from __future__ import annotations
 
-import os
-import re
-import subprocess
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {
-    ".git",
-    "node_modules",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "dist",
-    "build",
-    ".next",
-    "_handover",
-}
+sys.dont_write_bytecode = True
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
-RE_VER = re.compile(r"<!--\s*Playbook-Version:\s*(\d+)\s*-->")
-RE_VAR = re.compile(r"<!--\s*Playbook-Variant:\s*(\w+)\s*-->")
-RE_LOG_SEC = re.compile(
-    r"(^## [A-Z]\. 交接日誌.*?)(\n---|\n## [A-Z]\. |\Z)", re.M | re.S
-)
-RE_ARCHIVE_IDX = re.compile(r"^##\s*0\.\s*索引總表", re.M)
+import _workflow_lib as _wl  # noqa: E402
+
+SKIP_DIRS = _wl.SKIP_DIRS
+RE_VER = _wl.RE_VER
+RE_VAR = _wl.RE_VAR
+RE_LOG_SEC = _wl.RE_LOG_SEC
+RE_ARCHIVE_IDX = _wl.RE_ARCHIVE_IDX
 
 
 def run_git(repo: Path, *args: str) -> str:
-    try:
-        res = subprocess.run(
-            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
-        return res.stdout.strip()
-    except OSError:
-        return ""
+    return _wl.run_git(repo, *args)[1]
 
 
 def read_latest_versions(skill_dir: Path) -> dict[str, int]:
@@ -76,72 +55,13 @@ def inspect_agents_file(agents_path: Path) -> tuple[str, int | None]:
     return (var, ver)
 
 
-def check_memory_health(wf_dir: Path) -> list[str]:
-    issues: list[str] = []
-    llm = wf_dir / "LLM_MEMORY.md"
-    if llm.is_file():
-        raw = llm.read_bytes()
-        if len(raw) >= 16384:
-            issues.append(f"LLM_MEMORY={len(raw)}B(>=16KB)")
-        text = raw.decode("utf-8", errors="replace")
-        m = RE_LOG_SEC.search(text)
-        if m:
-            log_b = len(m.group(1).encode("utf-8"))
-            if log_b >= 10240:
-                issues.append(f"LOG={log_b}B(>=10KB)")
-    else:
-        issues.append("NO_LLM_MEMORY")
-
-    cmap = wf_dir / "COMPONENT_MAP.md"
-    if cmap.is_file():
-        cb = cmap.stat().st_size
-        if cb >= 16384:
-            issues.append(f"COMPONENT_MAP={cb}B(>=16KB)")
-    else:
-        issues.append("NO_COMPONENT_MAP")
-
-    arch = wf_dir / "ARCHIVE.md"
-    if arch.is_file():
-        ab = arch.stat().st_size
-        if ab >= 16384:
-            head = arch.read_text(encoding="utf-8", errors="replace")[:4096]
-            if not RE_ARCHIVE_IDX.search(head):
-                issues.append(f"ARCHIVE={ab}B(NO_INDEX)")
-    return issues
-
-
-def check_hooks(repo_root: Path) -> str:
-    if not (repo_root / ".git").exists():
-        return "LOCAL"
-    pre = repo_root / "scripts" / "hooks" / "pre-commit"
-    msg = repo_root / "scripts" / "hooks" / "commit-msg"
-    hp = run_git(repo_root, "config", "--get", "core.hooksPath")
-    if not pre.is_file() or not msg.is_file():
-        return f"NO_HOOKS(hp={hp or '<empty>'})"
-    if not hp:
-        return "EMPTY_HOOKSPATH"
-    if hp != "scripts/hooks":
-        return f"CUSTOM({hp})"
-    if not (os.access(pre, os.X_OK) and os.access(msg, os.X_OK)):
-        return "NO_EXEC"
-    return "OK"
-
-
-def find_git_root(path: Path) -> Path | None:
-    for p in (path, *path.parents):
-        if (p / ".git").exists():
-            return p
-    return None
+check_memory_health = _wl.check_memory_health
+check_hooks = _wl.check_hooks
+find_git_root = _wl.find_git_root
 
 
 def find_workflow_dirs(root: Path) -> list[Path]:
-    found: list[Path] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        cur = Path(dirpath)
-        if cur == root or ("AGENTS.md" in filenames and "LLM_MEMORY.md" in filenames):
-            found.append(cur)
-    return found
+    return _wl.find_workflow_dirs(root, include_root=True)
 
 
 def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
@@ -206,12 +126,7 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
 
 
 def main() -> int:
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(encoding="utf-8", errors="replace")
-            except OSError:
-                pass
+    _wl.configure_utf8_stdio()
     skill_dir = Path(__file__).resolve().parent.parent
     latest = read_latest_versions(skill_dir)
     target = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
@@ -225,17 +140,7 @@ def main() -> int:
         f"online=v{latest.get('online', '?')}, local=v{latest.get('local', '?')} ==="
     )
 
-    if (target / ".git").exists() or (target / "AGENTS.md").is_file():
-        targets = [target]
-    else:
-        children = sorted(
-            p
-            for p in target.iterdir()
-            if p.is_dir()
-            and p.name not in SKIP_DIRS
-            and ((p / ".git").exists() or (p / "AGENTS.md").is_file())
-        )
-        targets = children if children else [target]
+    targets = _wl.discover_targets(target)
 
     total = 0
     counts = {"SETUP": 0, "UPGRADE": 0, "AUDIT": 0, "MISMATCH": 0}

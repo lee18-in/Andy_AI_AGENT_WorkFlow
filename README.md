@@ -86,13 +86,14 @@ Andy_AI_AGENT_WorkFlow/
 │   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v21，Git）
 │   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v14，無 Git 快照）
 ├── skills/                              ← 【交付物】標準 Agent Skills
-│   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{workflow_scan.py, workflow_upgrade.py, check_hooks.sh} + references/）
+│   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{_workflow_lib,workflow_scan,workflow_upgrade,handover,workflow_check}.py + check_hooks.sh + references/）
 │   ├── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
 │   └── agent-council/                   ← [會審]（SKILL.md；council.sh／lib／schemas／prompts 自 Model_Council/ 同步）
 ├── scripts/
 │   ├── hooks/{pre-commit, commit-msg}   ← 本倉啟用之模板 6 Git Hook（core.hooksPath=scripts/hooks）
 │   ├── check_hooks.sh                   ← 單倉／多倉 core.hooksPath 健檢（預設唯讀，--fix 僅修空值倉）
 │   ├── sync_skills.sh                   ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（--check 驗零漂移）
+│   ├── run_tests.py                     ← 統一精簡測試入口（5 套全過 6 行、失敗只印錯處；--verbose 看全文）
 │   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
 └── tests/
     ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與 v19 豁免回歸（51 測項）
@@ -119,10 +120,11 @@ Andy_AI_AGENT_WorkFlow/
 於 repo 根目錄執行（改動 `src/` 或 `scripts/check_hooks.sh` 時必先跑 `sh scripts/sync_skills.sh`）：
 
 ```sh
+python3 scripts/run_tests.py        # 一鍵精簡跑全 5 套（sync/skills/council/hooks/e2e；--verbose 看全文）
 sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/、check_hooks.sh、Model_Council/ 會審執行檔逐 byte 一致
 sh tests/run_hook_tests.sh          # Git Hook 與 §0 自檢回歸測試（Windows 用 Git Bash）
 sh tests/run_e2e_playbook_tests.sh  # Online / LOCAL Playbook 端對端導入測試
-python3 tests/test_skills.py -v     # Skills installer / scanner / upgrader 沙盒回歸測試
+python3 tests/test_skills.py -v     # Skills / handover / check / runner 沙盒回歸測試
 sh scripts/check_hooks.sh           # 唯讀健檢 core.hooksPath
 ```
 
