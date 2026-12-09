@@ -7,7 +7,7 @@
 - **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無需建置；入口 `sh council.sh {list|defaults|check|run}`(`-h` 看參數)。
-- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，36 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/*.cmd`，參數／預檢／等級 18 項可跑，流程 18 項因 `cmd.exe` `%*` 拆壞多行 `-p` prompt 必 FAIL(僅 test shim 問題，真 `claude`/`agy` 為 `.exe` 不受影響)→ 完整驗證須 macOS/Linux。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，36 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/{claude,agy}.py`，`lib/council.py` `bin_argv()` 遇 `.py` 以 `sys.executable` 直跑，36/36 可跑(否決 `.cmd` shim：`cmd.exe` `%*` 拆壞多行 `-p` prompt；真 CLI 若為 npm `.cmd` 同風險，winget `.exe` 不受影響)。
 - **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
@@ -43,7 +43,7 @@ Model_Council/
 
 ## 2. 核心決策與否決理由
 
-- D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)；D10(2026-12-09)＝`--tier S|A|B --effort L|M|H|X` 自母倉 `config/models.json`(母倉 D49)取兩側模型，明示 `--model-*`/`--effort-c` 優先；強度不支援時逐側往下降至最近可用(user：無 X 降 H，Carbon 無 xhigh)；查找序 `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層；C 側允許別名加 `fable`。
+- D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)；D10(2026-12-09)＝`--tier S|A|B --effort L|M|H|X` 自母倉 `config/models.json`(母倉 D49)取兩側模型，明示 `--model-*`/`--effort-c` 優先；強度不支援時逐側往下降至最近可用(user：無 X 降 H；白名單 model 層優先、否則 side 層；Carbon 無 xhigh、Grok 整側只收 low/medium/high 實測)；查找序 `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層；C 側允許別名加 `fable`。
 - 執行細則已定案(user 2026-12-02)：B0.7 啟動流程定案；`final.json` 拆 `status`＋`degraded` 兩欄；單側降級直出 final 標單側、禁剩一側自審；C 側清單只列 `opus`/`sonnet`＋自填全名，script 呼叫前驗 `--effort`、呼叫後驗 `modelUsage`。
 
 - **原型實作細則**(2026-12-02 build；V11 實模型 5 呼收斂已驗)：

@@ -1,5 +1,5 @@
 {
-  "_comment": "模型代號與強度單一真相源（母倉 D49）。廠商改名只改 models 內 id；會審（Model_Council）與 ko-cli 皆讀此檔。A 側 id 為家族名，強度以後綴接上（如 gemini-4-neon + H → gemini-4-neon-high）。",
+  "_comment": "模型代號與強度單一真相源（母倉 D49）。廠商改名只改 models 內 id；會審（Model_Council）與 ko-cli 皆讀此檔。A 側 id 為家族名，強度以後綴接上（如 gemini-4-neon + H → gemini-4-neon-high）。efforts 白名單可設於 side（整側）或 model（單一模型），不支援時往下降（X→H）；Grok 實測只收 low/medium/high（2026-12-09）。",
   "version": 2,
   "updated": "2026-12-09",
   "efforts": {"L": "low", "M": "medium", "H": "high", "X": "xhigh"},
@@ -11,7 +11,8 @@
     "O": {"name": "Codex (OpenAI)", "cli": "codex", "model_flag": "-m",
           "effort": {"kind": "config", "flag": "-c", "key": "model_reasoning_effort"}},
     "G": {"name": "Grok Build", "cli": "grok", "model_flag": "-m",
-          "effort": {"kind": "flag", "flag": "--effort"}}
+          "effort": {"kind": "flag", "flag": "--effort"},
+          "efforts": ["L", "M", "H"]}
   },
   "models": {
     "CF": {"side": "C", "id": "fable"},

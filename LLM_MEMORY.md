@@ -37,8 +37,8 @@
 
 ### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 2026-12-09 裁 1A/2B＋授權直接開工：新增 `config/models.json`(D49，4 側×12 代號、S/A/B、L/M/H/X)；`skills/agent-council/` 經 `sync_skills.sh` 同步 Model_Council D10 並改 `SKILL.md` 等級用法；`tests/test_skills.py` 與 `.gitattributes` 支援 Windows `.cmd` 假 CLI；`COMPONENT_MAP.md` 記 D49。ko-cli 消費端尚未做。
-- 驗證方式: `sync_skills.sh --check` rc=0；`test_skills.py` 42 案 Windows 1 FAIL(`594c03d` 基準同 FAIL，WinError 193)；改 `.cmd` 後未重跑(單次 >230 s)；`config/models.json` 經 Model_Council `test_repo_models_file_found_and_valid` 三級×四強度解析通過。
+- 完成了什麼: user 2026-12-09 裁 1A/2B＋授權直接開工：新增 `config/models.json`(D49，4 側×12 代號、S/A/B、L/M/H/X)；`skills/agent-council/` 經 `sync_skills.sh` 同步 Model_Council D10 並改 `SKILL.md` 等級用法；`tests/test_skills.py` 於 Windows 改用 `.py` 假 CLI；`config/models.json` G 側白名單 L/M/H；`COMPONENT_MAP.md` 記 D49。ko-cli 消費端尚未做。
+- 驗證方式: `sync_skills.sh --check` rc=0；Windows `test_skills.py` 42 案 OK(3 skipped；基準 `594c03d` 1 FAIL WinError 193，改 `.py` 假 CLI 後消失)；`config/models.json` 經 Model_Council `test_repo_models_file_found_and_valid` 三級×四強度解析通過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- config skills/agent-council tests/test_skills.py .gitattributes COMPONENT_MAP.md`，核 D49 格式與 SKILL.md 措辭；macOS 跑 `test_skills.py`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；他機 `git pull` 後重跑 `install_local_skills.sh`。
 

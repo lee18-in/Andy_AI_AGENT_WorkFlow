@@ -602,8 +602,8 @@ class AgentCouncilSkillTests(unittest.TestCase):
         (self.base / 'scen.json').write_text('{"claude": [], "gemini": []}', encoding='utf-8')
         self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', FAKE_STATE=str(state),
                         FAKE_SCENARIO=str(self.base / 'scen.json'),
-                        COUNCIL_CLAUDE_BIN=str(self.FAKE / ('claude.cmd' if os.name == 'nt' else 'claude')),
-                        COUNCIL_AGY_BIN=str(self.FAKE / ('agy.cmd' if os.name == 'nt' else 'agy')),
+                        COUNCIL_CLAUDE_BIN=str(self.FAKE / ('claude.py' if os.name == 'nt' else 'claude')),
+                        COUNCIL_AGY_BIN=str(self.FAKE / ('agy.py' if os.name == 'nt' else 'agy')),
                         COUNCIL_DEFAULTS_FILE=str(self.base / 'no-defaults'))
 
     def tearDown(self):

@@ -123,8 +123,8 @@
 
 ### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 授權直接開工 D10：`lib/council.py` 加 `--tier S|A|B`、`--effort L|M|H|X`、`--models-file`，讀母倉 `config/models.json`，強度不支援逐側降級；`--effort-c`/`--model-*` 改非必填(明示優先)；`fable` 入 C 別名；`list` 列等級；test 28→36(+7 in-process、+1 subprocess)；`fake_bin/*.cmd`＋`fake_cli.py` Windows `st_rdev` 相容；記憶檔 >16 KB 減重(B0.4/B0.5/B2/B3/舊日誌移 `ARCHIVE.md` §17)。
-- 驗證方式: Windows：`TierLibTest` 7/7 OK；全套 36 案 18 OK＋18 流程 FAIL(同 `594c03d` 基準 18 FAIL，屬 `.cmd` 拆多行參數)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
+- 完成了什麼: user 授權直接開工 D10：`lib/council.py` 加 `--tier S|A|B`、`--effort L|M|H|X`、`--models-file`，讀母倉 `config/models.json`，強度不支援逐側降級；`--effort-c`/`--model-*` 改非必填(明示優先)；`fable` 入 C 別名；`list` 列等級；test 28→36(+7 in-process、+1 subprocess)；Windows 免 WSL：`bin_argv()` 遇 `.py` 以 python 直跑(`fake_bin/{claude,agy}.py`，棄 `.cmd` 因 cmd.exe 拆多行參數)＋`fake_cli.py` 無 `st_rdev` 相容；強度白名單支援 side 層(Grok 整側 L/M/H)；記憶檔 >16 KB 減重(B0.4/B0.5/B2/B3/舊日誌移 `ARCHIVE.md` §17)。
+- 驗證方式: Windows 全套 36/36 OK(基準 `594c03d` 同環境 18 FAIL)；實 `agy` 清單 `check --tier S/A/B` × `--effort X/H/L` 皆通過、S＋X 顯示 AC 降 H；母倉 `sync_skills.sh --check` rc=0。macOS 未跑。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- Model_Council`，核 `apply_tier` 優先序、降級邏輯、`--effort` 無 `--tier` 擋下；於 macOS 跑全套 36 項。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；Windows 流程 test 無法驗(見 `COMPONENT_MAP.md` §0)。
 

@@ -26,6 +26,11 @@ PROMPT_DIR = os.path.join(ROOT, "prompts")
 
 CLAUDE_BIN = os.environ.get("COUNCIL_CLAUDE_BIN", "claude")
 AGY_BIN = os.environ.get("COUNCIL_AGY_BIN", "agy")
+
+
+def bin_argv(path):
+    """`.py` 結尾之 CLI（test 假 CLI）以本 python 直跑：Windows 經 .cmd/cmd.exe 會拆壞多行 -p prompt。"""
+    return [sys.executable, path] if path.endswith(".py") else [path]
 CLAUDE_PLANS_DIR = os.environ.get(
     "COUNCIL_CLAUDE_PLANS_DIR", os.path.expanduser("~/.claude/plans"))
 DEFAULTS_FILE = os.environ.get(
@@ -83,7 +88,7 @@ def log(msg):
 def list_a_models():
     """`agy models` 即時解析；stdout 每列 `<id>\\t<顯示名>`（V1）。"""
     try:
-        p = subprocess.run([AGY_BIN, "models"], stdin=subprocess.DEVNULL,
+        p = subprocess.run(bin_argv(AGY_BIN) + ["models"], stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            universal_newlines=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -197,7 +202,8 @@ def resolve_tier(tier, models_file, effort=None):
         effort_name(data, effort)  # 驗代號
         got = {}
         for side, (code, m) in picked.items():
-            e = effort_downgrade(data, effort, m.get("efforts"))
+            allowed = m.get("efforts", data["sides"].get(side, {}).get("efforts"))  # 模型白名單優先，否則整側
+            e = effort_downgrade(data, effort, allowed)
             if e != effort:
                 notes.append("%s 無 %s 自動降為 %s" % (code, effort, e))
             got[side] = effort_name(data, e)
@@ -312,11 +318,11 @@ class Council(object):
             extra.extend(["--add-dir", d])
         if side == "claude":
             # 每棒新程序；禁 --continue/--resume（B0.1）
-            return [CLAUDE_BIN, "-p", prompt, "--model", self.a.model_c,
+            return bin_argv(CLAUDE_BIN) + ["-p", prompt, "--model", self.a.model_c,
                     "--effort", self.a.effort_c, "--permission-mode", "plan",
                     "--output-format", "json", "--json-schema", js] + extra
         # A 側強度嵌 id 後綴，禁傳 --effort（V2）；--settings 放行 read_file＋command、黑名單擋破壞性指令，防 headless 拒權中止
-        return [AGY_BIN, "-p", prompt, "--model", self.a.model_a, "--mode", "plan",
+        return bin_argv(AGY_BIN) + ["-p", prompt, "--model", self.a.model_a, "--mode", "plan",
                 "--settings", AGY_PLAN_SETTINGS,
                 "--output-format", "json", "--json-schema", js,
                 "--print-timeout", "%ds" % self.a.timeout] + extra

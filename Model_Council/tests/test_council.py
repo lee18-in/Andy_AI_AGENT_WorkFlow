@@ -13,7 +13,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAKE = os.path.join(ROOT, "tests", "fake_bin")
-EXT = ".cmd" if os.name == "nt" else ""  # Windows 無 WSL：改用 .cmd 假 CLI
+EXT = ".py" if os.name == "nt" else ""  # Windows 無 WSL：改用 .py 假 CLI（council.bin_argv 以 python 直跑）
 OK_ARGS = ["--model-c", "opus", "--effort-c", "medium", "--model-a", "gemini-4-neon-high"]
 
 
