@@ -247,29 +247,34 @@ def detect_pending_review(llm_text: str) -> dict[str, Any]:
                 top_rev = True
 
     m_blk = memory_field(llm_text, "阻塞點")
-    blk_val = m_blk.group(2).strip() if m_blk else ""
+    raw_blk = m_blk.group(2) if m_blk else ""
+    blk_val = raw_blk.strip()
     blk_rev = False
     blk_items = 0
     if m_blk is None:
         uncertain = True
     elif not _is_empty_blocker(blk_val):
-        lines = [ln.strip() for ln in blk_val.splitlines() if ln.strip()]
-        pending_lines = [
-            ln
-            for ln in lines
-            if ("需要審閱" in ln or "審閱不通過" in ln)
-            or (
-                "待審" in ln
-                and not ln.startswith(("無", "（無", "(無"))
+        raw_lines = [ln for ln in raw_blk.splitlines() if ln.strip()]
+
+        def _is_pending_line(s: str) -> bool:
+            return ("需要審閱" in s or "審閱不通過" in s) or (
+                "待審" in s and not s.startswith(("無", "（無", "(無"))
             )
-        ]
-        if pending_lines:
+
+        all_pending = [ln for ln in raw_lines if _is_pending_line(ln.strip())]
+        if all_pending:
             blk_rev = True
+            # Count only top-level blocker items; ignore >=4-space/tab indented pushed-down body lines
+            top_pending = [
+                ln.strip()
+                for ln in all_pending
+                if not ln.startswith(("    ", "\t"))
+            ]
             # Count distinct blocker lines that do not merely repeat top_dt or top baseline
             top_base_m = re.search(r"([0-9a-f]{7,40})\.\.HEAD", top_txt)
             top_base = top_base_m.group(1) if top_base_m else ""
             distinct = 0
-            for ln in pending_lines:
+            for ln in top_pending:
                 if top_rev and (
                     (top_dt and top_dt in ln)
                     or (top_base and f"{top_base}..HEAD" in ln)
@@ -306,10 +311,15 @@ def push_down_pending_review(
     block = memory_field(llm_text, "阻塞點")
     if block is None:
         raise ValueError("LLM_MEMORY.md missing '- 阻塞點:' field")
-    blk_val = block.group(2).strip()
+    raw_val = block.group(2)
+    blk_val = raw_val.strip()
     top_hdr = top_txt.splitlines()[0].strip() if top_txt else ""
     if (top_dt and top_dt in blk_val) or (top_hdr and top_hdr in blk_val):
         return llm_text, False
+
+    m_trail = re.search(r"(?:[ \t]*\n)+\Z", raw_val)
+    trailing_sep = m_trail.group(0) if m_trail else ""
+    body = raw_val[: len(raw_val) - len(trailing_sep)].rstrip(" \t")
 
     label_dt = top_dt or "前筆"
     push_item = f"  - {label_dt} 需要審閱（{ref_note}）：\n"
@@ -321,14 +331,16 @@ def push_down_pending_review(
             llm_text[: block.start(1)]
             + "- 阻塞點:\n"
             + push_item
+            + trailing_sep
             + llm_text[block.end(2) :]
         )
     else:
         updated = (
             llm_text[: block.start(2)]
-            + blk_val.rstrip()
+            + body
             + "\n"
             + push_item
+            + trailing_sep
             + llm_text[block.end(2) :]
         )
     return updated, True

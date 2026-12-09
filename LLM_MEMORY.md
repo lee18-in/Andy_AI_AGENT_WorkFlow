@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 20:45 / 當時階段: build
+- 最後更新: 2026-12-09 20:51 / 當時階段: build
 - 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
-- 進行中任務: 會審 `12529c7..HEAD` 不通過（B1/B2 blocking），停手待 user 裁決後由後續 session 修正。
-- 阻塞點: `12529c7..HEAD` 會審不通過（2 項 blocking：`_workflow_lib.py` B1 `push_down_pending_review` 末欄吃空行／二次下壓壞格式與 `workflow_upgrade.py` 同型缺陷、B2 `detect_pending_review` 單筆誤計為 2）；待裁決後修正再審。
+- 進行中任務: 已依 user 裁決修正 B1/B2 並補回歸測試，等待 new session（或會審）重審 `12529c7..HEAD`。
+- 阻塞點: `12529c7..HEAD` 待重審（D50 省 token harness 化 P1～P4＋B1/B2 修正；`Model_Council` P4 已會審結案）。
 - 已解除: 2026-12-09 16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-09 20:51 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 裁決修正會審 blocking 缺陷 B1/B2：①`_workflow_lib.py` `push_down_pending_review()` 保留 `group(2)` 前導換行／縮排與尾端章節空行（`trailing_sep`），並讓 `workflow_upgrade.py` 改用同函式消滅重複缺陷；②`detect_pending_review()` `blk_items` 排除 `>=4` 格空白／tab 縮排原文行（`blk_rev` 維持寬鬆）根除單筆誤報 `BACKLOG>=2`；③`tests/test_skills.py` 補末欄空行、既有／二次下壓、同筆冪等與無 `<hash>..HEAD` 單筆計數回歸測（55→56）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56 OK、council 41 OK、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 12529c7..HEAD -- . ':!Model_Council'`，重點複核 B1/B2 修法與回歸測試。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 基準維持 `12529c7` 不覆寫；僅本地提交未 `push`。
 
 ### 2026-12-09 20:45 [build] Antigravity (Gemini 4 Neon)
 

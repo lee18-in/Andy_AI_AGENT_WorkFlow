@@ -846,7 +846,7 @@ class HandoverTests(Sandbox):
         self.assertEqual(r_time.returncode, 3)
         self.assertIn('HOLD:TIME_ORDER', r_time.stdout)
 
-        # --push-down with --stage takeover succeeds and is idempotent
+        # --push-down with --stage takeover succeeds and preserves blank line before next section
         r2 = self.run_ho(
             'log', repo, '--tool', 'Tester', '--stage', 'takeover', '--push-down', '--write',
             '--done', 'WIP', '--verify', '未驗證', '--next', '繼續',
@@ -856,6 +856,83 @@ class HandoverTests(Sandbox):
         txt = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
         self.assertIn('- 最後更新: 2026-12-09 16:10 / 當時階段: build', txt)
         self.assertIn('2020-01-01 00:00 需要審閱', txt)
+        self.assertIn('\n- 已解除: 無\n\n## F. 交接日誌', txt)
+        self.assertNotIn('- 阻塞點:-', txt)
+
+        # B2: single pushed-down pending review + non-pending top must report backlog=1 (not 2)
+        r_start1 = self.run_ho('start', repo)
+        self.assertEqual(r_start1.returncode, 3)
+        self.assertNotIn('WARN:BACKLOG>=2', r_start1.stdout)
+
+        # Add a second distinct pending review and push it down too (tests 2nd push-down + backlog=2)
+        r3 = self.run_ho(
+            'log', repo, '--tool', 'Tester', '--write', '--review',
+            '--done', '第二筆', '--verify', 'OK', '--next', '核對二',
+            '--now', '2026-12-09 16:20',
+        )
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+        r4 = self.run_ho(
+            'log', repo, '--tool', 'Tester', '--stage', 'takeover', '--push-down', '--write',
+            '--done', 'WIP2', '--verify', '未驗證', '--next', '繼續二',
+            '--now', '2026-12-09 16:30',
+        )
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        txt2 = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        self.assertIn('- 阻塞點:\n  - 2020-01-01 00:00 需要審閱', txt2)
+        self.assertIn('\n  - 2026-12-09 16:20 需要審閱', txt2)
+        self.assertIn('\n- 已解除: 無\n\n## F. 交接日誌', txt2)
+        self.assertNotIn('- 阻塞點:-', txt2)
+
+        # Two distinct pushed-down pending reviews -> backlog>=2 warning fires
+        r_start2 = self.run_ho('start', repo)
+        self.assertEqual(r_start2.returncode, 3)
+        self.assertIn('WARN:BACKLOG>=2', r_start2.stdout)
+        self.assertEqual(list((SKILL / 'scripts').rglob('__pycache__')), [])
+
+    def test_push_down_and_detect_edge_cases(self):
+        sys.dont_write_bytecode = True
+        scripts_dir = str(SKILL / 'scripts')
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import _workflow_lib as wl
+
+        top1 = (
+            '### 2026-12-09 10:00 [build] Tester\n\n'
+            '- 完成了什麼: a\n- 驗證方式: ok\n'
+            '- 下一個 agent 該做什麼: 本次改動需要審閱：純文字檢查點\n'
+            '- 地雷警告: 無'
+        )
+        # B1: empty blocker as A-section last field preserves blank line before ## B.
+        doc_empty_last = (
+            '# Memory\n\n## A. 目前狀態\n- 目前階段: build\n'
+            '- 阻塞點: 無\n\n## B. 專案架構\n- ok\n\n'
+            '## C. 交接日誌\n\n' + top1 + '\n'
+        )
+        out_empty, ch_empty = wl.push_down_pending_review(doc_empty_last, top1, '2026-12-09 10:00', 'LOCAL')
+        self.assertTrue(ch_empty)
+        self.assertIn('\n\n## B. 專案架構', out_empty)
+
+        # B1: idempotency + pre-existing multiline blocker + A-section trailing blank line preserved
+        doc = (
+            '# Memory\n\n## A. 目前狀態\n- 目前階段: build\n'
+            '- 阻塞點:\n  - 既有待處理\n\n## B. 專案架構\n- ok\n\n'
+            '## C. 交接日誌\n\n' + top1 + '\n'
+        )
+        out1, ch1 = wl.push_down_pending_review(doc, top1, '2026-12-09 10:00', 'LOCAL')
+        self.assertTrue(ch1)
+        self.assertIn('- 阻塞點:\n  - 既有待處理\n  - 2026-12-09 10:00 需要審閱（LOCAL）：\n', out1)
+        self.assertIn('\n\n## B. 專案架構', out1)
+        self.assertNotIn('- 阻塞點:-', out1)
+
+        # Same entry pushed down again -> idempotent (changed=False, byte-identical)
+        out2, ch2 = wl.push_down_pending_review(out1, top1, '2026-12-09 10:00', 'LOCAL')
+        self.assertFalse(ch2)
+        self.assertEqual(out1, out2)
+
+        # B2: top pending without <hash>..HEAD + same pushed-down entry -> backlog_count == 1
+        info = wl.detect_pending_review(out1)
+        self.assertTrue(info['has_unresolved'])
+        self.assertEqual(info['backlog_count'], 1)
         self.assertEqual(list((SKILL / 'scripts').rglob('__pycache__')), [])
 
 
