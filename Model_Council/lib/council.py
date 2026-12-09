@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -42,6 +43,8 @@ TIERS = ("S", "A", "B")
 MODELS_FILE_ENV = "COUNCIL_MODELS_FILE"
 MODELS_FILE_REL = os.path.join("config", "models.json")  # 母倉單一真相源（D10／母倉 D49）
 INSTALL_MARKER = ".agent-workflow-source"  # 母倉 install_local_skills.sh --copy 寫入之來源標記
+RUNS_FILE_ENV = "COUNCIL_RUNS_FILE"
+DEFAULT_RUNS_FILE = os.path.expanduser("~/.config/agent-council/runs.jsonl")
 A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模型
 # agy -p --mode plan headless 遇未放行工具會直接中止整輪（無 structured_output）→ 放行 read_file＋全部 command（user 2026-12-02 裁 1A）
 # 黑名單 deny 優先於 allow、被擋只回工具錯誤不中止；但只比對指令名（含 && 各段），bash -c／python3／find -delete 可繞過，
@@ -670,27 +673,92 @@ def main(argv=None):
         return EXIT_ARG
 
     c = Council(a)
+    t0 = time.monotonic()
+    rec = {
+        "v": 1,
+        "ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "id": a.topic_id,
+        "tier": a.tier or None,
+        "effort": a.effort or None,
+        "model_c": a.model_c,
+        "effort_c": a.effort_c,
+        "model_a": a.model_a,
+        "rounds": 0,
+        "calls": 0,
+        "status": "failed",
+        "degraded": None,
+        "duration_s": 0.0,
+        "exit_code": 1,
+        "error": None,
+    }
     try:
         res = c.run(brief)
+        res["calls"] = c.calls
+        res["models"] = {"claude": {"model": a.model_c, "effort": a.effort_c},
+                         "gemini": {"model": a.model_a}}
+        if a.tier:
+            res["models"]["tier"] = a.tier
+            res["models"]["effort"] = a.effort
+        fj = os.path.join(a.workdir_topic, "final.json")
+        fm = os.path.join(a.workdir_topic, "final.md")
+        with open(fj, "w", encoding="utf-8") as f:
+            f.write(dump(res) + "\n")
+        with open(fm, "w", encoding="utf-8") as f:
+            f.write(render_final_md(res, a))
+        rec.update({
+            "rounds": res["rounds"],
+            "calls": res["calls"],
+            "status": res["status"],
+            "degraded": res["degraded"],
+            "exit_code": 0,
+            "error": None,
+        })
+        log("完成：status=%s degraded=%s rounds=%d calls=%d" % (
+            res["status"], res["degraded"], res["rounds"], res["calls"]))
+        print(fm)
+        return 0
     except CouncilError as e:
+        rec.update({
+            "calls": c.calls,
+            "status": "failed",
+            "degraded": "both",
+            "exit_code": EXIT_RUN,
+            "error": str(e)[:200],
+        })
         log("錯誤：%s" % e)
         return EXIT_RUN
-    res["calls"] = c.calls
-    res["models"] = {"claude": {"model": a.model_c, "effort": a.effort_c},
-                     "gemini": {"model": a.model_a}}
-    if a.tier:
-        res["models"]["tier"] = a.tier
-        res["models"]["effort"] = a.effort
-    fj = os.path.join(a.workdir_topic, "final.json")
-    fm = os.path.join(a.workdir_topic, "final.md")
-    with open(fj, "w", encoding="utf-8") as f:
-        f.write(dump(res) + "\n")
-    with open(fm, "w", encoding="utf-8") as f:
-        f.write(render_final_md(res, a))
-    log("完成：status=%s degraded=%s rounds=%d calls=%d" % (
-        res["status"], res["degraded"], res["rounds"], res["calls"]))
-    print(fm)
-    return 0
+    except Exception as e:
+        rec.update({
+            "calls": c.calls,
+            "status": "failed",
+            "degraded": None,
+            "exit_code": 1,
+            "error": ("%s: %s" % (type(e).__name__, e))[:200],
+        })
+        raise
+    finally:
+        rec["duration_s"] = round(time.monotonic() - t0, 1)
+        append_run_log(rec)
+
+
+def append_run_log(rec):
+    """Best-effort 附加 1 行緊湊 JSONL 執行紀錄（不寫 brief／結論內文）；寫入失敗僅記警告不中斷主流程。"""
+    try:
+        if RUNS_FILE_ENV in os.environ:
+            raw_path = os.environ.get(RUNS_FILE_ENV, "").strip()
+            if not raw_path:
+                return
+        else:
+            raw_path = DEFAULT_RUNS_FILE
+        path = os.path.abspath(os.path.expanduser(raw_path))
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        line = json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n"
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(line)
+    except Exception as exc:
+        log("警告：無法寫入會審紀錄（%s）" % exc)
 
 
 if __name__ == "__main__":

@@ -57,14 +57,17 @@ class CouncilTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def sh(self, args, scen=None):
+    def sh(self, args, scen=None, extra_env=None):
         env = dict(os.environ,
                    COUNCIL_CLAUDE_BIN=os.path.join(FAKE, "claude" + EXT),
                    COUNCIL_AGY_BIN=os.path.join(FAKE, "agy" + EXT),
                    COUNCIL_CLAUDE_PLANS_DIR=self.plans,
                    COUNCIL_DEFAULTS_FILE=os.path.join(self.tmp, "defaults"),
+                   COUNCIL_RUNS_FILE=os.path.join(self.tmp, "runs.jsonl"),
                    FAKE_STATE=self.state,
                    FAKE_SCENARIO=os.path.join(self.tmp, "scen.json"))
+        if extra_env:
+            env.update(extra_env)
         with open(env["FAKE_SCENARIO"], "w", encoding="utf-8") as f:
             json.dump(scen or {"claude": [], "gemini": []}, f, ensure_ascii=False)
         return subprocess.run(["sh", os.path.join(ROOT, "council.sh")] + args, env=env,
@@ -556,6 +559,126 @@ class TierLibTest(unittest.TestCase):
                 self.lib.apply_tier(bad)
         a = ns(model_c="opus", effort_c="low", model_a="gemini-4-neon-low")  # 舊用法不受影響
         self.assertIsNone(self.lib.apply_tier(a))
+
+
+class RunLogTest(unittest.TestCase):
+    EXPECTED_KEYS = {
+        "v", "ts", "id", "tier", "effort", "model_c", "effort_c", "model_a",
+        "rounds", "calls", "status", "degraded", "duration_s", "exit_code", "error",
+    }
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="council-logtest-")
+        self.state = os.path.join(self.tmp, "state")
+        self.plans = os.path.join(self.tmp, "plans")
+        self.work = os.path.join(self.tmp, "work")
+        for d in (self.state, self.plans):
+            os.makedirs(d)
+        self.brief = os.path.join(self.tmp, "brief.md")
+        with open(self.brief, "w", encoding="utf-8") as f:
+            f.write("題目：測試會審紀錄\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def sh(self, args, scen=None, extra_env=None):
+        st = tempfile.mkdtemp(dir=self.state)
+        env = dict(os.environ,
+                   COUNCIL_CLAUDE_BIN=os.path.join(FAKE, "claude" + EXT),
+                   COUNCIL_AGY_BIN=os.path.join(FAKE, "agy" + EXT),
+                   COUNCIL_CLAUDE_PLANS_DIR=self.plans,
+                   COUNCIL_DEFAULTS_FILE=os.path.join(self.tmp, "defaults"),
+                   COUNCIL_RUNS_FILE=os.path.join(self.tmp, "runs.jsonl"),
+                   FAKE_STATE=st,
+                   FAKE_SCENARIO=os.path.join(st, "scen.json"))
+        if extra_env:
+            env.update(extra_env)
+        with open(env["FAKE_SCENARIO"], "w", encoding="utf-8") as f:
+            json.dump(scen or {"claude": [], "gemini": []}, f, ensure_ascii=False)
+        return subprocess.run(["sh", os.path.join(ROOT, "council.sh")] + args, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True, encoding="utf-8")
+
+    def _converge_scen(self):
+        return {
+            "claude": [{"out": draft("c")}, {"out": merged("v1")}, quiet(draft("v1"))],
+            "gemini": [{"out": draft("g")}, quiet(draft("v1"))],
+        }
+
+    def test_converged_and_tier_appends_15_fields(self):
+        log_path = os.path.join(self.tmp, "nested", "runs.jsonl")
+        r1 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "t1"],
+                     scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": log_path})
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+        r2 = self.sh(["run", "--tier", "A", "--effort", "H", "--brief", self.brief, "--workdir", self.work, "--id", "t2"],
+                     scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": log_path})
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        lines = [json.loads(ln) for ln in read(log_path).splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 2)
+        for rec in lines:
+            self.assertEqual(set(rec.keys()), self.EXPECTED_KEYS)
+            self.assertEqual(rec["v"], 1)
+            self.assertEqual(rec["status"], "converged")
+            self.assertIsNone(rec["degraded"])
+            self.assertEqual(rec["exit_code"], 0)
+            self.assertIsNone(rec["error"])
+        self.assertIsNone(lines[0]["tier"])
+        self.assertEqual((lines[1]["tier"], lines[1]["effort"]), ("A", "H"))
+
+    def test_degraded_and_both_failed_logged(self):
+        log_path = os.path.join(self.tmp, "fail_runs.jsonl")
+        scen_deg = {"claude": [{"out": draft("c")}], "gemini": [{"rc": 1}, {"rc": 1}]}
+        r1 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "deg1"],
+                     scen=scen_deg, extra_env={"COUNCIL_RUNS_FILE": log_path})
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+
+        scen_both = {"claude": [{"rc": 1}, {"rc": 1}], "gemini": [{"rc": 1}, {"rc": 1}]}
+        r2 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "both1"],
+                     scen=scen_both, extra_env={"COUNCIL_RUNS_FILE": log_path})
+        self.assertEqual(r2.returncode, 3)
+
+        lines = [json.loads(ln) for ln in read(log_path).splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 2)
+        self.assertEqual((lines[0]["degraded"], lines[0]["exit_code"]), ("gemini", 0))
+        self.assertEqual((lines[1]["status"], lines[1]["degraded"], lines[1]["exit_code"]), ("failed", "both", 3))
+        self.assertTrue(lines[1]["error"])
+
+    def test_non_run_commands_and_disabled_do_not_write(self):
+        log_path = os.path.join(self.tmp, "should_not_exist.jsonl")
+        for cmd in (["list"], ["defaults"], ["check"] + OK_ARGS,
+                    ["run"] + OK_ARGS + ["--brief", os.path.join(self.tmp, "missing.md")]):
+            self.sh(cmd, extra_env={"COUNCIL_RUNS_FILE": log_path})
+        self.assertFalse(os.path.exists(log_path))
+
+        # Empty COUNCIL_RUNS_FILE disables logging
+        r = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "off1"],
+                    scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": ""})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(log_path))
+
+    def test_unwritable_log_best_effort_and_unexpected_exception(self):
+        # Directory path as log file -> OSError, best-effort rc=0
+        dir_as_file = os.path.join(self.tmp, "as_dir")
+        os.makedirs(dir_as_file)
+        r = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "be1"],
+                    scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": dir_as_file})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("無法寫入會審紀錄", r.stderr)
+
+        # In-process unexpected RuntimeError -> logs status=failed exit_code=1 and propagates
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("council_lib_exc", os.path.join(ROOT, "lib", "council.py"))
+        lib = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lib)
+        exc_log = os.path.join(self.tmp, "exc.jsonl")
+        with mock.patch.dict(os.environ, {"COUNCIL_RUNS_FILE": exc_log}), \
+             mock.patch.object(lib, "preflight", return_value=None), \
+             mock.patch.object(lib.Council, "run", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                lib.main(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "exc1"])
+        rec = json.loads(read(exc_log).strip())
+        self.assertEqual((rec["status"], rec["exit_code"]), ("failed", 1))
+        self.assertIn("RuntimeError: boom", rec["error"])
 
 
 if __name__ == "__main__":

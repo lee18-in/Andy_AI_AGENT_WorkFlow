@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 16:50 / 當時階段: build
+- 最後更新: 2026-12-09 16:59 / 當時階段: build
 - 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: （無；待母倉 D50 P4 開工）
-- 阻塞點: （無）
+- 進行中任務: 等待 new session 審閱 `12529c7..HEAD -- Model_Council`（D50 P4 `runs.jsonl`）。
+- 阻塞點: `12529c7..HEAD` 待審閱（D50 P4 會審 JSONL 紀錄）。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -120,6 +120,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-09 16:59 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依會審定案實作 D50 Step 5（P4）：`lib/council.py` 新增 `append_run_log()`（`COUNCIL_RUNS_FILE` 覆寫、空字串停用、預設 `~/.config/agent-council/runs.jsonl`、15 欄緊湊 JSONL 不含 brief、`try/except/finally` 涵蓋正常／降級／兩側皆敗 `exit_code=3`／非預期例外 `exit_code=1`、best-effort 不中斷主流程）；`tests/test_council.py` 全案隔離並補 `RunLogTest` 4 案（37→41）；同步 `COMPONENT_MAP.md`（測項 41、v21、契約）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（`council` 41 OK、`sync` 11/11 OK）；`workflow_check.py` 本 dir 0 FAIL 0 WARN。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 12529c7..HEAD -- Model_Council`，核 `append_run_log()` 隔離、15 欄 schema 與例外不吞錯。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`。
 
 ### 2026-12-09 16:50 [build] Antigravity (Gemini 4 Neon)
 

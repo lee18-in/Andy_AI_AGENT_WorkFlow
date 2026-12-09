@@ -7,14 +7,14 @@
 - **定位**：「模型會審」工作流——script 分發，Claude(C)/Gemini(A) 中型模型先各自盲抽、C 合併成一稿，再 A/C 交替審改；雙方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無需建置；入口 `sh council.sh {list|defaults|check|run}`(`-h` 看參數)。
-- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，36 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/{claude,agy}.py`，`lib/council.py` `bin_argv()` 遇 `.py` 以 `sys.executable` 直跑，36/36 可跑(否決 `.cmd` shim：`cmd.exe` `%*` 拆壞多行 `-p` prompt；真 CLI 若為 npm `.cmd` 同風險，winget `.exe` 不受影響)。
-- **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`)供 test。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，41 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/{claude,agy}.py`，`lib/council.py` `bin_argv()` 遇 `.py` 以 `sys.executable` 直跑，41/41 可跑(否決 `.cmd` shim：`cmd.exe` `%*` 拆壞多行 `-p` prompt；真 CLI 若為 npm `.cmd` 同風險，winget `.exe` 不受影響)。
+- **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`/`COUNCIL_RUNS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
 
 ```
 Model_Council/
-├── AGENTS.md            ← 憲法(Online v19，與母倉逐 byte 一致)
+├── AGENTS.md            ← 憲法(Online v21，與母倉逐 byte 一致)
 ├── CLAUDE.md / GEMINI.md ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md
 ├── ARCHIVE.md           ← 封存區(頂部索引，按需查)
@@ -26,7 +26,7 @@ Model_Council/
 └── tests/               ← test_council.py＋fake_bin/{claude,agy,fake_cli.py}
 ```
 
-- **council.sh 契約**：退出碼 0 成功／1 無有效預設／2 參數或預檢錯(不呼模型)／3 兩側盲抽皆敗；`run` stdout 只印 `final.md` 路徑，進度走 stderr；支援可重複 `--add-dir <dir>`(啟動前驗目錄存在，展開為絕對路徑並透傳兩側 CLI)；中間產物 `<workdir>/<id>/{brief.md,turns/,side_effects/,final.json,final.md}`(預設 `/tmp/council`)；`--id` 已存在即拒(防覆寫)。
+- **council.sh 契約**：退出碼 0 成功／1 無有效預設／2 參數或預檢錯(不呼模型)／3 兩側盲抽皆敗；`run` stdout 只印 `final.md` 路徑，進度走 stderr，結束 best-effort 附 1 行 15 欄 JSONL（不含 brief）至 `~/.config/agent-council/runs.jsonl`（`COUNCIL_RUNS_FILE` 覆寫、空字串停用；`list`/`defaults`/`check`/參數錯不寫）；支援可重複 `--add-dir <dir>`(啟動前驗目錄存在，展開為絕對路徑並透傳兩側 CLI)；中間產物 `<workdir>/<id>/{brief.md,turns/,side_effects/,final.json,final.md}`(預設 `/tmp/council`)；`--id` 已存在即拒(防覆寫)。
 
 - **skill 發佈契約**：本 dir 為 `agent-council` 唯一 SSOT；母倉 `scripts/sync_skills.sh` 單向複製 `council.sh`/`lib/council.py`/`schemas/*`/`prompts/*` 至母倉 `skills/agent-council/`(`SKILL.md` 只存母倉)；改上列檔後**必**於母倉根跑 `sh scripts/sync_skills.sh`＋`--check`，**禁**直改 `skills/agent-council/` 副本。
 
