@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 14:20 / 當時階段: build
-- 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
+- 最後更新: 2026-12-09 15:25 / 當時階段: build
+- 交接基準 commit: 13cf835 [build] 更正 D50 第 1/2 項為暫緩非否決
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD -- Model_Council`。
-- 阻塞點: `1a82732..HEAD` 待審閱。
+- 進行中任務: （無；待母倉 D50 P4 開工）
+- 阻塞點: （無）
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -120,6 +120,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: new session 跨模型審閱 `1a82732..13cf835 -- Model_Council`（`models_file_from_marker()`＋1 test＋B0.9/D10 同步）→**通過**：查找序與 B0.9 一致、標記缺失回 None 不拋錯、Win `/c/` 轉換正確、母倉副本逐 byte 一致；清〈阻塞點〉、覆寫基準 `13cf835`。
+- 驗證方式: macOS 27.2.1：`python3 -m unittest discover -s tests -v` 37/37 OK；實跑 `council.sh list` 與 `check --tier S --effort X`(AC 降 H)／`A M`／`B L` 全過。
+- 下一個 agent 該做什麼: 無；實作母倉 D50 P4(`runs.jsonl`)時須加 env 覆寫隔離 unittest 防污染真實設定檔。
+- 地雷警告: 僅本地提交未 `push`；`COMPONENT_MAP.md` §0 測項數 36→37、§1 `AGENTS.md` v19→v20 下次順修。
 
 ### 2026-12-09 14:20 [build] Claude Code (Opus 5.5)
 
