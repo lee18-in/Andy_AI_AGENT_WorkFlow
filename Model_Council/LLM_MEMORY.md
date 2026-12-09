@@ -5,8 +5,8 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 15:25 / 當時階段: build
-- 交接基準 commit: 13cf835 [build] 更正 D50 第 1/2 項為暫緩非否決
+- 最後更新: 2026-12-09 16:50 / 當時階段: build
+- 交接基準 commit: 12529c7 [build] 補入 Online v21／LOCAL v14 §4 快速修憲授權條文並同步全 9 倉
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: （無；待母倉 D50 P4 開工）
 - 阻塞點: （無）
@@ -121,6 +121,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-09 16:50 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: D50 Step 0 前置瘦身：精簡〈D〉已全數移入 `ARCHIVE.md` §1～§19 之重複條列，將 `LLM_MEMORY.md` 由 15.9 KB 降至 <14 KB 預留 Step 5 空間；覆寫基準 `12529c7`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；所有歷史細節均已在同 dir `ARCHIVE.md` §1～§19。
+- 下一個 agent 該做什麼: 執行 D50 Step 5（P4 `runs.jsonl`＋`COUNCIL_RUNS_FILE` 隔離測試）。
+- 地雷警告: 僅本地提交未 `push`。
+
 ### 2026-12-09 15:25 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: new session 跨模型審閱 `1a82732..13cf835 -- Model_Council`（`models_file_from_marker()`＋1 test＋B0.9/D10 同步）→**通過**：查找序與 B0.9 一致、標記缺失回 None 不拋錯、Win `/c/` 轉換正確、母倉副本逐 byte 一致；清〈阻塞點〉、覆寫基準 `13cf835`。
@@ -146,22 +153,4 @@
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
 
-- 2026-12-02 08:30～09:49 建倉、D1～D8 定案與多輪審閱、他倉補件審結 → 已移 `ARCHIVE.md` §1。
-- 2026-12-02 09:53～10:03 D9 定案、B0.7 草稿、V1～V6、AGY 審 `f73a8af..8f0e7d8` → 已移 `ARCHIVE.md` §2。
-- 2026-12-02 10:06～10:16 工作包整理、V1～V5 實測、B0.6/B0.8 裁定與審閱 → 已移 `ARCHIVE.md` §3。
-- 2026-12-02 10:17～10:21 AGY 審 `394d36a..63af680`、V6 通過、B0.7 定案與減重 → 已移 `ARCHIVE.md` §4。
-- 2026-12-02 10:31～10:36 審 `884674e..cfce1a2` 過、切 build、V7～V10 實測、AGY 審 `cfce1a2..64f5bbc` 過 → 已移 `ARCHIVE.md` §5。
-- 2026-12-02 10:49 B3 原型 step 1～4(council.sh＋lib＋schema＋prompt＋18 test) → 已移 `ARCHIVE.md` §6。
-- 2026-12-02 10:54 AGY 初審 `c7b0311..90625fe` 不通過(2 缺陷，已於 11:01 修、11:02 過) → 已移 `ARCHIVE.md` §7。
-- 2026-12-02 11:01～11:02 修 2 缺陷＋補 5 test、AGY 重審 `c7b0311..8610876` 過 → 已移 `ARCHIVE.md` §8。
-- 2026-12-09 13:52 D10 `--tier/--effort` 實作(14:16 user 實測簽結) → 已移 `ARCHIVE.md` §19。
-- 2026-12-03 15:05 遠端減重搬 12-03 日誌(與本機 §17 重複，merge 取 §17 超集) → 見 `ARCHIVE.md` §17。
-- 2026-12-02 11:09 step 5 實模型端到端 V9/V11(11:11 審過) → 已移 `ARCHIVE.md` §9。
-- 2026-12-02 11:11 審 `5d64730..9d92756` 過 → 已移 `ARCHIVE.md` §10。
-- 2026-12-02 11:15～11:20 D2 修憲草案、skill 單向同步契約與升 Online v20（11:21 user 免審結案） → 已移 `ARCHIVE.md` §11。
-- 2026-12-03 08:53～09:02 審 `881e723..808367c` 過、deny 補 10 項、user 結案 → 已移 `ARCHIVE.md` §17。
-- 2026-12-02 11:21～11:43 免審結案、`--add-dir` 透傳實作與 user 結案 → 已移 `ARCHIVE.md` §12。
-- 2026-12-02 13:09 補記 `agy -p` 跨倉 `--add-dir` 無 `structured_output` 異常 → 已移 `ARCHIVE.md` §13。
-- 2026-12-02 13:18 `agy -p` `--settings` 唯讀放行＋`denied_actions` 診斷(13:23 user 結案) → 已移 `ARCHIVE.md` §14。
-- 2026-12-02 13:23 user 結案 `7cd4bc3..50ccce6` 並同步母倉 → 已移 `ARCHIVE.md` §15。
-- 2026-12-02 14:17 agy 寬權限(1A)＋拒權重試糾正(2026-12-03 08:53 審閱通過) → 已移 `ARCHIVE.md` §16。
+- 2026-12-02～12-09 歷史交接（D1～D10 定案、V1～V13、原型實作、`--add-dir`、agy 寬權限與 deny 黑名單、D10 `--tier/--effort`）全數已封存至同 dir `ARCHIVE.md` §1～§19（請先讀頂部 `## 0. 索引總表`）。
