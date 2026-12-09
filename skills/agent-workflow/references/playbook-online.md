@@ -294,7 +294,7 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
   * **NEVER modify parent `AGENTS.md`/`LLM_MEMORY.md`/`COMPONENT_MAP.md`**, and NEVER write this dir's log into parent; each hands over independently.
   * Parent is readable for context; editing files outside this dir requires prior user approval.
 - `README.md` is human-facing docs—NEVER write plans, status, or TODOs.
-- NEVER modify this file (`AGENTS.md`) without explicit user instruction.
+- NEVER modify this file (`AGENTS.md`) without explicit user instruction; for minor safe constitution edits skipping draft review, first show exact wording and require explicit user reply `同意快速修憲` before editing/syncing.
 - Tool entry adapters (`CLAUDE.md`/`GEMINI.md`, etc.) ONLY reference `@./AGENTS.md` or tool-specific config—NEVER override/relax this file's rules (this file prevails).
 - Commits are hard-checked by `scripts/hooks/`; NEVER bypass with `--no-verify` (if unconfigured, see §0). ONLY (1) pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` (auto-exempt in `pre-commit`; `git log` tracks version history) and (2) scheduled/CI bots purely updating declared generated data files (e.g., `public/health.json`) are exempt from updating `LLM_MEMORY.md` (NEVER mix code/config edits; agent NEVER self-exempts).
 
@@ -627,5 +627,6 @@ fi
   2. **`No Self-Review` 加例外括號**：「禁派 subagent 代審」唯一例外＝上述 Council Review。
   3. **單一真相源（不違 D40）**：判準只寫憲法 §2.1；`agent-council` `SKILL.md` 只引本條、不重抄。LOCAL 版無 `git diff` 可作 brief，維持 v13 不動。
 
-* **v21**（2026-12-09）：§5 `Plain Replies` 補預設篇幅上限（D51），避免對人回覆傾倒檔名、commit hash 與測試細項造成閱讀負擔與浪費 output token。**升級時 `AGENTS.md` 需整份覆蓋。**
+* **v21**（2026-12-09）：§5 `Plain Replies` 補預設篇幅上限，並於 §4 明訂快速修憲授權門檻（D51）。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **§5 `Plain Replies` 增設預設上限（雙版同句）**：明訂預設 `<=10 short lines`（結論、具體影響、下一步先行），除非為操作／決策所必需或使用者追問展開，否則略去檔名路徑、commit hash 與測試／指令明細。
+  2. **§4 快速修憲授權門檻（雙版同原則）**：小幅度安全修憲若欲略過提案／草案流程，須先呈現精確修改字句並取得使用者明確回覆 `同意快速修憲` 後始得改檔與同步。

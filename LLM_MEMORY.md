@@ -45,7 +45,7 @@
 
 ### 2026-12-09 15:30 [build] Antigravity (Gemini 4 Neon)
 
-- 完成了什麼: 依 user 裁 1B 升 Online v21／LOCAL v14（D51）：雙版 §5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`，除非操作／決策必需或追問否則略檔名／hash／測試明細）；同步 `skills/`、`README.md`、`COMPONENT_MAP.md`（併封存 v18/v19 台帳入 `ARCHIVE.md` 防爆 16 KB）；`workflow_upgrade --apply` 全 9 倉 39 處升 v21 並分階段 commit（他倉純憲法同步免寫記憶，D45）。
+- 完成了什麼: 依 user 裁 1B 併加快速修憲條文升 Online v21／LOCAL v14（D51）：(1)雙版 §5 `Plain Replies` 補預設上限（`<=10 short lines`，非必需或未追問略檔名／hash／測試明細）；(2)雙版 §4 明訂小幅安全修憲略過草案前須先呈現字句並獲使用者明確回覆 `同意快速修憲`；同步 `skills/`、`README.md`、`COMPONENT_MAP.md`（封存 v18/v19 台帳入 `ARCHIVE.md`）；全 9 倉 39 處 `AGENTS.md` 同步為最終 v21 並分階段 commit（他倉純憲法同步免寫記憶，D45）。
 - 驗證方式: `sync_skills.sh --check` 11/11 OK；`test_skills.py` 42/42 OK；`run_hook_tests.sh` 51/51 PASS；`run_e2e_playbook_tests.sh` 9/9 PASS；`Model_Council` 37/37 OK；`COMPONENT_MAP.md` 15,558 B <16 KB；全 9 倉 39 處 `UP_TO_DATE`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff c3e4d58..HEAD -- . ':!Model_Council'`，核 v21/v14 §5 條文、雙版同步點與 `ARCHIVE.md` 封存索引。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 全 9 倉皆僅本地提交未 `push`；v21 依 user 1B 裁示已同步全倉，審不過須回退各倉 `AGENTS.md`。

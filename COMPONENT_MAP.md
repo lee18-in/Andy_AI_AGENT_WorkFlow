@@ -57,7 +57,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D48(授權 MIT，user 2026-12-02 裁 1A)**：根目錄 `LICENSE`(MIT，`Copyright (c) 2026 Lee Andy (lee18-in)`)涵蓋全倉含 `Model_Council/`；`skills/*/SKILL.md` frontmatter 加 `license: MIT`；`README.md` 加 badge、結構列與〈授權〉節。否決 Apache-2.0(條文長、改檔需註記)、文件程式分授權(維護兩份)、copyleft(阻企業採用)。
 - **D49(模型代號單一真相源，user 2026-12-09 裁 1A＋授權直接開工)**：`config/models.json` 定 4 側(C claude／A agy／O codex／G grok)×12 代號(CF/CO/CS、AC/AN/AH、OA/OS/OL、G7/G6/G5)、等級 S/A/B、強度 L/M/H/X(X＝xhigh；模型不支援時往下降，`efforts` 白名單設 model 或 side 層：AC 無 X、G 整側只到 H(2026-12-09 實打 `grok --effort xhigh` 報 unknown))；廠商改名只改此檔，各機 `git pull` 生效。A 側 id 存家族名、強度以後綴接。否決：放 `Model_Council/`(他工具難共用)、塞 skill dir(Windows 無 symlink 時副本過期)。消費端：`Model_Council` D10、ko-cli。**部署**：skill 複製安裝(Windows 無 symlink 權限)時往上找不到 repo，`council.py` 末段改讀安裝標記檔 `.agent-workflow-source` 反推 `<repo>/config/models.json`(Git Bash `/c/` 路徑自轉 `C:/`)，**免各機手設**；他機 `git pull` 後仍須重跑 `install_local_skills.sh` 刷新副本；`MODELS_FILE` 僅作覆寫用。ko-cli 自找 `<github>/Andy_AI_AGENT_WorkFlow/config/models.json` 免設。
 - **D50(省 token harness 化，user 2026-12-09 15:10 裁)**：採「重複手工步驟→script、可機判規則→檢查 script、test 只印摘要、會審自動記錄」(計畫見 `LLM_MEMORY.md`〈C〉P1～P4)；檢查走 skill 稽核**不動** `scripts/hooks/`(模板 6 原文，改須修憲)。暫緩(非否決，見 `LLM_MEMORY.md`〈C〉待議)：縮減 `AGENTS.md`、`COMPONENT_MAP.md` 只必讀〈六十秒〉。不做：自建 agent 迴圈(屬底層 harness)、harness 層強制沙箱(test 已內建 temp 沙箱，token 只耗於讀入輸出)。
-- **D51(Online v21/LOCAL v14 — 對人回覆預設篇幅上限，user 2026-12-09 裁 1B)**：雙版 §5 `Plain Replies` 補預設上限 `Default to <=10 short lines`（結論、具體影響、下一步先行；除非操作／決策必需或使用者追問，略去檔名路徑、commit hash 與測試／指令明細），根除 AI 回覆傾倒技術細節致難讀與浪費 output token（代價：每輪常駐多 ~18 tokens）。全 9 倉純憲法同步（D45 免寫各倉記憶）。
+- **D51(Online v21/LOCAL v14 — 回覆篇幅上限＋快速修憲門檻，user 2026-12-09 裁)**：(1)雙版 §5 `Plain Replies` 補預設上限 `Default to <=10 short lines`（結論、影響、下一步先行；非必需或未追問略去檔名／hash／測試明細）；(2)雙版 §4 明訂小幅安全修憲若欲略過草案，須先呈現字句並獲使用者明確回覆 `同意快速修憲` 始得改檔同步。全 9 倉純憲法同步（D45 免寫各倉記憶）。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
 
 ## 3. 環境隱性條件與跨專案地雷
@@ -77,4 +77,4 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 
 | 日期 | 項目 | 環境/方法 | 結果 |
 |---|---|---|---|
-| 2026-12-09 | Online v21／LOCAL v14（D51 回覆預設上限）＋全 9 倉同步 | macOS 27.2.1：`sync_skills --check`＋`test_skills`＋`run_hook_tests`＋`run_e2e`＋`Model_Council` unittest＋全機 `workflow_upgrade` | 11/11 SSOT、42/42(0 skip)、51/51、9/9、37/37 全 PASS；全 9 倉 `UP_TO_DATE`（Online 14,443 B/99L） |
+| 2026-12-09 | Online v21／LOCAL v14（D51 回覆上限＋快速修憲門檻）＋全 9 倉同步 | macOS 27.2.1：`sync_skills --check`＋`test_skills`＋`run_hook_tests`＋`run_e2e`＋`Model_Council` unittest＋全機 `workflow_upgrade` | 11/11 SSOT、42/42(0 skip)、51/51、9/9、37/37 全 PASS；全 9 倉 39 處 `UP_TO_DATE`（Online 14,602 B/99L） |

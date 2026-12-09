@@ -297,7 +297,7 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 ## 4. Boundaries
 
 - `README.md` is human-facing docs—NEVER write plans, status, or TODOs.
-- NEVER modify this file (`AGENTS.md`) without explicit user instruction; **Exception**: Branch C upgrade counts as explicit instruction for Playbook full-file overwrite.
+- NEVER modify this file (`AGENTS.md`) without explicit user instruction (Branch C Playbook full-file overwrite exempt); for minor safe constitution edits skipping draft review, first show exact wording and require explicit user reply `同意快速修憲` before editing.
 - Tool entry adapters (`CLAUDE.md`/`GEMINI.md`, etc.) ONLY reference `@./AGENTS.md` or tool-specific config—NEVER override/relax this file's rules (this file prevails).
 - NEVER edit `_handover/HOWTO.md` to relax handover requirements; if procedure has issues, propose in log for ruling.
 - This workflow has no mechanical hard-block; §2 relies on self-discipline—bypassing corrupts history and breaks review/rollback.
@@ -514,4 +514,4 @@ Use `takeover` ONLY when user explicitly instructs "先保存現場"; agent NEVE
 
 * **v13**（2026-11-27）：對齊 Online v19（D45），純 Branch C 憲法同步（僅覆蓋 `AGENTS.md` 或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md` 與免審閱（升級前基準快照仍保留）；手改 `AGENTS.md` 或混改其他檔案仍照常紀錄與送審。**升級時 `AGENTS.md` 需整份覆蓋。**
 
-* **v14**（2026-12-09）：對齊 Online v21（D51），§5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`），略去非必要檔名、hash 與測試明細，等使用者追問再展開。**升級時 `AGENTS.md` 需整份覆蓋。**
+* **v14**（2026-12-09）：對齊 Online v21（D51）：§5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`，略去非必要檔名、hash 與測試明細）；§4 明訂小幅安全修憲略過草案前須先呈現字句並獲使用者明確回覆 `同意快速修憲`。**升級時 `AGENTS.md` 需整份覆蓋。**
