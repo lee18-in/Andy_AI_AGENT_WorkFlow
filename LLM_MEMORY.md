@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 13:52 / 當時階段: build
+- 最後更新: 2026-12-09 14:05 / 當時階段: build
 - 交接基準 commit: 594c03d [build] 記錄 agy deny 黑名單使用者已審閱結案
-- 進行中任務: 等待 new session 審閱 `594c03d..HEAD`(D49 `config/models.json`＋`agent-council` 同步)。
+- 進行中任務: 等待 new session 審閱 `594c03d..HEAD`(D49 `config/models.json`＋`agent-council` 同步；`347e6fc`、`ad3bedb`)；user 自行實測中。
 - 阻塞點: `594c03d..HEAD` D49 待審閱。
 - 已解除: 2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -40,7 +40,7 @@
 - 完成了什麼: user 2026-12-09 裁 1A/2B＋授權直接開工：新增 `config/models.json`(D49，4 側×12 代號、S/A/B、L/M/H/X)；`skills/agent-council/` 經 `sync_skills.sh` 同步 Model_Council D10 並改 `SKILL.md` 等級用法；`tests/test_skills.py` 於 Windows 改用 `.py` 假 CLI；`config/models.json` G 側白名單 L/M/H；`COMPONENT_MAP.md` 記 D49。ko-cli 消費端尚未做。
 - 驗證方式: `sync_skills.sh --check` rc=0；Windows `test_skills.py` 42 案 OK(3 skipped；基準 `594c03d` 1 FAIL WinError 193，改 `.py` 假 CLI 後消失)；`config/models.json` 經 Model_Council `test_repo_models_file_found_and_valid` 三級×四強度解析通過。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 594c03d..HEAD -- config skills/agent-council tests/test_skills.py .gitattributes COMPONENT_MAP.md`，核 D49 格式與 SKILL.md 措辭；macOS 跑 `test_skills.py`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`；他機 `git pull` 後重跑 `install_local_skills.sh`。
+- 地雷警告: 未 `push`；本機 14:05 已重跑 `install_local_skills.sh`(複製模式)並於 `~/.config/agent-council/defaults` 設 `MODELS_FILE`，已裝副本 `check --tier S --effort X` 通過；他機 `git pull` 後須重跑 install，複製模式機另設 `MODELS_FILE`。user 將自行實測 ko 代號與會審。
 
 ### 2026-12-03 09:02 [build] Claude Code (Opus 5.5)
 
