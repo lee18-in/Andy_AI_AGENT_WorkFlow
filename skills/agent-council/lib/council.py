@@ -41,6 +41,7 @@ C_ALIASES = ("fable", "opus", "sonnet")  # V4：claude 無列模型指令；haik
 TIERS = ("S", "A", "B")
 MODELS_FILE_ENV = "COUNCIL_MODELS_FILE"
 MODELS_FILE_REL = os.path.join("config", "models.json")  # 母倉單一真相源（D10／母倉 D49）
+INSTALL_MARKER = ".agent-workflow-source"  # 母倉 install_local_skills.sh --copy 寫入之來源標記
 A_EXCLUDE_PREFIX = ("claude-", "gemini-pro-orchestrator")  # D4、非單一模型
 # agy -p --mode plan headless 遇未放行工具會直接中止整輪（無 structured_output）→ 放行 read_file＋全部 command（user 2026-12-02 裁 1A）
 # 黑名單 deny 優先於 allow、被擋只回工具錯誤不中止；但只比對指令名（含 && 各段），bash -c／python3／find -delete 可繞過，
@@ -154,7 +155,22 @@ def find_models_file(explicit=None):
         p = os.path.join(cur, MODELS_FILE_REL)
         if os.path.isfile(p):
             return p
-    return None
+    return models_file_from_marker()
+
+
+def models_file_from_marker():
+    """複製安裝之 skill：讀安裝標記檔（內容＝來源 <repo>/skills/<name>）反推母倉對照檔；免各機手設 MODELS_FILE。"""
+    marker = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), INSTALL_MARKER)
+    try:
+        with open(marker, encoding="utf-8") as f:
+            src = f.readline().strip()
+    except (OSError, UnicodeDecodeError):
+        return None
+    m = re.match(r"^/([A-Za-z])(/.*)?$", src)
+    if os.name == "nt" and m:  # Git Bash 路徑 /c/x → C:/x
+        src = m.group(1).upper() + ":" + (m.group(2) or "/")
+    p = os.path.join(os.path.dirname(os.path.dirname(src)), MODELS_FILE_REL) if src else ""
+    return p if p and os.path.isfile(p) else None
 
 
 def load_models(models_file):

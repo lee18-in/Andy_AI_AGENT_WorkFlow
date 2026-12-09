@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 14:16 / 當時階段: build
+- 最後更新: 2026-12-09 14:20 / 當時階段: build
 - 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 無。
-- 阻塞點: 無。
+- 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD -- Model_Council`。
+- 阻塞點: `1a82732..HEAD` 待審閱。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -106,7 +106,7 @@
 ### B0.9 會審等級(D10；已定案)
 
 - 等級: S＝C `CF`(fable)＋A `AC`；A＝`CO`(opus)＋`AN`；B＝`CS`(sonnet)＋`AH`(實際 id 見母倉 `config/models.json`)。
-- 對照檔查找序: `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔鍵 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層找 `config/models.json`；找不到且用 `--tier` → rc=2。
+- 對照檔查找序: `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔鍵 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層找 `config/models.json` > 複製安裝標記檔 `.agent-workflow-source` 反推母倉(user 2026-12-09 14:30 令「他機免手設」追加)；找不到且用 `--tier` → rc=2。
 - 強度(user 2026-12-09 追加)：`--effort L|M|H|X`(X＝xhigh)兩側共用；A 側 id 存家族名＋後綴；模型不支援即逐側往下降(無 X 降 H)。
 - `fable` 納入 C 側允許別名(S 級需要；需另購額度屬 user 已知)。
 
@@ -120,6 +120,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-09 14:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「他機免手設、做完直推」：`find_models_file` 末段加 `models_file_from_marker()` 讀複製安裝標記 `.agent-workflow-source` 反推母倉對照檔(Windows 轉 `/c/`→`C:/`)；B0.9 查找序追加；`COMPONENT_MAP.md` D10 同步；+1 test。
+- 驗證方式: `test_models_file_from_copy_marker` OK；母倉已裝副本無預設檔下 `list` 列三級；unittest 37 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1a82732..HEAD -- Model_Council`，核查找序與 B0.9 一致、標記缺失回 None 不拋錯。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 授權帶待審直推。
 
 ### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
 

@@ -510,6 +510,27 @@ class TierLibTest(unittest.TestCase):
         self.assertEqual(self.lib.find_models_file(), os.path.abspath(self.mf))
         self.assertEqual(self.lib.find_models_file("/x/explicit.json"), os.path.abspath("/x/explicit.json"))
 
+    def test_models_file_from_copy_marker(self):
+        # 複製安裝：skill 根 .agent-workflow-source＝<repo>/skills/agent-council → <repo>/config/models.json
+        repo = os.path.join(self.tmp, "repo")
+        os.makedirs(os.path.join(repo, "config"))
+        shutil.copyfile(self.mf, os.path.join(repo, "config", "models.json"))
+        skill = os.path.join(self.tmp, "installed", "agent-council")
+        os.makedirs(os.path.join(skill, "lib"))
+        src = os.path.join(repo, "skills", "agent-council")
+        if os.name == "nt":  # 模擬 Git Bash 寫入之 /c/... 路徑
+            d, rest = os.path.splitdrive(src)
+            src = "/" + d[0].lower() + rest.replace("\\", "/")
+        with open(os.path.join(skill, self.lib.INSTALL_MARKER), "w", encoding="utf-8") as f:
+            f.write(src + "\n")
+        fake = os.path.join(skill, "lib", "council.py")
+        with mock.patch.object(self.lib, "__file__", fake):
+            got = self.lib.models_file_from_marker()
+            self.assertEqual(os.path.normcase(os.path.abspath(got)),
+                             os.path.normcase(os.path.join(repo, "config", "models.json")))
+            os.remove(os.path.join(skill, self.lib.INSTALL_MARKER))
+            self.assertIsNone(self.lib.models_file_from_marker())
+
     def test_repo_models_file_found_and_valid(self):
         # 無任何指定時，自 lib/ 往上找到母倉 config/models.json（本 repo 實檔），三級×四強度皆可解析
         found = self.lib.find_models_file()

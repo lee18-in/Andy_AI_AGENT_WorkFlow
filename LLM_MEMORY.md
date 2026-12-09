@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 14:16 / 當時階段: build
+- 最後更新: 2026-12-09 14:20 / 當時階段: build
 - 交接基準 commit: 1a82732 [build] 記錄本機 skill 重裝與 MODELS_FILE 部署地雷
-- 進行中任務: 無；ko-cli 消費端 D49 尚未做。
-- 阻塞點: 無。
+- 進行中任務: 等待 new session(user 換機)審閱 `1a82732..HEAD`(複製安裝標記檔查找)。
+- 阻塞點: `1a82732..HEAD` 待審閱；ko-cli 倉 `57edfb7..HEAD` 待審(該倉日誌)。
 - 已解除: 2026-12-09 14:16 user 實測 S/A/B 各級後簽結 `594c03d..1a82732`(D49)；2026-12-03 08:53 new session 審 `Model_Council` `871a7d2` 通過(詳該 dir 日誌)；2026-12-02 14:46 user 簽結 `3c86498..e6a2f36`(D48 MIT)；14:29 new session 審閱 `5489721..3c86498` 通過；2026-12-02 09:23 跨模型審閱 `4586a00..7ecd8ea` 通過；2026-11-27 20:57 user 簽結 `fa3d508..4586a00`；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -35,11 +35,18 @@
 
 ## F. 交接日誌
 
+### 2026-12-09 14:20 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「做完直接推、換電腦審」：`Model_Council/lib/council.py` 查找序末段加讀複製安裝標記檔 `.agent-workflow-source` 反推 `config/models.json`(他機免手設 `MODELS_FILE`)＋1 test，`sync_skills.sh` 同步副本、本機重裝；`COMPONENT_MAP.md` D49 部署段改寫。為何：見 D49。
+- 驗證方式: 子 dir marker test OK；本機複製安裝副本於 `COUNCIL_DEFAULTS_FILE=/nonexistent` 下 `list` 正確列三級；`test_skills.py` 42 OK(3 skipped)；`Model_Council` unittest 37 OK；`sync_skills.sh --check` 全 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 1a82732..HEAD -- Model_Council/lib Model_Council/tests skills/agent-council COMPONENT_MAP.md Model_Council/COMPONENT_MAP.md`，核 Windows `/c/` 轉換與標記缺失降級；他機 `git pull`＋`install_local_skills.sh` 後拿掉 `MODELS_FILE` 實測 `--tier`。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 依 user 授權帶待審直推(push≠審結)；同時推 ko-cli(該倉待審)。
+
 ### 2026-12-09 14:16 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 於 14:16 明示「每一個等級都按過了當我測完」→ 記 `使用者已審閱結案`，涵蓋 `594c03d..1a82732`(D49 `config/models.json`＋`agent-council` 同步＋子 dir D10)；new session 另已讀 diff 無異議(tier 解析、強度降級、`.py` 假 CLI)；清〈阻塞點〉，覆寫基準 `1a82732`；壓縮 12-02 舊日誌入〈G〉。
 - 驗證方式: `sync_skills.sh --check` rc=0(11/11)；Windows `test_skills.py` 42 OK(3 skipped)；`Model_Council` unittest 36 OK；user 實機逐級(S/A/B)測會審代號。
-- 下一個 agent 該做什麼: 無；ko-cli 消費 D49 待 user 指示；macOS 未跑 `test_skills.py`。
+- 下一個 agent 該做什麼: 無；macOS 未跑 `test_skills.py`。(更正：ko-cli 消費 D49 已於該倉 14:00 完成)
 - 地雷警告: 未 `push`；他機 `git pull` 後須重跑 `install_local_skills.sh`，複製模式機另設 `MODELS_FILE`。
 
 ### 2026-12-09 13:52 [build] Claude Code (Opus 5.5)

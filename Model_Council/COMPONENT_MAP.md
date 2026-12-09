@@ -43,7 +43,7 @@ Model_Council/
 
 ## 2. 核心決策與否決理由
 
-- D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)；D10(2026-12-09)＝`--tier S|A|B --effort L|M|H|X` 自母倉 `config/models.json`(母倉 D49)取兩側模型，明示 `--model-*`/`--effort-c` 優先；強度不支援時逐側往下降至最近可用(user：無 X 降 H；白名單 model 層優先、否則 side 層；Carbon 無 xhigh、Grok 整側只收 low/medium/high 實測)；查找序 `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層；C 側允許別名加 `fable`。複製安裝之 skill 往上找不到 repo → 該機預設檔須設 `MODELS_FILE=`(只設此鍵不影響 `defaults` 指令判定)。
+- D1～D9 已定案(user 2026-12-02)，表見 `LLM_MEMORY.md` B1；D2 須修憲生效後方可用；D4＝Claude 側只走 `claude`、`agy` 只用 Gemini；D5＝合併固定 Claude 側；D8＝盲抽→C 合併→交替審改(否決: 平行盲抽＋交叉審＋各自修稿，雙稿難追；否決: 既有稿/新題分兩模式，改單一流程)；D9＝模型＋強度每次手挑、程式碼無預設(否決: 寫死模型名，廠商每月改名)；D10(2026-12-09)＝`--tier S|A|B --effort L|M|H|X` 自母倉 `config/models.json`(母倉 D49)取兩側模型，明示 `--model-*`/`--effort-c` 優先；強度不支援時逐側往下降至最近可用(user：無 X 降 H；白名單 model 層優先、否則 side 層；Carbon 無 xhigh、Grok 整側只收 low/medium/high 實測)；查找序 `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層 > 複製安裝標記檔 `.agent-workflow-source`(內容＝來源 `<repo>/skills/<name>`，反推母倉；Windows 轉 Git Bash `/c/`)；C 側允許別名加 `fable`。複製安裝免手設 `MODELS_FILE`(該鍵只作覆寫，不影響 `defaults` 指令判定)。
 - 執行細則已定案(user 2026-12-02)：B0.7 啟動流程定案；`final.json` 拆 `status`＋`degraded` 兩欄；單側降級直出 final 標單側、禁剩一側自審；C 側清單只列 `opus`/`sonnet`＋自填全名，script 呼叫前驗 `--effort`、呼叫後驗 `modelUsage`。
 
 - **原型實作細則**(2026-12-02 build；V11 實模型 5 呼收斂已驗)：
