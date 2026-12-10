@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:22 / 當時階段: build
-- 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
-- 進行中任務: `agent-council` 同步 `Model_Council` B1～B4 修正完成，待重審。
-- 阻塞點: 2026-12-10 19:22 D11～D14＋B1～B4 修正待重審 `77d8056..HEAD`（覆蓋 19:01 會審 FAIL 4 blocking）
-- 已解除: 2026-12-09 21:01 會審通過 `12529c7..827c094`(D50 P1～P4＋B1/B2，`Model_Council` 20:45 過)；16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-10 19:33 / 當時階段: build
+- 交接基準 commit: 57764e0 [build] 同步 agent-council B1～B4 修正副本（11/11 SSOT）
+- 進行中任務: 無（`agent-council` D11～D14＋B1～B4 複審會審通過結案）。
+- 阻塞點: 無
+- 已解除: 2026-12-10 19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4 併審)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-10 19:33 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）複審 `77d8056..57764e0` → **會審通過（PASS，0 blocking）**。B1～B4 修正、SSOT 11/11 逐 byte 一致、受保護檔零改動與記憶檔合規全過。清〈阻塞點〉、覆寫基準 `57764e0`。suggest（`README.md` L49「4 步選單」文案、`council.py` L1064 空字串互斥等）未套用。
+- 驗證方式: `agent-council` `d11-14-rereview-20261210-1927`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（主倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先封存/分流，現 15,555 B >94%）。
+- 地雷警告: 僅本地提交未 `push`；無 symlink 機器 `git pull` 後須重跑 `install_local_skills.sh`。
 
 ### 2026-12-10 19:22 [build] Antigravity (Gemini 4 Neon)
 
