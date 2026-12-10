@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:33 / 當時階段: build
-- 交接基準 commit: 57764e0 [build] 同步 agent-council B1～B4 修正副本（11/11 SSOT）
-- 進行中任務: 無（`agent-council` D11～D14＋B1～B4 複審會審通過結案）。
+- 最後更新: 2026-12-10 19:46 / 當時階段: build
+- 交接基準 commit: 97917d9 [build] 記錄主倉 D11～D14 複審會審通過結案
+- 進行中任務: `agent-council` 同步 `Model_Council` Grok headless 修復完成，待審閱。
 - 阻塞點: 無
 - 已解除: 2026-12-10 19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4 併審)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-10 19:46 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 授權修畢 `Model_Council` Grok headless 三項根因後，執行 `sh scripts/sync_skills.sh` 單向同步 `lib/council.py` 至 `skills/agent-council/lib/council.py`（11/11 逐 byte 一致）；覆寫基準 `97917d9`（無待審）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 57、hooks 51/51、e2e 9/9）；實打 `Council.call("grok", ...)` 1 呼通過 `draft` schema；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 97917d9..HEAD -- skills/agent-council`（與 `Model_Council` 併審 Grok CLI 參數與 JSON 擷取）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: `COMPONENT_MAP.md` 15,555 B（>94%）下次寫前先分流；僅本地提交未 `push`。
 
 ### 2026-12-10 19:33 [build] Antigravity (Gemini 4 Neon)
 

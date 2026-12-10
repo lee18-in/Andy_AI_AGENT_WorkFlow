@@ -68,6 +68,11 @@ AGY_PLAN_SETTINGS = json.dumps({"permissions": {
     "allow": ["read_file(*)", "command(*)"],
     "deny": ["command(%s)" % c for c in AGY_DENY_COMMANDS],
 }}, separators=(",", ":"))
+# grok -p --permission-mode plan 遇非白名單 shell 會直接 is_error 中止 → 比照 agy 放行 Bash(*)＋sandbox＋黑名單
+GROK_DENY_ARGS = [
+    x for c in AGY_DENY_COMMANDS
+    for x in ("--deny", "Bash(%s *)" % c, "--deny", "Bash(%s)" % c)
+]
 # denied_actions 失敗後重試附加的糾正提示；{names}＝被拒 action
 DENIED_RETRY_HINT = (
     "\n\n===== 重試糾正 =====\n"
@@ -363,17 +368,38 @@ def dump(obj):
 
 
 def parse_json_text(text):
-    """grok 回自由文字：去 code fence 後解析 JSON；失敗回 None。"""
+    """grok 回自由文字（多輪工具呼叫前常串有旁白）：去 code fence 或擷取尾端最後一個 JSON 物件；失敗回 None。"""
     if not isinstance(text, str):
         return None
     s = text.strip()
-    m = re.match(r"^```(?:json)?\s*\n(.*)\n```$", s, re.S)
-    if m:
-        s = m.group(1).strip()
+    if not s:
+        return None
     try:
         return json.loads(s)
     except ValueError:
-        return None
+        pass
+    fences = re.findall(r"```(?:json)?\s*\n(.*?)\n```", s, re.S)
+    for block in reversed(fences):
+        try:
+            return json.loads(block.strip())
+        except ValueError:
+            continue
+    dec = json.JSONDecoder()
+    best = None
+    best_end = -1
+    pos = 0
+    while True:
+        i = s.find("{", pos)
+        if i < 0:
+            break
+        try:
+            obj, end = dec.raw_decode(s, i)
+            if isinstance(obj, dict) and end >= best_end:
+                best, best_end = obj, end
+            pos = end
+        except ValueError:
+            pos = i + 1
+    return best
 
 
 def check_merge(got):
@@ -429,6 +455,7 @@ class Council(object):
         if side == "grok":
             return bin_argv(GROK_BIN) + ["-p", prompt + GROK_SCHEMA_HINT.replace("{schema}", js),
                     "-m", spec["model"], "--effort", spec["effort"], "--permission-mode", "plan",
+                    "--disallowed-tools", "CreatePlan", "--sandbox", "enabled", "--allow", "Bash(*)"] + GROK_DENY_ARGS + [
                     "--output-format", "json", "--no-memory", "--no-subagents"] + extra
         # A 側強度嵌 id 後綴，禁傳 --effort（V2）；--settings 放行 read_file＋command、黑名單擋破壞性指令，防 headless 拒權中止
         return bin_argv(AGY_BIN) + ["-p", prompt, "--model", spec["model"], "--mode", "plan",
