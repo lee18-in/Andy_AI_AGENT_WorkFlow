@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-10｜#D11-D14 #B1-B4 #會審 #結案｜§25｜15:57～19:33 D11～D14 實作、會審 FAIL 4 blocking（B1～B4）、修正與複審會審通過結案（自 LLM_MEMORY〈C〉移入減重 >16 KB）
 2026-12-10｜#D8 #規格 #減重｜§24｜B0.1 會審流程、B0.2 輸出契約、B0.3 執行環境原文(已定案落地並收錄於 COMPONENT_MAP，自 LLM_MEMORY〈B〉移入減重 >16 KB)
 2026-12-10｜#D11 #D12 #規格｜§23｜B0.7 啟動流程、B0.10 多方盲抽、B0.11 統一代號規格原文＋16:02 D12 定案日誌(D13 取代；自 LLM_MEMORY〈B〉移入減重 >16 KB)
 2026-12-10｜#D11 #plan｜§22｜15:50 D11 多方盲抽定案(規劃見 LLM_MEMORY B0.10；自〈C〉移入減重 >16 KB)
@@ -375,3 +376,10 @@
 - 長時任務可用 tmux(`cli`)，session 名**禁**撞 `llm-server`/`comfyui`/`pure-llm-guard`。
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
 - 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
+
+## 25. 2026-12-10 封存：D11～D14 實作、B1～B4 修正與會審通過結案（15:57～19:33）
+
+- **19:33 會審通過（`77d8056..57764e0`）**：抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、0 blocking；清阻塞點、覆寫基準 `57764e0`；suggest 未套用。
+- **19:22 B1～B4 修正**：`lib/council.py` 修 `--spec ""` 繞過、`len(got) > 1` 單稿不附首棒查漏、`modelUsage`/`grok result` 型別檢查、`check_merge(got)` 驗 `sources[].from`；`test_council.py` 補 4 項回歸測（53→56）；5/5 測試全過。
+- **19:01 首輪會審 FAIL（`77d8056..af63fcc`）**：找出 `lib/council.py` B1～B4 四項 blocking；封存 B0.1～B0.3 入 §24。
+- **15:57～16:29 D11～D14 實作**：多方盲抽 ACOG（D11）→ `--spec` 統一代號（D12）→ `n抽m審` 選填、句點分組、別名 `MC`、合組任一側、審組 m≥1（D13）→ `Picker`＋curses `pick` 終端機游標選單（D14）；JSONL v3 18 欄；unittest 46→53、實模型 V14～V16 通過。

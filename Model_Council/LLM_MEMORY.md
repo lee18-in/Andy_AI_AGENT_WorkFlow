@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:46 / 當時階段: build
-- 交接基準 commit: 97917d9 [build] 記錄主倉 D11～D14 複審會審通過結案
+- 最後更新: 2026-12-10 20:03 / 當時階段: build
+- 交接基準 commit: 12264bd [build] 同步 agent-council Grok headless 修復副本（11/11 SSOT）
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: Grok headless 修復完成（CLI 權限＋禁 CreatePlan＋尾端 JSON 擷取），待審閱。
+- 進行中任務: 無（Grok headless 修復會審通過結案）。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -78,6 +78,13 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-10 20:03 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-low`/C=`opus/low`/O=`gpt-6.2-sol/low`/G=`grok-4.7/low` 四方全成、審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C=`opus/medium`，`converged` 1 輪 8 呼、`degraded=None`）併審 `97917d9..12264bd` → **會審通過（PASS，0 blocking）**。Grok CLI 參數、尾端 JSON 擷取、57 項測試、SSOT 11/11 與記憶檔合規全過。清〈阻塞點〉、覆寫基準 `12264bd`。suggest（`parse_json_text` fence/尾端優先序與 dict 過濾、`GROK_DENY_ARGS` 全長測）未套用。順封存 15:57～19:33 已結案日誌入 `ARCHIVE.md` §25 減重。
+- 驗證方式: `agent-council` `grok-fix-review-20261210-1957`（`final.md`）；純記憶／封存更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（本 dir 與主倉均無待審；有需要再依 user 指令推送）。
+- 地雷警告: 僅本地提交未 `push`。
+
 ### 2026-12-10 19:46 [build] Antigravity (Gemini 4 Neon)
 
 - 完成了什麼: 依 user 授權修復 Grok headless 盲抽連敗 3 根因：①`lib/council.py` `_cmd` Grok 補 `--disallowed-tools CreatePlan --sandbox enabled --allow "Bash(*)"`＋`GROK_DENY_ARGS`（沿用 `AGY_DENY_COMMANDS` 轉 `--deny`，解非白名單 shell `is_error` 與 `CreatePlan` 中斷）；②`parse_json_text()` 支援自多輪旁白擷取尾端最後一個 JSON 物件（含 code fence）；③`tests/test_council.py` 補測（56→57），`COMPONENT_MAP.md` §3-7 記實測事實；覆寫基準 `97917d9`（無待審）。
@@ -85,50 +92,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 97917d9..HEAD -- Model_Council`，核 `GROK_DENY_ARGS`、`--disallowed-tools CreatePlan` 與 `parse_json_text()` 邊界。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 僅本地提交未 `push`。
 
-### 2026-12-10 19:33 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）複審 `77d8056..57764e0` → **會審通過（PASS，0 blocking）**。B1～B4 修正與 4 項回歸測、D11～D14 契約、SSOT 11/11、記憶檔與 `ARCHIVE.md` 索引全過。清〈阻塞點〉、覆寫基準 `57764e0`。suggest（L1064 空字串低階參數互斥、L1077/L1141/L673 風格統一、CMAP 53→56／V1～V16、`council.py` L11 B0.13 docstring）未套用。
-- 驗證方式: `agent-council` `d11-14-rereview-20261210-1927`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
-- 下一個 agent 該做什麼: 無（本 dir 與主倉均無待審；有需要再依 user 指令推送）。
-- 地雷警告: 僅本地提交未 `push`。
-
-### 2026-12-10 19:22 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 裁決「開工」修正會審 blocking B1～B4：①`lib/council.py` `apply_roles`/`main` 改 `a.spec is None`/`is not None` 防 `--spec ""` 繞過驗證與互斥；②`run()` `first` 加 `len(got) > 1` 防單稿非合併方附首棒查漏；③`_once`/`parse_json_text` 驗 `modelUsage` dict 與 `grok result` str 防 `AttributeError` 跳過重試／`degraded`；④新增 `check_merge(got)` 驗 `sources[].from` 限實際交稿方或 `both`；⑤`tests/test_council.py` 補 4 項回歸測（53→56）。
-- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 56、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`，重點複核 B1～B4 修法與回歸測試。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 基準維持 `77d8056` 不覆寫；僅本地提交未 `push`。
-
-### 2026-12-10 19:01 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）併審 `77d8056..af63fcc` → **FAIL**。4 項 blocking 全於 `lib/council.py`：(B1)L789/L1042 `--spec ""` 真假值繞過 `parse_spec()` 與互斥；(B2)L560/L586–591 單稿非合併方仍附首棒查漏與空 `v1 sources: []`；(B3)L475/L480 Claude/Grok 異常型別致 `AttributeError` 跳過重試/`degraded`；(B4)L576 `sources` 未核對交稿者。其餘過；suggest 未套用。順封存 B0.1～B0.3 入 `ARCHIVE.md` §24。
-- 驗證方式: `agent-council` `d11-14-review-20261210-1851`（`final.md`）；純記憶／封存更新；已刪 `/tmp/council/` 與 brief。
-- 下一個 agent 該做什麼: 等 user 裁決後修 B1～B4＋補測，同步母倉 `sync_skills.sh` 再重審 `77d8056..HEAD`；基準維持 `77d8056`。
-- 地雷警告: 依 §2.1 審敗禁自修已停手；僅本地提交未 `push`。
-
-### 2026-12-10 16:29 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商警示；JSONL v3 18 欄；test 47→50。後續：`n抽m審` 選填、句點分組、別名 `MC`；D14 `Picker`＋curses `pick`、`save_last_spec()`；test→53。
-- 驗證方式: unittest 53/53 OK；母倉 `run_tests.py` 5 套 PASS；真 config `check --spec` 零額度通過；`pick` 以 pty 模擬按鍵(CSI 與 SS3 方向鍵、q 取消)產合法代號；實模型 V16 converged 7 呼。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11～D14 併審)；查 `parse_spec` 預設/句點/MC 邊界、單稿免合併、審組順序與 3m 棒上限、`degraded` 語意、`pick` 按鍵。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 待審中依 user「全同步」推送；runs.jsonl 由 v2(19 欄)改 v3(18 欄)，舊行並存。
-
-### 2026-12-10 16:07 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 實作 D12(B0.11)：`lib/council.py` `--spec`＋`parse_spec()`/`apply_spec()`，刪 D11 `--drafters/--draft-tier/--draft-effort/--model-o|g/--effort-o|g`；`final.md` 列代號、JSONL 加 `spec`(19 欄)；test 改寫＋解析變體/錯格式案。
-- 驗證方式: unittest 47/47 OK；母倉 `run_tests.py` 5 套 PASS；實模型 V15(`abl cbl obl gbl抽 aam cam審`) converged 7 呼；錯格式 rc=2 未呼模型。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11＋D12 併審)；查 `parse_spec` 邊界、`--spec` 互斥、O/G 敗略過。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`。
-
-### 2026-12-10 15:57 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 實作 D11(B0.10)：`lib/council.py` `--drafters`/`--draft-tier`/`--draft-effort`/`--model-o|g`/`--effort-o|g`、codex/grok 呼叫與解析、O/G 敗略過、C 合併 N 稿、A 首棒附全部非 C 原稿、JSONL v2 18 欄；`prompts/{draft,merge}.md`、`schemas/merge.json` 加 codex/grok；假 CLI＋5 新 test；驗證台帳分流 `docs/verification.md`(COMPONENT_MAP 防超 16 KB)。
-- 驗證方式: unittest 46/46 OK；母倉 `run_tests.py` 5 套全 PASS；實模型 V14 ACOG(盲抽 B/L、審 A/L) converged 2 輪 8 呼。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`；查 codex `-o` 解析、grok 無 schema 自驗、`apply_drafters` 覆寫優先序、O/G 敗不降級。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: grok `--json-schema` 本機 rc=1；codex `--add-dir`＝可寫目錄禁傳；未 `push`。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
+
+- 2026-12-10 15:57～19:33：D11～D14 實作、首輪會審 FAIL B1～B4、修正與複審會審通過結案已封存至同 dir `ARCHIVE.md` §25。
 
 - 2026-12-02～12-09 歷史交接（含 12-09 16:50～20:45 D50 P4 會審通過，§21；D1～D10 定案、V1～V13、原型實作、`--add-dir`、agy 寬權限與 deny 黑名單、D10 `--tier/--effort` 與 marker 反推）全數已封存至同 dir `ARCHIVE.md` §1～§20（請先讀頂部 `## 0. 索引總表`）。
