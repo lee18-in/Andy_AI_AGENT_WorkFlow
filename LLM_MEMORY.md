@@ -46,7 +46,7 @@
 ### 2026-12-10 17:11 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user 逐項裁定同步 `Model_Council` D13/D14 至 `skills/agent-council/SKILL.md`：`[會審]`/別名 `[MC]` 對話框簡化選單＋終端機 `pick` 游標選單；快速代號 `…抽 …審 …合` 或句點 `抽 . 審 . 合`，`n抽m審` 選填；角色 n≥2 抽、m≥1 審(a/c)、合任一側；加〈Smoke Test〉固定題「1=1 只論純算術」；`README.md` 會審列同步；`sync_skills.sh` 同步執行檔。
-- 驗證方式: `scripts/run_tests.py` 5 套 PASS(council 56)；`sync_skills.sh --check` 11/11 OK；實模型 V16 見 `Model_Council`。
+- 驗證方式: `scripts/run_tests.py` 5 套 PASS(council 53)；`sync_skills.sh --check` 11/11 OK；實模型 V16 見 `Model_Council`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`(D11～D14 併審)，查 SKILL 選單/代號/預設表與 `Model_Council` B0.12 一致、副本零漂移。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 全域 skill 為 symlink 即時生效；待審中依 user「全同步」推送(D42-2：push≠審結)。
 

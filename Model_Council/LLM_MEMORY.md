@@ -124,8 +124,8 @@
 
 ### 2026-12-10 16:29 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商警示；JSONL v3 18 欄；test 47→50。後續：`n抽m審` 選填、句點分組、別名 `MC`；D14 `Picker`＋curses `pick`、`save_last_spec()`；test→56。
-- 驗證方式: unittest 56/56 OK；母倉 `run_tests.py` 5 套 PASS；真 config `check --spec` 零額度通過；`pick` 以 pty 模擬按鍵(CSI 與 SS3 方向鍵、q 取消)產合法代號；實模型 V16 converged 7 呼。
+- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商警示；JSONL v3 18 欄；test 47→50。後續：`n抽m審` 選填、句點分組、別名 `MC`；D14 `Picker`＋curses `pick`、`save_last_spec()`；test→53。
+- 驗證方式: unittest 53/53 OK；母倉 `run_tests.py` 5 套 PASS；真 config `check --spec` 零額度通過；`pick` 以 pty 模擬按鍵(CSI 與 SS3 方向鍵、q 取消)產合法代號；實模型 V16 converged 7 呼。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11～D14 併審)；查 `parse_spec` 預設/句點/MC 邊界、單稿免合併、審組順序與 3m 棒上限、`degraded` 語意、`pick` 按鍵。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 待審中依 user「全同步」推送；runs.jsonl 由 v2(19 欄)改 v3(18 欄)，舊行並存。
 

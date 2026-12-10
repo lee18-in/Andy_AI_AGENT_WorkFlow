@@ -7,7 +7,7 @@
 - **定位**：「模型會審」工作流——script 分發，n≥2 方(C Claude/A Gemini/O Codex/G Grok)先各自盲抽、合組 1 方合併成一稿，再審組 m≥1 方(A/C)輪流審改；審組每方各 1 棒無異議(無 blocking 且未改稿)即收斂，滿 3 輪未過停下交 user(D13)；主 session 只寫 brief、列選項與寫回現有工作流，不分發不合併(D3/D5/D8)；兩側模型＋強度每次 user 手挑(D9)。現處 `[build]`(B3 原型)，規劃見 `LLM_MEMORY.md` B 區。
 - **管轄**：母倉 `Andy_AI_AGENT_WorkFlow` 下獨立子工作流(同 dir 成對 `AGENTS.md`＋`LLM_MEMORY.md`)，交接與審閱獨立於母倉。
 - **Build**：無需建置；入口 `sh council.sh {list|defaults|pick|check|run}`(`-h` 看參數)。
-- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，56 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/{claude,agy}.py`，`lib/council.py` `bin_argv()` 遇 `.py` 以 `sys.executable` 直跑，全項可跑(否決 `.cmd` shim：`cmd.exe` `%*` 拆壞多行 `-p` prompt；真 CLI 若為 npm `.cmd` 同風險，winget `.exe` 不受影響)。
+- **Test**：`python3 -m unittest discover -s tests -v`(於本 dir；假 CLI `tests/fake_bin/`＋temp dir，零額度，53 項)；改 `lib/`、`schemas/`、`prompts/` 後**必**跑。**Windows 無 WSL**：測試依 `os.name` 改用 `fake_bin/{claude,agy}.py`，`lib/council.py` `bin_argv()` 遇 `.py` 以 `sys.executable` 直跑，全項可跑(否決 `.cmd` shim：`cmd.exe` `%*` 拆壞多行 `-p` prompt；真 CLI 若為 npm `.cmd` 同風險，winget `.exe` 不受影響)。
 - **程式碼慣例**：`council.sh` POSIX sh 薄殼 → `lib/council.py`(python3.9 stdlib，禁第三方套件)；註解繁中；CLI 路徑經 env 覆寫(`COUNCIL_CLAUDE_BIN`/`COUNCIL_AGY_BIN`/`COUNCIL_CODEX_BIN`/`COUNCIL_GROK_BIN`/`COUNCIL_CLAUDE_PLANS_DIR`/`COUNCIL_DEFAULTS_FILE`/`COUNCIL_RUNS_FILE`)供 test。
 
 ## 1. 結構與跨模組契約
