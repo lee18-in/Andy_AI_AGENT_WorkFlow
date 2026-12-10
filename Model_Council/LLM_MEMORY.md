@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:33 / 當時階段: build
-- 交接基準 commit: 57764e0 [build] 同步 agent-council B1～B4 修正副本（11/11 SSOT）
+- 最後更新: 2026-12-10 19:46 / 當時階段: build
+- 交接基準 commit: 97917d9 [build] 記錄主倉 D11～D14 複審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 無（D11～D14＋B1～B4 複審會審通過結案）。
+- 進行中任務: Grok headless 修復完成（CLI 權限＋禁 CreatePlan＋尾端 JSON 擷取），待審閱。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -77,6 +77,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-10 19:46 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 授權修復 Grok headless 盲抽連敗 3 根因：①`lib/council.py` `_cmd` Grok 補 `--disallowed-tools CreatePlan --sandbox enabled --allow "Bash(*)"`＋`GROK_DENY_ARGS`（沿用 `AGY_DENY_COMMANDS` 轉 `--deny`，解非白名單 shell `is_error` 與 `CreatePlan` 中斷）；②`parse_json_text()` 支援自多輪旁白擷取尾端最後一個 JSON 物件（含 code fence）；③`tests/test_council.py` 補測（56→57），`COMPONENT_MAP.md` §3-7 記實測事實；覆寫基準 `97917d9`（無待審）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 57、hooks 51/51、e2e 9/9）；實打 `Council.call("grok", ...)` 跑 `python3` 1 呼通過 `draft` schema（`REAL_GROK_OK: True`）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 97917d9..HEAD -- Model_Council`，核 `GROK_DENY_ARGS`、`--disallowed-tools CreatePlan` 與 `parse_json_text()` 邊界。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`。
 
 ### 2026-12-10 19:33 [build] Antigravity (Gemini 4 Neon)
 

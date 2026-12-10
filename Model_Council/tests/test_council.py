@@ -682,6 +682,27 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual((fin["status"], fin["calls"]), ("converged", 6))
         self.assertEqual(fin["sources"], [{"point": "p1", "from": "both"}])
 
+    def test_grok_cmd_sandbox_allow_deny_and_prose_json_extraction(self):
+        # Grok CLI 須帶 --sandbox enabled --allow Bash(*) ＋ --deny 黑名單；result 串有前綴旁白時亦能抽出尾端 JSON
+        prose_draft = "我先查核 {README} 與 diff。\n\n" + json.dumps(draft("g-prose"), ensure_ascii=False)
+        scen = {"claude": [{"out": draft("c")}, {"out": merged("v1")}, quiet(draft("v1"))],
+                "gemini": [{"out": draft("g")}, quiet(draft("v1"))],
+                "grok": [{"text": prose_draft}]}
+        p = self.run_spec("3抽2審 aal cal gbl抽 aal cal審 cal合", scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["status"], fin["skipped_drafters"]), ("converged", []))
+        g_calls = [c for c in self.calls() if c["side"] == "grok"]
+        self.assertEqual(len(g_calls), 1)
+        g_args = g_calls[0]["args"]
+        for tok in ("--disallowed-tools", "CreatePlan", "--sandbox", "enabled", "--allow", "Bash(*)", "--deny", "Bash(rm *)", "Bash(git push *)"):
+            self.assertIn(tok, g_args)
+        lib = load_lib()
+        self.assertEqual(lib.parse_json_text('旁白\n```json\n{"k": 1}\n```'), {"k": 1})
+        self.assertEqual(lib.parse_json_text('前 {bad} 中 {"old": 1} 後 {"new": 2}'), {"new": 2})
+        self.assertIsNone(lib.parse_json_text("純文字無物件"))
+        self.assertIsNone(lib.parse_json_text(123))
+
     def test_parse_spec_variants(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location("council_lib", os.path.join(ROOT, "lib", "council.py"))
