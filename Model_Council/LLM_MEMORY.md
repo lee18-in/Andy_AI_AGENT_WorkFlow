@@ -5,7 +5,7 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 16:12 / 當時階段: build
+- 最後更新: 2026-12-10 16:07 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
 - 進行中任務: D11＋D12 實作完成，待審閱。
@@ -114,7 +114,7 @@
 
 ### B0.10 多方盲抽(D11；已定案；指令與參數由 D12/B0.11 取代)
 
-- O：`codex exec -s read-only --ephemeral --output-schema <檔> -o <檔>`；G：`grok -p --permission-mode plan --output-format json`，**不支援 `--json-schema`**(Cursor 代管推論 rc=1，2026-12-10 實測)→ prompt 附 schema、script 解析 `result` 自驗。
+- O/G CLI 呼叫細節與地雷見 `COMPONENT_MAP.md` §3-7。
 - 失敗：O/G 敗(含重試)→略過、`final.json` `skipped_drafters`；A/C 盲抽敗沿用既有降級。呼叫量 AC 5～9、ACOG 7～11。
 
 ### B0.11 統一會審代號(D12；已定案)
@@ -135,7 +135,7 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
-### 2026-12-10 16:12 [build] Claude Code (Opus 5.5)
+### 2026-12-10 16:07 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 實作 D12(B0.11)：`lib/council.py` `--spec`＋`parse_spec()`/`apply_spec()`，刪 D11 `--drafters/--draft-tier/--draft-effort/--model-o|g/--effort-o|g`；`final.md` 列代號、JSONL 加 `spec`(19 欄)；test 改寫＋解析變體/錯格式案。
 - 驗證方式: unittest 47/47 OK；母倉 `run_tests.py` 5 套 PASS；實模型 V15(`abl cbl obl gbl抽 aam cam審`) converged 7 呼；錯格式 rc=2 未呼模型。
