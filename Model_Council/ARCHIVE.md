@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-10｜#D8 #規格 #減重｜§24｜B0.1 會審流程、B0.2 輸出契約、B0.3 執行環境原文(已定案落地並收錄於 COMPONENT_MAP，自 LLM_MEMORY〈B〉移入減重 >16 KB)
 2026-12-10｜#D11 #D12 #規格｜§23｜B0.7 啟動流程、B0.10 多方盲抽、B0.11 統一代號規格原文＋16:02 D12 定案日誌(D13 取代；自 LLM_MEMORY〈B〉移入減重 >16 KB)
 2026-12-10｜#D11 #plan｜§22｜15:50 D11 多方盲抽定案(規劃見 LLM_MEMORY B0.10；自〈C〉移入減重 >16 KB)
 2026-12-09｜#D50 #P4 #會審 #結案｜§21｜16:50～20:45 D50 P4 `runs.jsonl` 實作與會審通過(2026-12-10 自 LLM_MEMORY〈C〉移入減重 >16 KB)
@@ -326,3 +327,51 @@
 - 驗證方式: 未驗證(純規劃)。
 - 下一個 agent 該做什麼: 依 B0.11 實作 `--spec`＋test＋實模型；D11 審閱仍待 new session。
 - 地雷警告: D11(`77d8056..f6ce37f`)未審即疊改，審閱範圍併計。
+
+## 24. 2026-12-10 封存：B0.1～B0.3 原型規格原文（已落地，自 LLM_MEMORY〈B〉移入減重）
+
+### B0.1 會審流程(D8；D13 起抽/審/合組成與收斂改依 B0.12)
+
+```
+0. brief   主 session: 讀目標倉三檔 → brief.md(題目/限制/驗收標準/相關 file；審閱或改稿時附既有稿)
+1. 盲抽    script 平行: A、C 各出 draft(互不看)
+2. 合併    C 讀雙稿 → v1(注明各點取自哪方)
+3. 接力    A 審改 → C 審改 → A 審改 → C 審改 …(1 輪＝A＋C 各 1 棒)
+4. 停止    script 讀 JSON:
+           - 無異議＝當棒 blocking==0 **且** changes 為空(suggest 只列不套用，彙入 final 交 user)
+           - 連續 2 棒(A、C 各 1)無異議 → 收斂，當棒稿＝終稿
+           - 滿 3 輪(6 棒)仍未收斂 → 停，未解 blocking 列表交 user 裁決，**禁**自行再跑
+5. final   script 組 final.json/final.md(終稿＋全 issue 紀錄＋未解分歧)；不呼模型
+6. 寫回    主 session 摘要寫目標倉 LLM_MEMORY〈B〉；user 拍板〈已定案〉→ [build]
+7. 審閱模式(D2，Online v20 已啟用；判準以目標倉 §2.1 `Council Review` 條為準): brief 附 `git diff <基準>..HEAD`，終稿判 pass/fail，主 session 記錄
+```
+
+- 防來回改: 改回對方前棒因某 issue 所做修改，**須**提新 blocking issue 並引該 issue id 說明，否則禁改回。
+- 輸入瘦身: 每棒只給 brief＋當前稿＋上一棒 issues；全歷史由 script 存 `/tmp/council/<題目id>/`，僅組 final 時用。
+- 每棒獨立 context: script 每棒新起 `claude -p`/`agy -p` 程序，**禁**用 `--continue`/`--resume` 等接續旗標。
+- 主 session 只讀 `final.md`，**禁**讀中間各棒 JSON(防主 context 膨脹)。
+- 附件門檻(暫定，build 實測後調): brief 附 diff/file 合計 > 50 KB → 改附 `git diff --stat`＋相關 hunk 摘要＋file path 清單，模型需全文自行唯讀查閱。
+- 呼叫量: 最少 5 次(2 抽＋1 合＋2 棒)；上限 9 次(2＋1＋6)。僅架構設計、難解 bug、審閱用，小修禁開。
+
+### B0.2 輸出契約
+
+- **模型輸出(3 份 JSON schema，經 `--json-schema` 強制；驗證失敗＝該呼叫失敗)**:
+  - `draft`: `{conclusion, rationale[], risks[], unverified[]}`
+  - `merge`(C 合併 v1): 同 `draft` 加 `sources:[{point, from: claude|gemini|both}]`
+  - `review`(每棒審改): `{issues:[{id, severity: blocking|suggest, target, reason}], changes:[{issue_id, change}], draft:{同 draft}}`；每筆 change **須**對應 blocking `issue_id`；`suggest` **禁**套用；無 blocking **禁**改稿。
+- **script 組裝(不呼模型)**:
+  - `final.json`: `{status: converged|unresolved, degraded: null|claude|gemini, rounds, final_draft:{同 draft}, sources[], issues_log[], unresolved_blocking[], suggestions[]}`；`degraded` 記失敗側，非 null 時 `final.md` 開頭**須**標「單側結論，非雙方共識」。
+  - `final.md`: 由 `final.json` 渲染供主 session 讀；開頭**須**記本次兩側模型＋強度。
+
+### B0.3 執行環境
+
+- `council.sh` 必填參數: `--model-c <id>`、`--effort-c <lv>`、`--model-a <agy id>`(A 側強度嵌 id 後綴)；缺則報錯退出，**禁**自帶預設。A 側**禁**另傳 `--effort`(V2: 與後綴衝突即報錯)。
+- CLI 呼叫形(實效 V7～V13 已驗；A 另帶 `--settings` 權限 JSON，見 `COMPONENT_MAP.md` §3-6):
+  - C: `claude -p --model <id> --effort <lv> --permission-mode plan --output-format json --json-schema <s>`
+  - A: `agy -p --model <id> --mode plan --output-format json --json-schema <s> --print-timeout <dur>`
+- C 側防呆: 呼叫前比對 `--effort` 允許值(`claude` 錯值 rc=0 照跑)；呼叫後比對 `modelUsage` key 與所選模型，不符即判該呼叫失敗(走失敗處理)。
+- 中間產物: repo 外 `/tmp/council/<題目id>/`(§2 temp 規則)，合併寫回後刪；僅記憶摘要進 commit。
+- 失敗處理: 單側逾時/額度耗盡/schema 失敗 → 重試 1 次，仍敗則停止接力，以當前稿直接組 final 並填 `degraded`，**禁**剩一側自審、**禁**靜默當雙方共識。
+- 長時任務可用 tmux(`cli`)，session 名**禁**撞 `llm-server`/`comfyui`/`pure-llm-guard`。
+- script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
+- 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
