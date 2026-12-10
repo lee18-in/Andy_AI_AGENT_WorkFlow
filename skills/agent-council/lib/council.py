@@ -364,7 +364,9 @@ def dump(obj):
 
 def parse_json_text(text):
     """grok 回自由文字：去 code fence 後解析 JSON；失敗回 None。"""
-    s = (text or "").strip()
+    if not isinstance(text, str):
+        return None
+    s = text.strip()
     m = re.match(r"^```(?:json)?\s*\n(.*)\n```$", s, re.S)
     if m:
         s = m.group(1).strip()
@@ -372,6 +374,19 @@ def parse_json_text(text):
         return json.loads(s)
     except ValueError:
         return None
+
+
+def check_merge(got):
+    """B0.2/D11 merge 契約：sources[].from 須為實際交稿方或 both。"""
+    allowed = set(got) | {"both"}
+
+    def _check(out):
+        for s in out["sources"]:
+            if s["from"] not in allowed:
+                return "sources.from %r 非本次交稿方（允許 %s）" % (s["from"], sorted(allowed))
+        return None
+
+    return _check
 
 
 def check_review(out):
@@ -472,12 +487,18 @@ class Council(object):
         if res.get("is_error"):
             return None, "is_error：%s" % str(res.get("result"))[:300], []
         if side in ("claude", "grok"):
-            used = list((res.get("modelUsage") or {}).keys())
+            mu = res.get("modelUsage")
+            if not isinstance(mu, dict):
+                return None, "modelUsage 非 object", []
+            used = list(mu.keys())
             if not any(spec["model"] in k for k in used):
                 # V3：別名可能被靜默替換
                 return None, "modelUsage %s 不含所選 %s" % (used, spec["model"]), []
         if side == "grok":
-            return self._checked(parse_json_text(res.get("result")), schema, extra_check)
+            raw_res = res.get("result")
+            if not isinstance(raw_res, str):
+                return None, "grok result 非字串", []
+            return self._checked(parse_json_text(raw_res), schema, extra_check)
         denied = res.get("denied_actions")
         if denied:
             names = [
@@ -568,7 +589,7 @@ class Council(object):
                 "merge", brief=brief, n=str(len(got)), names="、".join(s + " 稿" for s in got),
                 labels="｜".join("`%s`" % s for s in got), self_side=msite,
                 drafts="\n\n".join("===== %s 稿 =====\n%s" % (s.upper(), dump(drafts[s])) for s in got)),
-                "merge", mspec)
+                "merge", mspec, check_merge(got))
             if m is None:
                 res["degraded"] = msite
                 res["final_draft"] = drafts[(others or got)[0]]
@@ -582,8 +603,8 @@ class Council(object):
         quiet = 0
         for turn in range(1, MAX_ROUNDS * nr + 1):
             side, spec = a.reviewers[(turn - 1) % nr]
-            # D5/D11：首棒新 context，須附全部非合併方原稿＋sources 才查得出 v1 漏點
-            first = turn == 1 and bool(others)
+            # D5/D11：首棒新 context，須附全部非合併方原稿＋sources 才查得出 v1 漏點；單稿免合併不附
+            first = turn == 1 and len(got) > 1 and bool(others)
             note = ("- 首棒專責：對照下方「%s」與 sources，查 v1 是否漏掉各稿要點，漏者列 blocking。\n"
                     % "、".join(s.upper() + " 原稿" for s in others) if first else "")
             ref = ("".join("\n===== %s 原稿（首棒查漏用）=====\n%s\n" % (s.upper(), dump(drafts[s]))
@@ -786,7 +807,7 @@ def parse_spec(text):
 def apply_roles(a):
     """D13：定盲抽／審／合三組模型（a.drafters dict、a.reviewers [(側, spec)]、a.merger (側, spec)）。
     --spec 逐方自對照檔取；否則沿用 C/A 低階參數（盲抽 AC、審 A→C、C 合併）。"""
-    if not a.spec:
+    if a.spec is None:
         c = {"model": a.model_c, "effort": a.effort_c}
         g = {"model": a.model_a, "effort": None}
         a.drafters = {"gemini": g, "claude": c}
@@ -1039,7 +1060,7 @@ def main(argv=None):
             print("C_MODEL=%s\nC_EFFORT=%s\nA_MODEL=%s" % (d["C_MODEL"], d["C_EFFORT"], d["A_MODEL"]))
             return 0
         a_models = None
-        if a.spec:
+        if a.spec is not None:
             if a.tier or a.effort or a.model_c or a.effort_c or a.model_a:
                 raise CouncilError("--spec 不得與 --tier/--effort/--model-*/--effort-c 併用")
             apply_roles(a)

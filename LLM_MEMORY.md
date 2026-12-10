@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:01 / 當時階段: build
+- 最後更新: 2026-12-10 19:22 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
-- 進行中任務: `agent-council` D11～D14 會審 FAIL，待 user 裁決後先修 `Model_Council` 再同步重審。
-- 阻塞點: 2026-12-10 19:01 會審 FAIL `77d8056..af63fcc`(D11～D14 併審，4 blocking 於 `lib/council.py` 連帶影響 `skills/agent-council/`，待 user 裁決修正後重審)
+- 進行中任務: `agent-council` 同步 `Model_Council` B1～B4 修正完成，待重審。
+- 阻塞點: 2026-12-10 19:22 D11～D14＋B1～B4 修正待重審 `77d8056..HEAD`（覆蓋 19:01 會審 FAIL 4 blocking）
 - 已解除: 2026-12-09 21:01 會審通過 `12529c7..827c094`(D50 P1～P4＋B1/B2，`Model_Council` 20:45 過)；16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-10 19:22 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 裁決修畢 `Model_Council` 會審 blocking B1～B4 後，執行 `sh scripts/sync_skills.sh` 將 `lib/council.py` 單向同步至 `skills/agent-council/lib/council.py`（11/11 逐 byte 一致）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 56、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`（與 `Model_Council` 併重審 B1～B4 修法及 SSOT 零漂移）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 基準維持 `77d8056` 不覆寫；`COMPONENT_MAP.md` 15,555 B（>94%）下次寫前先分流；僅本地提交未 `push`。
 
 ### 2026-12-10 19:01 [build] Antigravity (Gemini 4 Neon)
 
