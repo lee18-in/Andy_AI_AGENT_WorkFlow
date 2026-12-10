@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-10｜#D11 #plan｜§22｜15:50 D11 多方盲抽定案(規劃見 LLM_MEMORY B0.10；自〈C〉移入減重 >16 KB)
 2026-12-09｜#D50 #P4 #會審 #結案｜§21｜16:50～20:45 D50 P4 `runs.jsonl` 實作與會審通過(2026-12-10 自 LLM_MEMORY〈C〉移入減重 >16 KB)
 2026-12-09｜#D10 #marker #審閱 #結案｜§20｜14:16～15:25 D10 user 實測簽結、`models_file_from_marker()` 實作與跨模型審過(自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D10 #tier #結案｜§19｜13:52 D10 `--tier/--effort` 實作交接原文(14:16 user 實測簽結；自 LLM_MEMORY〈C〉移入)
@@ -279,3 +280,12 @@
 - 驗證方式: 純 `LLM_MEMORY.md` 更新；所有歷史細節均已在同 dir `ARCHIVE.md` §1～§19。
 - 下一個 agent 該做什麼: 執行 D50 Step 5（P4 `runs.jsonl`＋`COUNCIL_RUNS_FILE` 隔離測試）。
 - 地雷警告: 僅本地提交未 `push`。
+
+## 22. 2026-12-10 D11 定案日誌
+
+#### 2026-12-10 15:50 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 15:4x 令「切 plan & 直接實作測試」→ 定案 D11 多方盲抽(B0.10)，隨即依 user 授權轉 `[build]`；覆寫基準 `77d8056`(無待審)。
+- 驗證方式: 未驗證(純規劃)；codex/grok headless 已小額實打(見 B0.10)。
+- 下一個 agent 該做什麼: 依 B0.10 實作＋test＋實模型 ACOG(盲抽 B/L、互審 A/L)。
+- 地雷警告: grok 本機走 Cursor 代管推論，`--json-schema` 直接 rc=1。

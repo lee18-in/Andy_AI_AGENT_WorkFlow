@@ -156,13 +156,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`；查 codex `-o` 解析、grok 無 schema 自驗、`apply_drafters` 覆寫優先序、O/G 敗不降級。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: grok `--json-schema` 本機 rc=1；codex `--add-dir`＝可寫目錄禁傳；未 `push`。
 
-### 2026-12-10 15:50 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 15:4x 令「切 plan & 直接實作測試」→ 定案 D11 多方盲抽(B0.10)，隨即依 user 授權轉 `[build]`；覆寫基準 `77d8056`(無待審)。
-- 驗證方式: 未驗證(純規劃)；codex/grok headless 已小額實打(見 B0.10)。
-- 下一個 agent 該做什麼: 依 B0.10 實作＋test＋實模型 ACOG(盲抽 B/L、互審 A/L)。
-- 地雷警告: grok 本機走 Cursor 代管推論，`--json-schema` 直接 rc=1。
-
 ## D. 已封存結論(自〈交接日誌〉壓縮搬入,唯讀)
 
 <!-- 專案技術脈絡（建置指令、測試指令、程式碼慣例）自 v10 起一律記載於同目錄的 COMPONENT_MAP.md（見 AGENTS.md §0）。 -->
