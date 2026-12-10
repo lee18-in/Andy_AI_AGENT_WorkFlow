@@ -602,7 +602,7 @@ class CouncilTest(unittest.TestCase):
 
     def test_spec_invalid_rejected_no_calls(self):
         mf = self.spec_models()
-        for spec in ("", "abl cbl抽 aal cal審 cal合",             # 缺 n抽m審
+        for spec in ("", "abl抽 aal審 cal合",                     # 省略 n抽m審 仍須抽 ≥2
                      "1抽1審 abl抽 aal審 cal合",                   # n<2
                      "2抽0審 abl cbl抽 cal合",                     # m<1／缺審組
                      "3抽2審 abl cbl抽 aal cal審 cal合",           # n 與代號數不符
@@ -636,6 +636,8 @@ class CouncilTest(unittest.TestCase):
         got = lib.parse_spec("[會審 4抽1審 a c o gs抽 c審 g合]")
         self.assertEqual(got["抽"], [("A", "A", "M"), ("C", "A", "M"), ("O", "A", "M"), ("G", "S", "M")])
         self.assertEqual((got["審"], got["合"]), ([("C", "A", "M")], [("G", "A", "H")]))
+        # n抽m審 可省略（依代號數）
+        self.assertEqual(lib.parse_spec("[會審 abl cbl obl gbl抽 aam cam審 cbm合]"), want)
         got = lib.parse_spec("2抽2審 ah cbx抽 a ch審 om合")
         self.assertEqual(got["抽"], [("A", "A", "H"), ("C", "B", "X")])
         self.assertEqual((got["審"], got["合"]), ([("A", "A", "H"), ("C", "A", "H")], [("O", "A", "M")]))

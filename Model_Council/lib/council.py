@@ -725,15 +725,14 @@ SPEC_EXAMPLE = "4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合"
 
 def parse_spec(text):
     """D13：解析 `[會審 n抽m審 <抽組>抽 <審組>審 <合>合]` → {組: [(方, 等級, 強度)…]}；不合法 raise（不呼模型）。
+    `n抽m審` 選填（user 2026-12-10 16:5x）：省略則依代號數，有寫則須相符。
     代號＝方 a/c/o/g＋選填等級 s/a/b＋選填強度 l/m/h/x，代號間以空白分隔（如 `ca` 會被讀成 c 方 a 級）。"""
     def bad(why):
         return CouncilError("會審代號%s（例：%s）：%r" % (why, SPEC_EXAMPLE, text))
     body = re.sub(r"[\[\]]|會審", " ", text or "").lower()
     head = re.match(r"\s*(\d+)\s*抽\s*(\d+)\s*審", body)
-    if not head:
-        raise bad("須以 n抽m審 開頭")
     groups, pending = {}, []
-    for tok in body[head.end():].split():
+    for tok in body[head.end() if head else 0:].split():
         mt = re.fullmatch(r"([acog][sab]?[lmhx]?)?(抽|審|合)?", tok)
         if not mt:
             raise bad("含無法辨識的 %r" % tok)
@@ -758,11 +757,11 @@ def parse_spec(text):
                 raise bad("審組只能選 a、c")
             rows.append((side, (tier or "a").upper(), (eff or SPEC_EFFORT_DEFAULT[kind][side]).upper()))
         out[kind] = rows
-    n, m = int(head.group(1)), int(head.group(2))
+    n, m = (int(head.group(1)), int(head.group(2))) if head else (len(out["抽"]), len(out["審"]))
     if n < 2 or len(out["抽"]) != n:
         raise bad("抽須 ≥2 方且與 n 相符")
-    if m < 1 or len(out["審"]) != m:
-        raise bad("審須 ≥1 方且與 m 相符")
+    if len(out["審"]) != m:
+        raise bad("審須與 m 相符")
     if len(out["合"]) != 1:
         raise bad("合須恰 1 方")
     return out

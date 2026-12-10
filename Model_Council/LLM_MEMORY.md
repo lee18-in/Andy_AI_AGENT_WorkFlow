@@ -106,7 +106,7 @@
 
 - 選單(D14)：只打 `[會審]` → 對話框簡化版(1 次問抽/審/合＋要改哪組，只問要改的組逐方等級強度)；另 `council.sh pick` 終端機游標選單(↑↓ 列、空白勾、Tab 切欄、←→ 調值、Enter 下步)，代號存 `~/.config/agent-council/last_spec`＋剪貼簿。
 - 快速：`[會審 n抽m審 <抽組>抽 <審組>審 <合>合]`；代號＝方(a/c/o/g，**必打**)＋選填等級(s/a/b)＋選填強度(l/m/h/x)，空白分隔、組序不拘。
-- 規則：n≥2、m≥1 且須等於代號數；審組只收 a/c；合組恰 1 方(任一側)；同組同方不重複。
+- 規則：`n抽m審` 選填(user 16:5x 改：省略依代號數，有寫須相符)；n≥2、m≥1；審組只收 a/c；合組恰 1 方(任一側)；同組同方不重複。
 - 預設：等級 a；強度 抽 m、審 a h／c m、合 a h／c m／o m／g h；x 不支援自動降。
 - 流程：盲抽任一方敗略過照跑(4A)，剩 1 稿免合併、全敗 rc=3；審組非合併方先、輪流，每方各 1 棒無異議收斂，滿 3 輪(3m 棒)停；合/審敗＝`degraded`；m=1 或單一廠商審，`final.md` 標「非跨模型互審」(user 同意：不得當 §2.1 會審通過)。
 - B0.10(D11)/B0.11(D12)原文移 `ARCHIVE.md` §23；O/G CLI 細節見 `COMPONENT_MAP.md` §3-7。
@@ -124,7 +124,7 @@
 
 ### 2026-12-10 16:29 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商警示；JSONL v3 18 欄；test 47→50。追加 D14：`Picker` 狀態機＋curses `pick`(ESC 序列手動解析)、`save_last_spec()`；test→53。
+- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商警示；JSONL v3 18 欄；test 47→50。16:5x `n抽m審` 改選填。追加 D14：`Picker` 狀態機＋curses `pick`(ESC 序列手動解析)、`save_last_spec()`；test→53。
 - 驗證方式: unittest 53/53 OK；母倉 `run_tests.py` 5 套 PASS；真 config `check --spec` 零額度通過；`pick` 以 pty 模擬按鍵(CSI 與 SS3 方向鍵、q 取消)產合法代號；實模型未跑。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11＋D12＋D13 併審)；查 `parse_spec` 預設/邊界、單稿免合併、審組順序與 3m 棒上限、`degraded` 語意、`pick` 按鍵；建議補 1 次實模型。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；runs.jsonl 由 v2(19 欄)改 v3(18 欄)，舊行並存。
