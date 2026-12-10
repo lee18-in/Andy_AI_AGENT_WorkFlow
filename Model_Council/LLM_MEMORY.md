@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-09 20:45 / 當時階段: build
-- 交接基準 commit: a23ac05 [build] 完成 D50 省 token harness 化（共用層＋P1～P4＋統一測試）
+- 最後更新: 2026-12-10 15:50 / 當時階段: build
+- 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 無（D50 P4 會審通過結案）。
+- 進行中任務: D11 多方盲抽(ACOG)實作(B0.10)。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -100,8 +100,9 @@
 | D8 | 單一流程: 盲抽 → C 合併 v1 → A/C 交替審改；連續 2 棒無異議收斂；改回對方修改須新 blocking；滿 3 輪(6 棒)未過交 user(B0.1) | 雙稿保留多樣性、單稿好追；上限防無限互審 | 已定案 |
 | D9 | C、A 模型＋強度每次 user 手挑(先模型後強度)；script 必填、程式碼無預設；預設僅存每機設定檔且仍須確認(B0.7) | 廠商約每月改版改名，寫死需頻繁改 skill | 已定案；模型部分由 D10 修訂 |
 | D10 | 模型名改由母倉 `config/models.json`(單一真相源，母倉 D49)提供 S/A/B 等級；`--tier` 取 C/A 模型，明示 `--model-c`/`--model-a` 優先覆寫；強度仍每次手挑；開跑前仍列實際組合給 user 確認；程式碼仍禁寫死模型名 | 改名只改 1 檔、各機 `git pull` 生效；保留 D9「程式碼無模型名」本意 | 已定案(user 2026-12-09 授權直接開工) |
+| D11 | 盲抽方可選 `--drafters`(A、C 必含，可加 O=`codex`、G=`grok`；預設 AC)；O/G 只盲抽、唯讀、敗則略過照跑並於 final 註明；合併仍固定 C、互審仍只 A/C；A 首棒對照全部非 C 原稿查漏；盲抽可另設 `--draft-tier/--draft-effort`(B0.10) | 多廠商稿補漏；O/G 不進互審免流程膨脹 | 已定案(user 2026-12-10 15:4x 裁 1A 2A 3A＋指令分級) |
 
-(D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09)
+(D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09；D11 user 2026-12-10)
 
 ### B0.9 會審等級(D10；已定案)
 
@@ -109,6 +110,13 @@
 - 對照檔查找序: `--models-file` > env `COUNCIL_MODELS_FILE` > 預設檔鍵 `MODELS_FILE` > 自 `lib/` 實體路徑往上 ≤4 層找 `config/models.json` > 複製安裝標記檔 `.agent-workflow-source` 反推母倉(user 2026-12-09 14:30 令「他機免手設」追加)；找不到且用 `--tier` → rc=2。
 - 強度(user 2026-12-09 追加)：`--effort L|M|H|X`(X＝xhigh)兩側共用；A 側 id 存家族名＋後綴；模型不支援即逐側往下降(無 X 降 H)。
 - `fable` 納入 C 側允許別名(S 級需要；需另購額度屬 user 已知)。
+
+### B0.10 多方盲抽(D11；已定案)
+
+- 指令：`[會審]`＝AC 盲抽＋AC 互審(不變)；`[會審 ACOG]`(或 `ACO`/`ACG`)＝多方盲抽、C 合併、AC 互審；盲抽與互審可分級，如 `盲抽=BL 審=AL`。
+- script：`--drafters ACOG`；`--draft-tier/--draft-effort` 只作用於盲抽(四方取該級模型)，合併＋互審用 `--tier/--effort`；O/G 可 `--model-o/--effort-o/--model-g/--effort-g` 覆寫。
+- O：`codex exec -s read-only --ephemeral --output-schema <檔> -o <檔>`；G：`grok -p --permission-mode plan --output-format json`，**不支援 `--json-schema`**(Cursor 代管推論 rc=1，2026-12-10 實測)→ prompt 附 schema、script 解析 `result` 自驗。
+- 失敗：O/G 敗(含重試)→略過、`final.json` `skipped_drafters`；A/C 盲抽敗沿用既有降級。呼叫量 AC 5～9、ACOG 7～11。
 
 ### B0.4～B0.5、B2/B3(全完成)：已移 `ARCHIVE.md` §17(D2 修憲軌跡、風險 3 項：額度限流未量測、C 合併偏袒→`sources`＋A 首棒查漏、plan 擋寫已解)
 
@@ -120,6 +128,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-10 15:50 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 15:4x 令「切 plan & 直接實作測試」→ 定案 D11 多方盲抽(B0.10)，隨即依 user 授權轉 `[build]`；覆寫基準 `77d8056`(無待審)。
+- 驗證方式: 未驗證(純規劃)；codex/grok headless 已小額實打(見 B0.10)。
+- 下一個 agent 該做什麼: 依 B0.10 實作＋test＋實模型 ACOG(盲抽 B/L、互審 A/L)。
+- 地雷警告: grok 本機走 Cursor 代管推論，`--json-schema` 直接 rc=1。
 
 ### 2026-12-09 20:45 [build] Antigravity (Gemini 4 Neon)
 
