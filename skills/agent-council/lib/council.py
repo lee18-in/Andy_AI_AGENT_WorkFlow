@@ -725,14 +725,29 @@ SPEC_EXAMPLE = "4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合"
 
 def parse_spec(text):
     """D13：解析 `[會審 n抽m審 <抽組>抽 <審組>審 <合>合]` → {組: [(方, 等級, 強度)…]}；不合法 raise（不呼模型）。
-    `n抽m審` 選填（user 2026-12-10 16:5x）：省略則依代號數，有寫則須相符。
+    `n抽m審` 選填（user 2026-12-10 16:5x）：省略則依代號數，有寫則須相符；亦可用句點分組 `<抽> . <審> . <合>`。
     代號＝方 a/c/o/g＋選填等級 s/a/b＋選填強度 l/m/h/x，代號間以空白分隔（如 `ca` 會被讀成 c 方 a 級）。"""
     def bad(why):
         return CouncilError("會審代號%s（例：%s）：%r" % (why, SPEC_EXAMPLE, text))
     body = re.sub(r"[\[\]]|會審", " ", text or "").lower()
     head = re.match(r"\s*(\d+)\s*抽\s*(\d+)\s*審", body)
+    rest = body[head.end() if head else 0:]
     groups, pending = {}, []
-    for tok in body[head.end() if head else 0:].split():
+    if "." in rest:
+        # 句點分組（user 2026-12-10 17:0x）：固定 抽 . 審 . 合，禁與組名混用
+        if re.search(r"[抽審合]", rest):
+            raise bad("句點分組不得再寫 抽／審／合")
+        segs = rest.split(".")
+        if len(segs) != len(SPEC_KINDS):
+            raise bad("句點分組須恰 3 段（抽 . 審 . 合）")
+        for kind, seg in zip(SPEC_KINDS, segs):
+            codes = seg.split()
+            bads = [c for c in codes if not re.fullmatch(r"[acog][sab]?[lmhx]?", c)]
+            if bads or not codes:
+                raise bad("%s段含無法辨識的 %r 或無代號" % (kind, bads))
+            groups[kind] = codes
+        rest = ""
+    for tok in rest.split():
         mt = re.fullmatch(r"([acog][sab]?[lmhx]?)?(抽|審|合)?", tok)
         if not mt:
             raise bad("含無法辨識的 %r" % tok)

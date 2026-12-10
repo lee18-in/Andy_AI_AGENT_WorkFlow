@@ -615,7 +615,11 @@ class CouncilTest(unittest.TestCase):
                      "2抽1審 abl cbl抽 aal審 cal合 多餘",
                      "2抽1審 abl cbl抽 aal審 cal合 abl抽",         # 組重複
                      "2抽1審 abl cbl抽 aal審 cal",                 # 代號後缺組名
-                     "2抽1審 ablcbl抽 aal審 cal合"):               # 代號須空白分隔
+                     "2抽1審 ablcbl抽 aal審 cal合",                # 代號須空白分隔
+                     "abl cbl . aal . cal . abl",                  # 句點須恰 3 段
+                     "abl cbl抽 . aal . cal",                      # 句點與組名混用
+                     "abl cbl . . cal",                            # 句點段無代號
+                     "abl . aal . cal"):                           # 句點分組仍須抽 ≥2
             p = self.sh(["check", "--spec", spec, "--models-file", mf])
             self.assertEqual(p.returncode, 2, (spec, p.stdout))
         p = self.sh(["check", "--spec", "2抽1審 abl cbl抽 aal審 cal合", "--tier", "A", "--models-file", mf])
@@ -636,6 +640,9 @@ class CouncilTest(unittest.TestCase):
         got = lib.parse_spec("[會審 4抽1審 a c o gs抽 c審 g合]")
         self.assertEqual(got["抽"], [("A", "A", "M"), ("C", "A", "M"), ("O", "A", "M"), ("G", "S", "M")])
         self.assertEqual((got["審"], got["合"]), ([("C", "A", "M")], [("G", "A", "H")]))
+        # 句點分組：抽 . 審 . 合（可帶 n抽m審）
+        for text in ("會審  abl cbl obl gbl  .   aam cam  .   cbm  ", "[會審 4抽2審 abl cbl obl gbl . aam cam . cbm]"):
+            self.assertEqual(lib.parse_spec(text), want, text)
         # n抽m審 可省略（依代號數）
         self.assertEqual(lib.parse_spec("[會審 abl cbl obl gbl抽 aam cam審 cbm合]"), want)
         got = lib.parse_spec("2抽2審 ah cbx抽 a ch審 om合")
