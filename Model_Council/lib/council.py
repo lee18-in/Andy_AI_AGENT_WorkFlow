@@ -4,10 +4,11 @@
 子命令：
   list                 列兩側可選模型（零額度）
   defaults             讀每機預設檔並驗是否仍在清單（零額度）
+  pick                 終端機游標選單產會審代號（零額度，D14）
   check  <必填參數>     只預檢參數與清單（零額度，不呼模型）
   run    <必填參數> --brief <file>  跑完整會審，印 final.md 路徑
 
-流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.12（D8/D9/D11/D13）。
+流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.12、B0.13（D8/D9/D11/D13/D14）。
 """
 import argparse
 import datetime
@@ -789,11 +790,182 @@ def apply_roles(a):
     a.reviewers = sorted((pick(*r) for r in g["審"]), key=lambda r: r[0] == a.merger[0])
 
 
+# ---------- pick：終端機游標選單（D14；零額度，只產代號） ----------
+
+LAST_SPEC_ENV = "COUNCIL_LAST_SPEC_FILE"
+DEFAULT_LAST_SPEC = os.path.expanduser("~/.config/agent-council/last_spec")
+PICK_STEPS = (("抽", "ACOG", "盲抽（至少 2 家）"), ("審", "AC", "審閱（至少 1 家，只限 Gemini／Claude）"),
+              ("合", "ACOG", "合併（選 1 家）"))
+PICK_DEFAULT_ON = {"抽": "AC", "審": "AC", "合": "C"}
+PICK_TIERS = "SAB"
+PICK_EFFORTS = "LMHX"
+
+
+class Picker(object):
+    """選單狀態機（與 curses 分離以便 test）：key() 吃 up/down/left/right/tab/space/enter/back/quit。
+    ↑↓ 選列、空白勾選（合＝單選）、Tab 切等級／強度欄、←→ 調該欄值、Enter 下一步、back 上一步。"""
+
+    def __init__(self, models_file):
+        self.mf = models_file
+        load_models(models_file)  # 先驗對照檔
+        self.step, self.row, self.col, self.msg, self.done = 0, 0, 0, "", None
+        self.state = {}
+        for kind, sides, _ in PICK_STEPS:
+            self.state[kind] = {s: {"on": s in PICK_DEFAULT_ON[kind], "tier": "A",
+                                    "eff": SPEC_EFFORT_DEFAULT[kind][s]} for s in sides}
+
+    def model(self, side, tier, eff):
+        try:
+            got, note = resolve_sides(tier, self.mf, eff, side)
+            return got[side][1] + ("" if side == "A" else "/" + got[side][2]) + ("（降級）" if "降為" in note else "")
+        except CouncilError:
+            return "（對照檔無此等級）"
+
+    def picked(self, kind):
+        return [s for s, v in self.state[kind].items() if v["on"]]
+
+    def spec(self):
+        parts = []
+        for kind, _, _ in PICK_STEPS:
+            parts.append(" ".join("%s%s%s" % (s.lower(), v["tier"].lower(), v["eff"].lower())
+                                  for s, v in self.state[kind].items() if v["on"]) + kind)
+        return "[會審 %d抽%d審 %s]" % (len(self.picked("抽")), len(self.picked("審")), " ".join(parts))
+
+    def key(self, k):
+        self.msg = ""
+        if k == "quit":
+            self.done = False
+            return
+        if self.step == len(PICK_STEPS):  # 確認頁
+            if k == "enter":
+                parse_spec(self.spec())  # 防呆：選單產物必合法
+                self.done = True
+            elif k == "back":
+                self.step -= 1
+            return
+        kind, sides, _ = PICK_STEPS[self.step]
+        cur = self.state[kind][sides[self.row]]
+        if k == "up":
+            self.row = (self.row - 1) % len(sides)
+        elif k == "down":
+            self.row = (self.row + 1) % len(sides)
+        elif k == "tab":
+            self.col = 1 - self.col
+        elif k in ("left", "right"):
+            d = 1 if k == "right" else -1
+            if self.col == 0:
+                cur["tier"] = PICK_TIERS[(PICK_TIERS.index(cur["tier"]) + d) % len(PICK_TIERS)]
+            else:
+                cur["eff"] = PICK_EFFORTS[(PICK_EFFORTS.index(cur["eff"]) + d) % len(PICK_EFFORTS)]
+            cur["on"] = True
+            if kind == "合":
+                self._only(kind, sides[self.row])
+        elif k == "space":
+            if kind == "合":
+                self._only(kind, sides[self.row])
+            else:
+                cur["on"] = not cur["on"]
+        elif k == "enter":
+            n, need = len(self.picked(kind)), {"抽": 2, "審": 1, "合": 1}[kind]
+            if n < need:
+                self.msg = "至少選 %d 家" % need
+            else:
+                self.step, self.row, self.col = self.step + 1, 0, 0
+        elif k == "back" and self.step > 0:
+            self.step, self.row, self.col = self.step - 1, 0, 0
+
+    def _only(self, kind, side):
+        for s, v in self.state[kind].items():
+            v["on"] = s == side
+
+    def lines(self):
+        if self.step == len(PICK_STEPS):
+            L = ["━━ 會審 確認 ━━━━━━━━━━━━━━━━━━━━", "", "代號：" + self.spec(), ""]
+            for kind, _, _ in PICK_STEPS:
+                L.append("%s：%s" % (kind, "、".join(
+                    self.model(s, v["tier"], v["eff"]) for s, v in self.state[kind].items() if v["on"])))
+            return L + ["", "Enter 存檔並結束（代號複製到剪貼簿）  b 上一步  q 取消"]
+        kind, sides, title = PICK_STEPS[self.step]
+        L = ["━━ 會審 %d/%d：%s ━━━━━━━━━━" % (self.step + 1, len(PICK_STEPS), title), "",
+             "      家             等級    強度    模型"]
+        for i, s in enumerate(sides):
+            v = self.state[kind][s]
+            box = ("(•)" if v["on"] else "( )") if kind == "合" else ("[x]" if v["on"] else "[ ]")
+            t = ("◀%s▶" if i == self.row and self.col == 0 else " %s ") % v["tier"].lower()
+            e = ("◀%s▶" if i == self.row and self.col == 1 else " %s ") % v["eff"].lower()
+            L.append("%s %s %-12s  %s     %s     %s" % ("▸" if i == self.row else " ", box,
+                                                    SIDE_NAME[LETTER_SIDE[s]], t, e,
+                                                    self.model(s, v["tier"], v["eff"])))
+        L += ["", "↑↓ 移動  空白 勾選  Tab 切等級/強度  ←→ 調整  Enter 下一步  b 上一步  q 取消",
+              "等級 s 最高 a 中 b 省；強度 l 低 m 中 h 高 x 最高（不支援自動降）"]
+        if self.msg:
+            L += ["", "⚠ " + self.msg]
+        return L
+
+
+def save_last_spec(spec):
+    """存最近一次選單代號（供 LLM 讀）；best-effort 複製到剪貼簿（macOS pbcopy／Windows clip）。回傳存檔路徑。"""
+    path = os.path.abspath(os.path.expanduser(os.environ.get(LAST_SPEC_ENV) or DEFAULT_LAST_SPEC))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(spec + "\n")
+    for tool in ("pbcopy", "clip"):
+        if shutil.which(tool):
+            try:
+                subprocess.run([tool], input=spec, universal_newlines=True, timeout=5)
+            except (OSError, subprocess.SubprocessError):
+                pass
+            break
+    return path
+
+
+def run_picker(picker):
+    """curses 畫面；回傳 True＝確認、False＝取消。"""
+    try:
+        import curses
+    except ImportError:
+        raise CouncilError("本機 python 無 curses（如 Windows 原生 python）：改用對話框選單或直接打代號")
+    import locale
+    locale.setlocale(locale.LC_ALL, "")  # 中文寬字元
+    os.environ.setdefault("ESCDELAY", "25")
+    keymap = {curses.KEY_UP: "up", curses.KEY_DOWN: "down", curses.KEY_LEFT: "left", curses.KEY_RIGHT: "right",
+              9: "tab", ord(" "): "space", 10: "enter", 13: "enter", curses.KEY_ENTER: "enter",
+              ord("b"): "back", curses.KEY_BACKSPACE: "back", 127: "back", 27: "back",
+              ord("q"): "quit", ord("k"): "up", ord("j"): "down", ord("h"): "left", ord("l"): "right"}
+
+    def loop(scr):
+        curses.curs_set(0)
+        while picker.done is None:
+            scr.erase()
+            h, w = scr.getmaxyx()
+            for y, line in enumerate(picker.lines()[:h - 1]):
+                try:
+                    scr.addstr(y, 0, line[:w - 1])
+                except curses.error:
+                    pass
+            scr.refresh()
+            c = scr.getch()
+            if c == 27:  # 終端機未轉譯之方向鍵 ESC [ A／ESC O A；單按 ESC＝上一步
+                scr.nodelay(True)
+                seq = [scr.getch(), scr.getch()]
+                scr.nodelay(False)
+                if seq[0] in (ord("["), ord("O")):
+                    c = {ord("A"): curses.KEY_UP, ord("B"): curses.KEY_DOWN,
+                         ord("C"): curses.KEY_RIGHT, ord("D"): curses.KEY_LEFT}.get(seq[1], -1)
+            k = keymap.get(c)
+            if k:
+                picker.key(k)
+    curses.wrapper(loop)
+    return picker.done
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="council.sh", description="Model_Council 會審")
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("list", help="列兩側可選模型（零額度）")
     sub.add_parser("defaults", help="讀每機預設檔並驗證（零額度）")
+    pp = sub.add_parser("pick", help="終端機游標選單產會審代號（零額度；須互動終端機）")
+    pp.add_argument("--models-file", default=None, help="模型對照檔路徑（預設自動查找，B0.9）")
     pc = sub.add_parser("check", help="只預檢（零額度）")
     add_model_args(pc)
     pr = sub.add_parser("run", help="跑完整會審")
@@ -831,6 +1003,18 @@ def main(argv=None):
                             print("T\t%s" % resolve_tier(t, mf)[3])
                     except CouncilError as e:
                         print("T\t%s 級：%s" % (t, e))
+            return 0
+        if a.cmd == "pick":
+            if not (sys.stdin.isatty() and sys.stdout.isatty()):
+                raise CouncilError("pick 須在互動終端機執行（另開終端機分頁跑 `sh council.sh pick`）")
+            picker = Picker(find_models_file(a.models_file))
+            if not run_picker(picker):
+                log("已取消")
+                return 1
+            spec = picker.spec()
+            path = save_last_spec(spec)
+            print(spec)
+            log("已存 %s 並複製到剪貼簿；回對話打「%s <題目>」即可" % (path, spec))
             return 0
         if a.cmd == "defaults":
             d, why = read_defaults()

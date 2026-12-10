@@ -542,6 +542,56 @@ class CouncilTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(turns, f)), f)
         self.assertNotIn("審閱僅單一廠商", read(os.path.join(self.work, "t1", "final.md")))
 
+    # ---------- D14 pick 游標選單 ----------
+
+    def test_pick_keys_build_valid_spec(self):
+        lib = load_lib()
+        pk = lib.Picker(self.spec_models())
+        self.assertIn("gemini-4-neon-medium", "\n".join(pk.lines()))
+        pk.key("enter")  # 預設抽 a c
+        self.assertEqual(pk.step, 1)
+        pk.key("down")
+        pk.key("space")  # 審取消 c
+        pk.key("up")
+        pk.key("left")  # a 等級 A→S
+        pk.key("tab")
+        pk.key("right")  # a 強度 H→X
+        pk.key("enter")
+        for k in ("down", "down", "space", "enter"):  # 合改 O
+            pk.key(k)
+        self.assertEqual(pk.spec(), "[會審 2抽1審 aam cam抽 asx審 oam合]")
+        self.assertIn("代號：", "\n".join(pk.lines()))
+        pk.key("enter")
+        self.assertIs(pk.done, True)
+        self.assertEqual(lib.parse_spec(pk.spec())["審"], [("A", "S", "X")])
+
+    def test_pick_guards_back_and_quit(self):
+        lib = load_lib()
+        pk = lib.Picker(self.spec_models())
+        pk.key("space")  # 抽只剩 c → 擋
+        pk.key("enter")
+        self.assertEqual((pk.step, pk.msg), (0, "至少選 2 家"))
+        pk.key("space")
+        pk.key("enter")
+        pk.key("enter")
+        pk.key("right")  # 合：調 a 等級即改選 a（單選）
+        self.assertEqual(pk.picked("合"), ["A"])
+        pk.key("back")
+        self.assertEqual(pk.step, 1)
+        pk.key("quit")
+        self.assertIs(pk.done, False)
+
+    def test_pick_requires_tty_and_save_last_spec(self):
+        p = self.sh(["pick", "--models-file", self.spec_models()])
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("互動終端機", p.stderr)
+        lib = load_lib()
+        path = os.path.join(self.tmp, "cfg", "last_spec")
+        with mock.patch.dict(os.environ, {"COUNCIL_LAST_SPEC_FILE": path}), \
+             mock.patch.object(lib.shutil, "which", return_value=None):
+            self.assertEqual(lib.save_last_spec("[會審 x]"), path)
+        self.assertEqual(read(path), "[會審 x]\n")
+
     def test_spec_x_downgrade_and_ac_only(self):
         # gbx：G 無 xhigh 降 high；只 AC 盲抽時無 O/G 呼叫
         p = self.sh(["check", "--spec", "3抽2審 abl cbx gbx抽 aal cal審 cal合", "--models-file", self.spec_models()])

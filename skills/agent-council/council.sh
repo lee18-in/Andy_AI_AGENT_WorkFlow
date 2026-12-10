@@ -4,6 +4,7 @@
 # 用法：
 #   sh council.sh list                      # 列兩側可選模型（零額度）
 #   sh council.sh defaults                  # 驗每機預設檔 ~/.config/agent-council/defaults
+#   sh council.sh pick                      # D14：游標選單（↑↓ 空白 Tab ←→ Enter）產代號，存 ~/.config/agent-council/last_spec
 #   sh council.sh check --model-c <id> --effort-c <lv> --model-a <agy id>
 #   sh council.sh run   --model-c <id> --effort-c <lv> --model-a <agy id> --brief <brief.md> [--id <題目id>] [--add-dir <dir>]...
 #   sh council.sh run   --spec "[會審 4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合]" --brief <brief.md>
