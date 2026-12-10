@@ -46,7 +46,7 @@
 |---|---|---|
 | `[套WF]` / `[套用WF]` / `[WF]` | `agent-workflow` | 先跑 `workflow_scan.py` 盤點單倉、巢狀子工作流或多倉父目錄；依結果自動分派 `SETUP`（分支 A/B）、`UPGRADE`（Online 優先走確定性 `workflow_upgrade.py` `--dry-run`→`--apply`）、`AUDIT`（`check_hooks.sh`＋記憶檔門檻健檢）或 `MISMATCH`（跨變體硬停）。 |
 | `[全同步]` / `推` / `我看過 推` | `agent-git-sync` | Pre-Flight 檢三檔、hooks 與管轄內 dirty tree；有簽結語意先寫純 `LLM_MEMORY.md` 簽結；`fetch` 比對後依 §2 語意合併（`AGENTS.md`／`目前階段`／業務二選一硬停問人），過共用驗證閘門後才 `push`（不代審、不自審；語意合併測過可依 D42 帶待審推送並停手）。 |
-| `[會審] <題目>` | `agent-council` | 由 `council.sh` 讓 Claude（`claude -p`）與 Gemini（`agy -p`）各自作答、Claude 合併後輪流審改至雙方無異議（滿 3 輪交 user）；兩側模型與強度每次由 user 挑選並確認後才啟動，主 session 只讀 `final.md`。目標倉憲法 §2.1 具 `Council Review` 條前，結果僅作草稿互審、不取代 §2.1 審閱。 |
+| `[會審] <題目>` | `agent-council` | 由 `council.sh` 讓 2 家以上模型（Claude／Gemini／Codex／Grok）各自作答、由選定的 1 家合併，再由 Claude、Gemini 其中一家或兩家輪流審改至無異議（滿 3 輪交 user）；打 `[會審]` 跳出 4 步選單逐項挑模型等級與強度，熟手可打 `[會審 n抽m審 …抽 …審 …合]` 快速啟動，確認後才開跑，主 session 只讀 `final.md`。目標倉憲法 §2.1 具 `Council Review` 條前，結果僅作草稿互審、不取代 §2.1 審閱。 |
 
 > 註：不另設 `[審]` Skill——審閱規則常駐於各倉 `AGENTS.md` §2.1，避免雙份維護與每輪額外清單 token 消耗。
 

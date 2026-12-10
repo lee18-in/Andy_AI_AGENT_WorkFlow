@@ -203,14 +203,20 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual([i["id"] for i in r["unresolved_blocking"]], ["T6.1"])
         # 劇本未多給：證明第 7 棒未呼叫（禁自行再跑）
 
-    def test_draft_side_fails_twice_degraded(self):
-        scen = {"claude": [{"out": draft("c")}], "gemini": [{"rc": 1}, {"rc": 1}]}
+    def test_draft_side_fails_twice_skipped_single_draft(self):
+        # D13 4A：盲抽敗方略過照跑；剩 1 稿免合併，直接進審
+        scen = {"claude": [{"out": draft("c")}, quiet(draft("c"))],
+                "gemini": [{"rc": 1}, {"rc": 1}, quiet(draft("c"))]}
         p = self.run_council(scen)
-        self.assertEqual(p.returncode, 0)
+        self.assertEqual(p.returncode, 0, p.stderr)
         r = self.final()
-        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("unresolved", "gemini", 3))
+        self.assertEqual((r["status"], r["degraded"], r["calls"], r["skipped_drafters"]),
+                         ("converged", None, 5, ["gemini"]))
         self.assertEqual(r["final_draft"], draft("c"))
-        self.assertIn("單側結論，非雙方共識", read(p.stdout.strip()))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "t1", "turns", "02-merge.prompt.md")))
+        md = read(p.stdout.strip())
+        self.assertIn("盲抽僅剩 1 稿", md)
+        self.assertNotIn("單側結論", md)
 
     def test_both_drafts_fail(self):
         p = self.run_council({"claude": [{"rc": 1}, {"rc": 1}], "gemini": [{"rc": 1}, {"rc": 1}]})
@@ -358,13 +364,13 @@ class CouncilTest(unittest.TestCase):
             "denied_actions": [{"action": "run_command", "display_name": "RunCommand"}],
             "stderr": "jetski: no output produced — tool denied\n",
         }
-        scen = {"claude": [{"out": draft("c")}], "gemini": [deny, deny]}
+        scen = {"claude": [{"out": draft("c")}, quiet(draft("c"))], "gemini": [deny, deny, quiet(draft("c"))]}
         p = self.run_council(scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("權限被拒（denied_actions=run_command）", p.stderr)
         self.assertIn("jetski: no output produced", p.stderr)
         r = self.final()
-        self.assertEqual((r["status"], r["degraded"], r["calls"]), ("unresolved", "gemini", 3))
+        self.assertEqual((r["status"], r["skipped_drafters"], r["calls"]), ("converged", ["gemini"], 5))
         err_file = os.path.join(self.work, "t1", "turns", "01-draft-gemini.err.txt")
         self.assertTrue(os.path.isfile(err_file))
         self.assertIn("jetski: no output produced", read(err_file))
@@ -434,7 +440,7 @@ class CouncilTest(unittest.TestCase):
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "codex": [{"out": draft("o")}],
                 "grok": [{"text": "```json\n%s\n```" % json.dumps(draft("x"), ensure_ascii=False)}]}
-        p = self.run_spec("[會審 abl cbl obl gbl抽  aal cal審 ]", scen)
+        p = self.run_spec("[會審 4抽2審 abl cbl obl gbl抽  aal cal審 cal合 ]", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         fin = self.final()
         self.assertEqual((fin["status"], fin["skipped_drafters"]), ("converged", []))
@@ -474,7 +480,7 @@ class CouncilTest(unittest.TestCase):
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "codex": [{"rc": 1}, {"rc": 1}],
                 "grok": [{"text": "不是 JSON"}, {"out": {"conclusion": "缺欄"}}]}
-        p = self.run_spec("abl cbl obl gbl抽 aal cal審", scen)
+        p = self.run_spec("4抽2審 abl cbl obl gbl抽 aal cal審 cal合", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         fin = self.final()
         self.assertEqual((fin["status"], fin["degraded"]), ("converged", None))
@@ -489,13 +495,56 @@ class CouncilTest(unittest.TestCase):
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "grok": [{"out": draft("x"), "usage_model": "grok-other"}] * 2}
-        p = self.run_spec("aal cal gbl抽 aal cal審", scen)
+        p = self.run_spec("3抽2審 aal cal gbl抽 aal cal審 cal合", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.final()["skipped_drafters"], ["grok"])
 
+    # ---------- D13 n抽m審＋合組 ----------
+
+    def test_spec_grok_merges_single_reviewer(self):
+        # 合併改 G、審組僅 C：1 棒無異議即收斂；首棒附全部非合併方原稿
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, quiet(v1)], "gemini": [{"out": draft("g")}],
+                "grok": [{"out": merged()}]}
+        p = self.run_spec("2抽1審 aal cal抽 cal審 gbl合", scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["status"], fin["rounds"], fin["calls"], fin["final_draft"]), ("converged", 1, 4, v1))
+        self.assertEqual(fin["models"]["merger"], {"side": "grok", "model": "grok-b", "effort": "low"})
+        turns = os.path.join(self.work, "t1", "turns")
+        self.assertIn("不得偏袒自家（grok）稿", read(os.path.join(turns, "02-merge.prompt.md")))
+        p1 = read(os.path.join(turns, "03-review-claude.prompt.md"))
+        for t in ("CLAUDE 原稿", "GEMINI 原稿", "v1 sources"):
+            self.assertIn(t, p1)
+        md = read(os.path.join(self.work, "t1", "final.md"))
+        self.assertIn("審閱僅單一廠商", md)
+        self.assertIn("- 合：G=`grok-b`/`low`", md)
+
+    def test_spec_single_reviewer_unresolved_after_3_turns(self):
+        scen = {"claude": [{"out": draft("c")}, {"out": merged()}],
+                "gemini": [{"out": draft("g")}] + [block("g%d" % i) for i in range(3)]}
+        p = self.run_spec("2抽1審 aal cal抽 aal審 cal合", scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["status"], fin["rounds"], fin["calls"]), ("unresolved", 3, 6))
+        self.assertEqual([i["id"] for i in fin["unresolved_blocking"]], ["T3.1"])
+
+    def test_spec_reviewer_order_non_merger_first(self):
+        # 審組打 c a、合併 a → 非合併方 C 先審
+        v1 = draft("v1")
+        scen = {"claude": [{"out": draft("c")}, quiet(v1)],
+                "gemini": [{"out": draft("g")}, {"out": merged()}, quiet(v1)]}
+        p = self.run_spec("2抽2審 aal cal抽 cal aal審 aal合", scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual((self.final()["status"], self.final()["calls"]), ("converged", 5))
+        turns = os.path.join(self.work, "t1", "turns")
+        for f in ("03-review-claude.prompt.md", "04-review-gemini.prompt.md"):
+            self.assertTrue(os.path.isfile(os.path.join(turns, f)), f)
+        self.assertNotIn("審閱僅單一廠商", read(os.path.join(self.work, "t1", "final.md")))
+
     def test_spec_x_downgrade_and_ac_only(self):
         # gbx：G 無 xhigh 降 high；只 AC 盲抽時無 O/G 呼叫
-        p = self.sh(["check", "--spec", "abl cbx gbx抽 aal cal審", "--models-file", self.spec_models()])
+        p = self.sh(["check", "--spec", "3抽2審 abl cbx gbx抽 aal cal審 cal合", "--models-file", self.spec_models()])
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("G=grok-b/high", p.stdout)
         self.assertIn("C=sonnet/xhigh", p.stdout)
@@ -503,12 +552,23 @@ class CouncilTest(unittest.TestCase):
 
     def test_spec_invalid_rejected_no_calls(self):
         mf = self.spec_models()
-        for spec in ("", "abl抽 aal cal審", "abl cbl抽 aal審", "abl cbl抽 aal cal obl審",
-                     "abl abm cbl抽 aal cal審", "azl cbl抽 aal cal審", "abl cbl aal cal審",
-                     "abl cbl抽 aal cal審 多餘", "abl cbl抽 aal cal審 abl抽"):
+        for spec in ("", "abl cbl抽 aal cal審 cal合",             # 缺 n抽m審
+                     "1抽1審 abl抽 aal審 cal合",                   # n<2
+                     "2抽0審 abl cbl抽 cal合",                     # m<1／缺審組
+                     "3抽2審 abl cbl抽 aal cal審 cal合",           # n 與代號數不符
+                     "2抽1審 abl cbl抽 aal cal審 cal合",           # m 與代號數不符
+                     "2抽1審 abl cbl抽 obl審 cal合",               # 審只收 a、c
+                     "2抽1審 abl abm抽 aal審 cal合",               # 同方重複
+                     "2抽1審 azl cbl抽 aal審 cal合",               # 無法辨識
+                     "2抽1審 abl cbl抽 aal審",                     # 缺合組
+                     "2抽1審 abl cbl抽 aal審 cal aal合",           # 合須 1 方
+                     "2抽1審 abl cbl抽 aal審 cal合 多餘",
+                     "2抽1審 abl cbl抽 aal審 cal合 abl抽",         # 組重複
+                     "2抽1審 abl cbl抽 aal審 cal",                 # 代號後缺組名
+                     "2抽1審 ablcbl抽 aal審 cal合"):               # 代號須空白分隔
             p = self.sh(["check", "--spec", spec, "--models-file", mf])
             self.assertEqual(p.returncode, 2, (spec, p.stdout))
-        p = self.sh(["check", "--spec", "abl cbl抽 aal cal審", "--tier", "A", "--models-file", mf])
+        p = self.sh(["check", "--spec", "2抽1審 abl cbl抽 aal審 cal合", "--tier", "A", "--models-file", mf])
         self.assertEqual(p.returncode, 2)
         self.assertEqual(self.calls(), [])
 
@@ -517,11 +577,18 @@ class CouncilTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("council_lib", os.path.join(ROOT, "lib", "council.py"))
         lib = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(lib)
-        want = ({"A": ("B", "L"), "C": ("B", "L"), "O": ("B", "L"), "G": ("B", "L")},
-                {"A": ("A", "M"), "C": ("A", "M")})
-        for text in ("[ 會審 abl cbl obl gbl抽  aam cam審 ]", "ABLCBLOBLGBL抽AAMCAM審",
-                     "aam cam審 abl cbl obl gbl抽"):
+        want = {"抽": [("A", "B", "L"), ("C", "B", "L"), ("O", "B", "L"), ("G", "B", "L")],
+                "審": [("A", "A", "M"), ("C", "A", "M")], "合": [("C", "B", "M")]}
+        for text in ("[ 會審 4抽2審 abl cbl obl gbl抽  aam cam審 cbm合 ]", "4抽 2審 ABL CBL OBL GBL抽 AAM CAM審 CBM合",
+                     "4抽2審 cbm合 aam cam 審 abl cbl obl gbl 抽"):
             self.assertEqual(lib.parse_spec(text), want, text)
+        # 未打等級／強度：等級補 a；強度 抽 m、審 a 高 c 中、合 a 高 c 中 o 中 g 高
+        got = lib.parse_spec("[會審 4抽1審 a c o gs抽 c審 g合]")
+        self.assertEqual(got["抽"], [("A", "A", "M"), ("C", "A", "M"), ("O", "A", "M"), ("G", "S", "M")])
+        self.assertEqual((got["審"], got["合"]), ([("C", "A", "M")], [("G", "A", "H")]))
+        got = lib.parse_spec("2抽2審 ah cbx抽 a ch審 om合")
+        self.assertEqual(got["抽"], [("A", "A", "H"), ("C", "B", "X")])
+        self.assertEqual((got["審"], got["合"]), ([("A", "A", "H"), ("C", "A", "H")], [("O", "A", "M")]))
 
     def test_tier_check_fills_models_and_override(self):
         mf = os.path.join(self.tmp, "models.json")
@@ -687,8 +754,8 @@ class TierLibTest(unittest.TestCase):
 
 class RunLogTest(unittest.TestCase):
     EXPECTED_KEYS = {
-        "v", "ts", "id", "tier", "effort", "model_c", "effort_c", "model_a",
-        "drafters", "draft_note", "spec", "skipped", "rounds", "calls", "status", "degraded", "duration_s", "exit_code", "error",
+        "v", "ts", "id", "tier", "effort", "spec", "drafters", "reviewers", "merger", "models",
+        "skipped", "rounds", "calls", "status", "degraded", "duration_s", "exit_code", "error",
     }
 
     def setUp(self):
@@ -731,7 +798,7 @@ class RunLogTest(unittest.TestCase):
             "gemini": [{"out": draft("g")}, quiet(draft("v1"))],
         }
 
-    def test_converged_and_tier_appends_19_fields(self):
+    def test_converged_and_tier_appends_18_fields(self):
         log_path = os.path.join(self.tmp, "nested", "runs.jsonl")
         r1 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "t1"],
                      scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": log_path})
@@ -743,8 +810,10 @@ class RunLogTest(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         for rec in lines:
             self.assertEqual(set(rec.keys()), self.EXPECTED_KEYS)
-            self.assertEqual(rec["v"], 2)
-            self.assertEqual((rec["drafters"], rec["draft_note"], rec["spec"], rec["skipped"]), ("AC", None, None, []))
+            self.assertEqual(rec["v"], 3)
+            self.assertEqual((rec["drafters"], rec["reviewers"], rec["merger"], rec["spec"], rec["skipped"]),
+                             ("AC", "AC", "C", None, []))
+            self.assertIn("合 C=", rec["models"])
             self.assertEqual(rec["status"], "converged")
             self.assertIsNone(rec["degraded"])
             self.assertEqual(rec["exit_code"], 0)
@@ -754,7 +823,7 @@ class RunLogTest(unittest.TestCase):
 
     def test_degraded_and_both_failed_logged(self):
         log_path = os.path.join(self.tmp, "fail_runs.jsonl")
-        scen_deg = {"claude": [{"out": draft("c")}], "gemini": [{"rc": 1}, {"rc": 1}]}
+        scen_deg = {"claude": [{"out": draft("c")}, {"rc": 1}, {"rc": 1}], "gemini": [{"out": draft("g")}]}
         r1 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "deg1"],
                      scen=scen_deg, extra_env={"COUNCIL_RUNS_FILE": log_path})
         self.assertEqual(r1.returncode, 0, r1.stderr)
@@ -766,8 +835,8 @@ class RunLogTest(unittest.TestCase):
 
         lines = [json.loads(ln) for ln in read(log_path).splitlines() if ln.strip()]
         self.assertEqual(len(lines), 2)
-        self.assertEqual((lines[0]["degraded"], lines[0]["exit_code"]), ("gemini", 0))
-        self.assertEqual((lines[1]["status"], lines[1]["degraded"], lines[1]["exit_code"]), ("failed", "both", 3))
+        self.assertEqual((lines[0]["degraded"], lines[0]["exit_code"]), ("claude", 0))
+        self.assertEqual((lines[1]["status"], lines[1]["degraded"], lines[1]["exit_code"]), ("failed", "all", 3))
         self.assertTrue(lines[1]["error"])
 
     def test_non_run_commands_and_disabled_do_not_write(self):

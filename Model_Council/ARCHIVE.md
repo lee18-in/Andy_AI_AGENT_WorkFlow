@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-10｜#D11 #D12 #規格｜§23｜B0.7 啟動流程、B0.10 多方盲抽、B0.11 統一代號規格原文＋16:02 D12 定案日誌(D13 取代；自 LLM_MEMORY〈B〉移入減重 >16 KB)
 2026-12-10｜#D11 #plan｜§22｜15:50 D11 多方盲抽定案(規劃見 LLM_MEMORY B0.10；自〈C〉移入減重 >16 KB)
 2026-12-09｜#D50 #P4 #會審 #結案｜§21｜16:50～20:45 D50 P4 `runs.jsonl` 實作與會審通過(2026-12-10 自 LLM_MEMORY〈C〉移入減重 >16 KB)
 2026-12-09｜#D10 #marker #審閱 #結案｜§20｜14:16～15:25 D10 user 實測簽結、`models_file_from_marker()` 實作與跨模型審過(自 LLM_MEMORY〈C〉移入)
@@ -289,3 +290,39 @@
 - 驗證方式: 未驗證(純規劃)；codex/grok headless 已小額實打(見 B0.10)。
 - 下一個 agent 該做什麼: 依 B0.10 實作＋test＋實模型 ACOG(盲抽 B/L、互審 A/L)。
 - 地雷警告: grok 本機走 Cursor 代管推論，`--json-schema` 直接 rc=1。
+
+## 23. 2026-12-10 B0.10／B0.11 規格原文(D13 取代)
+
+#### B0.10 多方盲抽(D11；已定案；指令與參數由 D12/B0.11 取代)
+
+- O/G CLI 呼叫細節與地雷見 `COMPONENT_MAP.md` §3-7。
+- 失敗：O/G 敗(含重試)→略過、`final.json` `skipped_drafters`；A/C 盲抽敗沿用既有降級。呼叫量 AC 5～9、ACOG 7～11。
+
+#### B0.11 統一會審代號(D12；已定案)
+
+- 格式：`[會審 <抽組>抽 <審組>審]`，代號三碼＝方(a/c/o/g)＋等級(s/a/b)＋強度(l/m/h/x)；不分大小寫、空白可省、兩組順序不拘。
+- 規則：抽組須含 a、c，o/g 選加，同方不重複；審組恰 a、c 各一(c 兼合併)；x 不支援即降級並列出。
+- script：`council.sh check|run --spec "<代號串>"`(可含 `[`、`]`、`會審`)；不合法 rc=2 不呼模型→LLM 問 user；`--spec` 禁與 `--tier/--effort/--model-*` 併用；舊 `--tier/--effort` 僅留作 AC 低階參數(test/預設)，不再列為快捷詞。
+- 只打 `[會審]`：LLM 列選項問組合(D9 每次手挑)。
+
+#### B0.7 啟動流程(D9 細化；已定案)
+
+```
+0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
+1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`(D4)與 `gemini-pro-orchestrator*`(非單一模型))；C 側無列模型指令(V4)，只列 `opus`/`sonnet`＋允許自填全名(`fable` 需另購額度、`haiku` 靜默換 sonnet)
+2. 選模型 編號選項(1A/1B…)；Claude Code／agy 可用選單工具(V6)，其他宿主純文字編號；user 預設檔有效時該組排首位標「(預設)」仍須 user 確認，否則**禁**預選；附註挑選四原則(兩側等級對等、依難度同升降、C 側不弱於 A、不經 agy 呼 Claude)
+3. 選強度 C 側 `--effort` low|medium|high|xhigh|max(V3: opus/sonnet 皆收)；A 側強度嵌於 id 後綴 → 先選家族(Neon/Carbon/Hydrogen)再選該家族實有後綴
+4. 確認  顯示題目、兩側模型＋強度、預估 5～9 次呼叫 → user 確認才啟動
+5. 預檢  script 只比對清單(零額度)，不合即退；**不**試打
+```
+
+- 預設檔: 每機 `~/.config/agent-council/defaults`(不進 git，改即生效免 commit)，鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`；初值 `opus`/`medium`/`gemini-4-neon-high`(Neon 較弱但便宜，以 high 補)。檔缺或值不在當下清單 → 視同無預設、提示失效，**禁**改用他模型。skill dir **禁**放(部署會覆蓋)。
+- 觀察項: 實測若 Neon 幾乎每棒零 blocking(疑跟不上) → 改 Hydrogen 或 Neon xhigh。
+- 開工前驗證: V1～V6 全數通過，結果見 `COMPONENT_MAP.md` §4／§3-4。
+
+#### 2026-12-10 16:02 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 16:0x 令「切 plan & 直接實作」→ 定案 D12 統一會審代號(B0.11，取代 D11 參數)，轉 `[build]`。
+- 驗證方式: 未驗證(純規劃)。
+- 下一個 agent 該做什麼: 依 B0.11 實作 `--spec`＋test＋實模型；D11 審閱仍待 new session。
+- 地雷警告: D11(`77d8056..f6ce37f`)未審即疊改，審閱範圍併計。

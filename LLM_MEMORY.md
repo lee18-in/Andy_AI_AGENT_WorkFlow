@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-10 16:07 / 當時階段: build
+- 最後更新: 2026-12-10 16:31 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
-- 進行中任務: `agent-council` 同步 `Model_Council` D11＋D12(統一代號 `--spec`)，待審閱。
-- 阻塞點: 無
+- 進行中任務: `agent-council` 同步 `Model_Council` D11＋D12＋D13(選單＋`n抽m審` 快速代號)，待併審。
+- 阻塞點: 15:57/16:07 D11＋D12 `SKILL.md` 待審 `77d8056..`(user 令與 D13 一起審，併入 16:31 日誌)
 - 已解除: 2026-12-09 21:01 會審通過 `12529c7..827c094`(D50 P1～P4＋B1/B2，`Model_Council` 20:45 過)；16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-10 16:31 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 裁定 `Model_Council` D13：`skills/agent-council/SKILL.md` 改「`[會審]`→4 步選單(抽/審/合/確認，每步預設可逐方改等級強度)」＋「`[會審 n抽m審 …抽 …審 …合]` 快速啟動」，角色改 n≥2 抽、m≥1 審(a/c)、合任一側；`sync_skills.sh` 同步執行檔；`README.md` 會審列同步。
+- 驗證方式: `scripts/run_tests.py` 5 套 PASS(council 50)；`sync_skills.sh --check` 11/11 OK。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`(D11＋D12＋D13 併審)，查選單步驟與預設表和 `Model_Council` B0.12 一致、副本零漂移。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；全域 skill 為 symlink 即時生效。
 
 ### 2026-12-10 15:57 [build] Claude Code (Opus 5.5)
 

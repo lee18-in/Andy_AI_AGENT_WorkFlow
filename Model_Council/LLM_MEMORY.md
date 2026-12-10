@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 16:07 / 當時階段: build
+- 最後更新: 2026-12-10 16:29 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D11＋D12 實作完成，待審閱。
-- 阻塞點: 無
+- 進行中任務: D11＋D12＋D13 實作完成，待併審。
+- 阻塞點: 16:07 D11＋D12 待審 `77d8056..`(user 令與 D13 一起審，範圍併入 D13 日誌)
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -20,12 +20,12 @@
   - **主 session**: 任一互動工具；寫 brief、列選項、啟動 script、把 final 寫回目標倉記憶、commit。**唯一可寫 repo 者**；**不**分發、**不**合併。
   - **C(Claude 側)**: `claude -p`(Claude 訂閱，D4)。
   - **A(Gemini 側)**: `agy -p` 僅 Gemini 4 系模型(D4)。
-  - **合併者**: 固定 C(D5)。
+  - **合併者**: 固定 C(D5)；D13 起改合組任選 1 方(B0.12)。
   - **本地 Qwen**: 暫不納入(D6)。
   - **模型＋強度**: 每次 user 手挑(D9，流程見 B0.7)；script/skill **禁**寫死模型名、強度或預設值。
 - 分發/接力/停止判定/計數一律 script(零 token、確定性)，**禁**用模型分發。
 
-### B0.1 會審流程(D8)
+### B0.1 會審流程(D8；D13 起抽/審/合組成與收斂改依 B0.12)
 
 ```
 0. brief   主 session: 讀目標倉三檔 → brief.md(題目/限制/驗收標準/相關 file；審閱或改稿時附既有稿)
@@ -71,20 +71,9 @@
 - script 慣例: 入口 `council.sh`(POSIX sh，守 macOS Bash 3.2 禁忌)，JSON 處理 `python3` stdlib；參照母倉 `skills/` 既有結構。
 - 本地 Qwen 日後納入時限制(引自 `MAC/`): 桌面登入 KV 保守檔(`35b` ≤81920、`27b` ≤65536)、Claude Code 直連嚴禁 `auto` 權限模式、`MAX_OUTPUT_TOKENS=8192`。
 
-### B0.7 啟動流程(D9 細化；已定案)
+### B0.7 啟動流程(D9；細節移 `ARCHIVE.md` §23，選單已由 D13/B0.12 取代)
 
-```
-0. 觸發  `[會審] <題目>`；可選帶 `C=<model>/<effort> A=<agy id>`，已帶者略過對應步驟
-1. 清單  script 零 token 取: A 側 `agy models` 即時解析(過濾 `claude-*`(D4)與 `gemini-pro-orchestrator*`(非單一模型))；C 側無列模型指令(V4)，只列 `opus`/`sonnet`＋允許自填全名(`fable` 需另購額度、`haiku` 靜默換 sonnet)
-2. 選模型 編號選項(1A/1B…)；Claude Code／agy 可用選單工具(V6)，其他宿主純文字編號；user 預設檔有效時該組排首位標「(預設)」仍須 user 確認，否則**禁**預選；附註挑選四原則(兩側等級對等、依難度同升降、C 側不弱於 A、不經 agy 呼 Claude)
-3. 選強度 C 側 `--effort` low|medium|high|xhigh|max(V3: opus/sonnet 皆收)；A 側強度嵌於 id 後綴 → 先選家族(Neon/Carbon/Hydrogen)再選該家族實有後綴
-4. 確認  顯示題目、兩側模型＋強度、預估 5～9 次呼叫 → user 確認才啟動
-5. 預檢  script 只比對清單(零額度)，不合即退；**不**試打
-```
-
-- 預設檔: 每機 `~/.config/agent-council/defaults`(不進 git，改即生效免 commit)，鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`；初值 `opus`/`medium`/`gemini-4-neon-high`(Neon 較弱但便宜，以 high 補)。檔缺或值不在當下清單 → 視同無預設、提示失效，**禁**改用他模型。skill dir **禁**放(部署會覆蓋)。
-- 觀察項: 實測若 Neon 幾乎每棒零 blocking(疑跟不上) → 改 Hydrogen 或 Neon xhigh。
-- 開工前驗證: V1～V6 全數通過，結果見 `COMPONENT_MAP.md` §4／§3-4。
+- 仍有效：每機預設檔 `~/.config/agent-council/defaults`(鍵 `C_MODEL`/`C_EFFORT`/`A_MODEL`，不進 git、skill dir **禁**放)，失效即視同無預設；開跑前 script 只比對清單(零額度)、**不**試打；user 確認才啟動。
 
 ### B1. 架構決策(已定案後鎖定,建置/維運階段不得改)
 
@@ -101,9 +90,10 @@
 | D9 | C、A 模型＋強度每次 user 手挑(先模型後強度)；script 必填、程式碼無預設；預設僅存每機設定檔且仍須確認(B0.7) | 廠商約每月改版改名，寫死需頻繁改 skill | 已定案；模型部分由 D10 修訂 |
 | D10 | 模型名改由母倉 `config/models.json`(單一真相源，母倉 D49)提供 S/A/B 等級；`--tier` 取 C/A 模型，明示 `--model-c`/`--model-a` 優先覆寫；強度仍每次手挑；開跑前仍列實際組合給 user 確認；程式碼仍禁寫死模型名 | 改名只改 1 檔、各機 `git pull` 生效；保留 D9「程式碼無模型名」本意 | 已定案(user 2026-12-09 授權直接開工) |
 | D11 | 盲抽方可選 `--drafters`(A、C 必含，可加 O=`codex`、G=`grok`；預設 AC)；O/G 只盲抽、唯讀、敗則略過照跑並於 final 註明；合併仍固定 C、互審仍只 A/C；A 首棒對照全部非 C 原稿查漏；盲抽可另設 `--draft-tier/--draft-effort`(B0.10) | 多廠商稿補漏；O/G 不進互審免流程膨脹 | 已定案(user 2026-12-10 15:4x 裁 1A 2A 3A＋指令分級) |
+| D13 | 會審改 `[會審]` 4 步選單＋`[會審 n抽m審 …抽 …審 …合]` 快速啟動；代號只方必打、等級/強度選填走預設；審 m≥1(a/c)、合任一側 1 方；盲抽敗略過照跑(B0.12) | 選單免記格式、代號熟手快啟；取代 D12 格式與 D5/D8 固定 C 合併＋A/C 交替 | 已定案(user 2026-12-10 16:2x 裁 1B 2 3 4A 5，令「先改後面再一起審」) |
 | D12 | 會審組合統一為代號串 `[會審 abl cbl obl gbl抽 aam cam審]`(方＋等級＋強度三碼)，script `--spec` 解析；合法即跑、不合法 rc=2 由 LLM 問；只打 `[會審]` 由 LLM 問組合；舊快捷寫法全廢；取代 D11 `--drafters/--draft-tier/--draft-effort/--model-o|g/--effort-o|g`(B0.11) | 單一格式零歧義、每方可獨立分級、主 session 免猜參數 | 已定案(user 2026-12-10 16:0x 裁 1A 2A) |
 
-(D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09；D11/D12 user 2026-12-10)
+(D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09；D11～D13 user 2026-12-10)
 
 ### B0.9 會審等級(D10；已定案)
 
@@ -112,17 +102,14 @@
 - 強度(user 2026-12-09 追加)：`--effort L|M|H|X`(X＝xhigh)兩側共用；A 側 id 存家族名＋後綴；模型不支援即逐側往下降(無 X 降 H)。
 - `fable` 納入 C 側允許別名(S 級需要；需另購額度屬 user 已知)。
 
-### B0.10 多方盲抽(D11；已定案；指令與參數由 D12/B0.11 取代)
+### B0.12 會審代號＋選單(D13；已定案，取代 B0.11)
 
-- O/G CLI 呼叫細節與地雷見 `COMPONENT_MAP.md` §3-7。
-- 失敗：O/G 敗(含重試)→略過、`final.json` `skipped_drafters`；A/C 盲抽敗沿用既有降級。呼叫量 AC 5～9、ACOG 7～11。
-
-### B0.11 統一會審代號(D12；已定案)
-
-- 格式：`[會審 <抽組>抽 <審組>審]`，代號三碼＝方(a/c/o/g)＋等級(s/a/b)＋強度(l/m/h/x)；不分大小寫、空白可省、兩組順序不拘。
-- 規則：抽組須含 a、c，o/g 選加，同方不重複；審組恰 a、c 各一(c 兼合併)；x 不支援即降級並列出。
-- script：`council.sh check|run --spec "<代號串>"`(可含 `[`、`]`、`會審`)；不合法 rc=2 不呼模型→LLM 問 user；`--spec` 禁與 `--tier/--effort/--model-*` 併用；舊 `--tier/--effort` 僅留作 AC 低階參數(test/預設)，不再列為快捷詞。
-- 只打 `[會審]`：LLM 列選項問組合(D9 每次手挑)。
+- 選單：只打 `[會審]` → LLM 4 步選單(抽/審/合/確認)，每步帶預設可逐方改等級＋強度，末步組出代號給 user 確認並可重用。
+- 快速：`[會審 n抽m審 <抽組>抽 <審組>審 <合>合]`；代號＝方(a/c/o/g，**必打**)＋選填等級(s/a/b)＋選填強度(l/m/h/x)，空白分隔、組序不拘。
+- 規則：n≥2、m≥1 且須等於代號數；審組只收 a/c；合組恰 1 方(任一側)；同組同方不重複。
+- 預設：等級 a；強度 抽 m、審 a h／c m、合 a h／c m／o m／g h；x 不支援自動降。
+- 流程：盲抽任一方敗略過照跑(4A)，剩 1 稿免合併、全敗 rc=3；審組非合併方先、輪流，每方各 1 棒無異議收斂，滿 3 輪(3m 棒)停；合/審敗＝`degraded`；m=1 或單一廠商審，`final.md` 標「非跨模型互審」(user 同意：不得當 §2.1 會審通過)。
+- B0.10(D11)/B0.11(D12)原文移 `ARCHIVE.md` §23；O/G CLI 細節見 `COMPONENT_MAP.md` §3-7。
 
 ### B0.4～B0.5、B2/B3(全完成)：已移 `ARCHIVE.md` §17(D2 修憲軌跡、風險 3 項：額度限流未量測、C 合併偏袒→`sources`＋A 首棒查漏、plan 擋寫已解)
 
@@ -135,19 +122,19 @@
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
 
+### 2026-12-10 16:29 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 裁定 D13(B0.12)並令直接實作：`parse_spec()` 改 `n抽m審`＋合組＋選填等級/強度預設；`apply_roles()` 定抽/審/合三組；`run()` 任一盲抽敗略過、剩 1 稿免合併、合併任一側、審組 m 方輪流(非合併方先)；`final.md` 列三組＋單廠商審警示；JSONL v3 18 欄；`prompts/merge.md` 自家側參數化；test 47→50。
+- 驗證方式: unittest 50/50 OK；母倉 `run_tests.py` 5 套 PASS；真 config `check --spec`(4抽2審 預設、gx 降 high)零額度通過；實模型未跑。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11＋D12＋D13 併審)；查 `parse_spec` 預設/邊界、單稿免合併、審組順序與 3m 棒上限、`degraded` 語意；建議補 1 次實模型。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；runs.jsonl 由 v2(19 欄)改 v3(18 欄)，舊行並存。
+
 ### 2026-12-10 16:07 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 實作 D12(B0.11)：`lib/council.py` `--spec`＋`parse_spec()`/`apply_spec()`，刪 D11 `--drafters/--draft-tier/--draft-effort/--model-o|g/--effort-o|g`；`final.md` 列代號、JSONL 加 `spec`(19 欄)；test 改寫＋解析變體/錯格式案。
 - 驗證方式: unittest 47/47 OK；母倉 `run_tests.py` 5 套 PASS；實模型 V15(`abl cbl obl gbl抽 aam cam審`) converged 7 呼；錯格式 rc=2 未呼模型。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11＋D12 併審)；查 `parse_spec` 邊界、`--spec` 互斥、O/G 敗略過。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`。
-
-### 2026-12-10 16:02 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 16:0x 令「切 plan & 直接實作」→ 定案 D12 統一會審代號(B0.11，取代 D11 參數)，轉 `[build]`。
-- 驗證方式: 未驗證(純規劃)。
-- 下一個 agent 該做什麼: 依 B0.11 實作 `--spec`＋test＋實模型；D11 審閱仍待 new session。
-- 地雷警告: D11(`77d8056..f6ce37f`)未審即疊改，審閱範圍併計。
 
 ### 2026-12-10 15:57 [build] Claude Code (Opus 5.5)
 

@@ -7,7 +7,7 @@
   check  <必填參數>     只預檢參數與清單（零額度，不呼模型）
   run    <必填參數> --brief <file>  跑完整會審，印 final.md 路徑
 
-流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.10、B0.11（D8/D9/D11/D12）。
+流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.12（D8/D9/D11/D13）。
 """
 import argparse
 import datetime
@@ -27,8 +27,8 @@ PROMPT_DIR = os.path.join(ROOT, "prompts")
 
 CLAUDE_BIN = os.environ.get("COUNCIL_CLAUDE_BIN", "claude")
 AGY_BIN = os.environ.get("COUNCIL_AGY_BIN", "agy")
-CODEX_BIN = os.environ.get("COUNCIL_CODEX_BIN", "codex")  # D11/D12：O 側只盲抽
-GROK_BIN = os.environ.get("COUNCIL_GROK_BIN", "grok")  # D11/D12：G 側只盲抽
+CODEX_BIN = os.environ.get("COUNCIL_CODEX_BIN", "codex")  # D13：O 側可盲抽／合併
+GROK_BIN = os.environ.get("COUNCIL_GROK_BIN", "grok")  # D13：G 側可盲抽／合併
 
 
 def bin_argv(path):
@@ -75,9 +75,10 @@ DENIED_RETRY_HINT = (
     "無法直接驗證者列入 unverified。\n"
 )
 BRIEF_LIMIT = 50 * 1024  # B0.1 附件門檻 50 KB
-MAX_TURNS = 6  # 3 輪 × (A＋C)
+MAX_ROUNDS = 3  # 1 輪＝審組每方各 1 棒（D13）
 SIDE_NAME = {"claude": "Claude(C)", "gemini": "Gemini(A)", "codex": "Codex(O)", "grok": "Grok(G)"}
 LETTER_SIDE = {"C": "claude", "A": "gemini", "O": "codex", "G": "grok"}
+SIDE_LETTER = {v: k for k, v in LETTER_SIDE.items()}
 DRAFTER_ORDER = "ACOG"
 # grok 走 Cursor 代管推論時 --json-schema 直接 rc=1（2026-12-10 實測）→ schema 改附 prompt，script 自驗
 GROK_SCHEMA_HINT = (
@@ -270,18 +271,18 @@ def bin_ok(path):
     return os.path.isfile(path) or shutil.which(path) is not None
 
 
-def preflight_drafters(drafters, a_models=None):
-    """D11：盲抽方參數預檢（零額度）；C/A 同 preflight，O/G 驗強度與 CLI 存在。"""
+def preflight_roles(roles, a_models=None):
+    """D13：抽／審／合各方參數預檢（零額度）；roles＝[(側, spec)]；C/A 同 preflight，O/G 驗強度與 CLI 存在。"""
     errs = []
-    for side, spec in drafters.items():
+    for side, spec in roles:
         if side == "claude":
             if not c_model_ok(spec["model"]) or spec["effort"] not in C_EFFORTS:
-                errs.append("盲抽 C 側模型／強度不合法：%s/%s" % (spec["model"], spec["effort"]))
+                errs.append("C 側模型／強度不合法：%s/%s" % (spec["model"], spec["effort"]))
         elif side == "gemini":
             if a_models is None:
                 a_models = list_a_models()
             if spec["model"] not in [m for m, _ in a_models]:
-                errs.append("盲抽 A 側不在 `agy models` 清單：%r" % spec["model"])
+                errs.append("A 側不在 `agy models` 清單：%r" % spec["model"])
         else:
             allowed, binp = (O_EFFORTS, CODEX_BIN) if side == "codex" else (G_EFFORTS, GROK_BIN)
             if not spec["model"]:
@@ -390,12 +391,6 @@ class Council(object):
         self.calls = 0
         self.lock = threading.Lock()
         self.schemas = {n: load_schema(n) for n in ("draft", "merge", "review")}
-
-    def _spec(self, side):
-        """合併／互審用模型（只 C/A）；盲抽另由 drafters 傳入。"""
-        if side == "claude":
-            return {"model": self.a.model_c, "effort": self.a.effort_c}
-        return {"model": self.a.model_a, "effort": None}
 
     def _cmd(self, side, prompt, schema, spec, base):
         js = json.dumps(schema, ensure_ascii=False)
@@ -519,9 +514,8 @@ class Council(object):
             except OSError as e:
                 log("plan 檔移動失敗 %s：%s" % (n, e))
 
-    def call(self, side, tag, prompt, schema_name, extra_check=None, spec=None):
-        """失敗重試 1 次（B0.3）；仍敗回 None。spec 缺省＝合併／互審用模型。"""
-        spec = spec or self._spec(side)
+    def call(self, side, tag, prompt, schema_name, spec, extra_check=None):
+        """失敗重試 1 次（B0.3）；仍敗回 None。spec＝該角色模型（D13 抽／審／合各自）。"""
         denied = []
         for attempt in (1, 2):
             t = tag if attempt == 1 else tag + "-retry"
@@ -543,64 +537,66 @@ class Council(object):
                "sources": [], "issues_log": [], "unresolved_blocking": [], "suggestions": [],
                "skipped_drafters": []}
 
-        # 1. 盲抽（平行；D11 可加 O/G）
+        a = self.a
+        # 1. 盲抽（平行；D13 n≥2 方）
         drafts = {}
-        specs = self.a.drafters
 
         def worker(side):
             drafts[side] = self.call(side, "01-draft-" + side,
                                      render("draft", side=SIDE_NAME[side], brief=brief), "draft",
-                                     spec=specs[side])
-        ths = [threading.Thread(target=worker, args=(s,)) for s in specs]
+                                     a.drafters[side])
+        ths = [threading.Thread(target=worker, args=(s,)) for s in a.drafters]
         for t in ths:
             t.start()
         for t in ths:
             t.join()
-        if drafts["claude"] is None and drafts["gemini"] is None:
-            raise CouncilError("兩側盲抽皆失敗，無稿可組 final")
-        # D11：O/G 敗則略過照跑（final 註明）；A/C 敗沿用降級
-        res["skipped_drafters"] = [s for s in specs if s in ("codex", "grok") and drafts[s] is None]
-        for side in ("claude", "gemini"):
-            if drafts[side] is None:
-                res["degraded"] = side
-                res["final_draft"] = drafts[other(side)]
+        got = [s for s in a.drafters if drafts.get(s) is not None]
+        if not got:
+            raise CouncilError("全部盲抽皆失敗，無稿可組 final")
+        # D13 4A：任一方盲抽敗皆略過照跑（final 註明）；剩 1 稿免合併
+        res["skipped_drafters"] = [s for s in a.drafters if drafts.get(s) is None]
+        msite, mspec = a.merger
+        others = [s for s in got if s != msite]
+
+        # 2. 合併（D13 合組 1 方，可為任一側）
+        if len(got) == 1:
+            res["single_draft"] = True
+            current = drafts[got[0]]
+        else:
+            m = self.call(msite, "02-merge", render(
+                "merge", brief=brief, n=str(len(got)), names="、".join(s + " 稿" for s in got),
+                labels="｜".join("`%s`" % s for s in got), self_side=msite,
+                drafts="\n\n".join("===== %s 稿 =====\n%s" % (s.upper(), dump(drafts[s])) for s in got)),
+                "merge", mspec)
+            if m is None:
+                res["degraded"] = msite
+                res["final_draft"] = drafts[(others or got)[0]]
                 return res
-        got = [s for s in ("claude", "gemini", "codex", "grok") if drafts.get(s) is not None]
-        others = [s for s in got if s != "claude"]
+            res["sources"] = m.pop("sources")
+            current = m
 
-        # 2. C 合併（全部到手稿）
-        m = self.call("claude", "02-merge", render(
-            "merge", brief=brief, n=str(len(got)), names="、".join(s + " 稿" for s in got),
-            labels="｜".join("`%s`" % s for s in got),
-            drafts="\n\n".join("===== %s 稿 =====\n%s" % (s.upper(), dump(drafts[s])) for s in got)),
-            "merge")
-        if m is None:
-            res["degraded"] = "claude"
-            res["final_draft"] = drafts["gemini"]
-            return res
-        res["sources"] = m.pop("sources")
-        current = m
-
-        # 3～4. 接力：A → C → A …；連續 2 棒無異議收斂
+        # 3～4. 接力：審組輪流（非合併方先）；審組每方連續各 1 棒無異議收斂
+        nr = len(a.reviewers)
         prev_issues = []
         quiet = 0
-        for turn in range(1, MAX_TURNS + 1):
-            side = "gemini" if turn % 2 == 1 else "claude"
-            # D5/D11：A 首棒新 context，須附全部非 C 原稿＋sources 才查得出 v1 漏點
+        for turn in range(1, MAX_ROUNDS * nr + 1):
+            side, spec = a.reviewers[(turn - 1) % nr]
+            # D5/D11：首棒新 context，須附全部非合併方原稿＋sources 才查得出 v1 漏點
+            first = turn == 1 and bool(others)
             note = ("- 首棒專責：對照下方「%s」與 sources，查 v1 是否漏掉各稿要點，漏者列 blocking。\n"
-                    % "、".join(s.upper() + " 原稿" for s in others) if turn == 1 else "")
+                    % "、".join(s.upper() + " 原稿" for s in others) if first else "")
             ref = ("".join("\n===== %s 原稿（首棒查漏用）=====\n%s\n" % (s.upper(), dump(drafts[s]))
                            for s in others) +
-                   "\n===== v1 sources =====\n" + dump(res["sources"]) + "\n" if turn == 1 else "")
+                   "\n===== v1 sources =====\n" + dump(res["sources"]) + "\n" if first else "")
             prompt = render("review", turn=str(turn), side=SIDE_NAME[side], brief=brief,
                             current=dump(current),
                             prev_issues=dump(prev_issues) if prev_issues else "（無）",
                             first_turn_note=note, first_turn_ref=ref)
-            r = self.call(side, "%02d-review-%s" % (turn + 2, side), prompt, "review", check_review)
+            r = self.call(side, "%02d-review-%s" % (turn + 2, side), prompt, "review", spec, check_review)
+            res["rounds"] = (turn + nr - 1) // nr
             if r is None:
                 res["degraded"] = side
                 res["final_draft"] = current
-                res["rounds"] = (turn + 1) // 2
                 res["unresolved_blocking"] = prev_issues_blocking(prev_issues)
                 return res
             issues = []
@@ -611,28 +607,24 @@ class Council(object):
                 if i["severity"] == "suggest":
                     res["suggestions"].append(e)
             blocking = [i for i in issues if i["severity"] == "blocking"]
-            res["rounds"] = (turn + 1) // 2
             if not blocking and not r["changes"]:
                 quiet += 1  # suggest 只列不套用；draft 一律沿用當前稿
             else:
                 quiet = 0
                 current = r["draft"]
             prev_issues = issues
-            if quiet >= 2:
+            if quiet >= nr:
                 res["status"] = "converged"
                 break
         else:
             res["unresolved_blocking"] = prev_issues_blocking(prev_issues)
             if not res["unresolved_blocking"]:
-                # 第 6 棒無異議但未連 2 棒：取第 5 棒未解者
+                # 末棒無異議但未滿審組一圈：取最近一次有 blocking 之棒
+                last = max(i["turn"] for i in res["issues_log"] if i["severity"] == "blocking")
                 res["unresolved_blocking"] = [i for i in res["issues_log"]
-                                              if i["turn"] == MAX_TURNS - 1 and i["severity"] == "blocking"]
+                                              if i["turn"] == last and i["severity"] == "blocking"]
         res["final_draft"] = current
         return res
-
-
-def other(side):
-    return "gemini" if side == "claude" else "claude"
 
 
 def prev_issues_blocking(issues):
@@ -641,18 +633,37 @@ def prev_issues_blocking(issues):
 
 # ---------- final 組裝（不呼模型，B0.2） ----------
 
+def fmt_role(side, spec, md=False):
+    """`C=opus/medium`（md＝加反引號）；A 側強度嵌 id 後綴不另列。"""
+    q = "`" if md else ""
+    eff = "/%s%s%s" % (q, spec["effort"], q) if spec.get("effort") else ""
+    return "%s=%s%s%s%s" % (SIDE_LETTER[side], q, spec["model"], q, eff)
+
+
+def roles_note(a, md=False):
+    return "抽 %s｜審 %s｜合 %s" % (" ".join(fmt_role(s, v, md) for s, v in a.drafters.items()),
+                                  " ".join(fmt_role(s, v, md) for s, v in a.reviewers),
+                                  fmt_role(a.merger[0], a.merger[1], md))
+
+
 def render_final_md(res, a):
-    L = ["# 會審結果：%s" % a.topic_id, "",
-         "- 模型：C=`%s`/`%s`；A=`%s`(強度嵌後綴)" % (a.model_c, a.effort_c, a.model_a),
-         "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
+    L = ["# 會審結果：%s" % a.topic_id, ""]
     if getattr(a, "spec", None):
-        L.insert(2, "- 代號：`%s`" % a.spec)
-    if getattr(a, "drafters_note", None):
-        L.append("- 盲抽：%s" % a.drafters_note)
+        L.append("- 代號：`%s`" % a.spec)
+    L += ["- 盲抽：%s" % " ".join(fmt_role(s, v, True) for s, v in a.drafters.items()),
+          "- 審：%s" % " ".join(fmt_role(s, v, True) for s, v in a.reviewers),
+          "- 合：%s" % fmt_role(a.merger[0], a.merger[1], True),
+          "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
     if res.get("skipped_drafters"):
         L.append("- 略過盲抽（失敗）：%s" % "、".join(SIDE_NAME[s] for s in res["skipped_drafters"]))
+    warn = []
     if res["degraded"]:
-        L[1:1] = ["", "> **單側結論，非雙方共識**（%s 側失敗）" % SIDE_NAME[res["degraded"]]]
+        warn.append("> **單側結論，非雙方共識**（%s 側失敗）" % SIDE_NAME[res["degraded"]])
+    if res.get("single_draft"):
+        warn.append("> **盲抽僅剩 1 稿，已略過合併**")
+    if len({s for s, _ in a.reviewers}) < 2:
+        warn.append("> **審閱僅單一廠商，非跨模型互審**")
+    L[1:1] = [x for w in warn for x in ("", w)]
     d = res["final_draft"] or {}
     L += ["", "## 結論", "", d.get("conclusion", "")]
     for key, title in (("rationale", "理由"), ("risks", "風險"), ("unverified", "未驗證")):
@@ -682,7 +693,7 @@ def add_model_args(p):
     p.add_argument("--effort-c", default=None, help="Claude 側強度 %s（優先於 --effort）" % "|".join(C_EFFORTS))
     p.add_argument("--model-a", default=None, help="Gemini 側 agy 模型 id（含強度後綴；優先於 --tier）")
     p.add_argument("--spec", default=None,
-                   help="統一會審代號（D12），如 \"abl cbl obl gbl抽 aam cam審\"；三碼＝方 a/c/o/g＋等級 s/a/b＋強度 l/m/h/x")
+                   help="會審代號（D13），如 \"%s\"；代號＝方 a/c/o/g＋選填等級 s/a/b＋選填強度 l/m/h/x" % SPEC_EXAMPLE)
 
 
 def apply_tier(a):
@@ -704,48 +715,78 @@ def apply_tier(a):
     return note
 
 
-SPEC_CODE = r"[acog][sab][lmhx]"
+SPEC_KINDS = ("抽", "審", "合")
+# D13：未打等級補 A；未打強度依組別逐方預設（審組只收 a、c）
+SPEC_EFFORT_DEFAULT = {"抽": dict.fromkeys("ACOG", "M"), "審": {"A": "H", "C": "M"},
+                       "合": {"A": "H", "C": "M", "O": "M", "G": "H"}}
+SPEC_EXAMPLE = "4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合"
 
 
 def parse_spec(text):
-    """D12：解析 `[會審 abl cbl obl gbl抽 aam cam審]` → ({方字母: (等級, 強度)} 抽組, 審組)；不合法 raise（不呼模型）。"""
-    compact = re.sub(r"[\s\[\]]|會審", "", text or "").lower()
-    segs = re.findall(r"((?:%s)+)(抽|審)" % SPEC_CODE, compact)
-    if not segs or "".join(c + k for c, k in segs) != compact or sorted(k for _, k in segs) != ["審", "抽"]:
-        raise CouncilError("會審代號格式錯（例：abl cbl obl gbl抽 aam cam審）：%r" % text)
-    groups = {}
-    for codes, kind in segs:
-        g = {}
-        for side, tier, eff in re.findall(r"([acog])([sab])([lmhx])", codes):
-            if side.upper() in g:
-                raise CouncilError("會審代號%s組同方重複：%s" % (kind, side))
-            g[side.upper()] = (tier.upper(), eff.upper())
-        groups[kind] = g
-    if not set("AC") <= set(groups["抽"]):
-        raise CouncilError("會審代號抽組須含 a、c")
-    if set(groups["審"]) != set("AC"):
-        raise CouncilError("會審代號審組須恰為 a、c 各一")
-    return groups["抽"], groups["審"]
+    """D13：解析 `[會審 n抽m審 <抽組>抽 <審組>審 <合>合]` → {組: [(方, 等級, 強度)…]}；不合法 raise（不呼模型）。
+    代號＝方 a/c/o/g＋選填等級 s/a/b＋選填強度 l/m/h/x，代號間以空白分隔（如 `ca` 會被讀成 c 方 a 級）。"""
+    def bad(why):
+        return CouncilError("會審代號%s（例：%s）：%r" % (why, SPEC_EXAMPLE, text))
+    body = re.sub(r"[\[\]]|會審", " ", text or "").lower()
+    head = re.match(r"\s*(\d+)\s*抽\s*(\d+)\s*審", body)
+    if not head:
+        raise bad("須以 n抽m審 開頭")
+    groups, pending = {}, []
+    for tok in body[head.end():].split():
+        mt = re.fullmatch(r"([acog][sab]?[lmhx]?)?(抽|審|合)?", tok)
+        if not mt:
+            raise bad("含無法辨識的 %r" % tok)
+        code, kind = mt.groups()
+        if code:
+            pending.append(code)
+        if kind:
+            if kind in groups or not pending:
+                raise bad("%s組重複或無代號" % kind)
+            groups[kind], pending = pending, []
+    if pending or set(groups) != set(SPEC_KINDS):
+        raise bad("須抽、審、合各一組且組名接在代號後")
+    out = {}
+    for kind in SPEC_KINDS:
+        rows = []
+        for code in groups[kind]:
+            side, tier, eff = re.fullmatch(r"([acog])([sab]?)([lmhx]?)", code).groups()
+            side = side.upper()
+            if side in [r[0] for r in rows]:
+                raise bad("%s組同方重複：%s" % (kind, side.lower()))
+            if side not in SPEC_EFFORT_DEFAULT[kind]:
+                raise bad("審組只能選 a、c")
+            rows.append((side, (tier or "a").upper(), (eff or SPEC_EFFORT_DEFAULT[kind][side]).upper()))
+        out[kind] = rows
+    n, m = int(head.group(1)), int(head.group(2))
+    if n < 2 or len(out["抽"]) != n:
+        raise bad("抽須 ≥2 方且與 n 相符")
+    if m < 1 or len(out["審"]) != m:
+        raise bad("審須 ≥1 方且與 m 相符")
+    if len(out["合"]) != 1:
+        raise bad("合須恰 1 方")
+    return out
 
 
-def apply_spec(a):
-    """D12：--spec 決定審組（C 兼合併）與盲抽方模型；無 --spec 時盲抽＝互審 AC。回傳 (drafters, 盲抽說明或 None)。"""
+def apply_roles(a):
+    """D13：定盲抽／審／合三組模型（a.drafters dict、a.reviewers [(側, spec)]、a.merger (側, spec)）。
+    --spec 逐方自對照檔取；否則沿用 C/A 低階參數（盲抽 AC、審 A→C、C 合併）。"""
     if not a.spec:
-        return {"claude": {"model": a.model_c, "effort": a.effort_c},
-                "gemini": {"model": a.model_a, "effort": None}}, None
+        c = {"model": a.model_c, "effort": a.effort_c}
+        g = {"model": a.model_a, "effort": None}
+        a.drafters = {"gemini": g, "claude": c}
+        a.reviewers = [("gemini", g), ("claude", c)]
+        a.merger = ("claude", c)
+        return
     mf = find_models_file(a.models_file)
 
-    def pick(letter, te):
-        code, mid, ename = resolve_sides(te[0], mf, te[1], letter)[0][letter]
-        return {"model": mid, "effort": None if letter == "A" else ename}
-    draw, review = parse_spec(a.spec)
-    rc, ra = pick("C", review["C"]), pick("A", review["A"])
-    a.model_c, a.effort_c, a.model_a = rc["model"], rc["effort"], ra["model"]
-    out = {LETTER_SIDE[l]: pick(l, draw[l]) for l in DRAFTER_ORDER if l in draw}
-    note = " ".join("%s=%s%s" % (l, out[LETTER_SIDE[l]]["model"],
-                                  "/" + out[LETTER_SIDE[l]]["effort"] if out[LETTER_SIDE[l]]["effort"] else "")
-                    for l in DRAFTER_ORDER if l in draw)
-    return out, note
+    def pick(letter, tier, eff):
+        _, mid, ename = resolve_sides(tier, mf, eff, letter)[0][letter]
+        return LETTER_SIDE[letter], {"model": mid, "effort": None if letter == "A" else ename}
+    g = parse_spec(a.spec)
+    a.drafters = dict(pick(*r) for r in g["抽"])
+    a.merger = pick(*g["合"][0])
+    # 首棒查漏宜由非合併方擔任 → 非合併方排前（穩定排序）
+    a.reviewers = sorted((pick(*r) for r in g["審"]), key=lambda r: r[0] == a.merger[0])
 
 
 def main(argv=None):
@@ -798,24 +839,25 @@ def main(argv=None):
                 return 1
             print("C_MODEL=%s\nC_EFFORT=%s\nA_MODEL=%s" % (d["C_MODEL"], d["C_EFFORT"], d["A_MODEL"]))
             return 0
+        a_models = None
         if a.spec:
             if a.tier or a.effort or a.model_c or a.effort_c or a.model_a:
                 raise CouncilError("--spec 不得與 --tier/--effort/--model-*/--effort-c 併用")
-            a.drafters, a.drafters_note = apply_spec(a)
-            log("審：C=%s/%s A=%s" % (a.model_c, a.effort_c, a.model_a))
+            apply_roles(a)
         else:
             a.tier_note = apply_tier(a)
             if a.tier_note:
                 log(a.tier_note)
-            a.drafters, a.drafters_note = apply_spec(a)
-        if a.drafters_note:
-            log("盲抽：%s" % a.drafters_note)
-        a_models = list_a_models()
-        preflight(a.model_c, a.effort_c, a.model_a, a_models)
-        preflight_drafters(a.drafters, a_models)
+            a_models = list_a_models()
+            preflight(a.model_c, a.effort_c, a.model_a, a_models)
+            apply_roles(a)
+        log("會審組合：%s" % roles_note(a))
+        preflight_roles(list(a.drafters.items()) + a.reviewers + [a.merger], a_models)
         if a.cmd == "check":
-            print("預檢通過：C=%s/%s A=%s%s" % (a.model_c, a.effort_c, a.model_a,
-                                            "；盲抽 " + a.drafters_note if a.drafters_note else ""))
+            if a.spec:
+                print("預檢通過：%s" % roles_note(a))
+            else:
+                print("預檢通過：C=%s/%s A=%s" % (a.model_c, a.effort_c, a.model_a))
             return 0
         # run
         if not os.path.isfile(a.brief):
@@ -848,17 +890,16 @@ def main(argv=None):
     c = Council(a)
     t0 = time.monotonic()
     rec = {
-        "v": 2,
+        "v": 3,
         "ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "id": a.topic_id,
         "tier": a.tier or None,
         "effort": a.effort or None,
-        "model_c": a.model_c,
-        "effort_c": a.effort_c,
-        "model_a": a.model_a,
-        "drafters": "".join(l for l in DRAFTER_ORDER if LETTER_SIDE[l] in a.drafters),
-        "draft_note": a.drafters_note,
         "spec": a.spec,
+        "drafters": "".join(SIDE_LETTER[s] for s in a.drafters),
+        "reviewers": "".join(SIDE_LETTER[s] for s, _ in a.reviewers),
+        "merger": SIDE_LETTER[a.merger[0]],
+        "models": roles_note(a),
         "skipped": [],
         "rounds": 0,
         "calls": 0,
@@ -871,14 +912,14 @@ def main(argv=None):
     try:
         res = c.run(brief)
         res["calls"] = c.calls
-        res["models"] = {"claude": {"model": a.model_c, "effort": a.effort_c},
-                         "gemini": {"model": a.model_a}}
+        res["models"] = {"drafters": a.drafters,
+                         "reviewers": [dict(v, side=s) for s, v in a.reviewers],
+                         "merger": dict(a.merger[1], side=a.merger[0])}
         if a.tier:
             res["models"]["tier"] = a.tier
             res["models"]["effort"] = a.effort
         if a.spec:
             res["models"]["spec"] = a.spec
-            res["models"]["drafters"] = a.drafters
         fj = os.path.join(a.workdir_topic, "final.json")
         fm = os.path.join(a.workdir_topic, "final.md")
         with open(fj, "w", encoding="utf-8") as f:
@@ -902,7 +943,7 @@ def main(argv=None):
         rec.update({
             "calls": c.calls,
             "status": "failed",
-            "degraded": "both",
+            "degraded": "all",
             "exit_code": EXIT_RUN,
             "error": str(e)[:200],
         })
