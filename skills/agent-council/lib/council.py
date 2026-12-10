@@ -7,7 +7,7 @@
   check  <必填參數>     只預檢參數與清單（零額度，不呼模型）
   run    <必填參數> --brief <file>  跑完整會審，印 final.md 路徑
 
-流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7（D8/D9）。
+流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.10（D8/D9/D11）。
 """
 import argparse
 import datetime
@@ -27,6 +27,8 @@ PROMPT_DIR = os.path.join(ROOT, "prompts")
 
 CLAUDE_BIN = os.environ.get("COUNCIL_CLAUDE_BIN", "claude")
 AGY_BIN = os.environ.get("COUNCIL_AGY_BIN", "agy")
+CODEX_BIN = os.environ.get("COUNCIL_CODEX_BIN", "codex")  # D11：O 側只盲抽
+GROK_BIN = os.environ.get("COUNCIL_GROK_BIN", "grok")  # D11：G 側只盲抽
 
 
 def bin_argv(path):
@@ -38,6 +40,8 @@ DEFAULTS_FILE = os.environ.get(
     "COUNCIL_DEFAULTS_FILE", os.path.expanduser("~/.config/agent-council/defaults"))
 
 C_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+O_EFFORTS = ("low", "medium", "high", "xhigh")  # codex -c model_reasoning_effort
+G_EFFORTS = ("low", "medium", "high")  # grok 實測只收 low/medium/high（母倉 config/models.json）
 C_ALIASES = ("fable", "opus", "sonnet")  # V4：claude 無列模型指令；haiku 會被靜默換 sonnet；fable 需另購（V3，D10 S 級納入）
 TIERS = ("S", "A", "B")
 MODELS_FILE_ENV = "COUNCIL_MODELS_FILE"
@@ -72,7 +76,14 @@ DENIED_RETRY_HINT = (
 )
 BRIEF_LIMIT = 50 * 1024  # B0.1 附件門檻 50 KB
 MAX_TURNS = 6  # 3 輪 × (A＋C)
-SIDE_NAME = {"claude": "Claude(C)", "gemini": "Gemini(A)"}
+SIDE_NAME = {"claude": "Claude(C)", "gemini": "Gemini(A)", "codex": "Codex(O)", "grok": "Grok(G)"}
+LETTER_SIDE = {"C": "claude", "A": "gemini", "O": "codex", "G": "grok"}
+DRAFTER_ORDER = "ACOG"
+# grok 走 Cursor 代管推論時 --json-schema 直接 rc=1（2026-12-10 實測）→ schema 改附 prompt，script 自驗
+GROK_SCHEMA_HINT = (
+    "\n\n===== 輸出格式 =====\n"
+    "只輸出一個符合下列 JSON Schema 的 JSON 物件，不得有任何其他文字或 code fence：\n{schema}\n"
+)
 
 EXIT_ARG = 2
 EXIT_RUN = 3
@@ -200,13 +211,19 @@ def effort_name(data, code):
 
 def resolve_tier(tier, models_file, effort=None):
     """回傳 (model_c, effort_c, model_a, 說明)。A 側 id＝家族名＋後綴強度；effort=None 時 effort_c/model_a 後綴留空。"""
+    got, note = resolve_sides(tier, models_file, effort, "CA")
+    return got["C"][1], got["C"][2], got["A"][1], note
+
+
+def resolve_sides(tier, models_file, effort=None, letters="CA"):
+    """回傳 ({側字母: (代號, 模型 id, 強度名或 None)}, 說明)；A 側 id 已接後綴強度（D10/D11）。"""
     if tier not in TIERS:
         raise CouncilError("--tier 須為 %s：%r" % ("|".join(TIERS), tier))
     data = load_models(models_file)
     try:
         row = data["tiers"][tier]
         picked = {}
-        for side in ("C", "A"):
+        for side in letters:
             code = row[side]
             m = data["models"][code]
             if m.get("side") != side or not m.get("id"):
@@ -215,23 +232,27 @@ def resolve_tier(tier, models_file, effort=None):
         sep = data["sides"]["A"]["effort"].get("sep", "-")
     except (KeyError, TypeError, AttributeError) as e:
         raise CouncilError("模型對照檔格式錯（%s）：%s" % (models_file, e))
-    (cc, mc), (ac, ma) = picked["C"], picked["A"]
-    effort_c, model_a, notes = None, ma["id"], []
     if effort is not None:
         effort_name(data, effort)  # 驗代號
-        got = {}
-        for side, (code, m) in picked.items():
+    got, notes, parts = {}, [], []
+    for side in letters:
+        code, m = picked[side]
+        mid, ename = m["id"], None
+        if effort is not None:
             allowed = m.get("efforts", data["sides"].get(side, {}).get("efforts"))  # 模型白名單優先，否則整側
             e = effort_downgrade(data, effort, allowed)
             if e != effort:
                 notes.append("%s 無 %s 自動降為 %s" % (code, effort, e))
-            got[side] = effort_name(data, e)
-        effort_c, model_a = got["C"], ma["id"] + sep + got["A"]
-    note = "%s 級：C=%s(%s%s) A=%s(%s)" % (
-        tier, cc, mc["id"], "/" + effort_c if effort_c else "", ac, model_a)
+            ename = effort_name(data, e)
+            if side == "A":
+                mid = mid + sep + ename
+        got[side] = (code, mid, ename)
+        shown = mid if side == "A" else mid + ("/" + ename if ename else "")
+        parts.append("%s=%s(%s)" % (side, code, shown))
+    note = "%s 級：%s" % (tier, " ".join(parts))
     if notes:
         note += "；" + "；".join(notes)
-    return mc["id"], effort_c, model_a, note
+    return got, note
 
 
 def effort_downgrade(data, effort, allowed):
@@ -243,6 +264,34 @@ def effort_downgrade(data, effort, allowed):
         if e in allowed:
             return e
     raise CouncilError("強度 %s 以下皆不可用（可用：%s）" % (effort, "|".join(allowed)))
+
+
+def bin_ok(path):
+    return os.path.isfile(path) or shutil.which(path) is not None
+
+
+def preflight_drafters(drafters, a_models=None):
+    """D11：盲抽方參數預檢（零額度）；C/A 同 preflight，O/G 驗強度與 CLI 存在。"""
+    errs = []
+    for side, spec in drafters.items():
+        if side == "claude":
+            if not c_model_ok(spec["model"]) or spec["effort"] not in C_EFFORTS:
+                errs.append("盲抽 C 側模型／強度不合法：%s/%s" % (spec["model"], spec["effort"]))
+        elif side == "gemini":
+            if a_models is None:
+                a_models = list_a_models()
+            if spec["model"] not in [m for m, _ in a_models]:
+                errs.append("盲抽 A 側不在 `agy models` 清單：%r" % spec["model"])
+        else:
+            allowed, binp = (O_EFFORTS, CODEX_BIN) if side == "codex" else (G_EFFORTS, GROK_BIN)
+            if not spec["model"]:
+                errs.append("%s 缺模型" % SIDE_NAME[side])
+            if spec["effort"] not in allowed:
+                errs.append("%s 強度須為 %s：%r" % (SIDE_NAME[side], "|".join(allowed), spec["effort"]))
+            if not bin_ok(binp):
+                errs.append("%s 找不到 CLI：%s" % (SIDE_NAME[side], binp))
+    if errs:
+        raise CouncilError("；".join(errs))
 
 
 def read_defaults():
@@ -311,6 +360,18 @@ def dump(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2)
 
 
+def parse_json_text(text):
+    """grok 回自由文字：去 code fence 後解析 JSON；失敗回 None。"""
+    s = (text or "").strip()
+    m = re.match(r"^```(?:json)?\s*\n(.*)\n```$", s, re.S)
+    if m:
+        s = m.group(1).strip()
+    try:
+        return json.loads(s)
+    except ValueError:
+        return None
+
+
 def check_review(out):
     """B0.2 review 契約：change 須對應 blocking；無 blocking 禁改稿。"""
     blocking = {i["id"] for i in out["issues"] if i["severity"] == "blocking"}
@@ -330,18 +391,36 @@ class Council(object):
         self.lock = threading.Lock()
         self.schemas = {n: load_schema(n) for n in ("draft", "merge", "review")}
 
-    def _cmd(self, side, prompt, schema):
+    def _spec(self, side):
+        """合併／互審用模型（只 C/A）；盲抽另由 drafters 傳入。"""
+        if side == "claude":
+            return {"model": self.a.model_c, "effort": self.a.effort_c}
+        return {"model": self.a.model_a, "effort": None}
+
+    def _cmd(self, side, prompt, schema, spec, base):
         js = json.dumps(schema, ensure_ascii=False)
         extra = []
         for d in self.a.add_dir:
             extra.extend(["--add-dir", d])
         if side == "claude":
             # 每棒新程序；禁 --continue/--resume（B0.1）
-            return bin_argv(CLAUDE_BIN) + ["-p", prompt, "--model", self.a.model_c,
-                    "--effort", self.a.effort_c, "--permission-mode", "plan",
+            return bin_argv(CLAUDE_BIN) + ["-p", prompt, "--model", spec["model"],
+                    "--effort", spec["effort"], "--permission-mode", "plan",
                     "--output-format", "json", "--json-schema", js] + extra
+        if side == "codex":
+            # read-only 沙箱可讀全機、禁寫；--add-dir 在 codex 為「可寫」目錄故不傳；終稿寫 -o 檔
+            with open(base + ".schema.json", "w", encoding="utf-8") as f:
+                f.write(js)
+            return bin_argv(CODEX_BIN) + ["exec", "-m", spec["model"],
+                    "-c", "model_reasoning_effort=%s" % spec["effort"], "-s", "read-only",
+                    "--skip-git-repo-check", "--ephemeral", "--color", "never",
+                    "--output-schema", base + ".schema.json", "-o", base + ".last.json", "--", prompt]
+        if side == "grok":
+            return bin_argv(GROK_BIN) + ["-p", prompt + GROK_SCHEMA_HINT.replace("{schema}", js),
+                    "-m", spec["model"], "--effort", spec["effort"], "--permission-mode", "plan",
+                    "--output-format", "json", "--no-memory", "--no-subagents"] + extra
         # A 側強度嵌 id 後綴，禁傳 --effort（V2）；--settings 放行 read_file＋command、黑名單擋破壞性指令，防 headless 拒權中止
-        return bin_argv(AGY_BIN) + ["-p", prompt, "--model", self.a.model_a, "--mode", "plan",
+        return bin_argv(AGY_BIN) + ["-p", prompt, "--model", spec["model"], "--mode", "plan",
                 "--settings", AGY_PLAN_SETTINGS,
                 "--output-format", "json", "--json-schema", js,
                 "--print-timeout", "%ds" % self.a.timeout] + extra
@@ -352,7 +431,7 @@ class Council(object):
         except OSError:
             return set()
 
-    def _once(self, side, tag, prompt, schema_name, extra_check):
+    def _once(self, side, tag, prompt, schema_name, extra_check, spec):
         """回 (out, err, denied)；denied＝被拒 action 名 list（無則空），供 call() 重試附糾正提示。"""
         schema = self.schemas[schema_name]
         before = self._plans() if side == "claude" else None
@@ -362,7 +441,7 @@ class Council(object):
         with open(base + ".prompt.md", "w", encoding="utf-8") as f:
             f.write(prompt)
         try:
-            p = subprocess.run(self._cmd(side, prompt, schema), stdin=subprocess.DEVNULL,
+            p = subprocess.run(self._cmd(side, prompt, schema, spec, base), stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                universal_newlines=True, timeout=self.a.timeout + 30)
         except subprocess.TimeoutExpired:
@@ -380,6 +459,14 @@ class Council(object):
                 f.write(p.stderr)
         if p.returncode != 0:
             return None, "rc=%d：%s" % (p.returncode, (err_text or p.stdout.strip())[:300]), []
+        if side == "codex":
+            # stdout 雖亦印終稿，以 -o 檔為準（不受橫幅／警告干擾）
+            try:
+                with open(base + ".last.json", encoding="utf-8") as f:
+                    out = parse_json_text(f.read())
+            except OSError:
+                return None, "無 -o 輸出檔", []
+            return self._checked(out, schema, extra_check)
         try:
             res = json.loads(p.stdout)
         except ValueError:
@@ -388,11 +475,13 @@ class Council(object):
             return None, "stdout 非 JSON object", []
         if res.get("is_error"):
             return None, "is_error：%s" % str(res.get("result"))[:300], []
-        if side == "claude":
+        if side in ("claude", "grok"):
             used = list((res.get("modelUsage") or {}).keys())
-            if not any(self.a.model_c in k for k in used):
+            if not any(spec["model"] in k for k in used):
                 # V3：別名可能被靜默替換
-                return None, "modelUsage %s 不含所選 %s" % (used, self.a.model_c), []
+                return None, "modelUsage %s 不含所選 %s" % (used, spec["model"]), []
+        if side == "grok":
+            return self._checked(parse_json_text(res.get("result")), schema, extra_check)
         denied = res.get("denied_actions")
         if denied:
             names = [
@@ -405,6 +494,12 @@ class Council(object):
         if out is None:
             tail = "：" + err_text[:250] if err_text else ""
             return None, "無 structured_output%s" % tail, []
+        return self._checked(out, schema, extra_check)
+
+    @staticmethod
+    def _checked(out, schema, extra_check):
+        if out is None:
+            return None, "輸出非 JSON", []
         err = validate(out, schema) or (extra_check(out) if extra_check else None)
         if err:
             return None, "schema 不符：%s" % err, []
@@ -424,8 +519,9 @@ class Council(object):
             except OSError as e:
                 log("plan 檔移動失敗 %s：%s" % (n, e))
 
-    def call(self, side, tag, prompt, schema_name, extra_check=None):
-        """失敗重試 1 次（B0.3）；仍敗回 None。"""
+    def call(self, side, tag, prompt, schema_name, extra_check=None, spec=None):
+        """失敗重試 1 次（B0.3）；仍敗回 None。spec 缺省＝合併／互審用模型。"""
+        spec = spec or self._spec(side)
         denied = []
         for attempt in (1, 2):
             t = tag if attempt == 1 else tag + "-retry"
@@ -434,7 +530,7 @@ class Council(object):
                 # 原樣重送必再踩同一拒權（V13）；重試附糾正提示
                 p = prompt + DENIED_RETRY_HINT.format(names=",".join(denied))
             log("呼叫 %s %s（第 %d 次）" % (SIDE_NAME[side], tag, attempt))
-            out, err, denied = self._once(side, t, p, schema_name, extra_check)
+            out, err, denied = self._once(side, t, p, schema_name, extra_check, spec)
             if out is not None:
                 return out
             log("%s %s 失敗：%s" % (SIDE_NAME[side], tag, err))
@@ -444,31 +540,40 @@ class Council(object):
 
     def run(self, brief):
         res = {"status": "unresolved", "degraded": None, "rounds": 0, "final_draft": None,
-               "sources": [], "issues_log": [], "unresolved_blocking": [], "suggestions": []}
+               "sources": [], "issues_log": [], "unresolved_blocking": [], "suggestions": [],
+               "skipped_drafters": []}
 
-        # 1. 盲抽（平行）
+        # 1. 盲抽（平行；D11 可加 O/G）
         drafts = {}
+        specs = self.a.drafters
 
         def worker(side):
             drafts[side] = self.call(side, "01-draft-" + side,
-                                     render("draft", side=SIDE_NAME[side], brief=brief), "draft")
-        ths = [threading.Thread(target=worker, args=(s,)) for s in ("claude", "gemini")]
+                                     render("draft", side=SIDE_NAME[side], brief=brief), "draft",
+                                     spec=specs[side])
+        ths = [threading.Thread(target=worker, args=(s,)) for s in specs]
         for t in ths:
             t.start()
         for t in ths:
             t.join()
         if drafts["claude"] is None and drafts["gemini"] is None:
             raise CouncilError("兩側盲抽皆失敗，無稿可組 final")
+        # D11：O/G 敗則略過照跑（final 註明）；A/C 敗沿用降級
+        res["skipped_drafters"] = [s for s in specs if s in ("codex", "grok") and drafts[s] is None]
         for side in ("claude", "gemini"):
             if drafts[side] is None:
                 res["degraded"] = side
                 res["final_draft"] = drafts[other(side)]
                 return res
+        got = [s for s in ("claude", "gemini", "codex", "grok") if drafts.get(s) is not None]
+        others = [s for s in got if s != "claude"]
 
-        # 2. C 合併
+        # 2. C 合併（全部到手稿）
         m = self.call("claude", "02-merge", render(
-            "merge", brief=brief, draft_claude=dump(drafts["claude"]),
-            draft_gemini=dump(drafts["gemini"])), "merge")
+            "merge", brief=brief, n=str(len(got)), names="、".join(s + " 稿" for s in got),
+            labels="｜".join("`%s`" % s for s in got),
+            drafts="\n\n".join("===== %s 稿 =====\n%s" % (s.upper(), dump(drafts[s])) for s in got)),
+            "merge")
         if m is None:
             res["degraded"] = "claude"
             res["final_draft"] = drafts["gemini"]
@@ -481,11 +586,12 @@ class Council(object):
         quiet = 0
         for turn in range(1, MAX_TURNS + 1):
             side = "gemini" if turn % 2 == 1 else "claude"
-            # D5：A 首棒新 context，須附 gemini 原稿＋sources 才查得出 v1 漏點
-            note = ("- 首棒專責：對照下方「GEMINI 原稿」與 sources，查 v1 是否漏掉 gemini 稿要點，漏者列 blocking。\n"
-                    if turn == 1 else "")
-            ref = ("\n===== GEMINI 原稿（首棒查漏用）=====\n" + dump(drafts["gemini"]) +
-                   "\n\n===== v1 sources =====\n" + dump(res["sources"]) + "\n" if turn == 1 else "")
+            # D5/D11：A 首棒新 context，須附全部非 C 原稿＋sources 才查得出 v1 漏點
+            note = ("- 首棒專責：對照下方「%s」與 sources，查 v1 是否漏掉各稿要點，漏者列 blocking。\n"
+                    % "、".join(s.upper() + " 原稿" for s in others) if turn == 1 else "")
+            ref = ("".join("\n===== %s 原稿（首棒查漏用）=====\n%s\n" % (s.upper(), dump(drafts[s]))
+                           for s in others) +
+                   "\n===== v1 sources =====\n" + dump(res["sources"]) + "\n" if turn == 1 else "")
             prompt = render("review", turn=str(turn), side=SIDE_NAME[side], brief=brief,
                             current=dump(current),
                             prev_issues=dump(prev_issues) if prev_issues else "（無）",
@@ -539,6 +645,10 @@ def render_final_md(res, a):
     L = ["# 會審結果：%s" % a.topic_id, "",
          "- 模型：C=`%s`/`%s`；A=`%s`(強度嵌後綴)" % (a.model_c, a.effort_c, a.model_a),
          "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
+    if getattr(a, "drafters_note", None):
+        L.append("- 盲抽：%s" % a.drafters_note)
+    if res.get("skipped_drafters"):
+        L.append("- 略過盲抽（失敗）：%s" % "、".join(SIDE_NAME[s] for s in res["skipped_drafters"]))
     if res["degraded"]:
         L[1:1] = ["", "> **單側結論，非雙方共識**（%s 側失敗）" % SIDE_NAME[res["degraded"]]]
     d = res["final_draft"] or {}
@@ -569,6 +679,13 @@ def add_model_args(p):
     p.add_argument("--effort", default=None, help="兩側統一強度代號 L|M|H|X（配 --tier；X＝xhigh）")
     p.add_argument("--effort-c", default=None, help="Claude 側強度 %s（優先於 --effort）" % "|".join(C_EFFORTS))
     p.add_argument("--model-a", default=None, help="Gemini 側 agy 模型 id（含強度後綴；優先於 --tier）")
+    p.add_argument("--drafters", default="AC", help="盲抽方（須含 A、C，可加 O=codex、G=grok；如 ACOG），預設 AC（D11）")
+    p.add_argument("--draft-tier", default=None, help="盲抽專用等級 %s（缺省沿用 --tier）" % "|".join(TIERS))
+    p.add_argument("--draft-effort", default=None, help="盲抽專用強度代號 L|M|H|X（配 --draft-tier）")
+    p.add_argument("--model-o", default=None, help="O 側 codex 模型（優先於等級）")
+    p.add_argument("--effort-o", default=None, help="O 側強度 %s" % "|".join(O_EFFORTS))
+    p.add_argument("--model-g", default=None, help="G 側 grok 模型（優先於等級）")
+    p.add_argument("--effort-g", default=None, help="G 側強度 %s" % "|".join(G_EFFORTS))
 
 
 def apply_tier(a):
@@ -588,6 +705,44 @@ def apply_tier(a):
     if missing:
         raise CouncilError("缺 %s（或改用 --tier %s --effort L|M|H|X）" % ("、".join(missing), "|".join(TIERS)))
     return note
+
+
+def apply_drafters(a):
+    """D11：解析 --drafters／--draft-tier，回傳 ({side: {model, effort}}, 說明或 None)；預設 AC 且無盲抽等級時沿用互審模型。"""
+    letters = (a.drafters or "AC").upper()
+    if set(letters) - set(DRAFTER_ORDER) or len(set(letters)) != len(letters) or not set("AC") <= set(letters):
+        raise CouncilError("--drafters 須含 A、C，可加 O/G（如 AC、ACOG）：%r" % a.drafters)
+    if bool(a.draft_tier) != bool(a.draft_effort):
+        raise CouncilError("--draft-tier 與 --draft-effort 須成對")
+    order = [l for l in DRAFTER_ORDER if l in letters]
+    explicit = {"O": (a.model_o, a.effort_o), "G": (a.model_g, a.effort_g)}
+    if a.draft_tier:
+        need, tier, eff = order, a.draft_tier, a.draft_effort
+    else:
+        need, tier, eff = [l for l in order if l in "OG" and not all(explicit[l])], a.tier, a.effort
+    got = {}
+    if need:
+        if not (tier and eff):
+            raise CouncilError("O/G 盲抽須 --tier/--effort、--draft-tier/--draft-effort 或明示 --model-o/--effort-o 等")
+        got = resolve_sides(tier, find_models_file(a.models_file), eff, "".join(need))[0]
+    out = {}
+    for l in order:
+        side = LETTER_SIDE[l]
+        if l == "C":
+            spec = {"model": got["C"][1], "effort": got["C"][2]} if "C" in got else \
+                {"model": a.model_c, "effort": a.effort_c}
+        elif l == "A":
+            spec = {"model": got["A"][1] if "A" in got else a.model_a, "effort": None}
+        else:
+            m, e = explicit[l]
+            spec = {"model": m or got[l][1], "effort": e or got[l][2]}
+        out[side] = spec
+    if letters == "AC" and not a.draft_tier:
+        return out, None
+    note = " ".join("%s=%s%s" % (l, out[LETTER_SIDE[l]]["model"],
+                                  "/" + out[LETTER_SIDE[l]]["effort"] if out[LETTER_SIDE[l]]["effort"] else "")
+                    for l in order)
+    return out, note
 
 
 def main(argv=None):
@@ -626,7 +781,10 @@ def main(argv=None):
                 print("# 等級（%s）" % mf)
                 for t in TIERS:
                     try:
-                        print("T\t%s" % resolve_tier(t, mf)[3])
+                        try:
+                            print("T\t%s" % resolve_sides(t, mf, None, DRAFTER_ORDER)[1])
+                        except CouncilError:  # 對照檔無 O/G 列時只列 C/A
+                            print("T\t%s" % resolve_tier(t, mf)[3])
                     except CouncilError as e:
                         print("T\t%s 級：%s" % (t, e))
             return 0
@@ -640,9 +798,15 @@ def main(argv=None):
         a.tier_note = apply_tier(a)
         if a.tier_note:
             log(a.tier_note)
-        preflight(a.model_c, a.effort_c, a.model_a)
+        a.drafters, a.drafters_note = apply_drafters(a)
+        if a.drafters_note:
+            log("盲抽：%s" % a.drafters_note)
+        a_models = list_a_models()
+        preflight(a.model_c, a.effort_c, a.model_a, a_models)
+        preflight_drafters(a.drafters, a_models)
         if a.cmd == "check":
-            print("預檢通過：C=%s/%s A=%s" % (a.model_c, a.effort_c, a.model_a))
+            print("預檢通過：C=%s/%s A=%s%s" % (a.model_c, a.effort_c, a.model_a,
+                                            "；盲抽 " + a.drafters_note if a.drafters_note else ""))
             return 0
         # run
         if not os.path.isfile(a.brief):
@@ -675,7 +839,7 @@ def main(argv=None):
     c = Council(a)
     t0 = time.monotonic()
     rec = {
-        "v": 1,
+        "v": 2,
         "ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "id": a.topic_id,
         "tier": a.tier or None,
@@ -683,6 +847,9 @@ def main(argv=None):
         "model_c": a.model_c,
         "effort_c": a.effort_c,
         "model_a": a.model_a,
+        "drafters": "".join(l for l in DRAFTER_ORDER if LETTER_SIDE[l] in a.drafters),
+        "draft_note": a.drafters_note,
+        "skipped": [],
         "rounds": 0,
         "calls": 0,
         "status": "failed",
@@ -699,6 +866,11 @@ def main(argv=None):
         if a.tier:
             res["models"]["tier"] = a.tier
             res["models"]["effort"] = a.effort
+        if a.drafters_note:
+            res["models"]["drafters"] = a.drafters
+            if a.draft_tier:
+                res["models"]["draft_tier"] = a.draft_tier
+                res["models"]["draft_effort"] = a.draft_effort
         fj = os.path.join(a.workdir_topic, "final.json")
         fm = os.path.join(a.workdir_topic, "final.md")
         with open(fj, "w", encoding="utf-8") as f:
@@ -706,6 +878,7 @@ def main(argv=None):
         with open(fm, "w", encoding="utf-8") as f:
             f.write(render_final_md(res, a))
         rec.update({
+            "skipped": res["skipped_drafters"],
             "rounds": res["rounds"],
             "calls": res["calls"],
             "status": res["status"],

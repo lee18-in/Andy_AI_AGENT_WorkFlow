@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-09 21:01 / 當時階段: build
-- 交接基準 commit: 827c094 [build] 修正 D50 會審 blocking 缺陷 B1/B2 並補齊回歸測試
-- 進行中任務: 無（D50 省 token harness 化全數會審通過結案）。
+- 最後更新: 2026-12-10 15:57 / 當時階段: build
+- 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
+- 進行中任務: `agent-council` 同步 `Model_Council` D11 多方盲抽(ACOG)，待審閱。
 - 阻塞點: 無
 - 已解除: 2026-12-09 21:01 會審通過 `12529c7..827c094`(D50 P1～P4＋B1/B2，`Model_Council` 20:45 過)；16:50 user 簽結 `c3e4d58..12529c7`(Online v21/LOCAL v14)；15:25 跨模型審 `1a82732..13cf835` 過；14:16 user 簽結 D49；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-10 15:57 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 令「切 plan & 直接實作測試」→ `Model_Council` D11 多方盲抽(A/C＋O=codex、G=grok 盲抽，C 合併、A/C 互審)；母倉 `sync_skills.sh` 同步執行檔，`skills/agent-council/SKILL.md` 補 `[會審 ACOG]`、`盲抽=BL 審=AL` 快捷詞與呼叫量 7～11；覆寫基準 `77d8056`(無待審)。
+- 驗證方式: `scripts/run_tests.py` 5 套全 PASS(council 46)；`sync_skills.sh --check` 11/11 OK；實模型 ACOG converged 8 呼(詳 `Model_Council` V14)。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council`，查 `SKILL.md` 快捷詞對應參數正確、副本與 SSOT 一致。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`；全域 skill 為 symlink，即時生效。
 
 ### 2026-12-09 21:01 [build] Antigravity (Gemini 4 Neon)
 
