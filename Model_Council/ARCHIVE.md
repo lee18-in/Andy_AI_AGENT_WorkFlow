@@ -3,6 +3,7 @@
 ## 0. 索引總表
 
 日期｜#標籤｜錨點｜摘要
+2026-12-09｜#D50 #P4 #會審 #結案｜§21｜16:50～20:45 D50 P4 `runs.jsonl` 實作與會審通過(2026-12-10 自 LLM_MEMORY〈C〉移入減重 >16 KB)
 2026-12-09｜#D10 #marker #審閱 #結案｜§20｜14:16～15:25 D10 user 實測簽結、`models_file_from_marker()` 實作與跨模型審過(自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D10 #tier #結案｜§19｜13:52 D10 `--tier/--effort` 實作交接原文(14:16 user 實測簽結；自 LLM_MEMORY〈C〉移入)
 2026-12-09｜#D2 #風險 #deny #結案｜§17｜B0.4 D2 修憲軌跡、B0.5 風險、B2/B3 完成項、12-03 08:53～09:02 三筆日誌(自 LLM_MEMORY 搬入減重)
@@ -255,3 +256,26 @@
 - 驗證方式: user 實機逐級(S/A/B)測；unittest 36 OK；母倉 `sync_skills.sh --check` rc=0。
 - 下一個 agent 該做什麼: 無。
 - 地雷警告: 未 `push`。
+
+## 21. 2026-12-09 D50 P4 實作與會審結案
+
+#### 2026-12-09 20:45 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 §2.1 `Council Review`（`C=opus/medium`、`A=gemini-4-neon-xhigh`，`converged`、2 輪 6 呼、`degraded=None`）會審 `12529c7..HEAD -- Model_Council`（D50 P4 `runs.jsonl`）→ **會審通過（PASS，0 blocking）**：`append_run_log()` 僅於 run 前置通過後執行、best-effort、涵蓋正常／降級／exit 3／非預期例外、15 欄不含 brief、測試以 `COUNCIL_RUNS_FILE` 隔離、兩份 `lib/council.py` 與 `AGENTS.md` 逐 byte 一致。清〈阻塞點〉、覆寫基準 `a23ac05`；14:16～15:25 舊日誌封存 `ARCHIVE.md` §20。suggest（`CouncilError` 帶 `degraded`、`finally` 同步 `calls`、`HOME` 覆寫、`timeout=60`）未套用。
+- 驗證方式: `agent-council` `d50-review-20261209-2025`（`final.md`）；純記憶／封存檔更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（下次改 `COMPONENT_MAP.md` 前須先封存/分流，現 15,365 B >93%）。
+- 地雷警告: 未 `push`；主倉同場會審未通過（B1/B2），不影響本 dir 結案。
+
+#### 2026-12-09 16:59 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依會審定案實作 D50 Step 5（P4）：`lib/council.py` 新增 `append_run_log()`（`COUNCIL_RUNS_FILE` 覆寫、空字串停用、預設 `~/.config/agent-council/runs.jsonl`、15 欄緊湊 JSONL 不含 brief、`try/except/finally` 涵蓋正常／降級／兩側皆敗 `exit_code=3`／非預期例外 `exit_code=1`、best-effort 不中斷主流程）；`tests/test_council.py` 全案隔離並補 `RunLogTest` 4 案（37→41）；同步 `COMPONENT_MAP.md`（測項 41、v21、契約）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（`council` 41 OK、`sync` 11/11 OK）；`workflow_check.py` 本 dir 0 FAIL 0 WARN。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 12529c7..HEAD -- Model_Council`，核 `append_run_log()` 隔離、15 欄 schema 與例外不吞錯。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`。
+
+#### 2026-12-09 16:50 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: D50 Step 0 前置瘦身：精簡〈D〉已全數移入 `ARCHIVE.md` §1～§19 之重複條列，將 `LLM_MEMORY.md` 由 15.9 KB 降至 <14 KB 預留 Step 5 空間；覆寫基準 `12529c7`。
+- 驗證方式: 純 `LLM_MEMORY.md` 更新；所有歷史細節均已在同 dir `ARCHIVE.md` §1～§19。
+- 下一個 agent 該做什麼: 執行 D50 Step 5（P4 `runs.jsonl`＋`COUNCIL_RUNS_FILE` 隔離測試）。
+- 地雷警告: 僅本地提交未 `push`。
