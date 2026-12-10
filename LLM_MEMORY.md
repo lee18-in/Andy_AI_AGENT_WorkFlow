@@ -45,7 +45,7 @@
 
 ### 2026-12-10 16:31 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: 依 user 裁定 `Model_Council` D13：`skills/agent-council/SKILL.md` 改「`[會審]`→對話框簡化選單＋終端機 `pick` 游標選單(D14)」，`n抽m審` 改選填、句點分組，加〈Smoke Test〉固定題「1=1 只論純算術」＋「`[會審 n抽m審 …抽 …審 …合]` 快速啟動」，角色改 n≥2 抽、m≥1 審(a/c)、合任一側；`sync_skills.sh` 同步執行檔；`README.md` 會審列同步。
+- 完成了什麼: 依 user 裁定 `Model_Council` D13：`skills/agent-council/SKILL.md` 改「`[會審]`→對話框簡化選單＋終端機 `pick` 游標選單(D14)」，`n抽m審` 改選填、句點分組、別名 `[MC]`，加〈Smoke Test〉固定題「1=1 只論純算術」＋「`[會審 n抽m審 …抽 …審 …合]` 快速啟動」，角色改 n≥2 抽、m≥1 審(a/c)、合任一側；`sync_skills.sh` 同步執行檔；`README.md` 會審列同步。
 - 驗證方式: `scripts/run_tests.py` 5 套 PASS(council 53)；`sync_skills.sh --check` 11/11 OK。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`(D11＋D12＋D13 併審)，查選單步驟與預設表和 `Model_Council` B0.12 一致、副本零漂移。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 未 `push`；全域 skill 為 symlink 即時生效。

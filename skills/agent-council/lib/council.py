@@ -730,6 +730,7 @@ def parse_spec(text):
     def bad(why):
         return CouncilError("會審代號%s（例：%s）：%r" % (why, SPEC_EXAMPLE, text))
     body = re.sub(r"[\[\]]|會審", " ", text or "").lower()
+    body = re.sub(r"^\s*mc(?=[\s\d]|$)", " ", body)  # 觸發詞別名 MC（Multi-model／Model Council，user 2026-12-10）
     head = re.match(r"\s*(\d+)\s*抽\s*(\d+)\s*審", body)
     rest = body[head.end() if head else 0:]
     groups, pending = {}, []

@@ -641,7 +641,8 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual(got["抽"], [("A", "A", "M"), ("C", "A", "M"), ("O", "A", "M"), ("G", "S", "M")])
         self.assertEqual((got["審"], got["合"]), ([("C", "A", "M")], [("G", "A", "H")]))
         # 句點分組：抽 . 審 . 合（可帶 n抽m審）
-        for text in ("會審  abl cbl obl gbl  .   aam cam  .   cbm  ", "[會審 4抽2審 abl cbl obl gbl . aam cam . cbm]"):
+        for text in ("會審  abl cbl obl gbl  .   aam cam  .   cbm  ", "[會審 4抽2審 abl cbl obl gbl . aam cam . cbm]",
+                     "[MC abl cbl obl gbl . aam cam . cbm]", "mc4抽2審 abl cbl obl gbl抽 aam cam審 cbm合"):
             self.assertEqual(lib.parse_spec(text), want, text)
         # n抽m審 可省略（依代號數）
         self.assertEqual(lib.parse_spec("[會審 abl cbl obl gbl抽 aam cam審 cbm合]"), want)

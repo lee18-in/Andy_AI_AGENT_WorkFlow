@@ -4,13 +4,13 @@ description: >-
   Cross-model council skill: 2+ models (Claude/Gemini/Codex/Grok) blind-draft
   a topic in parallel, one model merges, then 1–2 reviewers (Claude/Gemini)
   take turns reviewing/editing until all raise no objection (max 3 rounds),
-  all dispatched by a deterministic script. Trigger on user shorthand "[會審]" or requests for a
+  all dispatched by a deterministic script. Trigger on user shorthand "[會審]" or "[MC]" (alias) or requests for a
   cross-model council / second opinion on architecture, hard bugs, or reviews.
   NOT for small fixes.
 license: MIT
 ---
 
-# Agent Council (`[會審]`)
+# Agent Council (`[會審]` / `[MC]`)
 
 Script (`council.sh` in this skill's dir) dispatches, relays, counts, and judges stop conditions; main session NEVER dispatches or merges. Source of truth: `Model_Council/` in `Andy_AI_AGENT_WorkFlow` (this dir is a byte-identical sync via `scripts/sync_skills.sh`; edit there, never here).
 
@@ -32,7 +32,7 @@ When the user asks to test this skill (e.g. "測試會審" / "簡易測試"), us
 1. **Pre-flight**: Follow target dir `AGENTS.md` §0 (read 3 files). Confirm topic is worth the calls (n drafts + 1 merge + m–3m reviews; e.g. 2抽2審 5–9, 4抽2審 7–11, 2抽1審 4–6) (architecture, hard bug, review).
 2. **Brief**: Write `brief.md` in a temp dir (topic / constraints / acceptance criteria / relevant file paths; attach existing draft or `git diff <交接基準 commit>..HEAD -- <dir>` when reviewing). Attachments > 50 KB total → attach `git diff --stat` + relevant hunk summary + path list instead (models may read-only inspect).
 3. **Models (D13/D14)**—three entry modes:
-   - **Quick start** `[會審 [n抽m審] <codes>抽 <codes>審 <code>合]` (e.g. `[會審 4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合]`): code = side `a|c|o|g` (REQUIRED) + optional tier `s|a|b` + optional effort `l|m|h|x`, codes space-separated, group order free. Alt. dot form (fixed order, no 抽/審/合 words, never mixed): `[會審 abl cbl obl gbl . abm cbm . cbm]` = 抽 . 審 . 合. Omitted tier → `a`; omitted effort → 抽 `m`; 審 a `h` / c `m`; 合 a `h` / c `m` / o `m` / g `h`. `n抽m審` is optional (omitted → counted from codes; if written, MUST equal code counts). Pass the bracket text verbatim: `sh <skill>/council.sh check --spec "<text>"` (zero quota). rc=0 → go to Confirm; rc=2 → format invalid, show the error and fall back to the chat menu (NEVER guess/repair).
+   - **Quick start** `[會審 [n抽m審] <codes>抽 <codes>審 <code>合]` (e.g. `[會審 4抽2審 abl cbl obl gbl抽 abm cbm審 cbm合]`): code = side `a|c|o|g` (REQUIRED) + optional tier `s|a|b` + optional effort `l|m|h|x`, `MC` may replace `會審` anywhere below. Codes space-separated, group order free. Alt. dot form (fixed order, no 抽/審/合 words, never mixed): `[會審 abl cbl obl gbl . abm cbm . cbm]` = 抽 . 審 . 合. Omitted tier → `a`; omitted effort → 抽 `m`; 審 a `h` / c `m`; 合 a `h` / c `m` / o `m` / g `h`. `n抽m審` is optional (omitted → counted from codes; if written, MUST equal code counts). Pass the bracket text verbatim: `sh <skill>/council.sh check --spec "<text>"` (zero quota). rc=0 → go to Confirm; rc=2 → format invalid, show the error and fall back to the chat menu (NEVER guess/repair).
    - **Chat menu** (bare `[會審]`, D14 simplified): use the host's menu tool (e.g. AskUserQuestion; else numbered text). Call 1 (one call, 4 questions): 抽 sides (multi, ≥ 2, default a c) / 審 sides (multi, a|c, ≥ 1) / 合 side (single) / "which roles to customize" (multi: none-all defaults / 抽 / 審 / 合). Only for customized roles ask tier (s/a/b, show real model id from `council.sh list`) + effort (l/m/h/x) per picked side, 2 sides per call. Then Confirm (step 4). Also mention the terminal picker below once.
    - **Terminal picker** (D14): user runs `sh <skill>/council.sh pick` in a separate terminal tab (needs a real TTY; NOT via the agent's shell or `!`): ↑↓ row, Space toggle (合 = single), Tab switch tier/effort column, ←→ change value, Enter next, b back, q cancel; 3 screens 抽→審→合 + confirm. Output code is saved to `~/.config/agent-council/last_spec` and copied to clipboard; user pastes `<code> <topic>` back (quick start). If user says they just picked, read that file instead.
    X auto-downgrades per model (e.g. Grok/Carbon X→H). Retired: D12 code without `n抽m審`/合, `<S|A|B> <L|M|H|X>`, `[會審 ACOG]`, `盲抽=…`.
