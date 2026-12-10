@@ -23,6 +23,10 @@ Script (`council.sh` in this skill's dir) dispatches, relays, counts, and judges
 - Read ONLY the `final.md` path printed by `run`; NEVER read intermediate `turns/` JSON (context bloat).
 - **§2.1 review use**: allowed ONLY if the target dir's `AGENTS.md` §2.1 contains a `Council Review` clause—then follow that clause verbatim (it is the sole rule source; this skill NEVER restates its criteria). Without it, council output is a draft review only and NEVER replaces new-session review.
 
+## Smoke Test
+
+When the user asks to test this skill (e.g. "測試會審" / "簡易測試"), use the fixed topic **「1=1」, pure arithmetic only**. Brief (verbatim): `題目：命題「1=1」在純算術下是否成立。限制：只論純算術（一般等號＝相等關係）；禁止補充程式語言、浮點、形式系統等任何非算術情境；結論一句＋理由一句，不需讀任何檔案。驗收：結論明確（成立／不成立）附一句理由。` Roles/models still follow the user's code or menu choice (Flow step 3).
+
 ## Flow
 
 1. **Pre-flight**: Follow target dir `AGENTS.md` §0 (read 3 files). Confirm topic is worth the calls (n drafts + 1 merge + m–3m reviews; e.g. 2抽2審 5–9, 4抽2審 7–11, 2抽1審 4–6) (architecture, hard bug, review).
