@@ -622,9 +622,65 @@ class CouncilTest(unittest.TestCase):
                      "abl . aal . cal"):                           # 句點分組仍須抽 ≥2
             p = self.sh(["check", "--spec", spec, "--models-file", mf])
             self.assertEqual(p.returncode, 2, (spec, p.stdout))
+            self.assertIn("代號", p.stderr, (spec, p.stderr))
         p = self.sh(["check", "--spec", "2抽1審 abl cbl抽 aal審 cal合", "--tier", "A", "--models-file", mf])
         self.assertEqual(p.returncode, 2)
+        self.assertIn("--spec 不得與", p.stderr)
+        p = self.sh(["check", "--spec", "", "--tier", "A", "--effort", "H", "--models-file", mf])
+        self.assertEqual(p.returncode, 2, p.stdout)
+        self.assertIn("--spec 不得與", p.stderr)
         self.assertEqual(self.calls(), [])
+
+    def test_single_draft_non_merger_skips_first_turn_ref(self):
+        # B2：只剩 1 稿且存活者非合併方（C 合併但 C 盲抽兩次皆敗，只剩 A）→ 免合併且 Turn 1 不附首棒查漏
+        d_a = draft("only-a")
+        scen = {"claude": [{"rc": 1}, {"rc": 1}, quiet(d_a)],
+                "gemini": [{"out": d_a}, quiet(d_a)]}
+        p = self.run_spec("2抽2審 aal cal抽 aal cal審 cal合", scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["status"], fin["single_draft"], fin["skipped_drafters"]), ("converged", True, ["claude"]))
+        turns = os.path.join(self.work, "t1", "turns")
+        self.assertFalse(os.path.exists(os.path.join(turns, "02-merge.prompt.md")))
+        p1 = read(os.path.join(turns, "03-review-gemini.prompt.md"))
+        self.assertNotIn("首棒專責", p1)
+        self.assertNotIn("v1 sources", p1)
+
+    def test_non_dict_model_usage_and_non_str_grok_result_degrade(self):
+        # B3：modelUsage 非 dict 或 grok result 非字串 → 走重試與降級，不得拋 AttributeError
+        bad_mu = json.dumps({"type": "result", "is_error": False, "modelUsage": "bad", "result": "{}"})
+        bad_res = json.dumps({"type": "result", "is_error": False, "modelUsage": {"grok-b": {}}, "result": {"x": 1}})
+        for idx, raw in enumerate((bad_mu, bad_res)):
+            shutil.rmtree(self.state)
+            os.makedirs(self.state)
+            tid = "b3_%d" % idx
+            scen = {"claude": [{"out": draft("c")}], "gemini": [{"out": draft("g")}],
+                    "grok": [{"raw": raw}, {"raw": raw}]}
+            p = self.sh(["run", "--spec", "2抽1審 aal cal抽 cal審 gbl合", "--models-file", self.spec_models(),
+                         "--brief", self.brief, "--workdir", self.work, "--id", tid], scen=scen)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            fin = json.loads(read(os.path.join(self.work, tid, "final.json")))
+            self.assertEqual((fin["status"], fin["degraded"]), ("unresolved", "grok"))
+        # Claude 非 dict modelUsage 亦走重試與降級
+        shutil.rmtree(self.state)
+        os.makedirs(self.state)
+        scen_c = {"claude": [{"out": draft("c")}, {"raw": bad_mu}, {"raw": bad_mu}], "gemini": [{"out": draft("g")}]}
+        p = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "b3_c"], scen=scen_c)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin_c = json.loads(read(os.path.join(self.work, "b3_c", "final.json")))
+        self.assertEqual(fin_c["degraded"], "claude")
+
+    def test_merge_sources_rejects_non_drafter_side(self):
+        # B4：只有 AC 交稿，合併稿若將 sources.from 標為 codex → extra_check 擋下重試
+        bad_m = dict(draft("v1"), sources=[{"point": "p1", "from": "codex"}])
+        ok_m = merged("v1")
+        scen = {"claude": [{"out": draft("c")}, {"out": bad_m}, {"out": ok_m}, quiet(draft("v1"))],
+                "gemini": [{"out": draft("g")}, quiet(draft("v1"))]}
+        p = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "t1"], scen=scen)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["status"], fin["calls"]), ("converged", 6))
+        self.assertEqual(fin["sources"], [{"point": "p1", "from": "both"}])
 
     def test_parse_spec_variants(self):
         import importlib.util

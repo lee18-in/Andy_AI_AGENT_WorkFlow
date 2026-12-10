@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 19:01 / 當時階段: build
+- 最後更新: 2026-12-10 19:22 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D11～D14 會審 FAIL（4 blocking），待 user 裁決後修正＋補測並重審。
-- 阻塞點: 2026-12-10 19:01 會審 FAIL `77d8056..af63fcc`（D11～D14 併審，4 blocking 於 `lib/council.py`，待 user 裁決修正後重審）
+- 進行中任務: D11～D14 會審 blocking B1～B4 已修正＋補測，待重審。
+- 阻塞點: 2026-12-10 19:22 D11～D14＋B1～B4 修正待重審 `77d8056..HEAD`（覆蓋 19:01 會審 FAIL 4 blocking）
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -77,6 +77,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-10 19:22 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 依 user 裁決「開工」修正會審 blocking B1～B4：①`lib/council.py` `apply_roles`/`main` 改 `a.spec is None`/`is not None` 防 `--spec ""` 繞過驗證與互斥；②`run()` `first` 加 `len(got) > 1` 防單稿非合併方附首棒查漏；③`_once`/`parse_json_text` 驗 `modelUsage` dict 與 `grok result` str 防 `AttributeError` 跳過重試／`degraded`；④新增 `check_merge(got)` 驗 `sources[].from` 限實際交稿方或 `both`；⑤`tests/test_council.py` 補 4 項回歸測（53→56）。
+- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 56、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`，重點複核 B1～B4 修法與回歸測試。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 基準維持 `77d8056` 不覆寫；僅本地提交未 `push`。
 
 ### 2026-12-10 19:01 [build] Antigravity (Gemini 4 Neon)
 
