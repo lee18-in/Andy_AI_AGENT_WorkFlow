@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 16:02 / 當時階段: build
+- 最後更新: 2026-12-10 16:12 / 當時階段: build
 - 交接基準 commit: 77d8056 [build] 記錄主倉 D50 重審會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D12 統一會審代號 `--spec`(B0.11)；D11 待審閱。
+- 進行中任務: D11＋D12 實作完成，待審閱。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -134,6 +134,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-10 16:12 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 實作 D12(B0.11)：`lib/council.py` `--spec`＋`parse_spec()`/`apply_spec()`，刪 D11 `--drafters/--draft-tier/--draft-effort/--model-o|g/--effort-o|g`；`final.md` 列代號、JSONL 加 `spec`(19 欄)；test 改寫＋解析變體/錯格式案。
+- 驗證方式: unittest 47/47 OK；母倉 `run_tests.py` 5 套 PASS；實模型 V15(`abl cbl obl gbl抽 aam cam審`) converged 7 呼；錯格式 rc=2 未呼模型。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- Model_Council`(D11＋D12 併審)；查 `parse_spec` 邊界、`--spec` 互斥、O/G 敗略過。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 未 `push`。
 
 ### 2026-12-10 16:02 [plan] Claude Code (Opus 5.5)
 

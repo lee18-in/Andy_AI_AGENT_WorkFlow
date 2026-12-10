@@ -401,21 +401,49 @@ class CouncilTest(unittest.TestCase):
 
     # ---------- D10 會審等級（subprocess；POSIX 假 CLI） ----------
 
-    # ---------- D11 多方盲抽（ACOG） ----------
+    # ---------- D11/D12 多方盲抽＋統一代號 --spec ----------
 
-    OG_ARGS = ["--drafters", "ACOG", "--model-o", "gpt-x", "--effort-o", "low", "--model-g", "grok-x", "--effort-g", "low"]
+    def spec_models(self):
+        """A/B 兩級含 O/G；A 側家族改 neon 以符假 agy 清單。"""
+        mf = os.path.join(self.tmp, "models.json")
+        data = json.loads(json.dumps(TIER_DATA))
+        data["sides"]["O"] = {"effort": {"kind": "config"}}
+        data["sides"]["G"] = {"effort": {"kind": "flag"}, "efforts": ["L", "M", "H"]}
+        data["models"].update({"OS": {"side": "O", "id": "gpt-a"}, "OL": {"side": "O", "id": "gpt-b"},
+                               "G6": {"side": "G", "id": "grok-a"}, "G5": {"side": "G", "id": "grok-b"}})
+        data["models"]["AH"]["id"] = "gemini-4-neon"
+        for t, o, g in (("A", "OS", "G6"), ("B", "OL", "G5")):
+            data["tiers"][t].update({"O": o, "G": g})
+        with open(mf, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        return mf
 
-    def test_acog_four_drafts_merge_and_first_turn_refs(self):
+    def run_spec(self, spec, scen):
+        return self.sh(["run", "--spec", spec, "--models-file", self.spec_models(), "--brief", self.brief,
+                        "--id", "t1", "--workdir", self.work], scen)
+
+    @staticmethod
+    def model_of(c):
+        a = c["args"]
+        return a[a.index("-m" if "-m" in a else "--model") + 1]
+
+    def test_spec_acog_split_tiers(self):
+        # 盲抽四方 B/L，合併＋互審 A/L；O/G 只 1 呼
         v1 = draft("v1")
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "codex": [{"out": draft("o")}],
                 "grok": [{"text": "```json\n%s\n```" % json.dumps(draft("x"), ensure_ascii=False)}]}
-        p = self.run_council(scen, self.OG_ARGS)
+        p = self.run_spec("[會審 abl cbl obl gbl抽  aal cal審 ]", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         fin = self.final()
         self.assertEqual((fin["status"], fin["skipped_drafters"]), ("converged", []))
-        self.assertEqual(fin["models"]["drafters"]["codex"], {"model": "gpt-x", "effort": "low"})
+        self.assertEqual(fin["models"]["drafters"]["codex"], {"model": "gpt-b", "effort": "low"})
+        calls = self.calls()
+        self.assertEqual({c["side"]: self.model_of(c) for c in calls if c["n"] == 0},
+                         {"claude": "sonnet", "gemini": "gemini-4-neon-low", "codex": "gpt-b", "grok": "grok-b"})
+        self.assertEqual({(c["side"], self.model_of(c)) for c in calls if c["n"] > 0},
+                         {("claude", "opus"), ("gemini", "gemini-4-neon-low")})
         turns = os.path.join(self.work, "t1", "turns")
         pm = read(os.path.join(turns, "02-merge.prompt.md"))
         for t in ("結論-c", "結論-g", "結論-o", "結論-x", "CODEX 稿", "GROK 稿", "4 份"):
@@ -424,8 +452,10 @@ class CouncilTest(unittest.TestCase):
         for t in ("GEMINI 原稿", "CODEX 原稿", "GROK 原稿", "結論-o", "結論-x"):
             self.assertIn(t, p1)
         self.assertNotIn("結論-c", p1)
-        self.assertIn("盲抽：", read(os.path.join(self.work, "t1", "final.md")))
-        by = {c["side"]: c["args"] for c in self.calls()}
+        fm = read(os.path.join(self.work, "t1", "final.md"))
+        self.assertIn("代號：", fm)
+        self.assertIn("盲抽：", fm)
+        by = {c["side"]: c["args"] for c in calls}
         o = by["codex"]
         self.assertEqual(o[:1], ["exec"])
         self.assertEqual(o[o.index("-s") + 1], "read-only")
@@ -436,72 +466,62 @@ class CouncilTest(unittest.TestCase):
         self.assertEqual(g[g.index("--permission-mode") + 1], "plan")
         self.assertNotIn("--json-schema", g)  # Cursor 代管推論不支援
         self.assertIn("JSON Schema", g[g.index("-p") + 1])
-        # 只有 A/C 互審：O/G 各只 1 呼
-        self.assertEqual(sum(c["side"] in ("codex", "grok") for c in self.calls()), 2)
+        self.assertEqual(sum(c["side"] in ("codex", "grok") for c in calls), 2)
 
-    def test_og_fail_skipped_and_noted(self):
+    def test_spec_og_fail_skipped_and_noted(self):
         v1 = draft("v1")
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "codex": [{"rc": 1}, {"rc": 1}],
                 "grok": [{"text": "不是 JSON"}, {"out": {"conclusion": "缺欄"}}]}
-        p = self.run_council(scen, self.OG_ARGS)
+        p = self.run_spec("abl cbl obl gbl抽 aal cal審", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         fin = self.final()
-        self.assertEqual(fin["status"], "converged")
-        self.assertIsNone(fin["degraded"])
+        self.assertEqual((fin["status"], fin["degraded"]), ("converged", None))
         self.assertEqual(fin["skipped_drafters"], ["codex", "grok"])
         self.assertIn("略過盲抽", read(os.path.join(self.work, "t1", "final.md")))
         pm = read(os.path.join(self.work, "t1", "turns", "02-merge.prompt.md"))
         self.assertIn("2 份", pm)
         self.assertNotIn("CODEX 稿", pm)
 
-    def test_grok_model_usage_mismatch_fails(self):
+    def test_spec_grok_model_usage_mismatch_skipped(self):
         v1 = draft("v1")
         scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
                 "gemini": [{"out": draft("g")}, quiet(v1)],
                 "grok": [{"out": draft("x"), "usage_model": "grok-other"}] * 2}
-        p = self.run_council(scen, ["--drafters", "ACG", "--model-g", "grok-x", "--effort-g", "low"])
+        p = self.run_spec("aal cal gbl抽 aal cal審", scen)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.final()["skipped_drafters"], ["grok"])
 
-    def test_drafters_arg_errors_no_calls(self):
-        for extra in (["--drafters", "OG"], ["--drafters", "ACX"], ["--drafters", "ACC"],
-                      ["--drafters", "ACO"],  # 缺 O 模型且無等級
-                      ["--drafters", "ACG", "--model-g", "g", "--effort-g", "xhigh"],
-                      ["--draft-tier", "B"]):
-            p = self.run_council({}, extra)
-            self.assertEqual(p.returncode, 2, (extra, p.stderr))
+    def test_spec_x_downgrade_and_ac_only(self):
+        # gbx：G 無 xhigh 降 high；只 AC 盲抽時無 O/G 呼叫
+        p = self.sh(["check", "--spec", "abl cbx gbx抽 aal cal審", "--models-file", self.spec_models()])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("G=grok-b/high", p.stdout)
+        self.assertIn("C=sonnet/xhigh", p.stdout)
         self.assertEqual(self.calls(), [])
 
-    def test_draft_tier_separate_from_review_tier(self):
-        # 盲抽 B/L（四方），合併＋互審 A/L（只 C/A）
-        mf = os.path.join(self.tmp, "models.json")
-        data = json.loads(json.dumps(TIER_DATA))
-        data["sides"]["O"] = {"effort": {"kind": "config"}}
-        data["sides"]["G"] = {"effort": {"kind": "flag"}, "efforts": ["L", "M", "H"]}
-        data["models"].update({"OS": {"side": "O", "id": "gpt-a"}, "OL": {"side": "O", "id": "gpt-b"},
-                               "G6": {"side": "G", "id": "grok-a"}, "G5": {"side": "G", "id": "grok-b"}})
-        data["models"]["AH"]["id"] = "gemini-4-neon"  # 假 agy 清單只有 neon
-        for t, o, g in (("A", "OS", "G6"), ("B", "OL", "G5")):
-            data["tiers"][t].update({"O": o, "G": g})
-        with open(mf, "w", encoding="utf-8") as f:
-            json.dump(data, f)
-        v1 = draft("v1")
-        scen = {"claude": [{"out": draft("c")}, {"out": merged()}, quiet(v1)],
-                "gemini": [{"out": draft("g")}, quiet(v1)],
-                "codex": [{"out": draft("o")}], "grok": [{"out": draft("x")}]}
-        p = self.sh(["run", "--tier", "A", "--effort", "L", "--drafters", "ACOG", "--draft-tier", "B",
-                     "--draft-effort", "L", "--models-file", mf, "--brief", self.brief, "--id", "t1",
-                     "--workdir", self.work], scen)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        calls = self.calls()
-        model = lambda c: c["args"][c["args"].index("-m" if "-m" in c["args"] else "--model") + 1]
-        drafts = {c["side"]: model(c) for c in calls if c["n"] == 0}
-        self.assertEqual(drafts, {"claude": "sonnet", "gemini": "gemini-4-neon-low",
-                                  "codex": "gpt-b", "grok": "grok-b"})
-        later = {(c["side"], model(c)) for c in calls if c["n"] > 0}
-        self.assertEqual(later, {("claude", "opus"), ("gemini", "gemini-4-neon-low")})
+    def test_spec_invalid_rejected_no_calls(self):
+        mf = self.spec_models()
+        for spec in ("", "abl抽 aal cal審", "abl cbl抽 aal審", "abl cbl抽 aal cal obl審",
+                     "abl abm cbl抽 aal cal審", "azl cbl抽 aal cal審", "abl cbl aal cal審",
+                     "abl cbl抽 aal cal審 多餘", "abl cbl抽 aal cal審 abl抽"):
+            p = self.sh(["check", "--spec", spec, "--models-file", mf])
+            self.assertEqual(p.returncode, 2, (spec, p.stdout))
+        p = self.sh(["check", "--spec", "abl cbl抽 aal cal審", "--tier", "A", "--models-file", mf])
+        self.assertEqual(p.returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_parse_spec_variants(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("council_lib", os.path.join(ROOT, "lib", "council.py"))
+        lib = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lib)
+        want = ({"A": ("B", "L"), "C": ("B", "L"), "O": ("B", "L"), "G": ("B", "L")},
+                {"A": ("A", "M"), "C": ("A", "M")})
+        for text in ("[ 會審 abl cbl obl gbl抽  aam cam審 ]", "ABLCBLOBLGBL抽AAMCAM審",
+                     "aam cam審 abl cbl obl gbl抽"):
+            self.assertEqual(lib.parse_spec(text), want, text)
 
     def test_tier_check_fills_models_and_override(self):
         mf = os.path.join(self.tmp, "models.json")
@@ -668,7 +688,7 @@ class TierLibTest(unittest.TestCase):
 class RunLogTest(unittest.TestCase):
     EXPECTED_KEYS = {
         "v", "ts", "id", "tier", "effort", "model_c", "effort_c", "model_a",
-        "drafters", "draft_note", "skipped", "rounds", "calls", "status", "degraded", "duration_s", "exit_code", "error",
+        "drafters", "draft_note", "spec", "skipped", "rounds", "calls", "status", "degraded", "duration_s", "exit_code", "error",
     }
 
     def setUp(self):
@@ -711,7 +731,7 @@ class RunLogTest(unittest.TestCase):
             "gemini": [{"out": draft("g")}, quiet(draft("v1"))],
         }
 
-    def test_converged_and_tier_appends_18_fields(self):
+    def test_converged_and_tier_appends_19_fields(self):
         log_path = os.path.join(self.tmp, "nested", "runs.jsonl")
         r1 = self.sh(["run"] + OK_ARGS + ["--brief", self.brief, "--workdir", self.work, "--id", "t1"],
                      scen=self._converge_scen(), extra_env={"COUNCIL_RUNS_FILE": log_path})
@@ -724,7 +744,7 @@ class RunLogTest(unittest.TestCase):
         for rec in lines:
             self.assertEqual(set(rec.keys()), self.EXPECTED_KEYS)
             self.assertEqual(rec["v"], 2)
-            self.assertEqual((rec["drafters"], rec["draft_note"], rec["skipped"]), ("AC", None, []))
+            self.assertEqual((rec["drafters"], rec["draft_note"], rec["spec"], rec["skipped"]), ("AC", None, None, []))
             self.assertEqual(rec["status"], "converged")
             self.assertIsNone(rec["degraded"])
             self.assertEqual(rec["exit_code"], 0)

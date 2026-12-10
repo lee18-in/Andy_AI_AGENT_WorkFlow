@@ -7,7 +7,7 @@
   check  <必填參數>     只預檢參數與清單（零額度，不呼模型）
   run    <必填參數> --brief <file>  跑完整會審，印 final.md 路徑
 
-流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.10（D8/D9/D11）。
+流程與契約見 LLM_MEMORY.md B0.1～B0.3、B0.7、B0.10、B0.11（D8/D9/D11/D12）。
 """
 import argparse
 import datetime
@@ -27,8 +27,8 @@ PROMPT_DIR = os.path.join(ROOT, "prompts")
 
 CLAUDE_BIN = os.environ.get("COUNCIL_CLAUDE_BIN", "claude")
 AGY_BIN = os.environ.get("COUNCIL_AGY_BIN", "agy")
-CODEX_BIN = os.environ.get("COUNCIL_CODEX_BIN", "codex")  # D11：O 側只盲抽
-GROK_BIN = os.environ.get("COUNCIL_GROK_BIN", "grok")  # D11：G 側只盲抽
+CODEX_BIN = os.environ.get("COUNCIL_CODEX_BIN", "codex")  # D11/D12：O 側只盲抽
+GROK_BIN = os.environ.get("COUNCIL_GROK_BIN", "grok")  # D11/D12：G 側只盲抽
 
 
 def bin_argv(path):
@@ -645,6 +645,8 @@ def render_final_md(res, a):
     L = ["# 會審結果：%s" % a.topic_id, "",
          "- 模型：C=`%s`/`%s`；A=`%s`(強度嵌後綴)" % (a.model_c, a.effort_c, a.model_a),
          "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
+    if getattr(a, "spec", None):
+        L.insert(2, "- 代號：`%s`" % a.spec)
     if getattr(a, "drafters_note", None):
         L.append("- 盲抽：%s" % a.drafters_note)
     if res.get("skipped_drafters"):
@@ -679,13 +681,8 @@ def add_model_args(p):
     p.add_argument("--effort", default=None, help="兩側統一強度代號 L|M|H|X（配 --tier；X＝xhigh）")
     p.add_argument("--effort-c", default=None, help="Claude 側強度 %s（優先於 --effort）" % "|".join(C_EFFORTS))
     p.add_argument("--model-a", default=None, help="Gemini 側 agy 模型 id（含強度後綴；優先於 --tier）")
-    p.add_argument("--drafters", default="AC", help="盲抽方（須含 A、C，可加 O=codex、G=grok；如 ACOG），預設 AC（D11）")
-    p.add_argument("--draft-tier", default=None, help="盲抽專用等級 %s（缺省沿用 --tier）" % "|".join(TIERS))
-    p.add_argument("--draft-effort", default=None, help="盲抽專用強度代號 L|M|H|X（配 --draft-tier）")
-    p.add_argument("--model-o", default=None, help="O 側 codex 模型（優先於等級）")
-    p.add_argument("--effort-o", default=None, help="O 側強度 %s" % "|".join(O_EFFORTS))
-    p.add_argument("--model-g", default=None, help="G 側 grok 模型（優先於等級）")
-    p.add_argument("--effort-g", default=None, help="G 側強度 %s" % "|".join(G_EFFORTS))
+    p.add_argument("--spec", default=None,
+                   help="統一會審代號（D12），如 \"abl cbl obl gbl抽 aam cam審\"；三碼＝方 a/c/o/g＋等級 s/a/b＋強度 l/m/h/x")
 
 
 def apply_tier(a):
@@ -707,41 +704,47 @@ def apply_tier(a):
     return note
 
 
-def apply_drafters(a):
-    """D11：解析 --drafters／--draft-tier，回傳 ({side: {model, effort}}, 說明或 None)；預設 AC 且無盲抽等級時沿用互審模型。"""
-    letters = (a.drafters or "AC").upper()
-    if set(letters) - set(DRAFTER_ORDER) or len(set(letters)) != len(letters) or not set("AC") <= set(letters):
-        raise CouncilError("--drafters 須含 A、C，可加 O/G（如 AC、ACOG）：%r" % a.drafters)
-    if bool(a.draft_tier) != bool(a.draft_effort):
-        raise CouncilError("--draft-tier 與 --draft-effort 須成對")
-    order = [l for l in DRAFTER_ORDER if l in letters]
-    explicit = {"O": (a.model_o, a.effort_o), "G": (a.model_g, a.effort_g)}
-    if a.draft_tier:
-        need, tier, eff = order, a.draft_tier, a.draft_effort
-    else:
-        need, tier, eff = [l for l in order if l in "OG" and not all(explicit[l])], a.tier, a.effort
-    got = {}
-    if need:
-        if not (tier and eff):
-            raise CouncilError("O/G 盲抽須 --tier/--effort、--draft-tier/--draft-effort 或明示 --model-o/--effort-o 等")
-        got = resolve_sides(tier, find_models_file(a.models_file), eff, "".join(need))[0]
-    out = {}
-    for l in order:
-        side = LETTER_SIDE[l]
-        if l == "C":
-            spec = {"model": got["C"][1], "effort": got["C"][2]} if "C" in got else \
-                {"model": a.model_c, "effort": a.effort_c}
-        elif l == "A":
-            spec = {"model": got["A"][1] if "A" in got else a.model_a, "effort": None}
-        else:
-            m, e = explicit[l]
-            spec = {"model": m or got[l][1], "effort": e or got[l][2]}
-        out[side] = spec
-    if letters == "AC" and not a.draft_tier:
-        return out, None
+SPEC_CODE = r"[acog][sab][lmhx]"
+
+
+def parse_spec(text):
+    """D12：解析 `[會審 abl cbl obl gbl抽 aam cam審]` → ({方字母: (等級, 強度)} 抽組, 審組)；不合法 raise（不呼模型）。"""
+    compact = re.sub(r"[\s\[\]]|會審", "", text or "").lower()
+    segs = re.findall(r"((?:%s)+)(抽|審)" % SPEC_CODE, compact)
+    if not segs or "".join(c + k for c, k in segs) != compact or sorted(k for _, k in segs) != ["審", "抽"]:
+        raise CouncilError("會審代號格式錯（例：abl cbl obl gbl抽 aam cam審）：%r" % text)
+    groups = {}
+    for codes, kind in segs:
+        g = {}
+        for side, tier, eff in re.findall(r"([acog])([sab])([lmhx])", codes):
+            if side.upper() in g:
+                raise CouncilError("會審代號%s組同方重複：%s" % (kind, side))
+            g[side.upper()] = (tier.upper(), eff.upper())
+        groups[kind] = g
+    if not set("AC") <= set(groups["抽"]):
+        raise CouncilError("會審代號抽組須含 a、c")
+    if set(groups["審"]) != set("AC"):
+        raise CouncilError("會審代號審組須恰為 a、c 各一")
+    return groups["抽"], groups["審"]
+
+
+def apply_spec(a):
+    """D12：--spec 決定審組（C 兼合併）與盲抽方模型；無 --spec 時盲抽＝互審 AC。回傳 (drafters, 盲抽說明或 None)。"""
+    if not a.spec:
+        return {"claude": {"model": a.model_c, "effort": a.effort_c},
+                "gemini": {"model": a.model_a, "effort": None}}, None
+    mf = find_models_file(a.models_file)
+
+    def pick(letter, te):
+        code, mid, ename = resolve_sides(te[0], mf, te[1], letter)[0][letter]
+        return {"model": mid, "effort": None if letter == "A" else ename}
+    draw, review = parse_spec(a.spec)
+    rc, ra = pick("C", review["C"]), pick("A", review["A"])
+    a.model_c, a.effort_c, a.model_a = rc["model"], rc["effort"], ra["model"]
+    out = {LETTER_SIDE[l]: pick(l, draw[l]) for l in DRAFTER_ORDER if l in draw}
     note = " ".join("%s=%s%s" % (l, out[LETTER_SIDE[l]]["model"],
                                   "/" + out[LETTER_SIDE[l]]["effort"] if out[LETTER_SIDE[l]]["effort"] else "")
-                    for l in order)
+                    for l in DRAFTER_ORDER if l in draw)
     return out, note
 
 
@@ -795,10 +798,16 @@ def main(argv=None):
                 return 1
             print("C_MODEL=%s\nC_EFFORT=%s\nA_MODEL=%s" % (d["C_MODEL"], d["C_EFFORT"], d["A_MODEL"]))
             return 0
-        a.tier_note = apply_tier(a)
-        if a.tier_note:
-            log(a.tier_note)
-        a.drafters, a.drafters_note = apply_drafters(a)
+        if a.spec:
+            if a.tier or a.effort or a.model_c or a.effort_c or a.model_a:
+                raise CouncilError("--spec 不得與 --tier/--effort/--model-*/--effort-c 併用")
+            a.drafters, a.drafters_note = apply_spec(a)
+            log("審：C=%s/%s A=%s" % (a.model_c, a.effort_c, a.model_a))
+        else:
+            a.tier_note = apply_tier(a)
+            if a.tier_note:
+                log(a.tier_note)
+            a.drafters, a.drafters_note = apply_spec(a)
         if a.drafters_note:
             log("盲抽：%s" % a.drafters_note)
         a_models = list_a_models()
@@ -849,6 +858,7 @@ def main(argv=None):
         "model_a": a.model_a,
         "drafters": "".join(l for l in DRAFTER_ORDER if LETTER_SIDE[l] in a.drafters),
         "draft_note": a.drafters_note,
+        "spec": a.spec,
         "skipped": [],
         "rounds": 0,
         "calls": 0,
@@ -866,11 +876,9 @@ def main(argv=None):
         if a.tier:
             res["models"]["tier"] = a.tier
             res["models"]["effort"] = a.effort
-        if a.drafters_note:
+        if a.spec:
+            res["models"]["spec"] = a.spec
             res["models"]["drafters"] = a.drafters
-            if a.draft_tier:
-                res["models"]["draft_tier"] = a.draft_tier
-                res["models"]["draft_effort"] = a.draft_effort
         fj = os.path.join(a.workdir_topic, "final.json")
         fm = os.path.join(a.workdir_topic, "final.md")
         with open(fj, "w", encoding="utf-8") as f:
