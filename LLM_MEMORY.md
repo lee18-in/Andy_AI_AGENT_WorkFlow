@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
-- 最後更新: 2026-12-11 15:04 / 當時階段: plan
+- 最後更新: 2026-12-11 15:08 / 當時階段: plan
 - 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
 - 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案。
 - 阻塞點: 無
@@ -64,8 +64,8 @@
 
 - 完成了什麼: 依 user「切到 plan 寫提案」切 `plan`，將 15:02 提案寫成〈C〉D52 完整草稿（動機、39 項分類依據、五檢規則與擋/警告分界、perl 依賴、2A/2B 與 3A/3B 待裁、不涵蓋項、步驟與驗收）。僅改本檔。
 - 驗證方式: `workflow_check.py .`；`git diff --check`；未驗證草案技術可行性（待會審）。
-- 下一個 agent 該做什麼: user 將換機器 `[會審]` 審 D52 草稿（brief 含三檔＋`git diff 55d7562..HEAD -- .`），重點：五檢誤報風險、擋/警告分界、`commit-msg` 判斷鎖定區可行性、perl 依賴；會審結論後由 user 裁 2A/2B、3A/3B 並定案，定案前禁動 `scripts/hooks/`。
-- 地雷警告: 階段已為 `plan`，build 前須 user 再宣告；分類逐條報告未入庫（摘要已入 D52）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：user 換機器 `[會審]` D52 草稿，brief＝三檔＋`git diff 7c3b085..HEAD -- LLM_MEMORY.md`。逐項核：①五檢各自誤報情境（含 merge commit、封存搬移日誌、改寫舊標題）②擋/警告分界是否合理③`commit-msg` 能否取得 staged diff 判鎖定區④perl 在 Win Git Bash／macOS 可用性⑤是否與既有 `pre-commit` 記憶檔強制衝突⑥39 項分類抽 3 項回查原文。結論後由 user 裁 2A/2B、3A/3B 並定案；定案前禁動 `scripts/hooks/`。
+- 地雷警告: 階段 `plan`，build 前須 user 再宣告；15:08 依 user 指示快轉併入 `main` 並推送（user 工作流單一 main）。
 
 ### 2026-12-11 15:02 [build] Claude Code (Opus 5.5)
 
