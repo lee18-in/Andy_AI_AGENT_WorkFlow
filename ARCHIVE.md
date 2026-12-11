@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-11｜#封存 #changelog拆檔 #D15｜錨點：`## 2026-12-11 封存：12-11 10:11～11:24 拆檔與 D15 同步已結案交接摘要`｜skill Playbook 拆檔會審通過、D15 單審同步 user 簽結 3 筆紀錄
 - 2026-12-11｜#封存 #D11 #D14 #Grok #agent-council｜錨點：`## 2026-12-11 封存：12-10 D11～D14 與 Grok 修復已結案交接摘要`｜12-10 15:57～20:03 D11～D14 實作與複審通過、Grok headless 修復與會審通過 7 筆紀錄
 - 2026-12-10｜#封存 #v21 #D50 #D51｜錨點：`## 2026-12-10 封存：12-09 v21/D50 已結案交接摘要`｜12-09 15:30～21:01 Online v21/LOCAL v14 升版與 D50 P1～P4 實作、會審通過結案紀錄
 - 2026-12-09｜#封存 #v17 #v20 #D49 #D50｜錨點：`## 2026-12-09 封存：11-27～12-09 已結案交接摘要`｜11-27～12-02 G 區結論與 12-03～12-09 D49/D50/標記檔審結紀錄
@@ -207,3 +208,9 @@
 - 12-10 19:46～20:03：修復 `Model_Council` Grok headless 3 根因（`--disallowed-tools CreatePlan --sandbox enabled --allow "Bash(*)"`＋`GROK_DENY_ARGS`、`parse_json_text()` 擷取尾端 JSON、test 56→57）並同步 `skills/agent-council/`（11/11 逐 byte 一致）；20:03 依 §2.1 會審（抽 A/C/O/G、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）併審 `97917d9..12264bd` → **會審通過（0 blocking）**，覆寫基準 `12264bd`。
 - 12-10 19:01～19:33：首輪會審 `77d8056..af63fcc` FAIL（`lib/council.py` 4 blocking：B1 `--spec ""` 繞過互斥、B2 單稿首棒查漏、B3 Claude/Grok 異常型別致 `AttributeError`、B4 `sources` 未核對交稿者）→ 19:22 依裁決修正並同步副本（5/5 PASS，council 56）→ 19:33 會審複審 `77d8056..57764e0`（抽 A/C/O、審 A/C、合 C，`converged` 1 輪 8 呼）→ **會審通過（0 blocking）**，覆寫基準 `57764e0`。
 - 12-10 15:57～17:11：同步 `Model_Council` D11 多方盲抽、D12 統一代號、D13/D14 對話框簡化選單＋終端機 `pick`＋快速代號／句點分組＋Smoke Test 至 `skills/agent-council/SKILL.md`、`README.md` 與執行檔（11/11 OK，5 套 PASS）。
+
+## 2026-12-11 封存：12-11 10:11～11:24 拆檔與 D15 同步已結案交接摘要
+
+- 12-11 11:24：同步 `Model_Council` D15 單審至 `skills/agent-council/`（`SKILL.md` 步驟 3 Solo review `[MC <code>]`：恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1；`sync_skills.sh` 同步 `lib/council.py`）；`run_tests.py` 5/5 PASS（council 58、hooks 51）。11:49 user 簽結 `f9f744e..e46be56`。
+- 12-11 10:58：§2.1 會審（抽/審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C，`converged` 1 輪 5 呼）`5a1435c..c297263` → **會審通過（0 blocking）**，覆寫基準 `c297263`；suggest 未套用：`--check` 反向驗證、`mktemp` trap、split_playbook 負向測試、COMPONENT_MAP skills 55→56。
+- 12-11 10:11：skill 內 Playbook 副本拆檔：`sync_skills.sh` 文末〈版本紀錄〉移 `references/playbook-{online,local}-changelog.md`（online 81→48 KB、local 53→37 KB），`SKILL.md` 分支 C 加讀 changelog；src/ 與模板零變動、不升版；5/5 PASS，主檔＋changelog 與 src/ cmp 逐 byte 一致。

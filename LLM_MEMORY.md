@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
-- 最後更新: 2026-12-11 15:08 / 當時階段: plan
-- 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
+- 最後更新: 2026-12-11 15:14 / 當時階段: plan
+- 交接基準 commit: 64f638e [plan] 寫入 D52 下一手會審檢查項並記錄併入 main
 - 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案。
 - 阻塞點: 無
-- 已解除: 2026-12-11 11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -48,6 +48,12 @@
   - 不涵蓋：B 類其餘 4 項（文件/`.ino` 參數不一致、PPT 溢出、stub bootstrap、IR 碼未同步）專案綁定，不做通用 hook；A 類 7 項屬各倉補 test，另案。
   - 步驟：①定案 → build 實作 5 檢＋每檢正/負向 test（既有 hooks 51 項須全過）②`run_tests.py` 5/5 PASS ③new session／會審 ④同步 8 倉（各倉記 log）⑤試行 2 週後統計誤報，必要時調門檻或降為警告。
   - 驗收：每檢至少 1 正向擋/警告＋1 負向放行 test；9 倉 hook md5 一致；誤報致無法 commit 時有不違 §4（禁 `--no-verify`）之解法：修內容或走 `[plan]`。
+  - **審閱意見（2026-12-11 15:14 new session；定案前待 user 裁示納入）**：
+    - R1 檢2：build 勾選已定案計畫 `- [ ]`→`- [x]`（如 buswatch B2）會被硬擋 → 排除純勾選行，或規定勾選清單不放 LOCKED 區；merge commit 走白名單即繞過檢2，須寫明。
+    - R2 檢1：日誌皆台北時間、雲端容器 UTC → 3B 是 +8 h **硬擋**非誤報；建議 3A 並用 POSIX `TZ=UTC-8`（免 zoneinfo，Git Bash 可用）；僅檢 `LLM_MEMORY.md` 日誌區，排除同 commit 刪除行已有之標題（封存搬移／merge）。
+    - R3 檢3：12-11 實例 RT-AX86U_Pro 死連結由「搬移目標檔」之 commit 造成，只檢新增行抓不到 → 加 `.md` D/R 時全倉搜舊路徑連結；排除 code fence／inline code／`ARCHIVE.md` 逐字封存；解 `%20`／`<>`；以 `git ls-files` 比對（macOS 不分大小寫）。
+    - R4 雜項：步驟④「8 倉」vs 驗收「9 倉」不一致；檢4 補 U+3130–318F；hooks 基線以 `run_tests.py` 實數為準（本容器 root 49 PASS／1 SKIP）。
+    - 已答：③ `commit-msg` 內 `git diff --cached` 可取 staged（`-a`／路徑 commit 亦由 `GIT_INDEX_FILE` 對應）；④ perl Git for Windows 內附、macOS 現仍內建，須 `-CSD`／`use utf8`；⑤ 與記憶檔強制無邏輯衝突，新檢置其後並以前綴區分訊息；⑥ 抽 3 項（14s200a 韓文、心率握把猜測時間、ko-cli B1 8→4）回查皆屬 B 類。
 - [ ] 待議(未裁)：test 後 `git status` 髒檢查；會審試 Zen/PAL MCP consensus；ko-cli 對比 Claude Squad 等；減輕交接日誌負擔；規則遵守統計 script(3B)。
 
 ## D. 中期目標
@@ -59,6 +65,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 15:14 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 指示直接審，new session（`/clear` 後，非會審）審 D52 草稿 `7c3b085..64f638e`（僅 `LLM_MEMORY.md`）**通過**：階段 plan、僅改本檔，合 §1；15:04 列 6 檢查項逐項作答並寫入〈C〉D52「審閱意見」R1～R4（檢2 擋勾選、3B 實為 +8 h 硬擋、檢3 漏抓搬移致死連結、8/9 倉不一致）。§0：F 區 10:11～11:24 三筆移 `ARCHIVE.md`＋索引。覆寫基準。
+- 驗證方式: 讀 `scripts/hooks/{pre-commit,commit-msg}`；`run_hook_tests.sh` 49 PASS／1 SKIP；`run_tests.py` 4/5（`Model_Council` `test_unwritable_log_best_effort...` 於 root 容器 FAIL，非本次改動）；`grep` 回查 3 項分類原文；`wc -c` 本檔 <16 KB。
+- 下一個 agent 該做什麼: 等 user 裁 2A/2B、3A/3B 與是否納入 R1～R4，再宣告定案切 build；定案前禁動 `scripts/hooks/`。
+- 地雷警告: root 身分跑 test 時權限類案例 SKIP/FAIL（Linux 雲端容器），macOS 一般使用者不受影響。
 
 ### 2026-12-11 15:04 [plan] Claude Code (Opus 5.5)
 
@@ -88,30 +101,10 @@
 - 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
 - 地雷警告: 僅改記憶與封存檔（免再審）並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。
 
-### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 同步 `Model_Council` D15 單審至 `skills/agent-council/`：`SKILL.md` 步驟 3 加 Solo review `[MC <code>]`(恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1)；`sync_skills.sh` 同步 `lib/council.py`。為何：user 要 C 內一鍵叫 A 單審當參考(詳 `Model_Council` B1 D15)。
-- 驗證方式: `scripts/run_tests.py` 5/5 PASS（sync 13/13、skills 56、council 58、hooks 51、e2e 9）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f9f744e..HEAD -- skills/agent-council`（SKILL.md 單審敘述與實作一致、副本零漂移）。與 `Model_Council` 併審。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 僅本地提交未 `push`；symlink 安裝即時生效。
-
-### 2026-12-11 10:58 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-medium`/C=`opus/medium`、審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C=`opus/medium`，`converged` 1 輪 5 呼、`degraded=None`）審 `5a1435c..c297263`（排除 `Model_Council`）→ **會審通過（PASS，0 blocking）**。拆檔逐 byte 還原 src/、`--check` 13/13、src/ 與 AGENTS.md 零變動皆過。覆寫基準 `c297263`。suggest 未套用：`--check` 加反向驗證(src 缺尾端換行盲點)、`mktemp` 補 trap、補 split_playbook 負向測試、COMPONENT_MAP 第 13 行 skills 55→56。
-- 驗證方式: `agent-council` `changelog-split-review-20261211-1054`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
-- 下一個 agent 該做什麼: 無（無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
-- 地雷警告: 僅本地提交未 `push`；copy 安裝機器須重跑 `install_local_skills.sh`。
-
-### 2026-12-11 10:11 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 授權瘦身 skill 內 Playbook 副本：sync_skills.sh 改拆檔同步，文末〈版本紀錄〉移至 references/playbook-{online,local}-changelog.md，主檔只留指引（online 81→48 KB、local 53→37 KB）；SKILL.md 手動分支 C 加讀 changelog；src/ 與模板零變動、不升版。為何：平時導入／稽核少讀歷史，詳 docs/skills-runtime.md。
-- 驗證方式: run_tests.py 5/5 PASS（sync 13/13、skills 56、council 57、hooks 51、e2e 9）；主檔去指引＋changelog 與 src/ cmp 逐 byte 一致（online/local 皆無損）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5a1435c..HEAD -- . ':!Model_Council'`（git diff 5a1435c..HEAD（sync_skills.sh 拆檔邏輯與 --check、SKILL.md 分支 C 指引、changelog 指引文字）。等待 new session（或 /clear 清空 context，建議換模型）審閱。）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 僅本地提交未 push；symlink 安裝即時生效，copy 安裝機器須重跑 install_local_skills.sh。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-11 10:11～11:24：skill Playbook 副本拆檔（主檔＋changelog）會審通過 `5a1435c..c297263`、D15 單審同步 `skills/agent-council/`（11:49 user 簽結 `f9f744e..e46be56`）審結（2026-12-11 搬入 `ARCHIVE.md`）。
 > - 12-10 15:57～20:03：D11～D14 多方盲抽／選單／代號同步與首輪 FAIL→修正→複審 PASS、Grok headless 修復同步與會審 PASS 全數審結（2026-12-11 搬入 `ARCHIVE.md`）。
 > - 12-09 15:30～21:01：Online v21/LOCAL v14（D51）全 9 倉同步與 D50 P1～P4 實作／會審通過全數審結（詳 `ARCHIVE.md`）。
 > - 12-03～12-09 15:25：D49 `config/models.json`＋三級強度＋標記檔反推對照檔＋D50 定案計畫全數審結（詳 `COMPONENT_MAP.md` D49/D50、`ARCHIVE.md`）。
