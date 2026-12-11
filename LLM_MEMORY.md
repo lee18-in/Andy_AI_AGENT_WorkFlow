@@ -4,10 +4,10 @@
 
 ## A. 目前狀態
 
-- 目前階段: build
-- 最後更新: 2026-12-11 15:02 / 當時階段: build
+- 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
+- 最後更新: 2026-12-11 15:04 / 當時階段: plan
 - 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
-- 進行中任務: hook 五檢提案（審閱 B 類轉 code，草案未定案）待 user 裁示是否切 `[plan]`，詳〈F〉15:02。
+- 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案。
 - 阻塞點: 無
 - 已解除: 2026-12-11 11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -31,6 +31,23 @@
   - P4 會審紀錄：`Model_Council/lib/council.py` 每次 `run` 結束附 1 行 JSONL 至本機(如 `~/.config/agent-council/runs.jsonl`：日期/id/兩側模型＋強度/呼叫數/status)，`sync_skills.sh` 同步；ko-cli 同款紀錄另於該倉做。
   - 完成後：`SKILL.md`/`README.md`/`COMPONENT_MAP.md` 同步指令用法。
 - [ ] 暫緩(user 15:14 更正：非否決，大綱看來暫覺不安全)：①`AGENTS.md` 細節移 skill——agent 建議 P2 上線後只縮「已有 script 機檢」之條文，語意紅線(禁自審等)留原文；②`COMPONENT_MAP.md` 只必讀〈六十秒〉——風險較高，須先把全部紅線濃縮入〈六十秒〉並試用；皆於 P1～P4 跑數週後再評估，屬修憲。
+- [ ] **D52 審閱 B 類轉 hook 五檢（狀態: 草稿，2026-12-11 15:04）**
+  - 動機：便宜模型盲抽＋交接靠審閱補可靠度；能寫成 code 判斷者不耗 token、不靠 LLM 自律。
+  - 依據（9 倉含巢狀 `LLM_MEMORY.md`/`ARCHIVE.md` 不通過紀錄逐條分類，39 項，件數為下限）：C 語意/事實/實機 22、B 機械檢查可擋 10、A 補 test 可擋 7。B 類實例：日誌猜測時間×2、內部錨點死連結、混入韓文、W12 計畫殘留已刪字串、build 改寫鎖定決策（ko-cli 8→4 項）。
+  - 範圍：`scripts/hooks/{pre-commit,commit-msg}`＋`tests/run_hook_tests.sh`；定案即視為 user 明示授權 build 改 `scripts/hooks/*`（§1）。
+  - 五檢（僅檢 staged 新增/異動內容）：
+    1. 日誌時間：新增 `### YYYY-MM-DD HH:MM` 標題晚於現在 +2 min → 擋；早於現在 >3 h → 警告。
+    2. 鎖定決策保護（`commit-msg`）：commit tag 非 `[plan]` 卻刪改鎖定區行 → 擋；純新增行 → 警告。
+    3. md 相對連結：目標檔不存在 → 擋；`#錨點` 對不上標題 → 警告（GitHub 中文 slug 規則複雜，不擋）。
+    4. 異常文字：新增行含韓文（U+1100–11FF、U+AC00–D7AF）→ 警告；日文假名不檢（PSE／遊戲筆記合法）。
+    5. 已刪字串殘留：diff 刪除行中 ≥6 字引號字串仍出現於 `*.md` → 警告（啟發式，永不擋）。
+  - 依賴：Unicode／md 解析用 perl（macOS/Linux 內建、Git for Windows 附帶）；python3 Windows 不保證，不採。缺 perl → 該檢略過並印 1 行警告，不擋 commit。
+  - 待裁：
+    - 2A 鎖定區標記 `<!-- LOCKED:START -->`／`<!-- LOCKED:END -->`（建議：零歧義、渲染不可見；缺點：現有已定案區須逐一補標）；2B 沿用標題「狀態: 已定案」（免改現檔；各倉寫法不一致易誤判）。
+    - 3A 時間比對固定 `TZ=Asia/Taipei`（建議：雲端 UTC／Mac／Win 一致；缺點：出國工作不準）；3B 用執行機器系統時區（雲端 UTC 大量誤報）。
+  - 不涵蓋：B 類其餘 4 項（文件/`.ino` 參數不一致、PPT 溢出、stub bootstrap、IR 碼未同步）專案綁定，不做通用 hook；A 類 7 項屬各倉補 test，另案。
+  - 步驟：①定案 → build 實作 5 檢＋每檢正/負向 test（既有 hooks 51 項須全過）②`run_tests.py` 5/5 PASS ③new session／會審 ④同步 8 倉（各倉記 log）⑤試行 2 週後統計誤報，必要時調門檻或降為警告。
+  - 驗收：每檢至少 1 正向擋/警告＋1 負向放行 test；9 倉 hook md5 一致；誤報致無法 commit 時有不違 §4（禁 `--no-verify`）之解法：修內容或走 `[plan]`。
 - [ ] 待議(未裁)：test 後 `git status` 髒檢查；會審試 Zen/PAL MCP consensus；ko-cli 對比 Claude Squad 等；減輕交接日誌負擔；規則遵守統計 script(3B)。
 
 ## D. 中期目標
@@ -42,6 +59,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 15:04 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「切到 plan 寫提案」切 `plan`，將 15:02 提案寫成〈C〉D52 完整草稿（動機、39 項分類依據、五檢規則與擋/警告分界、perl 依賴、2A/2B 與 3A/3B 待裁、不涵蓋項、步驟與驗收）。僅改本檔。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；未驗證草案技術可行性（待會審）。
+- 下一個 agent 該做什麼: user 將換機器 `[會審]` 審 D52 草稿（brief 含三檔＋`git diff 55d7562..HEAD -- .`），重點：五檢誤報風險、擋/警告分界、`commit-msg` 判斷鎖定區可行性、perl 依賴；會審結論後由 user 裁 2A/2B、3A/3B 並定案，定案前禁動 `scripts/hooks/`。
+- 地雷警告: 階段已為 `plan`，build 前須 user 再宣告；分類逐條報告未入庫（摘要已入 D52）。
 
 ### 2026-12-11 15:02 [build] Claude Code (Opus 5.5)
 
