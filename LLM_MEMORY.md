@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-11 10:11 / 當時階段: build
-- 交接基準 commit: 5a1435c [build] 記錄主倉 Grok 修復會審通過結案
-- 進行中任務: 無（`agent-council` Grok headless 修復會審通過結案）。
+- 最後更新: 2026-12-11 10:58 / 當時階段: build
+- 交接基準 commit: c297263 [build] skill 內 Playbook 副本拆出版本紀錄至 changelog（src/ 零變動）
+- 進行中任務: 無（skill 內 Playbook changelog 拆檔會審通過結案）。
 - 阻塞點: 無
-- 已解除: 2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
+- 已解除: 2026-12-11 10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 10:58 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-medium`/C=`opus/medium`、審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C=`opus/medium`，`converged` 1 輪 5 呼、`degraded=None`）審 `5a1435c..c297263`（排除 `Model_Council`）→ **會審通過（PASS，0 blocking）**。拆檔逐 byte 還原 src/、`--check` 13/13、src/ 與 AGENTS.md 零變動皆過。覆寫基準 `c297263`。suggest 未套用：`--check` 加反向驗證(src 缺尾端換行盲點)、`mktemp` 補 trap、補 split_playbook 負向測試、COMPONENT_MAP 第 13 行 skills 55→56。
+- 驗證方式: `agent-council` `changelog-split-review-20261211-1054`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
+- 下一個 agent 該做什麼: 無（無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
+- 地雷警告: 僅本地提交未 `push`；copy 安裝機器須重跑 `install_local_skills.sh`。
 
 ### 2026-12-11 10:11 [build] Claude Code (Opus 5.5)
 
