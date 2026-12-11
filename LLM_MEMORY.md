@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-11 11:49 / 當時階段: build
-- 交接基準 commit: e46be56 [build] 記錄主倉 MC cah 單審結果（0 blocking，待簽結）並封存 12-10 舊日誌
-- 進行中任務: `agent-council` D15 單審模式同步已簽結結案，目前無進行中項目。
+- 最後更新: 2026-12-11 15:02 / 當時階段: build
+- 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
+- 進行中任務: hook 五檢提案（審閱 B 類轉 code，草案未定案）待 user 裁示是否切 `[plan]`，詳〈F〉15:02。
 - 阻塞點: 無
 - 已解除: 2026-12-11 11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 15:02 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 唯讀盤點 9 倉 §2.1／會審不通過紀錄 39 項：C 語意/事實/實機 22、B 機械檢查可擋 10、A 補 test 可擋 7；審閱層非疊床架屋，但約 44% 放錯層。提案 hook 五檢（草案）：①日誌標題時間（未來擋、早 >3h 警告）②非 `[plan]` commit 改〈已定案〉區擋（配 `commit-msg`）③md 相對連結死檔擋、錨點警告④新增行含韓文警告⑤已刪 code 字串殘留 docs 警告；Unicode 處理建議依賴 perl；預估覆蓋 B 類 6/10。
+- 驗證方式: 未驗證（純分析未改 code）；分類報告僅存 session scratchpad 未入庫。
+- 下一個 agent 該做什麼: 待 user 裁示：1 是否切 `[plan]` 寫入 B 區草案；2〈已定案〉標記 2A `<!-- LOCKED:START/END -->`／2B 沿用「狀態: 已定案」；3 時區 3A 固定 `Asia/Taipei`／3B 本機時區。注意 §1 build 禁改 `scripts/hooks/*`，實作須 plan 定案明示授權後再補 `tests/run_hook_tests.sh` 並同步 8 倉。
+- 地雷警告: 接手時 `core.hooksPath` 為空，已設 `scripts/hooks`＋`chmod +x`；雲端容器時區 UTC，本筆時間以 `TZ=Asia/Taipei date` 取得。
 
 ### 2026-12-11 11:49 [build] Antigravity (Gemini 4 Neon)
 
