@@ -5,11 +5,11 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-11 11:24 / 當時階段: build
+- 最後更新: 2026-12-11 11:44 / 當時階段: build
 - 交接基準 commit: f9f744e [build] 記錄 changelog 拆檔會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: D15 單審模式已實作，待 user 審閱。
-- 阻塞點: 無
+- 進行中任務: D15 單審模式已實作並經 `MC cah` 單審（0 blocking），待 user 簽結。
+- 阻塞點: 待審（已下壓自 2026-12-11 11:24）：`git diff f9f744e..HEAD -- Model_Council`（D15 單審實作；11:44 `MC cah` 單審 0 blocking，非 §2.1 通過，基準守 `f9f744e`，待 user 簽結「我看過，結案」或跨模型會審）。
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
 
@@ -78,6 +78,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-11 11:44 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 執行 D15 單審 `solo-review-20261211-pending`（`MC cah`，單審 `C=opus/high`；`status=unresolved`、`degraded=claude`、0 輪 1 呼，非跨模型共識；原改動為 Opus 撰寫屬同模型複查）審 `f9f744e..HEAD`：**0 blocking，建議 user 可簽結**（`parse_spec` 邊界、`Council.run`/`apply_roles` 零回歸、`lib/council.py` 副本逐 byte 一致、記憶門檻與 58 test 函式皆核過）。未套用 suggest：單審 `final.md` 降級文案易誤解、補測 O/G 單審／全敗／`runs.jsonl`／`[會審 <code>]`、D15 表序 nit、未實跑 unittest。已下壓 `11:24` 待審入〈阻塞點〉，基準守 `f9f744e`。
+- 驗證方式: `council.sh run --spec cah`（exit 0，`final.md` 原樣摘錄）；`workflow_check.py` 驗門檻；`git diff --check`。
+- 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
+- 地雷警告: 僅改本檔並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。
 
 ### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
 
