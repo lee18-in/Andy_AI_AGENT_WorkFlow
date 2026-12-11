@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-11 10:58 / 當時階段: build
-- 交接基準 commit: c297263 [build] skill 內 Playbook 副本拆出版本紀錄至 changelog（src/ 零變動）
-- 進行中任務: 無（skill 內 Playbook changelog 拆檔會審通過結案）。
+- 最後更新: 2026-12-11 11:24 / 當時階段: build
+- 交接基準 commit: f9f744e [build] 記錄 changelog 拆檔會審通過結案
+- 進行中任務: `agent-council` D15 單審模式同步，待 user 審閱。
 - 阻塞點: 無
 - 已解除: 2026-12-11 10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 同步 `Model_Council` D15 單審至 `skills/agent-council/`：`SKILL.md` 步驟 3 加 Solo review `[MC <code>]`(恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1)；`sync_skills.sh` 同步 `lib/council.py`。為何：user 要 C 內一鍵叫 A 單審當參考(詳 `Model_Council` B1 D15)。
+- 驗證方式: `scripts/run_tests.py` 5/5 PASS（sync 13/13、skills 56、council 58、hooks 51、e2e 9）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f9f744e..HEAD -- skills/agent-council`（SKILL.md 單審敘述與實作一致、副本零漂移）。與 `Model_Council` 併審。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 `push`；symlink 安裝即時生效。
 
 ### 2026-12-11 10:58 [build] Claude Code (Opus 5.5)
 

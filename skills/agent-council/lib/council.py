@@ -607,6 +607,10 @@ class Council(object):
         msite, mspec = a.merger
         others = [s for s in got if s != msite]
 
+        if not a.reviewers:
+            res["degraded"] = got[0]
+            res["final_draft"] = drafts[got[0]]
+            return res
         # 2. 合併（D13 合組 1 方，可為任一側）
         if len(got) == 1:
             res["single_draft"] = True
@@ -690,6 +694,8 @@ def fmt_role(side, spec, md=False):
 
 
 def roles_note(a, md=False):
+    if not a.reviewers:
+        return "單審 %s" % " ".join(fmt_role(s, v, md) for s, v in a.drafters.items())
     return "抽 %s｜審 %s｜合 %s" % (" ".join(fmt_role(s, v, md) for s, v in a.drafters.items()),
                                   " ".join(fmt_role(s, v, md) for s, v in a.reviewers),
                                   fmt_role(a.merger[0], a.merger[1], md))
@@ -699,10 +705,11 @@ def render_final_md(res, a):
     L = ["# 會審結果：%s" % a.topic_id, ""]
     if getattr(a, "spec", None):
         L.append("- 代號：`%s`" % a.spec)
-    L += ["- 盲抽：%s" % " ".join(fmt_role(s, v, True) for s, v in a.drafters.items()),
+    L += ["- 單審：%s" % " ".join(fmt_role(s, v, True) for s, v in a.drafters.items())] if not a.reviewers else [
+          "- 盲抽：%s" % " ".join(fmt_role(s, v, True) for s, v in a.drafters.items()),
           "- 審：%s" % " ".join(fmt_role(s, v, True) for s, v in a.reviewers),
-          "- 合：%s" % fmt_role(a.merger[0], a.merger[1], True),
-          "- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
+          "- 合：%s" % fmt_role(a.merger[0], a.merger[1], True)]
+    L += ["- 狀態：%s；輪數 %d；呼叫 %d 次" % (res["status"], res["rounds"], res["calls"])]
     if res.get("skipped_drafters"):
         L.append("- 略過盲抽（失敗）：%s" % "、".join(SIDE_NAME[s] for s in res["skipped_drafters"]))
     warn = []
@@ -779,6 +786,11 @@ def parse_spec(text):
         return CouncilError("會審代號%s（例：%s）：%r" % (why, SPEC_EXAMPLE, text))
     body = re.sub(r"[\[\]]|會審", " ", text or "").lower()
     body = re.sub(r"^\s*mc(?=[\s\d]|$)", " ", body)  # 觸發詞別名 MC（Multi-model／Model Council，user 2026-12-10）
+    solo = re.fullmatch(r"\s*([acog])([sab]?)([lmhx]?)\s*", body)
+    if solo:
+        # D15 單審（user 2026-12-11）：單一代號＝叫該方 1 次，走降級輸出，不算會審
+        side, tier, eff = solo.groups()
+        return {"抽": [(side.upper(), (tier or "a").upper(), (eff or "m").upper())], "審": [], "合": []}
     head = re.match(r"\s*(\d+)\s*抽\s*(\d+)\s*審", body)
     rest = body[head.end() if head else 0:]
     groups, pending = {}, []
@@ -848,7 +860,7 @@ def apply_roles(a):
         return LETTER_SIDE[letter], {"model": mid, "effort": None if letter == "A" else ename}
     g = parse_spec(a.spec)
     a.drafters = dict(pick(*r) for r in g["抽"])
-    a.merger = pick(*g["合"][0])
+    a.merger = pick(*(g["合"] or g["抽"])[0])
     # 首棒查漏宜由非合併方擔任 → 非合併方排前（穩定排序）
     a.reviewers = sorted((pick(*r) for r in g["審"]), key=lambda r: r[0] == a.merger[0])
 
