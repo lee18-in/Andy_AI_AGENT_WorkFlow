@@ -10,7 +10,7 @@
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
   - `python3 scripts/run_tests.py`（一鍵精簡跑全 5 套：`sync`/`skills`/`council`/`hooks`/`e2e`，全過 6 行、失敗只印錯處；`--verbose` 看全文；Win 無 `sh` 標 SKIP 回 4）
-  - 單套指令：`sh scripts/sync_skills.sh --check`(11 項)、`python3 tests/test_skills.py -v`(55 項)、`sh tests/run_hook_tests.sh`(51 項)、`sh tests/run_e2e_playbook_tests.sh`(9 項)
+  - 單套指令：`sh scripts/sync_skills.sh --check`(13 項)、`python3 tests/test_skills.py -v`(55 項)、`sh tests/run_hook_tests.sh`(51 項)、`sh tests/run_e2e_playbook_tests.sh`(9 項)
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
@@ -25,7 +25,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
-├── scripts/sync_skills.sh       ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（--check 驗零漂移）
+├── scripts/sync_skills.sh       ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（Playbook 文末〈版本紀錄〉拆至 `references/playbook-*-changelog.md`；--check 驗零漂移）
 ├── scripts/run_tests.py         ← 統一精簡測試 runner（5 套全過 6 行、失敗只印錯處、Win 無 sh 標 SKIP 回 4；D50 P3）
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
 ├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF] 含 _workflow_lib/scan/upgrade/handover/check；[全同步]；[會審]）

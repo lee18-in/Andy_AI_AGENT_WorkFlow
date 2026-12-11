@@ -92,7 +92,7 @@ Andy_AI_AGENT_WorkFlow/
 ├── scripts/
 │   ├── hooks/{pre-commit, commit-msg}   ← 本倉啟用之模板 6 Git Hook（core.hooksPath=scripts/hooks）
 │   ├── check_hooks.sh                   ← 單倉／多倉 core.hooksPath 健檢（預設唯讀，--fix 僅修空值倉）
-│   ├── sync_skills.sh                   ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（--check 驗零漂移）
+│   ├── sync_skills.sh                   ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（Playbook〈版本紀錄〉拆成 changelog；--check 驗零漂移）
 │   ├── run_tests.py                     ← 統一精簡測試入口（5 套全過 6 行、失敗只印錯處；--verbose 看全文）
 │   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
 └── tests/
@@ -121,7 +121,7 @@ Andy_AI_AGENT_WorkFlow/
 
 ```sh
 python3 scripts/run_tests.py        # 一鍵精簡跑全 5 套（sync/skills/council/hooks/e2e；--verbose 看全文）
-sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/、check_hooks.sh、Model_Council/ 會審執行檔逐 byte 一致
+sh scripts/sync_skills.sh --check   # 驗 skills/ 與 src/（Playbook 拆檔結果）、check_hooks.sh、Model_Council/ 會審執行檔逐 byte 一致
 sh tests/run_hook_tests.sh          # Git Hook 與 §0 自檢回歸測試（Windows 用 Git Bash）
 sh tests/run_e2e_playbook_tests.sh  # Online / LOCAL Playbook 端對端導入測試
 python3 tests/test_skills.py -v     # Skills / handover / check / runner 沙盒回歸測試

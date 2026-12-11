@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-10 20:03 / 當時階段: build
-- 交接基準 commit: 12264bd [build] 同步 agent-council Grok headless 修復副本（11/11 SSOT）
+- 最後更新: 2026-12-11 10:11 / 當時階段: build
+- 交接基準 commit: 5a1435c [build] 記錄主倉 Grok 修復會審通過結案
 - 進行中任務: 無（`agent-council` Grok headless 修復會審通過結案）。
 - 阻塞點: 無
 - 已解除: 2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
@@ -42,6 +42,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-11 10:11 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 授權瘦身 skill 內 Playbook 副本：sync_skills.sh 改拆檔同步，文末〈版本紀錄〉移至 references/playbook-{online,local}-changelog.md，主檔只留指引（online 81→48 KB、local 53→37 KB）；SKILL.md 手動分支 C 加讀 changelog；src/ 與模板零變動、不升版。為何：平時導入／稽核少讀歷史，詳 docs/skills-runtime.md。
+- 驗證方式: run_tests.py 5/5 PASS（sync 13/13、skills 56、council 57、hooks 51、e2e 9）；主檔去指引＋changelog 與 src/ cmp 逐 byte 一致（online/local 皆無損）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5a1435c..HEAD -- . ':!Model_Council'`（git diff 5a1435c..HEAD（sync_skills.sh 拆檔邏輯與 --check、SKILL.md 分支 C 指引、changelog 指引文字）。等待 new session（或 /clear 清空 context，建議換模型）審閱。）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 僅本地提交未 push；symlink 安裝即時生效，copy 安裝機器須重跑 install_local_skills.sh。
 
 ### 2026-12-10 20:03 [build] Antigravity (Gemini 4 Neon)
 
