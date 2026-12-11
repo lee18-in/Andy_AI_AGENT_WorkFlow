@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build
-- 最後更新: 2026-12-11 11:24 / 當時階段: build
+- 最後更新: 2026-12-11 11:44 / 當時階段: build
 - 交接基準 commit: f9f744e [build] 記錄 changelog 拆檔會審通過結案
-- 進行中任務: `agent-council` D15 單審模式同步，待 user 審閱。
-- 阻塞點: 無
+- 進行中任務: `agent-council` D15 單審模式同步並經 `MC cah` 單審（0 blocking），待 user 簽結。
+- 阻塞點: 待審（已下壓自 2026-12-11 11:24）：`git diff f9f744e..HEAD -- skills/agent-council`（D15 單審同步，與 `Model_Council` 併審；11:44 `MC cah` 單審 0 blocking，非 §2.1 通過，基準守 `f9f744e`，待 user 簽結「我看過，結案」或跨模型會審）。
 - 已解除: 2026-12-11 10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -43,6 +43,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-11 11:44 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 執行 D15 單審 `solo-review-20261211-pending`（`MC cah`，單審 `C=opus/high`；`status=unresolved`、`degraded=claude`、0 輪 1 呼，非跨模型共識；原改動為 Opus 撰寫屬同模型複查）併審 `f9f744e..HEAD`：**0 blocking，建議 user 可簽結**（`SKILL.md` 單審說明與實作一致、`lib/council.py`/`council.sh`/`prompts`/`schemas` 副本零漂移、兩處記憶基準與門檻合規）。未套用 suggest：`SKILL.md` 補「1 call 失敗重試 1 次」與 `[會審 <code>]`／裸代號觸發說明、單審降級文案優化、未實跑 `run_tests.py`。已下壓 `11:24` 待審入〈阻塞點〉、封存 12-10 已結案 7 筆入 `ARCHIVE.md` 減重，基準守 `f9f744e`。
+- 驗證方式: `council.sh run --spec cah`（exit 0，`final.md` 原樣摘錄）；`workflow_check.py .` 0 FAIL；`git diff --check`。
+- 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
+- 地雷警告: 僅改記憶與封存檔（免再審）並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。
+
 ### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: 同步 `Model_Council` D15 單審至 `skills/agent-council/`：`SKILL.md` 步驟 3 加 Solo review `[MC <code>]`(恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1)；`sync_skills.sh` 同步 `lib/council.py`。為何：user 要 C 內一鍵叫 A 單審當參考(詳 `Model_Council` B1 D15)。
@@ -64,58 +71,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5a1435c..HEAD -- . ':!Model_Council'`（git diff 5a1435c..HEAD（sync_skills.sh 拆檔邏輯與 --check、SKILL.md 分支 C 指引、changelog 指引文字）。等待 new session（或 /clear 清空 context，建議換模型）審閱。）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: 僅本地提交未 push；symlink 安裝即時生效，copy 安裝機器須重跑 install_local_skills.sh。
 
-### 2026-12-10 20:03 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-low`/C=`opus/low`/O=`gpt-6.2-sol/low`/G=`grok-4.7/low` 四方全成、審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C=`opus/medium`，`converged` 1 輪 8 呼、`degraded=None`）併審 `97917d9..12264bd` → **會審通過（PASS，0 blocking）**。SSOT 11/11 逐 byte 一致、受保護檔零改動、交接基準與記憶檔合規全過。清〈阻塞點〉、覆寫基準 `12264bd`。suggest（`parse_json_text` fence/尾端優先序與 dict 過濾等）未套用。
-- 驗證方式: `agent-council` `grok-fix-review-20261210-1957`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
-- 下一個 agent 該做什麼: 無（主倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先封存/分流，現 15,555 B >94%）。
-- 地雷警告: 僅本地提交未 `push`；無 symlink 機器 `git pull` 後須重跑 `install_local_skills.sh`。
-
-### 2026-12-10 19:46 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 授權修畢 `Model_Council` Grok headless 三項根因後，執行 `sh scripts/sync_skills.sh` 單向同步 `lib/council.py` 至 `skills/agent-council/lib/council.py`（11/11 逐 byte 一致）；覆寫基準 `97917d9`（無待審）。
-- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 57、hooks 51/51、e2e 9/9）；實打 `Council.call("grok", ...)` 1 呼通過 `draft` schema；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 97917d9..HEAD -- skills/agent-council`（與 `Model_Council` 併審 Grok CLI 參數與 JSON 擷取）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: `COMPONENT_MAP.md` 15,555 B（>94%）下次寫前先分流；僅本地提交未 `push`。
-
-### 2026-12-10 19:33 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）複審 `77d8056..57764e0` → **會審通過（PASS，0 blocking）**。B1～B4 修正、SSOT 11/11 逐 byte 一致、受保護檔零改動與記憶檔合規全過。清〈阻塞點〉、覆寫基準 `57764e0`。suggest（`README.md` L49「4 步選單」文案、`council.py` L1064 空字串互斥等）未套用。
-- 驗證方式: `agent-council` `d11-14-rereview-20261210-1927`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
-- 下一個 agent 該做什麼: 無（主倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先封存/分流，現 15,555 B >94%）。
-- 地雷警告: 僅本地提交未 `push`；無 symlink 機器 `git pull` 後須重跑 `install_local_skills.sh`。
-
-### 2026-12-10 19:22 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user 裁決修畢 `Model_Council` 會審 blocking B1～B4 後，執行 `sh scripts/sync_skills.sh` 將 `lib/council.py` 單向同步至 `skills/agent-council/lib/council.py`（11/11 逐 byte 一致）。
-- 驗證方式: `python3 scripts/run_tests.py` 5/5 PASS（sync 11/11、skills 56、council 56、hooks 51/51、e2e 9/9）；`workflow_check.py .` 0 FAIL；0 `__pycache__`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`（與 `Model_Council` 併重審 B1～B4 修法及 SSOT 零漂移）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 基準維持 `77d8056` 不覆寫；`COMPONENT_MAP.md` 15,555 B（>94%）下次寫前先分流；僅本地提交未 `push`。
-
-### 2026-12-10 19:01 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-high`/C=`opus/medium`/O=`gpt-6.2-sol/medium`/G=`grok-4.7/medium`(略過)、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）併審 `77d8056..af63fcc` → **主倉：FAIL；Model_Council：FAIL**。4 項 blocking 全於 `lib/council.py`（`skills/agent-council/` 同步副本連帶受影響）：(B1)`--spec ""` 真假值繞過驗證與互斥；(B2)單稿非合併方仍附首棒查漏與空 sources；(B3)Claude/Grok 異常型別致 `AttributeError` 跳過重試/`degraded`；(B4)`sources` 未核對交稿者。SSOT 11/11 與 SKILL 契約過；suggest 未套用。順封存 12-09 日誌入 `ARCHIVE.md`。
-- 驗證方式: `agent-council` `d11-14-review-20261210-1851`（`final.md`）；純記憶／封存更新；已刪 `/tmp/council/` 與 brief。
-- 下一個 agent 該做什麼: 等 user 裁決 4 項 blocking，先修 `Model_Council`＋補測再同步重審 `77d8056..HEAD`；基準維持 `77d8056`。
-- 地雷警告: 依 §2.1 審敗禁自修已停手；`COMPONENT_MAP.md` 15,555 B（>94%）下次寫前先分流；僅本地提交未 `push`。
-
-### 2026-12-10 17:11 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 逐項裁定同步 `Model_Council` D13/D14 至 `skills/agent-council/SKILL.md`：`[會審]`/別名 `[MC]` 對話框簡化選單＋終端機 `pick` 游標選單；快速代號 `…抽 …審 …合` 或句點 `抽 . 審 . 合`，`n抽m審` 選填；角色 n≥2 抽、m≥1 審(a/c)、合任一側；加〈Smoke Test〉固定題「1=1 只論純算術」；`README.md` 會審列同步；`sync_skills.sh` 同步執行檔。
-- 驗證方式: `scripts/run_tests.py` 5 套 PASS(council 53)；`sync_skills.sh --check` 11/11 OK；實模型 V16 見 `Model_Council`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council README.md`(D11～D14 併審)，查 SKILL 選單/代號/預設表與 `Model_Council` B0.12 一致、副本零漂移。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 全域 skill 為 symlink 即時生效；待審中依 user「全同步」推送(D42-2：push≠審結)。
-
-### 2026-12-10 15:57 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 令「切 plan & 直接實作測試」→ `Model_Council` D11 多方盲抽(A/C＋O=codex、G=grok 盲抽，C 合併、A/C 互審)；母倉 `sync_skills.sh` 同步執行檔，`skills/agent-council/SKILL.md` 補 `[會審 ACOG]`、`盲抽=BL 審=AL` 快捷詞與呼叫量 7～11；覆寫基準 `77d8056`(無待審)。
-- 驗證方式: `scripts/run_tests.py` 5 套全 PASS(council 46)；`sync_skills.sh --check` 11/11 OK；實模型 ACOG converged 8 呼(詳 `Model_Council` V14)。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 77d8056..HEAD -- skills/agent-council`，查 `SKILL.md` 快捷詞對應參數正確、副本與 SSOT 一致。(16:07 追加 D12：`SKILL.md` 改唯一代號 `[會審 abl cbl obl gbl抽 aam cam審]`→`--spec`，舊快捷詞全廢；run_tests 5 套 PASS、council 47)等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 未 `push`；全域 skill 為 symlink，即時生效。
-
 ## G. 已封存結論（唯讀）
 
-> 2026-07-05～12-09 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-10 15:57～20:03：D11～D14 多方盲抽／選單／代號同步與首輪 FAIL→修正→複審 PASS、Grok headless 修復同步與會審 PASS 全數審結（2026-12-11 搬入 `ARCHIVE.md`）。
 > - 12-09 15:30～21:01：Online v21/LOCAL v14（D51）全 9 倉同步與 D50 P1～P4 實作／會審通過全數審結（詳 `ARCHIVE.md`）。
 > - 12-03～12-09 15:25：D49 `config/models.json`＋三級強度＋標記檔反推對照檔＋D50 定案計畫全數審結（詳 `COMPONENT_MAP.md` D49/D50、`ARCHIVE.md`）。
 > - 11-27～12-02：D40～D48（3 支標準 Skills、Online v17～v20／LOCAL v11～v13、MIT 授權）全數審結（詳 `COMPONENT_MAP.md`、`ARCHIVE.md`）。

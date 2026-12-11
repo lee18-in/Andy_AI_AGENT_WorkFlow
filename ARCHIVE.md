@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-11｜#封存 #D11 #D14 #Grok #agent-council｜錨點：`## 2026-12-11 封存：12-10 D11～D14 與 Grok 修復已結案交接摘要`｜12-10 15:57～20:03 D11～D14 實作與複審通過、Grok headless 修復與會審通過 7 筆紀錄
 - 2026-12-10｜#封存 #v21 #D50 #D51｜錨點：`## 2026-12-10 封存：12-09 v21/D50 已結案交接摘要`｜12-09 15:30～21:01 Online v21/LOCAL v14 升版與 D50 P1～P4 實作、會審通過結案紀錄
 - 2026-12-09｜#封存 #v17 #v20 #D49 #D50｜錨點：`## 2026-12-09 封存：11-27～12-09 已結案交接摘要`｜11-27～12-02 G 區結論與 12-03～12-09 D49/D50/標記檔審結紀錄
 - 2026-12-09｜#驗證台帳 #v18 #v19 #D43｜錨點：`## 2026-12-09 封存：v18/v19 驗證台帳（2026-11-27）`｜Windows 實機相容修補與 Online v18/v19、LOCAL v12/v13 驗收紀錄
@@ -198,3 +199,11 @@
 - 12-09 20:45～21:01：D50 `12529c7..HEAD` 會審首輪 FAIL（`_workflow_lib.py` B1 下壓章節空行／縮排、B2 縮排計數重複）→ 20:51 依裁決修正並補測（56 項）→ 21:01 會審複審 PASS（`C=opus/medium`、`A=gemini-4-neon-high`，1 輪 5 呼，0 blocking），清阻塞點並覆寫基準 `827c094`。
 - 12-09 16:50～16:59：user 簽結 Online v21/LOCAL v14（`c3e4d58..12529c7`）；D50 P1～P4 設計會審收斂並完成 Step 1～5（`_workflow_lib.py`、`handover.py`、`workflow_check.py`、`scripts/run_tests.py`、`council.py` `runs.jsonl`），5/5 測試全過。
 - 12-09 15:30：依 user 裁 1B 升 Online v21/LOCAL v14（D51 回覆篇幅上限＋快速修憲門檻）並同步全 9 倉 39 處 `AGENTS.md`（D45 純憲法同步免寫他倉記憶）。
+
+---
+
+## 2026-12-11 封存：12-10 D11～D14 與 Grok 修復已結案交接摘要
+
+- 12-10 19:46～20:03：修復 `Model_Council` Grok headless 3 根因（`--disallowed-tools CreatePlan --sandbox enabled --allow "Bash(*)"`＋`GROK_DENY_ARGS`、`parse_json_text()` 擷取尾端 JSON、test 56→57）並同步 `skills/agent-council/`（11/11 逐 byte 一致）；20:03 依 §2.1 會審（抽 A/C/O/G、審 A/C、合 C，`converged` 1 輪 8 呼、`degraded=None`）併審 `97917d9..12264bd` → **會審通過（0 blocking）**，覆寫基準 `12264bd`。
+- 12-10 19:01～19:33：首輪會審 `77d8056..af63fcc` FAIL（`lib/council.py` 4 blocking：B1 `--spec ""` 繞過互斥、B2 單稿首棒查漏、B3 Claude/Grok 異常型別致 `AttributeError`、B4 `sources` 未核對交稿者）→ 19:22 依裁決修正並同步副本（5/5 PASS，council 56）→ 19:33 會審複審 `77d8056..57764e0`（抽 A/C/O、審 A/C、合 C，`converged` 1 輪 8 呼）→ **會審通過（0 blocking）**，覆寫基準 `57764e0`。
+- 12-10 15:57～17:11：同步 `Model_Council` D11 多方盲抽、D12 統一代號、D13/D14 對話框簡化選單＋終端機 `pick`＋快速代號／句點分組＋Smoke Test 至 `skills/agent-council/SKILL.md`、`README.md` 與執行檔（11/11 OK，5 套 PASS）。
