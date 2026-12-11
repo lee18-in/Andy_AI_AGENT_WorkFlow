@@ -631,6 +631,23 @@ class CouncilTest(unittest.TestCase):
         self.assertIn("--spec 不得與", p.stderr)
         self.assertEqual(self.calls(), [])
 
+    def test_spec_solo_single_code_degraded(self):
+        # D15：單一代號＝單審，只呼 1 次，走降級輸出（非會審）
+        p = self.sh(["check", "--spec", "[MC aal]", "--models-file", self.spec_models()])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        lib = load_lib()
+        self.assertEqual(lib.parse_spec("[MC aam]"), {"抽": [("A", "A", "M")], "審": [], "合": []})
+        self.assertEqual(lib.parse_spec("cbh")["抽"], [("C", "B", "H")])
+        g = draft("g")
+        p = self.run_spec("[MC aal]", {"claude": [], "gemini": [{"out": g}]})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        fin = self.final()
+        self.assertEqual((fin["degraded"], fin["calls"], fin["final_draft"]), ("gemini", 1, g))
+        self.assertEqual([c["side"] for c in self.calls()], ["gemini"])
+        md = read(os.path.join(self.work, "t1", "final.md"))
+        self.assertIn("單側結論，非雙方共識", md)
+        self.assertNotIn("- 合：", md)
+
     def test_single_draft_non_merger_skips_first_turn_ref(self):
         # B2：只剩 1 稿且存活者非合併方（C 合併但 C 盲抽兩次皆敗，只剩 A）→ 免合併且 Turn 1 不附首棒查漏
         d_a = draft("only-a")

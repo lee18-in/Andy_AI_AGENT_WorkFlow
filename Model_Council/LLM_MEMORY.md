@@ -5,10 +5,10 @@
 ## A. 目前狀態(每次交接必更新)
 
 - 目前階段: build
-- 最後更新: 2026-12-10 20:03 / 當時階段: build
-- 交接基準 commit: 12264bd [build] 同步 agent-council Grok headless 修復副本（11/11 SSOT）
+- 最後更新: 2026-12-11 11:24 / 當時階段: build
+- 交接基準 commit: f9f744e [build] 記錄 changelog 拆檔會審通過結案
   (接手時填,工作期間不再更動;HEAD 領先本欄屬正常。禁止改填本次 commit hash,見 AGENTS.md §2)
-- 進行中任務: 無（Grok headless 修復會審通過結案）。
+- 進行中任務: D15 單審模式已實作，待 user 審閱。
 - 阻塞點: 無
 
 ## B. 規劃(規劃階段 [plan] 專屬區;狀態: 草稿 | 已定案)
@@ -47,6 +47,7 @@
 | D10 | 模型名改由母倉 `config/models.json`(單一真相源，母倉 D49)提供 S/A/B 等級；`--tier` 取 C/A 模型，明示 `--model-c`/`--model-a` 優先覆寫；強度仍每次手挑；開跑前仍列實際組合給 user 確認；程式碼仍禁寫死模型名 | 改名只改 1 檔、各機 `git pull` 生效；保留 D9「程式碼無模型名」本意 | 已定案(user 2026-12-09 授權直接開工) |
 | D11 | 盲抽方可選 `--drafters`(A、C 必含，可加 O=`codex`、G=`grok`；預設 AC)；O/G 只盲抽、唯讀、敗則略過照跑並於 final 註明；合併仍固定 C、互審仍只 A/C；A 首棒對照全部非 C 原稿查漏；盲抽可另設 `--draft-tier/--draft-effort`(B0.10) | 多廠商稿補漏；O/G 不進互審免流程膨脹 | 已定案(user 2026-12-10 15:4x 裁 1A 2A 3A＋指令分級) |
 | D13 | 會審改 `[會審]` 選單(D14：對話框簡化＋終端機 `pick`)＋`[會審 n抽m審 …抽 …審 …合]` 快速啟動；代號只方必打、等級/強度選填走預設；審 m≥1(a/c)、合任一側 1 方；盲抽敗略過照跑(B0.12) | 選單免記格式、代號熟手快啟；取代 D12 格式與 D5/D8 固定 C 合併＋A/C 交替 | 已定案(user 2026-12-10 16:2x 裁 1B 2 3 4A 5，令「先改後面再一起審」；D14 user 16:4x 裁「兩種都做」) |
+| D15 | 單審：`[MC <code>]` 恰 1 代號＝叫該方 CLI 1 次(唯讀)，不合併不互審，沿用降級輸出(`degraded`＝該方，`final.md` 標單側)；**非**會審、**不**算 §2.1 審閱，待 user 簽結 | 快速取另家意見；重用降級路徑免新狀態/格式 | 已定案(user 2026-12-11 11:1x「定案 實作」＋「引用降級輸出」) |
 | D12 | 會審組合統一為三碼代號串＋`--spec`，取代 D11 參數(規格原文見 `ARCHIVE.md` §23) | 單一格式零歧義 | 已定案，格式由 D13 取代(user 2026-12-10 16:0x) |
 
 (D1～D9 user 2026-12-02 裁定；D10 user 2026-12-09；D11～D13 user 2026-12-10)
@@ -77,6 +78,13 @@
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
 
 <!-- 規則見 AGENTS.md §0/§2；標題：### YYYY-MM-DD HH:MM [階段] <工具>；欄：完成了什麼/驗證方式/下一個 agent 該做什麼/地雷警告 -->
+
+### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 定案 D15 實作單審：`parse_spec` 單一代號回 {抽:[1 方], 審:[], 合:[]}；`apply_roles` 無合組時 merger 沿用抽方；`Council.run` 無審組即抽完照降級收尾；`roles_note`/`final.md` 單審列「單審」不列審/合；補 1 測試(57→58)。為何：user 要 C 內一鍵叫 A 單審當參考，見 B1 D15。
+- 驗證方式: 本 dir unittest 58 OK；`council.sh check --spec "[MC aam]"` rc=0「單審 A=gemini-4-neon-medium」；`abl . aal . cal` 等原拒例仍 rc=2。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f9f744e..HEAD -- Model_Council`（單一代號判定不誤吞多代號/句點寫法、降級路徑 final.md 標示、runs.jsonl merger 欄填抽方）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
+- 地雷警告: 單審結果**禁**當 §2.1 通過；未實打真模型。
 
 ### 2026-12-10 20:03 [build] Antigravity (Gemini 4 Neon)
 
