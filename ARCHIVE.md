@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-12｜#封存 #D15 #簽結｜錨點：`## 2026-12-12 封存：12-11 11:44～11:49 D15 單審與簽結交接摘要`｜D15 單審 0 blocking 與 user 簽結 `f9f744e..e46be56` 2 筆原文
 - 2026-12-11｜#封存 #changelog拆檔 #D15｜錨點：`## 2026-12-11 封存：12-11 10:11～11:24 拆檔與 D15 同步已結案交接摘要`｜skill Playbook 拆檔會審通過、D15 單審同步 user 簽結 3 筆紀錄
 - 2026-12-11｜#封存 #D11 #D14 #Grok #agent-council｜錨點：`## 2026-12-11 封存：12-10 D11～D14 與 Grok 修復已結案交接摘要`｜12-10 15:57～20:03 D11～D14 實作與複審通過、Grok headless 修復與會審通過 7 筆紀錄
 - 2026-12-10｜#封存 #v21 #D50 #D51｜錨點：`## 2026-12-10 封存：12-09 v21/D50 已結案交接摘要`｜12-09 15:30～21:01 Online v21/LOCAL v14 升版與 D50 P1～P4 實作、會審通過結案紀錄
@@ -214,3 +215,19 @@
 - 12-11 11:24：同步 `Model_Council` D15 單審至 `skills/agent-council/`（`SKILL.md` 步驟 3 Solo review `[MC <code>]`：恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1；`sync_skills.sh` 同步 `lib/council.py`）；`run_tests.py` 5/5 PASS（council 58、hooks 51）。11:49 user 簽結 `f9f744e..e46be56`。
 - 12-11 10:58：§2.1 會審（抽/審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C，`converged` 1 輪 5 呼）`5a1435c..c297263` → **會審通過（0 blocking）**，覆寫基準 `c297263`；suggest 未套用：`--check` 反向驗證、`mktemp` trap、split_playbook 負向測試、COMPONENT_MAP skills 55→56。
 - 12-11 10:11：skill 內 Playbook 副本拆檔：`sync_skills.sh` 文末〈版本紀錄〉移 `references/playbook-{online,local}-changelog.md`（online 81→48 KB、local 53→37 KB），`SKILL.md` 分支 C 加讀 changelog；src/ 與模板零變動、不升版；5/5 PASS，主檔＋changelog 與 src/ cmp 逐 byte 一致。
+
+## 2026-12-12 封存：12-11 11:44～11:49 D15 單審與簽結交接摘要
+
+#### 2026-12-11 11:49 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 使用者於 2026-12-11 11:49 明示「簽結」— **使用者已審閱結案** `f9f744e..e46be56`（`skills/agent-council` D15 單審同步，經 `MC cah` 實打跑通且單審 0 blocking），清〈阻塞點〉並覆寫交接基準為 `e46be56`。
+- 驗證方式: `git diff --name-only` 僅異動本檔（純簽結免再審）；`workflow_check.py .` 0 FAIL；`git diff --check`。
+- 下一個 agent 該做什麼: 無（本倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
+- 地雷警告: 僅本地提交未 `push`。
+
+#### 2026-12-11 11:44 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 執行 D15 單審 `solo-review-20261211-pending`（`MC cah`，單審 `C=opus/high`；`status=unresolved`、`degraded=claude`、0 輪 1 呼，非跨模型共識；原改動為 Opus 撰寫屬同模型複查）併審 `f9f744e..HEAD`：**0 blocking，建議 user 可簽結**（`SKILL.md` 單審說明與實作一致、`lib/council.py`/`council.sh`/`prompts`/`schemas` 副本零漂移、兩處記憶基準與門檻合規）。未套用 suggest：`SKILL.md` 補「1 call 失敗重試 1 次」與 `[會審 <code>]`／裸代號觸發說明、單審降級文案優化、未實跑 `run_tests.py`。已下壓 `11:24` 待審入〈阻塞點〉、封存 12-10 已結案 7 筆入 `ARCHIVE.md` 減重，基準守 `f9f744e`。
+- 驗證方式: `council.sh run --spec cah`（exit 0，`final.md` 原樣摘錄）；`workflow_check.py .` 0 FAIL；`git diff --check`。
+- 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
+- 地雷警告: 僅改記憶與封存檔（免再審）並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。

@@ -10,7 +10,7 @@
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
   - `python3 scripts/run_tests.py`（一鍵精簡跑全 5 套：`sync`/`skills`/`council`/`hooks`/`e2e`，全過 6 行、失敗只印錯處；`--verbose` 看全文；Win 無 `sh` 標 SKIP 回 4）
-  - 單套指令：`sh scripts/sync_skills.sh --check`(13 項)、`python3 tests/test_skills.py -v`(55 項)、`sh tests/run_hook_tests.sh`(51 項)、`sh tests/run_e2e_playbook_tests.sh`(9 項)
+  - 單套指令：`sh scripts/sync_skills.sh --check`(13 項)、`python3 tests/test_skills.py -v`(55 項)、`sh tests/run_hook_tests.sh`(85 項含 ksh 語法 2 項；無 perl 則 D52 段 SKIP)、`sh tests/run_e2e_playbook_tests.sh`(9 項)
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
@@ -22,8 +22,8 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── .gitattributes               ← 鎖定全部 shell/Python script text eol=lf（防 Linux dash CRLF 死鎖）
 ├── LICENSE                      ← MIT 授權全文（D48）
 ├── config/models.json           ← 模型代號／等級／強度單一真相源（D49；會審與 ko-cli 讀取）
-├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄
-├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單
+├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄＋D52 檢1/3/4/5(perl)
+├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單＋D52 檢2 鎖定區
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
 ├── scripts/sync_skills.sh       ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（Playbook 文末〈版本紀錄〉拆至 `references/playbook-*-changelog.md`；--check 驗零漂移）
 ├── scripts/run_tests.py         ← 統一精簡測試 runner（5 套全過 6 行、失敗只印錯處、Win 無 sh 標 SKIP 回 4；D50 P3）
@@ -40,8 +40,9 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 └── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
 ```
 
-## 2. 核心決策與否決理由（D1～D51 已定案）
+## 2. 核心決策與否決理由（D1～D52 已定案）
 
+<!-- LOCKED:START -->
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
   - **自檢、驗證與防膨脹(D29～D39)**：§0 接手自檢 `core.hooksPath`（先驗 `scripts/hooks/` 雙檔防空設、禁覆寫非空值）；日誌必填 `驗證方式:` 與待審下壓保護；§2.1 支援事後簽結、事前豁免、批次 review、待審 >=2 軟性提醒（不免審）；防膨脹門檻：日誌 `>10 KB`、`LLM_MEMORY.md >16 KB`、`COMPONENT_MAP.md >16 KB`（失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線＋指路）、`ARCHIVE.md >16 KB`（禁整檔載入、檔頭維 `## 0. 索引總表` 4 欄無死行號＋唯讀小模型兜底）；§2 Git 衝突禁機械 `--ours`/`--theirs` 覆蓋雙改檔（優先 index 或 temp dir 合完即刪、業務二選一／`AGENTS.md` 衝突停手問 user）；§0 純唯讀免自檢/交接、優先系統 metadata 時間戳；§4 排程/CI Bot 純 data file 邊界、轉接頭禁覆寫紅線、monorepo 巢狀限 dir；分層語系 `1B`（僅 `AGENTS.md` 英文，記憶/`README`/log 電報體繁中＋單 token 原詞）。
@@ -57,7 +58,9 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D49(模型代號單一真相源，user 2026-12-09 裁 1A＋授權直接開工)**：`config/models.json` 定 4 側(C claude／A agy／O codex／G grok)×12 代號(CF/CO/CS、AC/AN/AH、OA/OS/OL、G7/G6/G5)、等級 S/A/B、強度 L/M/H/X(X＝xhigh；模型不支援時往下降，`efforts` 白名單設 model 或 side 層：AC 無 X、G 整側只到 H(2026-12-09 實打 `grok --effort xhigh` 報 unknown))；廠商改名只改此檔，各機 `git pull` 生效。A 側 id 存家族名、強度以後綴接。否決：放 `Model_Council/`(他工具難共用)、塞 skill dir(Windows 無 symlink 時副本過期)。消費端：`Model_Council` D10、ko-cli。**部署**：skill 複製安裝(Windows 無 symlink 權限)時往上找不到 repo，`council.py` 末段改讀安裝標記檔 `.agent-workflow-source` 反推 `<repo>/config/models.json`(Git Bash `/c/` 路徑自轉 `C:/`)，**免各機手設**；他機 `git pull` 後仍須重跑 `install_local_skills.sh` 刷新副本；`MODELS_FILE` 僅作覆寫用。ko-cli 自找 `<github>/Andy_AI_AGENT_WorkFlow/config/models.json` 免設。
 - **D50(省 token harness 化，user 2026-12-09 15:10 裁)**：採「重複手工步驟→script、可機判規則→檢查 script、test 只印摘要、會審自動記錄」(計畫見 `LLM_MEMORY.md`〈C〉P1～P4)；檢查走 skill 稽核**不動** `scripts/hooks/`(模板 6 原文，改須修憲)。暫緩(非否決，見 `LLM_MEMORY.md`〈C〉待議)：縮減 `AGENTS.md`、`COMPONENT_MAP.md` 只必讀〈六十秒〉。不做：自建 agent 迴圈(屬底層 harness)、harness 層強制沙箱(test 已內建 temp 沙箱，token 只耗於讀入輸出)。
 - **D51(Online v21/LOCAL v14 — 回覆篇幅上限＋快速修憲門檻，user 2026-12-09 裁)**：(1)雙版 §5 `Plain Replies` 補預設上限 `Default to <=10 short lines`（結論、影響、下一步先行；非必需或未追問略去檔名／hash／測試明細）；(2)雙版 §4 明訂小幅安全修憲若欲略過草案，須先呈現字句並獲使用者明確回覆 `同意快速修憲` 始得改檔同步。全 9 倉純憲法同步（D45 免寫各倉記憶）。
+- **D52(審閱 B 類轉 hook 五檢，user 12-11 裁 2A＋3A＋R1～R4)**：可機判之 B 類移入模板 6：`pre-commit` 檢1 日誌時間(`TZ=UTC-8`，+2 min 擋／早 >3 h 警告)、檢3 md 連結(死檔擋、錨點警告、搬 `.md` 全倉搜舊連結)、檢4 韓文、檢5 已刪字串殘留(皆警告)；`commit-msg` 檢2 非 `[plan]` 刪改 `<!-- LOCKED:START/END -->` 區擋(勾選除外、merge 白名單繞過)。依賴 perl(缺則略過)；誤報解＝修內容或走 `[plan]`。否決 python3(Win 不保證)、3B 本機時區。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
+<!-- LOCKED:END -->
 
 ## 3. 環境隱性條件與跨專案地雷
 
