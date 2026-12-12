@@ -442,6 +442,218 @@ expect_commit "$R" 0 "補根記憶檔（未改 sub/LLM_MEMORY.md）→ 放行"
 expect_commit "$R" 1 "非工作流子目錄 docs/AGENTS.md（無成對記憶檔）→ 不豁免，要求根記憶檔" "^  - LLM_MEMORY.md"
 
 # ===========================================================================
+# D52 五檢（2026-12-11 定案 2A＋3A＋R1～R4）：每檢至少 1 正向擋／警告＋1 負向放行
+# ===========================================================================
+
+# expect_c <repo> <commit訊息> <期望退出碼> <描述> [必須出現片段] [不得出現片段]
+expect_c() {
+  _r=$1; _msg=$2; _exp=$3; _desc=$4; _needle=${5:-}; _absent=${6:-}
+  _out=$(cd "$_r" && git commit -q -m "$_msg" 2>&1)
+  _rc=$?
+  if [ "$_rc" -ne "$_exp" ]; then
+    bad "$_desc" "退出碼 ${_rc}，期望 $_exp
+$_out"
+    return 0
+  fi
+  if [ -n "$_needle" ] && ! printf '%s' "$_out" | grep -q -- "$_needle"; then
+    bad "$_desc" "退出碼正確但訊息未含「${_needle}」
+$_out"
+    return 0
+  fi
+  if [ -n "$_absent" ] && printf '%s' "$_out" | grep -q -- "$_absent"; then
+    bad "$_desc" "訊息不應含「${_absent}」
+$_out"
+    return 0
+  fi
+  ok "$_desc"
+}
+
+# tpe <秒差> — 台北時間（UTC+8，與 hook 之 TZ=UTC-8 一致）「YYYY-MM-DD HH:MM」
+tpe() {
+  perl -e 'my @t = gmtime(time + 8 * 3600 + $ARGV[0]); printf "%04d-%02d-%02d %02d:%02d", $t[5] + 1900, $t[4] + 1, $t[3], $t[2], $t[1]' -- "$1"
+}
+
+# mem_with <檔> <標題時間> — 寫一份含〈交接日誌〉區的 LLM_MEMORY.md
+mem_with() {
+  printf '# LLM_MEMORY\n\n## A. 目前狀態\n\n- x\n\n## F. 交接日誌\n\n### %s [build] tester\n\n- 完成了什麼: x\n\n## G. 已封存結論\n' "$2" > "$1"
+}
+
+if ! command -v perl >/dev/null 2>&1; then
+  printf '  SKIP  D52 測項：本機無 perl\n'
+else
+
+# ===========================================================================
+section "14. D52 檢1 日誌時間（台北 TZ=UTC-8；未來 +2 min 擋、早 >3 h 警告）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+( cd "$R" && mem_with LLM_MEMORY.md "$(tpe 86400)" && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 1 "檢1 日誌標題晚於現在 1 天 → 擋" "檢1 日誌時間"
+
+( cd "$R" && mem_with LLM_MEMORY.md "$(tpe 0)" && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 日誌標題＝現在 → 放行且無警告" "" "（D52）"
+
+R=$(newrepo)
+seed "$R"
+( cd "$R" && mem_with LLM_MEMORY.md "$(tpe 60)" && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 晚 1 min（2 min 容差內）→ 放行" "" "（D52）"
+
+R=$(newrepo)
+seed "$R"
+( cd "$R" && mem_with LLM_MEMORY.md "$(tpe -18000)" && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 早於現在 5 h → 放行但警告" "檢1 日誌時間"
+
+R=$(newrepo)
+seed "$R"
+( cd "$R" && mem_with LLM_MEMORY.md "$(tpe -7200)" && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 早於現在 2 h（3 h 內）→ 放行無警告" "" "（D52）"
+
+R=$(newrepo)
+seed "$R"
+( cd "$R" && printf '# A\n\n## B. 計畫\n\n### %s 未來里程碑\n' "$(tpe 86400)" > LLM_MEMORY.md && printf '### %s x\n' "$(tpe 86400)" > ARCHIVE.md && git add -A >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 只檢〈交接日誌〉區：其他區／ARCHIVE.md 之未來日期標題不擋" "" "檢1"
+
+R=$(newrepo)
+seed "$R"
+OLD=$(tpe -864000)
+( cd "$R" && mkdir -p sub && mem_with sub/LLM_MEMORY.md "$OLD" && git add -A >/dev/null && git commit -q --no-verify -m "[build] setup" >/dev/null 2>&1 \
+  && mem_with LLM_MEMORY.md "$OLD" && git rm -q sub/LLM_MEMORY.md && git add LLM_MEMORY.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢1 R2：同 commit 刪除行已有之標題（搬移／merge）排除，舊時間不警告" "" "檢1"
+
+# ===========================================================================
+section "15. D52 檢2 鎖定決策保護（commit-msg；2A LOCKED 標記＋R1）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+(
+  cd "$R" || exit
+  printf '# M\n\n<!-- LOCKED:START -->\n- 決策 A：用 perl\n- [ ] 步驟一\n<!-- LOCKED:END -->\n\n自由區\n\n說明 `<!-- LOCKED:START -->` 行內不算標記\n' > plan.md
+  git add plan.md >/dev/null
+  git commit -q --no-verify -m "[plan] setup" >/dev/null 2>&1
+)
+( cd "$R" && sed 's/用 perl/用 python/' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 改決策" 1 "檢2 [build] 改鎖定區行 → 擋" "檢2 鎖定決策"
+expect_c "$R" "[maintain] 改決策" 1 "檢2 [maintain] 改鎖定區行 → 擋" "檢2 鎖定決策"
+expect_c "$R" "[plan] 改決策" 0 "檢2 [plan] 改鎖定區行 → 放行" "" "檢2"
+
+( cd "$R" && sed 's/自由區/自由區改/' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 改非鎖定區" 0 "檢2 [build] 改鎖定區外 → 放行無警告" "" "檢2"
+
+( cd "$R" && sed 's/^說明 /說明改 /' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 改行內標記說明" 0 "檢2 行內 code 之標記字樣不算鎖定區 → 放行" "" "檢2"
+
+( cd "$R" && sed 's/^- \[ \] 步驟一/- [x] 步驟一/' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 勾選" 0 "檢2 R1：鎖定區純勾選 - [ ]→- [x] → 放行無警告" "" "檢2"
+
+( cd "$R" && sed 's/^- \[x\] 步驟一/- [x] 步驟一\n- 新增一行/' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 鎖定區加行" 0 "檢2 鎖定區純新增行 → 放行但警告" "鎖定區新增行"
+
+( cd "$R" && grep -v 'LOCKED:END' plan.md > p.tmp && mv p.tmp plan.md && git add plan.md >/dev/null )
+expect_c "$R" "[build] 刪標記" 1 "檢2 刪 LOCKED:END 標記 → 擋" "檢2 鎖定決策"
+expect_c "$R" "Merge branch 'x'" 0 "檢2 merge 白名單訊息先行放行（刻意邊界，已寫明）"
+
+( cd "$R" && git rm -q plan.md >/dev/null )
+expect_c "$R" "[build] 刪檔" 1 "檢2 刪除含鎖定區之整檔 → 擋" "檢2 鎖定決策"
+
+( cd "$R" && git reset -q --hard HEAD && echo x > other.txt && git add other.txt >/dev/null )
+expect_c "$R" "[build] 無關檔" 0 "檢2 未動 md → 放行無警告" "" "（D52）"
+
+# ===========================================================================
+section "16. D52 檢3 md 相對連結（死檔擋、錨點警告；R3 搬移／排除項）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+(
+  cd "$R" || exit
+  mkdir -p docs
+  printf '# 指南\n\n## 安裝步驟\n\n## 中文 標題（附註）\n' > docs/guide.md
+  printf 'x\n' > 'docs/my file.md'
+  printf '# R\n' > README.md
+  git add -A >/dev/null
+  git commit -q --no-verify -m "[build] setup" >/dev/null 2>&1
+)
+( cd "$R" && printf '見 [x](docs/missing.md)\n' > a.md && git add a.md >/dev/null )
+expect_c "$R" "[build] t" 1 "檢3 連結目標檔不存在 → 擋" "檢3 md 連結"
+( cd "$R" && printf '見 [x](docs/guide.md) 與 [y](docs/my%%20file.md) 與 [z](<docs/my file.md>) 與 [d](docs/) 與 [w](https://example.com/none.md)\n' > a.md && git add a.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢3 既有檔／%20／<>／目錄／外部 URL → 放行無警告" "" "（D52）"
+( cd "$R" && printf '[x](docs/guide.md#安裝步驟) [y](docs/guide.md#中文-標題附註) [z](#本檔)\n\n## 本檔\n' > b.md && git add b.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢3 中文錨點與本檔錨點對得上 → 放行無警告" "" "（D52）"
+( cd "$R" && printf '[x](docs/guide.md#不存在的段落)\n' > c.md && git add c.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢3 錨點對不上 → 放行但警告" "檢3 md 錨點"
+( cd "$R" && printf '[x](readme.md)\n' > d.md && git add d.md >/dev/null )
+expect_c "$R" "[build] t" 1 "檢3 大小寫不符（readme.md vs README.md，macOS 不分大小寫）→ 擋" "檢3 md 連結"
+( cd "$R" && git rm -q --cached d.md && rm -f d.md && printf '例：\n\n~~~\n[x](nope.md)\n~~~\n\n行內 `[y](nope2.md)` 不算\n' > e.md && printf '[x](nope.md)\n' > ARCHIVE.md && git add e.md ARCHIVE.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢3 code fence／inline code／ARCHIVE.md 之死連結不擋" "" "檢3"
+( cd "$R" && git mv docs/guide.md docs/manual.md >/dev/null 2>&1 )
+expect_c "$R" "[build] 搬檔" 1 "檢3 R3：搬移 .md 時他檔仍連舊路徑 → 擋" "仍指向本次刪除"
+( cd "$R" && for f in b.md a.md c.md; do sed 's#docs/guide.md#docs/manual.md#g' "$f" > p.tmp && mv p.tmp "$f"; done && git add a.md b.md c.md >/dev/null )
+expect_c "$R" "[build] 搬檔＋改連結" 0 "檢3 R3：搬移並同步改連結 → 放行" "" "檢3 md 連結"
+
+# ===========================================================================
+section "17. D52 檢4 異常文字（韓文警告、日文假名不檢）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+( cd "$R" && printf '筆記 \355\225\234 字\n' > k.md && git add k.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢4 新增行含韓文音節 → 放行但警告" "檢4 異常文字"
+( cd "$R" && printf '符號 \343\204\261\n' > k2.txt && git add k2.txt >/dev/null )
+expect_c "$R" "[build] t" 0 "檢4 R4：相容字母 U+3130–318F → 警告" "檢4 異常文字"
+( cd "$R" && printf 'PSE \343\201\202\343\202\242 日文假名\n' > j.md && git add j.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢4 日文假名不檢 → 放行無警告" "" "（D52）"
+
+# ===========================================================================
+section "18. D52 檢5 已刪字串殘留（啟發式，永不擋）"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+(
+  cd "$R" || exit
+  printf 'call("legacy_sync_all")\nkeep("ok")\n' > app.py
+  printf '執行 `legacy_sync_all` 完成同步\n' > doc.md
+  git add -A >/dev/null
+  git commit -q --no-verify -m "[build] setup" >/dev/null 2>&1
+  printf 'keep("ok")\n' > app.py
+  git add app.py >/dev/null
+)
+expect_c "$R" "[build] t" 0 "檢5 code 刪字串但 md 仍提及 → 放行但警告" "檢5 已刪字串殘留"
+(
+  cd "$R" || exit
+  printf 'call("legacy_sync_all", 2)\nkeep("ok")\n' > app.py
+  git add app.py >/dev/null
+  git commit -q --no-verify -m "[build] re" >/dev/null 2>&1
+  printf 'call("legacy_sync_all", 3)\nkeep("ok")\n' > app.py
+  git add app.py >/dev/null
+)
+expect_c "$R" "[build] t" 0 "檢5 字串仍見於本次新增行（僅改同行）→ 無警告" "" "檢5"
+(
+  cd "$R" || exit
+  printf 'short("abc")\n' > s.py && git add s.py >/dev/null && git commit -q --no-verify -m "[build] s" >/dev/null 2>&1
+  printf '提到 abc\n' >> doc.md && : > s.py && git add s.py doc.md >/dev/null
+)
+expect_c "$R" "[build] t" 0 "檢5 <6 字之短字串不檢 → 無警告" "" "檢5"
+
+# ===========================================================================
+section "19. D52 缺 perl：略過並印 1 行警告，不擋 commit"
+# ===========================================================================
+R=$(newrepo)
+seed "$R"
+NOPERL="$WORK/noperl"
+mkdir -p "$NOPERL"
+for c in git sh sort date head grep cat dirname printf; do
+  p=$(command -v "$c" 2>/dev/null) && case "$p" in /*) ln -sf "$p" "$NOPERL/$c" ;; esac
+done
+( cd "$R" && printf '[x](missing.md)\n' > a.md && git add a.md >/dev/null )
+_out=$(cd "$R" && PATH="$NOPERL" sh scripts/hooks/pre-commit 2>&1); _rc=$?
+if [ "$_rc" -eq 0 ] && printf '%s' "$_out" | grep -q "找不到 perl"; then ok "pre-commit 缺 perl → 放行並警告"; else bad "pre-commit 缺 perl → 放行並警告" "rc=$_rc
+$_out"; fi
+printf '[build] t\n' > "$WORK/msg.txt"
+_out=$(cd "$R" && PATH="$NOPERL" sh scripts/hooks/commit-msg "$WORK/msg.txt" 2>&1); _rc=$?
+if [ "$_rc" -eq 0 ] && printf '%s' "$_out" | grep -q "找不到 perl"; then ok "commit-msg 缺 perl → 放行並警告"; else bad "commit-msg 缺 perl → 放行並警告" "rc=$_rc
+$_out"; fi
+
+fi
+
+# ===========================================================================
 printf '\n\033[1m========================================\033[0m\n'
 printf '通過 %s 項，失敗 %s 項\n' "$PASS" "$FAIL"
 if [ "$FAIL" -gt 0 ]; then
