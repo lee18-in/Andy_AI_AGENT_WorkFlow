@@ -29,7 +29,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/run_tests.py         ← 統一精簡測試 runner（5 套全過 6 行、失敗只印錯處、Win 無 sh 標 SKIP 回 4；D50 P3）
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
 ├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF] 含 _workflow_lib/scan/upgrade/handover/check；[全同步]；[會審]）
-├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md} ← Skills 審計與落地契約
+├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md, env-pitfalls.md} ← Skills 審計、落地契約、環境地雷明細
 ├── AGENTS.md                    ← 規則層（Online v21，精簡英文）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
@@ -69,9 +69,9 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 3. **POSIX sh LF 硬要求**：`.gitattributes` 須含 `scripts/hooks/* text eol=lf` 與 `tests/*.{sh,py} text eol=lf`，防 Debian/Ubuntu `dash` 因 CRLF `exit 2` 死鎖。
 4. **Win PowerShell 跑 test**：預設無 `sh`，須用 Git Bash `sh.exe`。
 5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2、本倉 `AGENTS.md`，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）與全套測試（`test_skills.py` 已改動態讀版號）。
-6. **MSYS2 路徑與 `ln -s` 陷阱**：Win Git Bash 傳 `/tmp/...` 給 `git config` 會轉 `C:/...`（`run_hook_tests.sh` 用 `*agent-hooks*`）；`python -c` 路徑改 `sys.argv` 傳入；MSYS2 `ln -s` 可能靜默深複製，`install_local_skills.sh` 先於暫存探測並驗 `[ -L ]`，失敗轉受管副本寫入 `.agent-workflow-source`。
+6. **MSYS2 路徑與 `ln -s` 陷阱**：詳 `docs/env-pitfalls.md` §1（Win Git Bash 路徑轉換、`ln -s` 靜默深複製）。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 採 `SELF_DIR` 與 `python3` 可攜版。
-8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：macOS `/bin/sh` 為 GNU bash `3.2.57`，`$(...)` 內禁寫 `case ... in pat)`（`pre-commit` 抽 `is_exempt_const_file()` 置外），且雙引號內變數緊接全形中文標點必寫 `${VAR}`（`run_hook_tests.sh` `${_rc}`/`${_needle}`）；macOS 暫存 `/var`→`/private/var` 屬 OS 上層 symlink，`workflow_upgrade.py` 改以 `has_symlink_in_repo_path(git_root, path.parent)` 僅攔 repo 內 symlink、`install_local_skills.sh` `is_managed_link` 同步正規化絕對連結父目錄。
+8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：詳 `docs/env-pitfalls.md` §2（`$(...)` 內禁 `case`、`${VAR}` 接全形標點、`/var`→`/private/var`）。
 
 ## 4. 驗證台帳
 

@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-12 20:21 語音宣告「開始 build」）
-- 最後更新: 2026-12-17 09:44 / 當時階段: build
+- 最後更新: 2026-12-17 09:45 / 當時階段: build
 - 交接基準 commit: 75d4bdd [plan] 依 user 全照推薦定案 D52（2A＋3A＋R1～R4）
 - 進行中任務: 〈C〉D52 步驟①②完成（5 檢＋test，分支 `claude/d52-hook-checks` 開 PR 待審）；下一步③ new session／會審，再④同步 9 倉；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15，plan 產物）待審，升版須 user 切 plan 定案。
 - 阻塞點: ①D52 實作待審 `75d4bdd..5e79d5c`（12-12 20:31 日誌：五檢誤報、perl Win/macOS 實跑、模板 6 是否升 v22、`workflow_upgrade.py` 未升新 hook）②分層記憶修憲草案待審 `修憲草案.md`／`修憲提案.md`（12-17 09:29 日誌 ①～⑤）；可併同 `[會審]`。
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-17 09:45 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: §0 防膨脹：`COMPONENT_MAP.md` 16,311 B 超門檻，§3 第 6/8 條明細移新子檔 `docs/env-pitfalls.md`（主檔留 1 行指路＋§1 樹更新），未動 LOCKED 區。
+- 驗證方式: `wc -c`；`workflow_check.py .`；內容逐字搬移未改寫。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- COMPONENT_MAP.md docs/env-pitfalls.md`（逐字搬移無遺漏、指路正確）；可併〈阻塞點〉兩項同 `[會審]`。
+- 地雷警告: 無。
 
 ### 2026-12-17 09:44 [build] Claude Code (Opus 5.5)
 
