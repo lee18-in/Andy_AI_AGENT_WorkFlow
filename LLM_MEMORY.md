@@ -62,7 +62,7 @@
 
 ### 2026-12-17 09:29 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: 依 user「寫草案」建 `修憲草案.md`（Online v22/LOCAL v15）：模板 1 逐字異動（層級表、L2 指路、例外白名單、Crafts 節、§1 plan 微調）、模板 2 移 B3/B4 至 L1、分支 C 非純同步、LOCAL 待補、開工清單；`修憲提案.md` 狀態改指草案；同 session 依 user 裁 T2＝2A（各倉自列子檔指路表）、T3＝`agent-crafts`、T4＝本倉、T1＝1A、T5＝5B 更新草案＋例外條款格式＋Telegraphic 升極限壓縮，無待裁。
+- 完成了什麼: 依 user「寫草案」建 `修憲草案.md`（Online v22/LOCAL v15）：模板 1 逐字異動（層級表、L2 指路、例外白名單、Crafts 節、§1 plan 微調）、模板 2 移 B3/B4 至 L1、分支 C 非純同步、LOCAL 待補、開工清單；`修憲提案.md` 狀態改指草案；同 session 依 user 裁 T2＝2A（各倉自列子檔指路表）、T3＝`agent-crafts`、T4＝本倉、T1＝1A、T5＝5B 更新草案＋例外格式＋電報體極限壓縮，無待裁。
 - 驗證方式: `workflow_check.py .`；`git diff --check`；草案未驗證（未改 `src/`、未跑 test）。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；⑤常設免審與縮減未放寬紅線。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
 - 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
