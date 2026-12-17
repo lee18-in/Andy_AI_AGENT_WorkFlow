@@ -70,7 +70,7 @@
 
 ### 2026-12-17 09:48 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: 依 user「跑簡易測試→都寫進草案」：`run_tests.py` 5/5 PASS；`修憲草案.md` 補 D52 對齊（L1 包 LOCKED 由檢2 保護、指路用 md 連結由檢3 擋死鏈、模板 6 五檢併 v22、D52 ④與 v22 同輪同步）、試行起點 `docs/env-pitfalls.md`、Duet 批次＋跟進、§7 驗證紀錄；`修憲提案.md` `CR-AGENT-001` 補架構（本機 CLI→Remote Control→Duet 驅動）；12-17 09:21 日誌移 `ARCHIVE.md`。
+- 完成了什麼: 依 user「跑簡易測試→都寫進草案」：`run_tests.py` 5/5 PASS；`修憲草案.md` 補 D52 對齊（L1 包 LOCKED 由檢2 保護、指路用 md 連結由檢3 擋死鏈、模板 6 五檢併 v22、D52 ④與 v22 同輪同步）、試行起點 `docs/env-pitfalls.md`、Duet 批次＋跟進、§7 驗證紀錄；`修憲提案.md` `CR-AGENT-001` 補架構（本機 CLI→Remote Control→Duet 驅動；app/web 入口；權限沿用本機）；12-17 09:21 日誌移 `ARCHIVE.md`。
 - 驗證方式: `run_tests.py` 5/5 PASS（hooks 85）；`workflow_check.py .`；草案條文未驗證。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- 修憲草案.md 修憲提案.md`（D52 對齊是否與已定案 D52 一致、v22 併模板 6 範圍）；併〈阻塞點〉同 `[會審]`。
 - 地雷警告: 無。
