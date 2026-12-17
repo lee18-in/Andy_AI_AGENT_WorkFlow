@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17｜#會審 #修憲草案 #r2｜錨點：`## 2026-12-17 會審報告：review-draft-r2-1217`｜修憲草案 r2 會審 Fail：2 blocking（LOCKED 遷移死鎖、免審清單漏項）
 - 2026-12-17｜#封存 #會審 #D52｜錨點：`## 2026-12-17 封存：12-17 10:54～10:59 會審與 D52 修正交接原文`｜阻塞點會審結果與 D52 兩 blocking 修正 2 筆原文（已簽結）
 - 2026-12-17｜#封存 #修憲草案 #分層記憶｜錨點：`## 2026-12-17 封存：12-17 09:29／09:48 修憲草案交接原文`｜修憲草案擬定與 D52 對齊 2 筆原文（待審點併阻塞點）
 - 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-12 20:31 D52 實作交接原文`｜D52 五檢＋34 項 test 實作日誌原文（待審點已併阻塞點）
@@ -445,3 +446,105 @@
 - 驗證方式: 會審 `final.md`（原文封存 `ARCHIVE.md`；模型讀碼＋唯讀 perl/python 複驗註腳誤擋與 16,508 B 實算）；未實跑 `run_tests.py`。
 - 下一個 agent 該做什麼: 等 user 裁示①②之 blocking 修法（含 1.2 是否「模板 6 暫留 v21、併 v22」降為已知待辦）；裁後依階段修正，再 new session／會審複審。禁自修。
 - 地雷警告: 階段 build，②修法屬草案條文須 user 切 `[plan]`。
+
+## 2026-12-17 會審報告：review-draft-r2-1217
+
+> `final.md` 原文照抄（修 r3 時讀此節取 blocking／suggest）。
+
+- 代號：`[MC aax cam . aam cam . cam]`
+- 盲抽：A=`gemini-4-neon-xhigh` C=`opus`/`medium`
+- 審：A=`gemini-4-neon-medium` C=`opus`/`medium`
+- 合：C=`opus`/`medium`
+- 狀態：converged；輪數 2；呼叫 7 次
+
+### 結論
+
+判 Fail（2 項 blocking、9 項 suggest；規則是 0 blocking 才能通過）。前版 5 blocking 的處理：B2.1、B2.2、B2.4 兩方都認為已解決。B2.5 的語意標題比對加 HOLD:L1_MIGRATE、v22 與 D52 脫鉤也都已處理。升版後 AGENTS.md 實算 16,043 B，換成 CRLF 是 16,155 B，低於 16,384 B；餘量偏緊，但可以接受。新增條文與現行 §0～§5、D52 LOCKED 在字面上沒有衝突。仍待修的兩項：
+【blocking 1｜B2.5 延伸】Branch C（v21→v22）遷移會撞上已部署的 D52 commit-msg 檢2，形成死鎖。已含 LOCKED 標記的倉（本倉也是）在 [build]/[maintain] 下重組〈專案根本法〉時，必然刪改鎖定行而被硬擋。但 Playbook C-Step 4、workflow_upgrade.py、§1 都禁止自行切階段，§4 也禁 --no-verify。草案 §3 與 §6-3 須寫明：遷移既有 LOCKED 區必須在 [plan] 進行；workflow_upgrade.py 要預檢並回 HOLD。§1.5 的 Plan 條文也要同步擴充：現行只授權寫 LLM_MEMORY，以及在 user 定案時把內容移入 L1，必須再授權 Branch C 的 L1 遷移與重包 LOCKED、把完成目標封存到 ARCHIVE、淘汰 L1 條目，否則切到 [plan] 也無權執行。§6-6 也要註明本倉試行的 L1 遷移在 [plan] 完成。
+【blocking 2｜B2.3 只解一部分】Supremacy (3) 的永不免審清單漏列 plans/proposals（現行 §2.1 明列必審），也漏列承載憲法或指令的 md，例如 src/ 的 Playbook 模板、skills/**/SKILL.md、crafts/。某倉若設 **/*.md 這類寬 glob 並經 user 核可，這些檔就可能常設免審，再經同步擴散到各倉。清單須補上這幾類，§6-3 的機檢清單同步補。兩項修補都只動草案的 §0 Supremacy、§1.5、§3、§6 字句；兩項都會增加 AGENTS.md 位元組，須守 341 B 的餘量。
+
+### 理由
+
+- [取捨總則] 兩稿結論都是 Fail，各提 1 項 blocking，但不是同一項，兩者也不互斥。合併者已唯讀實查，兩項都成立，所以並列，合計 2 項 blocking。claude 稿判 B2.3 只解一部分，gemini 稿判 B2.3 已解；gemini 自己的 suggest 2(b) 也承認 **/*.md 這類 glob 可以繞過，兩稿實際上有交集，因此採較嚴的判定（理由見 blocking 2）。gemini 判 B2.5『部分已解』，claude 判『已解』；死鎖已實查成立，因此採 gemini 的判定。
+- [diff 範圍與合規] 9970522..HEAD 的 diff 與附件 r2.diff 一致。這段範圍沒有動 src/ 或 AGENTS.md，符合 [plan] 與 §4。LLM_MEMORY.md 有 12-17 11:27 的紀錄、實算驗證與待審標記。
+- [B2.1 已解] sim_v22.py 實跑結果：原檔 14,602 B，升版後 16,043 B（+1,441 B），餘 341 B；換成 Windows CRLF 是 16,155 B，餘 229 B。門檻是 _workflow_lib.py:28 的 AGENTS_MAX_BYTES=16384。模擬腳本的 9 段錨點都對得上現行 AGENTS.md。草案 §5 已自陳『日後增條須先縮』，因此可以接受。
+- [B2.2 已解] 修憲草案.md:42 只把〈專案根本法〉包進 LOCKED，措辭『hook blocks edits, warns on additions』與 commit-msg 檢2（刪改擋、純新增警告、R1 純勾選放行）一致。L43 規定 [build] 只勾選、下次 [plan] 再移到 ARCHIVE；非 [plan] 遇 L1 超門檻改記〈阻塞點〉並提議切 [plan]，不再與檢2 正面衝突。
+- [B2.4 已解] 修憲草案.md:84 保留了四欄索引格式（日期｜#標籤｜錨點｜摘要）、no hardcoded line numbers、prepend 1 line per move from any source，以及 NEVER load full file，不再託付給不存在的機檢（_workflow_lib.py 只檢標題）。
+- [B2.5 已解的部分] §3（L113）改成依語意標題比對，含『中期目標／長期目標』字樣；比對不到或多重符合時回 HOLD:L1_MIGRATE，與 workflow_upgrade.py 既有的 HOLD 機制（exit 3）一致。L17、L18 寫明模板 6 以 hook-rev 獨立升級、與 v22 脫鉤，workflow_upgrade.py 確實已有 hook_rev 比對；D52 也已同步 9 倉。
+- [blocking 1 實查] commit-msg:81-89 把 LOCKED:START/END 標記行本身也算進鎖定區；:140-153 在非 [plan] 時，刪改鎖定行會 exit 1，只有純勾選例外。本倉 LLM_MEMORY.md:16-23（已定案架構）與 COMPONENT_MAP.md:46-64 都已包 LOCKED。v21→v22 步驟①要把目標從 LLM_MEMORY 搬到 L1，步驟②要重包 LOCKED，兩步都必然刪改鎖定行。src/AI_AGENT_Playbook_Online.md:195（C-Step 4）規定沿用原階段、禁止升級器自行切階段，workflow_upgrade.py:695 也是用原 stage 組 commit 訊息；§1 禁自切階段，§4 禁 --no-verify。結論：非 [plan] 的倉無法 commit，只會留下半遷移的髒樹。草案 §3、§6-3 沒有規定先切 [plan] 或做預檢 HOLD，§6 卻把本倉試行排在『定案後 [build]』。只規定切 [plan] 也不夠：草案 §1.5（L69）的 Plan 條文只授權『在 LLM_MEMORY.md 寫計畫（ONLY）』，以及『on user〈已定案〉時把定案內容移入 L1』。重包 LOCKED、把 COMPONENT_MAP 各條歸到 L1/L2、封存完成目標到 ARCHIVE、淘汰 L1 條目，在 [plan] 都沒有授權，所以 Plan 條文必須一併擴充。
+- [blocking 2 實查] 修憲草案.md:41 的清單沒有 plans/proposals、src/ 模板、skills/、crafts/；§6-3 的機檢清單也沒有。草案 §2.1（L96）的 including 清單雖然仍列 plans/proposals，Supremacy 也有 NEVER relax other §2.1 clauses，但 L96 同句把 standing-exempt paths 列為免審範圍，與 including 清單的優先順序有歧義，而機檢無法執行這條兜底句。這正是前版 B2.3 要擋的情境，所以列為 blocking；這條判定有爭議，見 risks。
+- [核對 2：新增條文沒有新矛盾] 各項逐一確認：Crafts 縮成 1 條（L52），保留全部紅線。例外 (1)(2) 加了 2x 上限。§2.1 改成 excluding pure Branch C constitution sync (§4)，不再擴及 §4 (2) 的 bot 資料檔。Plan 移轉範圍涵蓋 goals/architecture/decisions/exceptions（遷移授權的缺口見 blocking 1）。Env 保留 NEVER force invalid path。Sync 補回待審下壓、保留交接基準、stage 衝突時停手問 user。被移出的 Sync 細節確實由 skills/agent-git-sync/SKILL.md:57-65 承載。模擬的 v22 全文沒有斷掉的 § 參照。
+- [核對 3：與現行 §0～§5 相容] §4 豁免條文、No Self-Review、Council、Dual-Track、§3、§5 都沒動。〈本專案例外條款〉須附日期加 user 原話，agent 不得自行宣告。新增或修改例外條款要改 COMPONENT_MAP.md，本身就觸發 §2.1 審閱，有自我保護。修憲提案.md 的 CR-AGENT-001 已併回 7 欄。
+- [suggest 1] §1.2 錨點過期：修憲草案.md:47 寫『### Three-File Division 後新增』，但 §1.1 已把該節改名為 Layered Memory，應改成『### Layered Memory 後』。
+- [suggest 2] 目標範圍措辭：L43 的完成目標處理掛在 LLM_MEMORY 條下，容易被誤解成只管短期目標；實際上也涵蓋 L1 的中／長期目標與 [maintain]，建議寫成『goals: short-term ONLY』之類，與 L1 分開描述。（Plan 條文的封存與淘汰授權已併入 blocking 1。）
+- [suggest 3] 交叉指引：現行 Stage-independent 規定任何階段都要立即處理超門檻，新條文的 L1 例外與它是例外關係，建議加『(L1 except: §Layered Memory)』指引。另外『L1 over threshold』實際上是指 COMPONENT_MAP.md 超過 16 KB（L1 沒有獨立門檻），應寫明；有效的 L1 要完整保留，過期的才移走。這些修改都須守 341 B（CRLF 229 B）的餘量。
+- [suggest 4] 例外連動腳本：§6-3 沒寫 workflow_check／workflow_upgrade／handover 要讀〈本專案例外條款〉的 2x 放寬，_workflow_lib.py:24-29 寫死的門檻會對合法例外誤報 WARN／FAIL 或 HOLD:BLOAT。§6-3 有兩處重複描述 workflow_check，應整併。glob 檢查應抽樣比對禁止免審的路徑，以防 **/* 這類寬 glob 繞過。§3（L112）的例外格式只給了 Supremacy (3) 的範例，應補 (1)(2) 的數值格式；Supremacy (3) 也可補上非 docs/ 的 L2 子檔。
+- [suggest 5] 骨架與升級細節：改模板 2 時，一併修 B1 標題副標（Playbook:327 寫『已定案後鎖定』，與草稿區定位不符）。§3 骨架應明寫兩行獨立的 LOCKED 標記，指路表改用 md 相對連結，以對齊 pre-commit 檢3。workflow_upgrade.py 遇 v21→v22 須停用 D45 v19_exempt 快速路徑（:337-350），納入已定案架構的遷移提示，並在寫入後檢查 COMPONENT_MAP 大小；本倉現已 15,967 B，距 16 KB 只剩 417 B。
+- [suggest 6] check_hooks 指涉：§1.6（L78）的 audit: check_hooks.sh 沒標明屬於 agent-workflow skill，下游倉並沒有這支 script。§5（L122）殘留的說法宜改成 check_hooks.sh。
+- [suggest 7] 範圍與承載：§0『無待裁項』宜限定在 Online 條文。LOCAL v15 逐字稿仍待另擬另審；現行 v14 模板 1 為 11,194 B，空間充足；LOCAL 的 Supremacy (3) 宜用 _handover/ 取代 hooks。§6-2 建 agent-crafts SKILL.md 時，須承載 7 欄格式、指路、轉 script/test 與退役流程。
+- [suggest 8] 修憲提案.md 有兩處過期：L27 仍寫 L2『情境觸發讀』，與草案 L35『主檔每輪必讀』不符；L43 仍寫『同步 9 倉＋hook』，與 r2 脫鉤 D52、本案不改 hook 不符。
+- [suggest 9] 位元組防線：餘量只剩 341 B，建議 §6 補一條 test，斷言升版後 AGENTS.md <16,384 B（LF 與 CRLF 都要測）。
+
+### 風險
+
+- 高｜blocking 1：若照現稿進入 [build]，執行本倉試行或交 Duet 批次升級時，[build]/[maintain] 中且有 LOCKED 的倉會被檢2 硬擋，留下半遷移的髒樹，也會形成違反 §1／§4 的壓力。即使切到 [plan]，若 Plan 條文沒有擴充，遷移仍然越權。
+- 高｜blocking 2：若照現稿升版，某倉用寬 glob 經 user 核可後，修憲提案或憲法來源模板可能不經 §2.1 審閱就 commit，再經同步擴散到 9 倉。gemini 稿判 B2.3 已解，理由是 L96 仍列 plans/proposals，加上 NEVER relax §2.1；裁決時可權衡這條兜底句是否足夠，但機檢無法執行它。
+- 中：升版後只剩 341 B（CRLF 229 B）餘量，兩項 blocking 的修補都會增加位元組，之後任何微調都可能超過 16,384 B，全倉 workflow_check 會 WARN、--strict 會 FAIL。
+- 中：例外 (1)(2) 的 2x 放寬若沒有和腳本連動，會持續誤報 FAIL／HOLD:BLOAT，可能讓人習慣性忽略 WARN。
+- 中：本倉 COMPONENT_MAP.md 現為 15,967 B，v21→v22 插入骨架並搬入目標後會立即超過 16 KB，須同步把 §3 第 4/6/8 條移到 crafts/，或分流到 L2 子檔。
+- 中：L1 包進 LOCKED 後，build 新增決策時的『純新增警告』可能大量出現；D52 試行期已有誤報紀錄（LLM_MEMORY.md:76）。
+- 低～中：分層與縮減同一版推出（5B），試行出問題時難歸因；沒有 agent-git-sync／agent-crafts skill 的工具看不到被移出的細節，只剩憲法上的紅線句。
+
+### 未驗證
+
+- 沒有檢查其餘 8 倉的目標節標題樣式、目前階段，以及是否已標 LOCKED；語意比對能否全部命中、死鎖會影響幾倉，都未知。
+- 因唯讀限制，沒有跑 run_tests.py、run_hook_tests.sh、workflow_check.py、workflow_upgrade.py --dry-run；§7 的 5/5 PASS 與 38 個工作流 UP_TO_DATE 都依日誌採信。
+- LOCAL v15 逐字稿還沒寫，升版後大小未實算；只實算了現行 v14 模板 1，為 11,194 B。
+- skills/agent-crafts、crafts/ 尚未實作，承載完整度無法驗證。
+- 沒有確認 src/、skills/、crafts/ 以外是否還有其他承載規範的 md 應列入永不免審清單。
+- 沒有實機驗證檢2 對 L1『純新增』與『搬移封存』的實際判定；blocking 1 是由 commit-msg 程式碼推論，未實跑 commit。
+- CR-AGENT-001（Duet 驅動本機 CLI）的跨倉權限與 hook 互動沒有實測。
+
+### 出處(v1 合併)
+
+- [both] 結論 Fail、0 blocking 才能通過
+- [both] B2.1 已解：16,043 B，餘 341 B，可接受
+- [gemini] Windows CRLF 16,155 B，餘 229 B
+- [claude] sim_v22 的 9 段錨點對得上現行 AGENTS.md
+- [both] B2.2 已解：只有〈專案根本法〉包 LOCKED，措辭與檢2 一致
+- [both] B2.4 已解：保留索引格式句
+- [both] B2.5：語意比對加 HOLD、v22 與 D52 脫鉤（hook-rev）
+- [gemini] diff 與 r2.diff 一致、未動 src/AGENTS.md
+- [gemini] blocking 1：v21→v22 LOCKED 遷移撞上檢2、C-Step 4、§1／§4 形成死鎖，須補 [plan] 前置條件加預檢 HOLD
+- [claude] blocking 2：Supremacy (3) 漏列 plans/proposals、src 模板、skills、crafts
+- [both] 新增條文（Crafts、2x、§2.1 excluding、Plan 移轉、Env、Sync 待審下壓）無新矛盾；Sync 細節由 agent-git-sync SKILL 承載
+- [claude] 與現行 §0～§5 相容；例外條款改 COMPONENT_MAP 本身觸發審閱
+- [claude] suggest：§1.2 錨點寫 Three-File，已過期
+- [both] suggest：Plan 條文須授權封存 done goals；L43 用語易誤讀
+- [both] suggest：Stage-independent 交叉指引、L1 超門檻定義
+- [both] suggest：2x 例外須和腳本連動
+- [gemini] suggest：§6-3 整併、glob 抽樣防繞過、補 (1)(2) 格式、非 docs/ 的 L2 子檔
+- [gemini] suggest：B1 副標、LOCKED 兩行、md 連結、停用 v19_exempt、檢查 COMPONENT_MAP 大小
+- [gemini] suggest：check_hooks.sh 歸屬不明、§5 殘留說法
+- [both] suggest：§0 限定 Online、LOCAL v15 另審、agent-crafts 承載
+- [gemini] suggest：修憲提案.md L27／L43 過期
+- [claude] suggest：補 AGENTS.md <16,384 B 的 test
+- [both] risk：341 B 餘量偏緊
+- [gemini] risk：本倉 COMPONENT_MAP 15,967 B 遷移後會超量
+- [claude] risk：LOCKED 純新增警告噪音
+- [both] risk：分層與縮減同版（5B），難歸因
+- [both] unverified：其餘 8 倉、測試未跑、LOCAL v15、crafts 未實作
+- [gemini] unverified：CR-AGENT-001 未實測
+- [claude] unverified：其他規範 md、檢2 實機判定
+
+### 未解 blocking（交 user 裁決）
+
+（無）
+
+### 建議（suggest，未套用）
+
+（無）
+
+### issue 紀錄
+
+- T2.1 Claude(C) [blocking]｜conclusion【blocking 1】／rationale[blocking 1 實查]｜blocking 1 的修補方向是「遷移既有 LOCKED 區必須在 [plan] 進行」，但不完整。草案 §1.5（修憲草案.md:69）的 Plan 條文只授權兩件事：在 LLM_MEMORY.md 寫計畫（ONLY），以及「on user〈已定案〉」時把定案內容移入 L1。v21→v22 遷移還包含重包 LOCKED、重組或拆分 COMPONENT_MAP 各條到 L1/L2、把完成目標封存到 ARCHIVE，這幾項在 [plan] 都沒有授權；[build]/[maintain] 又會被檢2 硬擋。只規定切 [plan]，遷移仍然沒有任何階段能合法執行，死鎖只是換了位置。所以修補必須同時擴充 §1.5 Plan 條文，授權 Branch C 的 L1 遷移、重包 LOCKED，以及封存完成目標和淘汰 L1 條目。這是把原 suggest 2 的前半升為 blocking 1 修補的必要部分，沒有改回前棒的任何修改。
