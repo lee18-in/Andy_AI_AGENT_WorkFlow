@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
-- 最後更新: 2026-12-17 09:33 / 當時階段: plan
+- 最後更新: 2026-12-17 09:29 / 當時階段: plan
 - 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
 - 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）待 user 裁 T1～T5＋審閱。
 - 阻塞點: D52 草稿待審（原 12-11 15:04 日誌 `需要審閱`）：user 換機器 `[會審]`，brief＝三檔＋`git diff 7c3b085..64f638e -- LLM_MEMORY.md`；2026-12-17 09:21 user 選擇延後會審、先記分層記憶提案；基準守 `7c3b085` 未覆寫。
@@ -60,7 +60,7 @@
 
 ## F. 交接日誌
 
-### 2026-12-17 09:33 [plan] Claude Code (Opus 5.5)
+### 2026-12-17 09:29 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user「寫草案」建 `修憲草案.md`（Online v22/LOCAL v15）：模板 1 逐字異動（Three-File Division→Layered Memory 層級表＋L2 觸發＋Supremacy 例外白名單、新增 Crafts 節、Anti-Bloat/Write Routing/§1 plan 微調）、模板 2 移 B3/B4 至 L1、骨架順序、分支 C 非純同步、LOCAL 待補、代價風險、開工清單；`修憲提案.md` 狀態改指草案。
 - 驗證方式: `workflow_check.py .`；`git diff --check`；草案未驗證（未改 `src/`、未跑 test）。
