@@ -70,7 +70,7 @@
 
 ### 2026-12-17 09:45 [build] Claude Code (Opus 5.5)
 
-- 完成了什麼: §0 防膨脹：`COMPONENT_MAP.md` 16,311 B 超門檻，§3 第 6/8 條明細移新子檔 `docs/env-pitfalls.md`（主檔留 1 行指路＋§1 樹更新），未動 LOCKED 區。
+- 完成了什麼: §0 防膨脹：`COMPONENT_MAP.md` 16,311 B 超門檻，§3 第 6/8 條明細移新子檔 `docs/env-pitfalls.md`（主檔留 1 行指路＋§1 樹更新），未動 LOCKED 區。另依 user 於 `修憲提案.md` 記 Duet 定位＋跟進用途（免審）。
 - 驗證方式: `wc -c`；`workflow_check.py .`；內容逐字搬移未改寫。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- COMPONENT_MAP.md docs/env-pitfalls.md`（逐字搬移無遺漏、指路正確）；可併〈阻塞點〉兩項同 `[會審]`。
 - 地雷警告: 無。
