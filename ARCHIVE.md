@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-12 20:31 D52 實作交接原文`｜D52 五檢＋34 項 test 實作日誌原文（待審點已併阻塞點）
 - 2026-12-17｜#會審 #D52 #修憲草案｜錨點：`## 2026-12-17 會審報告：review-blockers-1217`｜阻塞點 3 項會審 final.md 原文：①②Fail 7 blocking、③通過
 - 2026-12-17｜#封存 #合併 #分流｜錨點：`## 2026-12-17 封存：12-17 09:44～09:45 遠端合併與 COMPONENT_MAP 分流交接原文`｜遠端合併取 build 與 COMPONENT_MAP 分流（會審通過）2 筆原文
 - 2026-12-17｜#封存 #分層記憶 #修憲提案｜錨點：`## 2026-12-17 封存：12-17 09:21 分層記憶提案交接原文`｜分層記憶（聯邦制＋職人層）提案寫入修憲提案 1 筆原文
@@ -401,3 +402,12 @@
 - T2.2 Claude(C) [suggest]｜rationale[2] blocking 1.1｜本棒讀碼確認 pre-commit:214 的 /\A {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/ 會匹配 [^1]: 註腳；line 316-320 經 resolve_link 後若 path_exists 不成立就 push @errs，line 341 的 R3 全倉搜尋也用同一支 regex，與稿相符。建議修法另註明：resolve_link 若已把含 ':' 或 '#' 開頭的目標判為外部或錨點，實際誤擋範圍會縮小，請在修法前先以暫存倉實測確認誤擋範圍（unverified[4] 已列）。
 - T3.1 Gemini(A) [suggest]｜unverified[3]｜本棒以唯讀 python3 實作完整套換模擬複驗：`AGENTS.md`（14,602 B）套入 `修憲草案.md` §1.1～§1.6 後精確為 16,508 B（淨增 +1,906 B；§1.3 確為 +12 B、§1.4 確為 +112 B、§1.6 四段合計確為 −1,019 B）。blocking 2.1 數據與結論完全準確，此項可註記已複驗（不影響結論，不擋）。
 - T3.2 Gemini(A) [suggest]｜unverified[4]｜本棒以唯讀 perl 記憶體內執行 `scripts/hooks/pre-commit` 同款 `find_links`＋`resolve_link` 複驗：`[^1]: 這是一段中文註腳`、`[^note]: See section 2 for details`、`[build]: 開始實作階段`、`[注意]: 不要刪除此行` 皆解析為不存在之相對路徑而進入 `@errs` 硬擋；`[^url]: https://...` 經 scheme 排除回空不擋、`[^a]: #heading` 僅進錨點警告（呼應 T2.2）。blocking 1.1 硬擋路徑無誤，暫存倉實 commit 重現留待修法時補回歸測項即可（不擋）。
+
+## 2026-12-17 封存：12-12 20:31 D52 實作交接原文
+
+#### 2026-12-12 20:31 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 20:21 語音宣告「開始 build」切 build；D52 步驟①：hooks 加 5 檢（含 R1～R4），模板 6 同步＋`sync_skills.sh`；`run_hook_tests.sh` 補 §14～19 共 34 項；2A 本檔〈B〉〈C〉D52 與 `COMPONENT_MAP.md` §2 補 LOCKED；F 區 2 筆移 `ARCHIVE.md`。為何：見 `COMPONENT_MAP.md` D52。
+- 驗證方式: `run_hook_tests.sh` 83 PASS／1 SKIP(ksh)；`run_tests.py` 4/5（council 舊失敗，改動前即同）；sh/bash/dash `-n`；`wc -c`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：等待 new session（或 /clear 清空 context，建議換模型）審閱 `75d4bdd..HEAD`：①五檢誤報②perl 於 Win Git Bash／macOS 實跑③模板 6 改動是否升 v22（屬修憲，未做）④`workflow_upgrade.py` 不會升級新 hook，步驟④須另補。
+- 地雷警告: clone 後 `core.hooksPath` 空，已設＋`chmod +x`；`COMPONENT_MAP.md` 16,311 B 近門檻須先分流；未併 main。

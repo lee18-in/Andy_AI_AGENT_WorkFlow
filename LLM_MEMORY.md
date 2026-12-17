@@ -96,16 +96,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；⑤常設免審與縮減未放寬紅線。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
 - 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
 
-### 2026-12-12 20:31 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 20:21 語音宣告「開始 build」切 build；D52 步驟①：hooks 加 5 檢（含 R1～R4），模板 6 同步＋`sync_skills.sh`；`run_hook_tests.sh` 補 §14～19 共 34 項；2A 本檔〈B〉〈C〉D52 與 `COMPONENT_MAP.md` §2 補 LOCKED；F 區 2 筆移 `ARCHIVE.md`。為何：見 `COMPONENT_MAP.md` D52。
-- 驗證方式: `run_hook_tests.sh` 83 PASS／1 SKIP(ksh)；`run_tests.py` 4/5（council 舊失敗，改動前即同）；sh/bash/dash `-n`；`wc -c`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：等待 new session（或 /clear 清空 context，建議換模型）審閱 `75d4bdd..HEAD`：①五檢誤報②perl 於 Win Git Bash／macOS 實跑③模板 6 改動是否升 v22（屬修憲，未做）④`workflow_upgrade.py` 不會升級新 hook，步驟④須另補。
-- 地雷警告: clone 後 `core.hooksPath` 空，已設＋`chmod +x`；`COMPONENT_MAP.md` 16,311 B 近門檻須先分流；未併 main。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-12 20:31：D52 步驟①實作日誌（審閱點已併〈阻塞點〉①；2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-17 09:44～09:45：遠端合併（階段取 build）與 `COMPONENT_MAP.md` 分流（10:54 會審通過）2 筆（2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-17 09:21：分層記憶提案寫入 `修憲提案.md`（plan，免審；2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-11 15:02～15:24：D52 盤點→草稿→new session 審過（R1～R4）→user 定案 4 筆（2026-12-17 搬入 `ARCHIVE.md`）。
