@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17｜#封存 #會審 #D52｜錨點：`## 2026-12-17 封存：12-17 10:54～10:59 會審與 D52 修正交接原文`｜阻塞點會審結果與 D52 兩 blocking 修正 2 筆原文（已簽結）
 - 2026-12-17｜#封存 #修憲草案 #分層記憶｜錨點：`## 2026-12-17 封存：12-17 09:29／09:48 修憲草案交接原文`｜修憲草案擬定與 D52 對齊 2 筆原文（待審點併阻塞點）
 - 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-12 20:31 D52 實作交接原文`｜D52 五檢＋34 項 test 實作日誌原文（待審點已併阻塞點）
 - 2026-12-17｜#會審 #D52 #修憲草案｜錨點：`## 2026-12-17 會審報告：review-blockers-1217`｜阻塞點 3 項會審 final.md 原文：①②Fail 7 blocking、③通過
@@ -428,3 +429,19 @@
 - 驗證方式: `workflow_check.py .`；`git diff --check`；草案未驗證（未改 `src/`、未跑 test）。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；⑤常設免審與縮減未放寬紅線。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
 - 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
+
+## 2026-12-17 封存：12-17 10:54～10:59 會審與 D52 修正交接原文
+
+#### 2026-12-17 10:59 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 裁 1A 修 D52 兩 blocking：①檢3 參考連結定義排除 `[^註腳]:`、行尾僅容 title、目標須含 `/ . #` 或 `<>`（`[標籤]: 說明` 不再誤擋）②兩 hook 加 `# hook-rev: 1`（模板 6 修訂號，獨立 Playbook-Version），`workflow_upgrade.py` 改依標準簽名＋rev 落後覆寫雙 hook（取代僅升 pre-v19 pre-commit）；模板 6 加修訂號說明；`sync_skills.sh`。未升 v22（屬修憲）。
+- 驗證方式: `run_tests.py` 5/5 PASS（skills 57、hooks 87：新增註腳／標籤放行、參考定義死連結仍擋、無 rev 標準雙 hook 自動升級）；perl `-c` 抽出段 OK；`sync --check` 13/13。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff eb5397b..HEAD`（regex 漏抓／誤擋、hook-rev 升級是否誤覆自訂 hook）。等待 new session（或 /clear 清空 context，建議換模型）審閱；②user 裁 2A：D52 不綁 v22，複審過即④同步 9 倉；修憲草案 5 blocking 待 user 切 `[plan]` 修。
+- 地雷警告: 往後改 hook 必 `hook-rev` +1，否則既有倉不升級。
+
+#### 2026-12-17 10:54 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user `[MC aax cam. aah cam . cam]` 會審〈阻塞點〉3 項（抽 A=gemini-4-neon-xhigh C=opus/medium｜審 A=gemini-4-neon-high C=opus/medium｜合 C=opus/medium；converged，2 輪 7 呼叫，A 首抽 10 min timeout 重試成功）。結論照抄：①D52 實作 Fail（2 blocking、12 suggest）②修憲草案 Fail（5 blocking、10 suggest）③`COMPONENT_MAP.md` 分流 `會審通過`（0 blocking，suggest：v22 推行時反引號路徑改 md 相對連結）。§0 防膨脹：F 區 09:44/09:45 兩筆移 `ARCHIVE.md`＋索引。基準未覆寫（①②待裁）。
+- 驗證方式: 會審 `final.md`（原文封存 `ARCHIVE.md`；模型讀碼＋唯讀 perl/python 複驗註腳誤擋與 16,508 B 實算）；未實跑 `run_tests.py`。
+- 下一個 agent 該做什麼: 等 user 裁示①②之 blocking 修法（含 1.2 是否「模板 6 暫留 v21、併 v22」降為已知待辦）；裁後依階段修正，再 new session／會審複審。禁自修。
+- 地雷警告: 階段 build，②修法屬草案條文須 user 切 `[plan]`。
