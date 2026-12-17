@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-17 11:27 / 當時階段: plan
+- 最後更新: 2026-12-17 11:29 / 當時階段: plan
 - 交接基準 commit: 9970522 [build] 記 user 裁 2A：D52 照原時程同步、不綁 v22
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r2 修訂完成待複審（plan）。
 - 阻塞點: 分層記憶修憲草案 r2 待審 `9970522..HEAD -- 修憲草案.md 修憲提案.md`（12-17 11:27 日誌）；前版 12-17 10:54 `[會審]` 判 Fail： `修憲草案.md`／`修憲提案.md`（`75d4bdd..a651b2c`）5 blocking（升版後 `AGENTS.md` ≈16,508 B 超 16,384；L1/LOCKED 範圍矛盾；常設免審未列永不免審清單；ARCHIVE 格式託付機檢不存在；分支 C 機械搬遷假設失準＋v22 綁 D52 ④⑤）；user 12-17 裁 2A：D52 照原定案時程（複審過即④同步 9 倉），不綁 v22，草案須刪綁定；r2 已修；會審全文見 `ARCHIVE.md`〈2026-12-17 會審報告：review-blockers-1217〉。
@@ -70,10 +70,10 @@
 
 ### 2026-12-17 11:27 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 11:08「切規劃寫草案」切 plan；`修憲草案.md` r2 修 10:54 會審 5 blocking：①壓 §1.1／Crafts 細節移 skill，模擬套用 `AGENTS.md` 16,043 B（<16,384）②僅〈專案根本法〉LOCKED，完成目標 build 勾選→下次 plan 封存③Supremacy (3) 明列永不免審＋例外上限 2x＋check WARN④保留 ARCHIVE 索引格式句⑤分支 C 改語意比對＋`HOLD:L1_MIGRATE`，刪 v22 綁 D52（user 2A）；另採 suggest 1/2/4/5/6/8/9；`修憲提案.md` 清過期待裁、CR-AGENT-001 改 7 欄。
-- 驗證方式: scratchpad 模擬腳本逐字套 §1 九段實算 16,043 B；`git diff --check`；草案未實作。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9970522..HEAD -- 修憲草案.md 修憲提案.md`（5 blocking 是否真解、餘 341 B 是否可接受、永不免審清單完整性）。等待 new session（或 /clear 清空 context，建議換模型）審閱，或 `[會審]`；過後 user 定案方可 build。
-- 地雷警告: 階段 plan；禁動 `src/`／`AGENTS.md`；未 push。
+- 完成了什麼: user「切規劃寫草案」切 plan；`修憲草案.md` r2 修會審 5 blocking（壓常駐至 16,043 B、僅〈專案根本法〉LOCKED、永不免審清單、留 ARCHIVE 格式句、分支 C 語意比對＋刪綁 D52）＋suggest 7 項；`修憲提案.md` 清過期待裁。11:29 user「推」：9 倉全推（3 倉先 merge 遠端分歧）。
+- 驗證方式: scratchpad 模擬套 §1 九段實算 16,043 B；推後 9 倉 `status -sb` 與 origin 同步。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9970522..HEAD -- 修憲草案.md 修憲提案.md`（blocking 是否真解、餘 341 B、免審清單完整）。等待 new session（或 /clear 清空 context，建議換模型）或 `[會審]`。
+- 地雷警告: 禁動 `src/`／`AGENTS.md`。D52 試行誤報（僅警告）：merge 帶入舊日誌觸發檢1、bot `health.json` 韓文標題觸發檢4 → build 評估。跨倉升級前須先 fetch。
 
 ### 2026-12-17 11:06 [build] Claude Code (Opus 5.5)
 
