@@ -12,7 +12,9 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
-- 2026-12-17｜#封存 #D15 #agent-council #changelog｜錨點：`## 2026-12-17 封存：12-11 changelog 拆檔與 D15 單審已結案交接摘要`｜12-11 10:11～11:49 changelog 拆檔會審通過、D15 單審同步與 user 簽結 5 筆
+- 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-11 15:02～15:24 D52 規劃與定案交接原文`｜D52 盤點 39 項、草稿、new session 審過 R1～R4、user 定案 4 筆原文
+- 2026-12-12｜#封存 #D15 #簽結｜錨點：`## 2026-12-12 封存：12-11 11:44～11:49 D15 單審與簽結交接摘要`｜D15 單審 0 blocking 與 user 簽結 `f9f744e..e46be56` 2 筆原文
+- 2026-12-11｜#封存 #changelog拆檔 #D15｜錨點：`## 2026-12-11 封存：12-11 10:11～11:24 拆檔與 D15 同步已結案交接摘要`｜skill Playbook 拆檔會審通過、D15 單審同步 user 簽結 3 筆紀錄
 - 2026-12-11｜#封存 #D11 #D14 #Grok #agent-council｜錨點：`## 2026-12-11 封存：12-10 D11～D14 與 Grok 修復已結案交接摘要`｜12-10 15:57～20:03 D11～D14 實作與複審通過、Grok headless 修復與會審通過 7 筆紀錄
 - 2026-12-10｜#封存 #v21 #D50 #D51｜錨點：`## 2026-12-10 封存：12-09 v21/D50 已結案交接摘要`｜12-09 15:30～21:01 Online v21/LOCAL v14 升版與 D50 P1～P4 實作、會審通過結案紀錄
 - 2026-12-09｜#封存 #v17 #v20 #D49 #D50｜錨點：`## 2026-12-09 封存：11-27～12-09 已結案交接摘要`｜11-27～12-02 G 區結論與 12-03～12-09 D49/D50/標記檔審結紀錄
@@ -209,7 +211,54 @@
 - 12-10 19:01～19:33：首輪會審 `77d8056..af63fcc` FAIL（`lib/council.py` 4 blocking：B1 `--spec ""` 繞過互斥、B2 單稿首棒查漏、B3 Claude/Grok 異常型別致 `AttributeError`、B4 `sources` 未核對交稿者）→ 19:22 依裁決修正並同步副本（5/5 PASS，council 56）→ 19:33 會審複審 `77d8056..57764e0`（抽 A/C/O、審 A/C、合 C，`converged` 1 輪 8 呼）→ **會審通過（0 blocking）**，覆寫基準 `57764e0`。
 - 12-10 15:57～17:11：同步 `Model_Council` D11 多方盲抽、D12 統一代號、D13/D14 對話框簡化選單＋終端機 `pick`＋快速代號／句點分組＋Smoke Test 至 `skills/agent-council/SKILL.md`、`README.md` 與執行檔（11/11 OK，5 套 PASS）。
 
-## 2026-12-17 封存：12-11 changelog 拆檔與 D15 單審已結案交接摘要
+## 2026-12-11 封存：12-11 10:11～11:24 拆檔與 D15 同步已結案交接摘要
 
-- 12-11 10:11～10:58：`sync_skills.sh` 改拆檔同步，Playbook〈版本紀錄〉移 `references/playbook-{online,local}-changelog.md`（online 81→48 KB、local 53→37 KB，src/ 零變動）；10:58 會審（抽/審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C，`converged` 1 輪 5 呼）審 `5a1435c..c297263` → **會審通過（0 blocking）**，覆寫基準 `c297263`；suggest 未套用：`--check` 反向驗證、`mktemp` trap、split_playbook 負向測試。
-- 12-11 11:24～11:49：同步 `Model_Council` D15 單審 `[MC <code>]` 至 `skills/agent-council/`（5/5 PASS）；11:44 單審 `MC cah` 0 blocking（單審不算 §2.1）；11:49 **使用者已審閱結案** `f9f744e..e46be56`。
+- 12-11 11:24：同步 `Model_Council` D15 單審至 `skills/agent-council/`（`SKILL.md` 步驟 3 Solo review `[MC <code>]`：恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1；`sync_skills.sh` 同步 `lib/council.py`）；`run_tests.py` 5/5 PASS（council 58、hooks 51）。11:49 user 簽結 `f9f744e..e46be56`。
+- 12-11 10:58：§2.1 會審（抽/審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C，`converged` 1 輪 5 呼）`5a1435c..c297263` → **會審通過（0 blocking）**，覆寫基準 `c297263`；suggest 未套用：`--check` 反向驗證、`mktemp` trap、split_playbook 負向測試、COMPONENT_MAP skills 55→56。
+- 12-11 10:11：skill 內 Playbook 副本拆檔：`sync_skills.sh` 文末〈版本紀錄〉移 `references/playbook-{online,local}-changelog.md`（online 81→48 KB、local 53→37 KB），`SKILL.md` 分支 C 加讀 changelog；src/ 與模板零變動、不升版；5/5 PASS，主檔＋changelog 與 src/ cmp 逐 byte 一致。
+
+## 2026-12-12 封存：12-11 11:44～11:49 D15 單審與簽結交接摘要
+
+#### 2026-12-11 11:49 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 使用者於 2026-12-11 11:49 明示「簽結」— **使用者已審閱結案** `f9f744e..e46be56`（`skills/agent-council` D15 單審同步，經 `MC cah` 實打跑通且單審 0 blocking），清〈阻塞點〉並覆寫交接基準為 `e46be56`。
+- 驗證方式: `git diff --name-only` 僅異動本檔（純簽結免再審）；`workflow_check.py .` 0 FAIL；`git diff --check`。
+- 下一個 agent 該做什麼: 無（本倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
+- 地雷警告: 僅本地提交未 `push`。
+
+#### 2026-12-11 11:44 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 執行 D15 單審 `solo-review-20261211-pending`（`MC cah`，單審 `C=opus/high`；`status=unresolved`、`degraded=claude`、0 輪 1 呼，非跨模型共識；原改動為 Opus 撰寫屬同模型複查）併審 `f9f744e..HEAD`：**0 blocking，建議 user 可簽結**（`SKILL.md` 單審說明與實作一致、`lib/council.py`/`council.sh`/`prompts`/`schemas` 副本零漂移、兩處記憶基準與門檻合規）。未套用 suggest：`SKILL.md` 補「1 call 失敗重試 1 次」與 `[會審 <code>]`／裸代號觸發說明、單審降級文案優化、未實跑 `run_tests.py`。已下壓 `11:24` 待審入〈阻塞點〉、封存 12-10 已結案 7 筆入 `ARCHIVE.md` 減重，基準守 `f9f744e`。
+- 驗證方式: `council.sh run --spec cah`（exit 0，`final.md` 原樣摘錄）；`workflow_check.py .` 0 FAIL；`git diff --check`。
+- 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
+- 地雷警告: 僅改記憶與封存檔（免再審）並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。
+
+## 2026-12-17 封存：12-11 15:02～15:24 D52 規劃與定案交接原文
+
+#### 2026-12-11 15:24 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 15:24「全照推薦」裁 D52：2A（LOCKED 標記）＋3A（台北時間，`TZ=UTC-8`）＋R1～R4 全納入；〈C〉D52 改狀態「已定案」、待裁改裁示、步驟④ 8→9 倉。僅改本檔。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；`wc -c` <16 KB。
+- 下一個 agent 該做什麼: 階段仍 plan；user 宣告切 build 後依 D52 步驟①實作 5 檢（含 R1～R4）＋正/負向 test，改 `scripts/hooks/*` 已由定案授權。
+- 地雷警告: 未切 build 前禁動 `scripts/hooks/`。
+
+#### 2026-12-11 15:14 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 指示直接審，new session（`/clear` 後，非會審）審 D52 草稿 `7c3b085..64f638e`（僅 `LLM_MEMORY.md`）**通過**：階段 plan、僅改本檔，合 §1；15:04 列 6 檢查項逐項作答並寫入〈C〉D52「審閱意見」R1～R4（檢2 擋勾選、3B 實為 +8 h 硬擋、檢3 漏抓搬移致死連結、8/9 倉不一致）。§0：F 區 10:11～11:24 三筆移 `ARCHIVE.md`＋索引。覆寫基準。
+- 驗證方式: 讀 `scripts/hooks/{pre-commit,commit-msg}`；`run_hook_tests.sh` 49 PASS／1 SKIP；`run_tests.py` 4/5（`Model_Council` `test_unwritable_log_best_effort...` 於 root 容器 FAIL，非本次改動）；`grep` 回查 3 項分類原文；`wc -c` 本檔 <16 KB。
+- 下一個 agent 該做什麼: 等 user 裁 2A/2B、3A/3B 與是否納入 R1～R4，再宣告定案切 build；定案前禁動 `scripts/hooks/`。
+- 地雷警告: root 身分跑 test 時權限類案例 SKIP/FAIL（Linux 雲端容器），macOS 一般使用者不受影響。
+
+#### 2026-12-11 15:04 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「切到 plan 寫提案」切 `plan`，將 15:02 提案寫成〈C〉D52 完整草稿（動機、39 項分類依據、五檢規則與擋/警告分界、perl 依賴、2A/2B 與 3A/3B 待裁、不涵蓋項、步驟與驗收）。僅改本檔。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；未驗證草案技術可行性（待會審）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：user 換機器 `[會審]` D52 草稿，brief＝三檔＋`git diff 7c3b085..HEAD -- LLM_MEMORY.md`。逐項核：①五檢各自誤報情境（含 merge commit、封存搬移日誌、改寫舊標題）②擋/警告分界是否合理③`commit-msg` 能否取得 staged diff 判鎖定區④perl 在 Win Git Bash／macOS 可用性⑤是否與既有 `pre-commit` 記憶檔強制衝突⑥39 項分類抽 3 項回查原文。結論後由 user 裁 2A/2B、3A/3B 並定案；定案前禁動 `scripts/hooks/`。
+- 地雷警告: 階段 `plan`，build 前須 user 再宣告；15:08 依 user 指示快轉併入 `main` 並推送（user 工作流單一 main）。
+
+#### 2026-12-11 15:02 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 唯讀盤點 9 倉 §2.1／會審不通過紀錄 39 項：C 語意/事實/實機 22、B 機械檢查可擋 10、A 補 test 可擋 7；審閱層非疊床架屋，但約 44% 放錯層。提案 hook 五檢（草案）：①日誌標題時間（未來擋、早 >3h 警告）②非 `[plan]` commit 改〈已定案〉區擋（配 `commit-msg`）③md 相對連結死檔擋、錨點警告④新增行含韓文警告⑤已刪 code 字串殘留 docs 警告；Unicode 處理建議依賴 perl；預估覆蓋 B 類 6/10。
+- 驗證方式: 未驗證（純分析未改 code）；分類報告僅存 session scratchpad 未入庫。
+- 下一個 agent 該做什麼: 待 user 裁示：1 是否切 `[plan]` 寫入 B 區草案；2〈已定案〉標記 2A `<!-- LOCKED:START/END -->`／2B 沿用「狀態: 已定案」；3 時區 3A 固定 `Asia/Taipei`／3B 本機時區。注意 §1 build 禁改 `scripts/hooks/*`，實作須 plan 定案明示授權後再補 `tests/run_hook_tests.sh` 並同步 8 倉。
+- 地雷警告: 接手時 `core.hooksPath` 為空，已設 `scripts/hooks`＋`chmod +x`；雲端容器時區 UTC，本筆時間以 `TZ=Asia/Taipei date` 取得。
