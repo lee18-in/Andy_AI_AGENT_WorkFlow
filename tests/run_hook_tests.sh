@@ -584,6 +584,11 @@ expect_c "$R" "[build] t" 0 "檢3 錨點對不上 → 放行但警告" "檢3 md 
 expect_c "$R" "[build] t" 1 "檢3 大小寫不符（readme.md vs README.md，macOS 不分大小寫）→ 擋" "檢3 md 連結"
 ( cd "$R" && git rm -q --cached d.md && rm -f d.md && printf '例：\n\n~~~\n[x](nope.md)\n~~~\n\n行內 `[y](nope2.md)` 不算\n' > e.md && printf '[x](nope.md)\n' > ARCHIVE.md && git add e.md ARCHIVE.md >/dev/null )
 expect_c "$R" "[build] t" 0 "檢3 code fence／inline code／ARCHIVE.md 之死連結不擋" "" "檢3"
+( cd "$R" && printf '正文[^1]。\n\n[^1]: 這是一段中文註腳\n[^note]: See section 2 for details\n[build]: 開始實作階段\n[注意]: 不要刪除此行\n' > f.md && git add f.md >/dev/null )
+expect_c "$R" "[build] t" 0 "檢3 GFM 註腳與行首「[標籤]: 說明」不當連結 → 放行無警告" "" "檢3"
+( cd "$R" && printf '[ref]: docs/missing.md "標題"\n' > g.md && git add g.md >/dev/null )
+expect_c "$R" "[build] t" 1 "檢3 參考連結定義目標不存在 → 仍擋" "檢3 md 連結"
+( cd "$R" && git rm -q --cached g.md && rm -f g.md )
 ( cd "$R" && git mv docs/guide.md docs/manual.md >/dev/null 2>&1 )
 expect_c "$R" "[build] 搬檔" 1 "檢3 R3：搬移 .md 時他檔仍連舊路徑 → 擋" "仍指向本次刪除"
 ( cd "$R" && for f in b.md a.md c.md; do sed 's#docs/guide.md#docs/manual.md#g' "$f" > p.tmp && mv p.tmp "$f"; done && git add a.md b.md c.md >/dev/null )

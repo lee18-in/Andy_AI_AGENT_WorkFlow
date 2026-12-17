@@ -118,6 +118,19 @@ def detect_custom_agents(old_bytes: bytes, old_text: str) -> str | None:
     return None
 
 
+HOOK_SIGNATURES = {
+    'pre-commit': '強制要求每次 commit 都要更新',
+    'commit-msg': '驗證 commit 訊息是否符合 AGENTS.md §3 格式',
+}
+RE_HOOK_REV = re.compile(r'^# hook-rev: (\d+)', re.M)
+
+
+def hook_rev(text: str) -> int:
+    """模板 6 修訂號；無標記視為 0。"""
+    m = RE_HOOK_REV.search(text)
+    return int(m.group(1)) if m else 0
+
+
 def check_auxiliary_bloat(wf_dir: Path) -> list[str]:
     issues: list[str] = []
     cmap = wf_dir / "COMPONENT_MAP.md"
@@ -160,17 +173,10 @@ def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], boo
         bundled = match.group(1).encode('utf-8')
         if not path.exists() and not path.is_symlink():
             writes[path] = bundled
-        elif (
-            name == 'pre-commit'
-            and path.is_file()
-            and not path.is_symlink()
-        ):
+        elif path.is_file() and not path.is_symlink():
             cur_txt = path.read_text(encoding='utf-8', errors='replace')
-            # 僅自動升級舊版／含 Bash 3.2 相容缺陷之標準 Playbook pre-commit 至 v19；自訂 hook 保留不動。
-            if '強制要求每次 commit 都要更新' in cur_txt and (
-                'AGENTS.md|CLAUDE.md|GEMINI.md' not in cur_txt
-                or 'is_exempt_const_file' not in cur_txt
-            ):
+            # 僅自動升級帶標準簽名且 hook-rev 落後（含無 hook-rev 之舊版）之 Playbook hook；自訂 hook 保留不動。
+            if HOOK_SIGNATURES[name] in cur_txt and hook_rev(cur_txt) < hook_rev(match.group(1)):
                 writes[path] = bundled
     attrs = git_root / '.gitattributes'
     rule = 'scripts/hooks/* text eol=lf'

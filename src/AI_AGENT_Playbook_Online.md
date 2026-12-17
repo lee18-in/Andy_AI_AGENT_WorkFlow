@@ -374,6 +374,7 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
 ### 模板 6：Git Hook（`scripts/hooks/pre-commit` 與 `scripts/hooks/commit-msg`）
 
 > 安裝方式：把下方兩段內容分別存成 `scripts/hooks/pre-commit`、`scripts/hooks/commit-msg`，執行 `git config core.hooksPath scripts/hooks` 啟用，並在類 Unix 環境下對兩檔案執行 `chmod +x`。
+> **修訂號**：兩支腳本第 3 行之 `# hook-rev: N` 為模板 6 修訂號（與 `Playbook-Version` 獨立）；`[套WF]` 升級器對帶標準簽名且 `hook-rev` 落後之 hook 自動覆寫，自訂 hook 保留不動。
 > **兩支腳本都原文安裝即可，不需依專案改任何設定。** `pre-commit` 會對每個異動檔案往上找「最近的一個工作流根目錄」（同時有 `AGENTS.md` 與 `LLM_MEMORY.md` 的那一層）自動判定管轄，裝在 repo 根目錄或 monorepo 子目錄都正確，多層工作流也各自獨立。
 >
 > **必做：連同 `.gitattributes` 一起裝**（在 repo 根目錄新增或追加一行 `scripts/hooks/* text eol=lf`）。這兩支是 POSIX sh 腳本，若以 CRLF 存進版控，shebang 會變成 `#!/bin/sh\r`——**在 Debian／Ubuntu 系（`/bin/sh` 是 dash）會直接 `exit 2` 並印出與本機制毫無關聯的錯誤訊息，等於每一筆 commit 都掛掉**，而 §4 又禁止 `--no-verify`，形成無解死鎖。Git Bash 的 `sh`／`bash` 容忍 `\r`，所以這個問題在 Windows 上測不出來，會一路潛伏到有人在 Linux 上 clone 才爆開。
@@ -385,6 +386,7 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
 ```sh
 #!/bin/sh
 # 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0／§4）；
+# hook-rev: 1（模板 6 修訂號，與 Playbook-Version 獨立；workflow_upgrade.py 依此升級標準 hook）
 # 唯一狹義自動豁免（v19／D45）：某工作流根目錄本次僅改動 AGENTS.md／CLAUDE.md／GEMINI.md（純憲法同步）時免改該層 LLM_MEMORY.md；
 # 只要同目錄混改任何其他檔案，該他檔仍會觸發硬擋。
 #
@@ -596,7 +598,11 @@ sub find_links {
   while ($l =~ /!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g) {
     push @t, $1;
   }
-  if ($l =~ /\A {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/) { push @t, $1; }
+  # 參考連結定義：排除 `[^註腳]:`；行尾僅容 title；目標須含 / . # 或包 <>，免把行首「[標籤]: 中文說明」誤當路徑。
+  if ($l =~ /\A {0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\z/) {
+    my $d = $1;
+    push @t, $d if $d =~ /\A</ || $d =~ m{[/.#]};
+  }
   return @t;
 }
 
@@ -880,6 +886,7 @@ exit $?
 ```sh
 #!/bin/sh
 # 驗證 commit 訊息是否符合 AGENTS.md §3 格式：[plan/build/maintain/takeover] 動作簡述
+# hook-rev: 1（模板 6 修訂號，與 Playbook-Version 獨立；workflow_upgrade.py 依此升級標準 hook）
 commit_msg_file="$1"
 first_line=$(head -n 1 "$commit_msg_file")
 

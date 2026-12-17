@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-12 20:21 語音宣告「開始 build」）
-- 最後更新: 2026-12-17 10:54 / 當時階段: build
+- 最後更新: 2026-12-17 10:59 / 當時階段: build
 - 交接基準 commit: 75d4bdd [plan] 依 user 全照推薦定案 D52（2A＋3A＋R1～R4）
 - 進行中任務: 〈C〉D52 步驟③會審 Fail，待 user 裁修法後修正→複審→④同步 9 倉；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）會審 Fail，修條文須 user 切 `[plan]`。
-- 阻塞點: 12-17 10:54 `[會審]` 判 Fail，待 user 裁示（禁自修）：①D52 實作 `75d4bdd..5e79d5c` 2 blocking（檢3 誤擋 GFM 註腳／行首 `[標籤]:`；模板 6 含 D52 仍標 v21＋`workflow_upgrade.py` 不升既有雙 hook）②分層記憶修憲草案 `修憲草案.md`／`修憲提案.md`（`75d4bdd..HEAD`）5 blocking（升版後 `AGENTS.md` ≈16,508 B 超 16,384；L1/LOCKED 範圍矛盾；常設免審未列永不免審清單；ARCHIVE 格式託付機檢不存在；分支 C 機械搬遷假設失準＋v22 綁 D52 ④⑤須 user 裁）；全文見 `ARCHIVE.md`〈2026-12-17 會審報告：review-blockers-1217〉。
+- 阻塞點: 12-17 10:54 `[會審]` 判 Fail，待 user 裁示（禁自修）：①D52 實作 `75d4bdd..5e79d5c` 2 blocking（檢3 誤擋 GFM 註腳／行首 `[標籤]:`；模板 6 含 D52 仍標 v21＋`workflow_upgrade.py` 不升既有雙 hook）→ 12-17 10:59 依 user 裁 1A 修畢，待複審 `eb5397b..HEAD`②分層記憶修憲草案 `修憲草案.md`／`修憲提案.md`（`75d4bdd..HEAD`）5 blocking（升版後 `AGENTS.md` ≈16,508 B 超 16,384；L1/LOCKED 範圍矛盾；常設免審未列永不免審清單；ARCHIVE 格式託付機檢不存在；分支 C 機械搬遷假設失準＋v22 綁 D52 ④⑤須 user 裁）；全文見 `ARCHIVE.md`〈2026-12-17 會審報告：review-blockers-1217〉。
 - 已解除: 2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-17 10:59 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 裁 1A 修 D52 兩 blocking：①檢3 參考連結定義排除 `[^註腳]:`、行尾僅容 title、目標須含 `/ . #` 或 `<>`（`[標籤]: 說明` 不再誤擋）②兩 hook 加 `# hook-rev: 1`（模板 6 修訂號，獨立 Playbook-Version），`workflow_upgrade.py` 改依標準簽名＋rev 落後覆寫雙 hook（取代僅升 pre-v19 pre-commit）；模板 6 加修訂號說明；`sync_skills.sh`。未升 v22（屬修憲）。
+- 驗證方式: `run_tests.py` 5/5 PASS（skills 57、hooks 87：新增註腳／標籤放行、參考定義死連結仍擋、無 rev 標準雙 hook 自動升級）；perl `-c` 抽出段 OK；`sync --check` 13/13。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff eb5397b..HEAD`（regex 漏抓／誤擋、hook-rev 升級是否誤覆自訂 hook）。等待 new session（或 /clear 清空 context，建議換模型）審閱；②修憲草案待 user 切 `[plan]`。
+- 地雷警告: 往後改 hook 必 `hook-rev` +1，否則既有倉不升級。
 
 ### 2026-12-17 10:54 [build] Claude Code (Opus 5.5)
 

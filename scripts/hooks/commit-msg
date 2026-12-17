@@ -1,5 +1,6 @@
 #!/bin/sh
 # 驗證 commit 訊息是否符合 AGENTS.md §3 格式：[plan/build/maintain/takeover] 動作簡述
+# hook-rev: 1（模板 6 修訂號，與 Playbook-Version 獨立；workflow_upgrade.py 依此升級標準 hook）
 commit_msg_file="$1"
 first_line=$(head -n 1 "$commit_msg_file")
 

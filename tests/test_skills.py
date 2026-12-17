@@ -502,6 +502,26 @@ class UpgradeTests(Sandbox):
         self.assertIn('LLM_MEMORY.md', result[3])
         self.assertIn('AGENTS.md|CLAUDE.md|GEMINI.md', (repo / 'scripts/hooks/pre-commit').read_text(encoding='utf-8'))
 
+    def test_standard_hooks_behind_hook_rev_auto_upgraded(self):
+        repo = self.workflow(self.repo())
+        (repo / '.gitattributes').write_text('scripts/hooks/* text eol=lf\n', encoding='utf-8')
+        (repo / 'scripts/hooks').mkdir(parents=True)
+        for name in ('pre-commit', 'commit-msg'):
+            cur = (ROOT / 'scripts/hooks' / name).read_text(encoding='utf-8')
+            self.assertEqual(upgrade.hook_rev(cur), 1)
+            # 模擬 D52 前／無 hook-rev 之標準 hook
+            old = ''.join(ln for ln in cur.splitlines(True) if not ln.startswith('# hook-rev:'))
+            (repo / 'scripts/hooks' / name).write_text(old, encoding='utf-8')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', 'seed hooks without hook-rev')
+
+        result = self.run_upgrade(repo)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        for name in ('pre-commit', 'commit-msg'):
+            self.assertIn(f'scripts/hooks/{name}', result[3])
+            self.assertEqual((repo / 'scripts/hooks' / name).read_bytes(),
+                             (ROOT / 'scripts/hooks' / name).read_bytes())
+
     def test_custom_hooks_path_does_not_skip_memory(self):
         repo = self.workflow(self.repo())
         (repo / 'CLAUDE.md').write_text('@./AGENTS.md\n', encoding='utf-8')
