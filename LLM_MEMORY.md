@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-12 20:21 語音宣告「開始 build」）
-- 最後更新: 2026-12-17 09:45 / 當時階段: build
+- 最後更新: 2026-12-17 09:48 / 當時階段: build
 - 交接基準 commit: 75d4bdd [plan] 依 user 全照推薦定案 D52（2A＋3A＋R1～R4）
 - 進行中任務: 〈C〉D52 步驟①②完成（5 檢＋test，分支 `claude/d52-hook-checks` 開 PR 待審）；下一步③ new session／會審，再④同步 9 倉；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15，plan 產物）待審，升版須 user 切 plan 定案。
-- 阻塞點: ①D52 實作待審 `75d4bdd..5e79d5c`（12-12 20:31 日誌：五檢誤報、perl Win/macOS 實跑、模板 6 是否升 v22、`workflow_upgrade.py` 未升新 hook）②分層記憶修憲草案待審 `修憲草案.md`／`修憲提案.md`（12-17 09:29 日誌 ①～⑤）；可併同 `[會審]`。
+- 阻塞點: ①D52 實作待審 `75d4bdd..5e79d5c`（12-12 20:31 日誌：五檢誤報、perl Win/macOS 實跑、模板 6 是否升 v22、`workflow_upgrade.py` 未升新 hook）②分層記憶修憲草案待審 `修憲草案.md`／`修憲提案.md`（12-17 09:29 日誌 ①～⑤＋本日 D52 對齊）③`COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（12-17 09:45）；可併同 `[會審]`。
 - 已解除: 2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-17 09:48 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「跑簡易測試→都寫進草案」：`run_tests.py` 5/5 PASS；`修憲草案.md` 補 D52 對齊（L1 包 LOCKED 由檢2 保護、指路用 md 連結由檢3 擋死鏈、模板 6 五檢併 v22、D52 ④與 v22 同輪同步）、試行起點 `docs/env-pitfalls.md`、Duet 批次＋跟進、§7 驗證紀錄（D52 示範＋test）；12-17 09:21 日誌移 `ARCHIVE.md`。
+- 驗證方式: `run_tests.py` 5/5 PASS（hooks 85）；`workflow_check.py .`；草案條文未驗證。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- 修憲草案.md 修憲提案.md`（D52 對齊是否與已定案 D52 一致、v22 併模板 6 範圍）；併〈阻塞點〉同 `[會審]`。
+- 地雷警告: 無。
+
 ### 2026-12-17 09:45 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: §0 防膨脹：`COMPONENT_MAP.md` 16,311 B 超門檻，§3 第 6/8 條明細移新子檔 `docs/env-pitfalls.md`（主檔留 1 行指路＋§1 樹更新），未動 LOCKED 區。另依 user 於 `修憲提案.md` 記 Duet 定位＋跟進用途（免審）。
@@ -89,13 +96,6 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；⑤常設免審與縮減未放寬紅線。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
 - 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
 
-### 2026-12-17 09:21 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: 與 user 議定分層記憶（聯邦制 L0～L4＋職人層）方向，寫入 `修憲提案.md`〈待裁提案〉；user 裁：職人層做全域 skill、收錄門檻 OS/工具類 1 次／領域類 ≥2 倉、併入 `[套WF]` 稽核收件、各倉加「相關職人主題」行；依 user 指定加首批職人候選 `CR-AGENT-001`（Duet＋Remote Control 多倉長流程）。依 user 選 A：D52 待審下壓〈阻塞點〉延後會審，本次未審 D52、未覆寫基準；封存 12-11 10:11～11:49 已結案 5 筆入 `ARCHIVE.md` 減重。
-- 驗證方式: `workflow_check.py .`；`git diff --check`；提案內容未驗證（逐字稿未擬）。
-- 下一個 agent 該做什麼: ①D52 仍待 user 換機器 `[會審]`（見〈阻塞點〉）；②分層記憶提案待 user 裁〈待裁〉細項（可例外條款、L2 觸發情境、skill 名、試行倉）後建 `修憲草案.md` 擬逐字稿。`修憲提案.md` 依 2026-11-25 user 規則免審。
-- 地雷警告: 階段仍 `plan`；未 push。
-
 ### 2026-12-12 20:31 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user 20:21 語音宣告「開始 build」切 build；D52 步驟①：hooks 加 5 檢（含 R1～R4），模板 6 同步＋`sync_skills.sh`；`run_hook_tests.sh` 補 §14～19 共 34 項；2A 本檔〈B〉〈C〉D52 與 `COMPONENT_MAP.md` §2 補 LOCKED；F 區 2 筆移 `ARCHIVE.md`。為何：見 `COMPONENT_MAP.md` D52。
@@ -106,6 +106,7 @@
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-17 09:21：分層記憶提案寫入 `修憲提案.md`（plan，免審；2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-11 15:02～15:24：D52 盤點→草稿→new session 審過（R1～R4）→user 定案 4 筆（2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-11 11:44～11:49：D15 單審（0 blocking）與 user 簽結 `f9f744e..e46be56` 兩筆（2026-12-12 搬入 `ARCHIVE.md`）。
 > - 12-11 10:11～11:24：skill Playbook 副本拆檔（主檔＋changelog）會審通過 `5a1435c..c297263`、D15 單審同步 `skills/agent-council/`（11:49 user 簽結 `f9f744e..e46be56`）審結（2026-12-11 搬入 `ARCHIVE.md`）。
