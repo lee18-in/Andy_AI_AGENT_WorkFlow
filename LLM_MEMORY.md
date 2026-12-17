@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-17 11:54 / 當時階段: plan
+- 最後更新: 2026-12-17 11:58 / 當時階段: plan
 - 交接基準 commit: 9970522 [build] 記 user 裁 2A：D52 照原時程同步、不綁 v22
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r3 修訂完成待會審（plan）。
-- 阻塞點: 分層記憶修憲草案 r3 待審 `75b923b..HEAD -- 修憲草案.md`（12-17 11:49 日誌）；r2 11:47 會審 Fail 2 blocking（LOCKED 遷移死鎖、免審清單漏項）已依 user 1A 修；全文 `ARCHIVE.md`〈2026-12-17 會審報告：review-draft-r2-1217〉。
+- 阻塞點: 分層記憶修憲草案 r3 待審 `75b923b..HEAD -- 修憲草案.md`；12-17 11:58 `[會審]` 結果 degraded（Claude 側失敗、單側 Gemini 判 Pass 0 blocking／10 suggest，S1：`修憲提案.md` 常設免審 vs 永不免審清單須 user 裁），依 §2.1 degraded 不算 → 須 new session 審閱。
 - 已解除: 2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-17 11:58 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: r3 `[會審]`（同組合）status=unresolved、degraded=claude（1 輪 6 呼叫）；單側結論 Pass 0 blocking、10 suggest（S1 高優先：`修憲提案.md` 常設免審與新清單衝突待 user 裁）。依 §2.1 degraded 不算會審通過。
+- 驗證方式: 會審 `final.md`（已刪，摘要見〈阻塞點〉）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：new session（或 /clear）審 `75b923b..HEAD -- 修憲草案.md`，或 user 重跑 `[會審]`；並請 user 裁 S1。
+- 地雷警告: 用量上限中斷；本批 commit 未 push。
 
 ### 2026-12-17 11:54 [plan] Claude Code (Opus 5.5)
 
