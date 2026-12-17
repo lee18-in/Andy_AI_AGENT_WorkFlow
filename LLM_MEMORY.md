@@ -5,9 +5,9 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
-- 最後更新: 2026-12-17 09:21 / 當時階段: plan
+- 最後更新: 2026-12-17 09:33 / 當時階段: plan
 - 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
-- 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案；分層記憶修憲提案（見 `修憲提案.md`）待裁細項後擬逐字稿。
+- 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）待 user 裁 T1～T5＋審閱。
 - 阻塞點: D52 草稿待審（原 12-11 15:04 日誌 `需要審閱`）：user 換機器 `[會審]`，brief＝三檔＋`git diff 7c3b085..64f638e -- LLM_MEMORY.md`；2026-12-17 09:21 user 選擇延後會審、先記分層記憶提案；基準守 `7c3b085` 未覆寫。
 - 已解除: 2026-12-11 11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
@@ -59,6 +59,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-17 09:33 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「寫草案」建 `修憲草案.md`（Online v22/LOCAL v15）：模板 1 逐字異動（Three-File Division→Layered Memory 層級表＋L2 觸發＋Supremacy 例外白名單、新增 Crafts 節、Anti-Bloat/Write Routing/§1 plan 微調）、模板 2 移 B3/B4 至 L1、骨架順序、分支 C 非純同步、LOCAL 待補、代價風險、開工清單；`修憲提案.md` 狀態改指草案。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；草案未驗證（未改 `src/`、未跑 test）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；並請 user 裁 T1～T5。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
+- 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
 
 ### 2026-12-17 09:21 [plan] Claude Code (Opus 5.5)
 
