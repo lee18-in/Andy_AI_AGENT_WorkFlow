@@ -12,6 +12,8 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17｜#會審 #D52 #修憲草案｜錨點：`## 2026-12-17 會審報告：review-blockers-1217`｜阻塞點 3 項會審 final.md 原文：①②Fail 7 blocking、③通過
+- 2026-12-17｜#封存 #合併 #分流｜錨點：`## 2026-12-17 封存：12-17 09:44～09:45 遠端合併與 COMPONENT_MAP 分流交接原文`｜遠端合併取 build 與 COMPONENT_MAP 分流（會審通過）2 筆原文
 - 2026-12-17｜#封存 #分層記憶 #修憲提案｜錨點：`## 2026-12-17 封存：12-17 09:21 分層記憶提案交接原文`｜分層記憶（聯邦制＋職人層）提案寫入修憲提案 1 筆原文
 - 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-11 15:02～15:24 D52 規劃與定案交接原文`｜D52 盤點 39 項、草稿、new session 審過 R1～R4、user 定案 4 筆原文
 - 2026-12-12｜#封存 #D15 #簽結｜錨點：`## 2026-12-12 封存：12-11 11:44～11:49 D15 單審與簽結交接摘要`｜D15 單審 0 blocking 與 user 簽結 `f9f744e..e46be56` 2 筆原文
@@ -272,3 +274,130 @@
 - 驗證方式: `workflow_check.py .`；`git diff --check`；提案內容未驗證（逐字稿未擬）。
 - 下一個 agent 該做什麼: ①D52 仍待 user 換機器 `[會審]`（見〈阻塞點〉）；②分層記憶提案待 user 裁〈待裁〉細項（可例外條款、L2 觸發情境、skill 名、試行倉）後建 `修憲草案.md` 擬逐字稿。`修憲提案.md` 依 2026-11-25 user 規則免審。
 - 地雷警告: 階段仍 `plan`；未 push。
+
+## 2026-12-17 封存：12-17 09:44～09:45 遠端合併與 COMPONENT_MAP 分流交接原文
+
+#### 2026-12-17 09:45 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: §0 防膨脹：`COMPONENT_MAP.md` 16,311 B 超門檻，§3 第 6/8 條明細移新子檔 `docs/env-pitfalls.md`（主檔留 1 行指路＋§1 樹更新），未動 LOCKED 區。另依 user 於 `修憲提案.md` 記 Duet 定位＋跟進用途（免審）。
+- 驗證方式: `wc -c`；`workflow_check.py .`；內容逐字搬移未改寫。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- COMPONENT_MAP.md docs/env-pitfalls.md`（逐字搬移無遺漏、指路正確）；可併〈阻塞點〉兩項同 `[會審]`。
+- 地雷警告: 無。
+
+#### 2026-12-17 09:44 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「推」→ fetch 見分歧（本地 12 ahead／遠端 3：D52 審過定案＋實作）；〈目前階段〉衝突 plan↔build 停手問 user，user 裁 1A 以遠端 `build` 為準；`git merge --no-commit` 語意合併：本檔取遠端為底＋併本地 12-17 兩筆、阻塞點列兩項待審、本地「D52 草稿待會審」作廢（遠端 12-11 15:14 已審）；`ARCHIVE.md` 兩邊重複封存 12-11 10:11～11:49 去重留遠端版；另封存 12-11 15:02～15:24 D52 規劃 4 筆。
+- 驗證方式: 合併樹 `run_tests.py` 5/5 PASS（hooks 85、council 58、skills 56、sync 13、e2e 9）；`workflow_check.py .`；`git diff --check`。
+- 下一個 agent 該做什麼: 見〈阻塞點〉兩項待審；`COMPONENT_MAP.md` 16,311 B 超門檻須分流（下一 commit 處理）。
+- 地雷警告: 合併前本機 hook 為舊版，12-17 本地 commit 未經 D52 五檢。
+
+## 2026-12-17 會審報告：review-blockers-1217
+
+> `final.md` 原文照抄（修①②時讀此節取 blocking／suggest 行號）。
+
+- 代號：`[MC aax cam. aah cam . cam]`
+- 盲抽：A=`gemini-4-neon-xhigh` C=`opus`/`medium`
+- 審：A=`gemini-4-neon-high` C=`opus`/`medium`
+- 合：C=`opus`/`medium`
+- 狀態：converged；輪數 2；呼叫 7 次
+
+### 結論
+
+合併稿 v1 整體判定 Fail：共 7 項 blocking，未達「0 blocking 才通過」。第 1、2 項 Fail，第 3 項 Pass。
+(1) D52 hook 五檢實作（75d4bdd..5e79d5c）Fail：2 blocking、12 suggest。功能與 R1～R4 大致到位，但有兩個問題。一是檢3 會把 GFM 註腳和行首「[標籤]:」誤判成相對路徑並硬擋，而憲法禁用 --no-verify。二是模板 6 已改成 D52 hook 卻仍標 v21，workflow_upgrade.py 也不會升級既有的雙 hook。
+(2) 分層記憶修憲草案 Fail（就 plan 條文品質判）：5 blocking、10 suggest。實算 AGENTS.md 升版後約 16,508 B，超過 16,384 B 門檻。L1 範圍與 LOCKED 邊界前後矛盾。常設免審沒明列不可豁免哪些檔。ARCHIVE 縮減所託的機檢並不存在。分支 C 的機械搬遷假設失準，v22 清單也漏了 hook 升級。
+(3) COMPONENT_MAP.md 分流（85af155）Pass：0 blocking、1 suggest。兩稿一致：第 6/8 條逐字搬移、指路正確、未動 LOCKED 區、主檔 15,755 B。可單獨結案。
+
+### 理由
+
+- 【項目 1｜共識部分】五檢分工與 R1～R4 落實（兩稿一致）。檢1 用 TZ=UTC-8 date 加 timegm：未來超過 120 s 硬擋、早於現在超過 3 h 警告，只看〈交接日誌〉區，並排除同 commit 刪掉的同名標題（R2）。檢2 放在 commit-msg：[plan] 放行，純勾選 - [ ]→- [x] 排除（R1），Merge/Revert/fixup!/squash! 白名單邊界已寫在註解。檢3 依 index 比對，排除 fence、inline code、ARCHIVE.md、外部 URL、跳出 repo 根的 ../，會解 %20 與 <>，刪檔或改名時全倉搜舊路徑（R3）。檢4 含 U+3130–318F（R4）。檢5 只警告。缺 perl 時印 1 行後放行。模板 6 內嵌 hook 與 scripts/hooks/*、references/playbook-online.md 逐字一致，用 workflow_upgrade.py 同款 regex 擷取結果為 True/True。tests §14～19 共 34 項，每一檢都有正、負向測項。
+- 【項目 1｜驗證紀錄】日誌 12-17 09:44/09:48 有 run_tests.py 5/5 PASS（hooks 85）。兩稿實測：perl -c 雙檔 OK；macOS perl v5.34.1 能載 Encode/Time::Local；sh -n/bash -n 通過（claude 實跑；gemini 被權限攔，只讀碼）；core.hooksPath=scripts/hooks，952af99 之後的 commit 都經過新 hook；全倉 .md 跑檢3 模擬 0 誤報；workflow_check.py 0 FAIL/0 WARN。test 數字前後一致：tests/run_hook_tests.sh:136-148 對 sh/bash/dash/ksh 各測雙 hook 共 2 項；12-12 Linux 容器無 ksh，1 行 SKIP 實為略過 2 項（基線 51−2＝49，加 34 項 D52＝83 PASS/1 SKIP），macOS 四 shell 全備則為基線 51＋34＝85 PASS（COMPONENT_MAP.md:13 已註明「85 項含 ksh 語法 2 項」），並無記載出入。
+- [項目 1｜blocking 1.1]（gemini 提出，合併者讀碼確認）scripts/hooks/pre-commit:214 的 find_links 用 /\A {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/ 抓參考連結定義，會連 [^1]: 這種 GFM 註腳和「[build]: …」「[注意]: …」這類行首標籤都抓進來，把冒號後第一個詞當成相對路徑。line 316-320 再經 resolve_link 解析，path_exists 不成立就 push @errs，結果是硬擋。同一支 regex 也用在 line 342 的 R3 全倉搜尋，模板 6 副本同步受影響。§4 禁 --no-verify，等於合法的中文筆記無法 commit。修法：排除 ^ 開頭的註腳、要求符合 CommonMark 連結定義行尾，並補回歸測項。claude 稿只把 `a[i](j)` 類 inline 誤報列為 suggest，沒發現這條硬擋路徑，所以採 gemini 的 blocking 分級。
+- [項目 1｜blocking 1.2]（gemini 判 blocking；claude 也確認是真缺口，但因日誌已自陳③④而判 suggest）合併者已確認 workflow_upgrade.py:163-175 的升級條件：只在 hook 不存在時寫入，或對 pre-v19 pre-commit 升級；已裝 v19～v21 的倉拿不到 D52，commit-msg 已存在者永遠不升級。模板 6 已改但文首、模板 1 仍標 v21，同一個『v21』對應兩套 hook，版號偵測失效。採 blocking 的理由：skill 副本已同步發布，新導入的倉現在就會拿到 D52、舊倉不會，漂移已經發生，不是待辦。自陳不等於可放行。修法二選一：模板 6 改動併入 v22 升版並讓 workflow_upgrade.py 以內容特徵（如 d52_checks／D52_COMMIT_MSG）升級雙 hook；或在 v22 定案前請 user 裁示如何標示 v21 內的 D52 差異。
+- 【項目 2｜共識部分】層級表 L1/L2 都在 COMPONENT_MAP.md、每輪必讀，與 §0 讀 3 檔一致。「COMPONENT_MAP 只存已驗證事實／定案」原句保留。§4 豁免條文不動。Supremacy 限定 3 類例外，需日期加 user 原話，agent 不得自宣告，並明文禁止放寬 §1～§4。CR-AGENT-001 符合 §2/§2.1/§4（兩稿一致）。縮減的程序細節大多已有承載：agent-git-sync SKILL.md 第 60～65 行有 index :1:/:2:/:3:、超過 3 檔或 hunk 先讀雙方 context、〈待審下壓保護〉、保留交接基準；草案 §6 步驟0 也要求先驗承載（claude）。
+- [項目 2｜blocking 2.1]（gemini 提出，合併者實算確認；推翻 claude 稿「+0.7 KB 可接受」）現行 AGENTS.md 14,602 B。§1.1 新段 2,999 B，減原 Three-File Division 1,169 B，淨 +1,830。§1.2 +870。§1.5 由 136 增至 237 B，+101。§1.6 四段縮減：Env 530→340、ARCHIVE 436→262、Sync 1,015→480、§2.1 530→410，合計 −1,019，不是草案說的 −1.5 KB。加上 gemini 算的 §1.3 +12、§1.4 +112，淨增約 +1,906 B，升版後約 16,508 B，超過 _workflow_lib.py:28 的 AGENTS_MAX_BYTES=16384，全 9 倉 workflow_check 會 WARN，--strict 會 FAIL。草案 line 20 與 §5「+2.2／−1.5／+0.7 KB（≈+5%）」都要更正，並再壓縮 §1.1/§1.2。
+- [項目 2｜blocking 2.2]（gemini 判 blocking；claude 以 suggest 提出相關的 Anti-Bloat 衝突，合併提升為 blocking）修憲草案.md 表格 L1＝〈六十秒進入狀況〉＋〈專案根本法〉，line 41 寫「L1 wrapped in LOCKED，ONLY via [plan]」，line 13 卻只把〈專案根本法〉包進 LOCKED，前後矛盾。〈六十秒進入狀況〉有版號、測試數、build/test 指令，[build] 本來就要更新，包進去會擋日常開發。line 42「done goals -> ARCHIVE.md」要刪鎖定區的行，會被檢2 硬擋（R1 只豁免勾選）。Anti-Bloat「任何階段立即處理」也會與 L1 搬移衝突（claude）。須明定只有〈專案根本法〉包 LOCKED，完成的目標在 [build] 勾選、下一次 [plan] 再搬封存，L1 瘦身則提請 user 切 [plan] 或記〈阻塞點〉。
+- [項目 2｜blocking 2.3]（兩稿都指出；gemini 判 blocking、claude 判 suggest，採 blocking）Supremacy 例外 (3) 只寫「scripts/config/hooks/L1 ALWAYS reviewed」，漏了一般 code、AGENTS.md／CLAUDE.md／GEMINI.md、COMPONENT_MAP.md L2 與 docs/ 子檔。若某倉設 **/*.md 這類 glob，就可能讓憲法或 L2 免審，正好落在 brief 核對②「例外不得放寬紅線」上，修補成本也低，所以擋。須明列永不免審清單，並在 §6 項 3 讓 workflow_check.py 檢核（WARN）。
+- [項目 2｜blocking 2.4]（gemini 提出，合併者確認）§1.6 ARCHIVE 縮減刪了「日期｜#標籤｜錨點｜摘要、no hardcoded line numbers」，改寫成「format checked by workflow_check.py」。但 _workflow_lib.py:37 的 RE_ARCHIVE_IDX 只檢 ^##\s*0\.\s*索引總表 標題，不檢 4 欄格式也不檢死行號，§6 也沒列補機檢。等於刪掉契約卻沒有承載。claude 稿查了 Sync 的承載，沒查這條。須保留簡短格式句，或先補機檢再縮。
+- [項目 2｜blocking 2.5]（gemini 判 blocking；claude 判「①③可機械化」劃分合理、只把 v22 綁 D52 時程與漏 hook 升級列 suggest；合併採 blocking）(a) 草案 §3 假定 workflow_upgrade.py 能機械搬 B3/B4 → L1。本倉 LLM_MEMORY.md 實為「## D. 中期目標」「## E. 長期目標」（已確認），而且步驟②由 agent 建〈專案根本法〉之前 L1 還不存在，腳本無從定位。應改為依語意標題匹配，無法匹配時 HOLD 交 agent；③插層級標記可機械化。(b) line 16 把已定案 LOCKED 的 D52 步驟④⑤時程綁到未定案、須試行 2 週的 v22，屬變更定案內容，須 user 在 [plan] 明裁（claude）。§6 的 workflow_upgrade.py 清單也漏了雙 hook 升級；修 1.1 後，「scripts/hooks/* 不改」也要調整。
+- [項目 2｜suggest] 共 10 條。(1) Sync Conflicts 縮減刪了「push unresolved reviews to〈阻塞點〉」，建議補回約 25～30 B，防手動 merge 時漏掉待審下壓（both）。(2) line 41「hook-enforced」以及 line 13「機械保證 L1 僅 [plan] 修訂」講過頭：D52 實際是刪改硬擋、純新增只警告，措辭要精確（both）。(3) 例外 (1) 尺寸門檻建議設上限，免得等同關閉 Anti-Bloat（claude）。(4) §2.1 首條改寫成「excluding §4 exemptions」後，語意擴及 §4 (2) bot 資料檔，用語應對準原意（claude）。(5) §1 Plan 的移轉範圍應涵蓋定案決策、〈本專案例外條款〉、職人主題（gemini）。(6) Env self-check 保留「NEVER force invalid path」（gemini）。(7) LOCAL v15 逐字稿待補，開工前須另擬另審（gemini）。(8) 修憲草案.md:6、修憲提案.md:21/27/44 還留著已過期的 T1～T5 待裁、L2 情境觸發讀、待複驗期限等舊紀錄（gemini）。(9) 修憲提案.md:36 CR-AGENT-001 切成 8 欄，與 line 37 的 7 欄定義不符（gemini）。(10) v22 版本紀錄要明記 D52 hook（claude）。
+- [項目 1｜suggest] 共 12 條。(1) commit-msg:7 白名單讓任何以 Merge/Revert 開頭的 commit 都能繞過檢2，建議只在 MERGE_HEAD 存在時放行，Revert 照跑檢2（claude）。(2) fence 開頭 regex 沒排除 info string 含反引號，「```inline``` text」會讓整檔之後都被當成 fence，檢2/檢3 跟著失效（gemini）。(3) 刪除 0-byte .md 時 diff 沒有 --- 標頭，R3 會漏（gemini）。(4) index_lines 逐檔 fork git cat-file，大倉（尤其 Win Git Bash）會很慢，建議改 --batch（gemini）。(5) [build] 在 LOCKED 區中間純新增 LOCKED:END 只會警告，等於提前閉合、解鎖下半段，應擋（gemini）。(6) 接手前手 [plan] 未提交的 LOCKED 改動時，[takeover] WIP 會被擋，須在註解寫明解套方式（gemini）。(7) commit-msg:130 把 raw UTF-8 檔名直接傳給 git，建議改傳 SHA 並補中文檔名測項（gemini）。(8) 只有 perl-base、缺 Encode/Time::Local 的環境會 die 硬擋，前置檢查應改用 perl -MEncode -MTime::Local -e 1（gemini）。(9) §19 NOPERL 用 ln -sf 在 Win Git Bash 可能失敗（gemini）。(10) 未包反引號的 a[i](j) 會被當成連結誤報（claude）。(11) 檢5 在封存或壓縮日誌時可能警告洪流（claude）。(12) 誤報率列入步驟⑤試行統計（claude）。
+- 【項目 3｜Pass】兩稿一致：docs/env-pitfalls.md §1/§2 與原 §3 第 6/8 條逐字相同，只改標題形式（去編號粗體改小節標題、半形括號轉全形），沒有資訊遺失。COMPONENT_MAP.md 目錄樹已補，line 72/74 一行指路正確。子檔有 UTF-8 聲明與觸發時機，分流到 docs/ 而不是 ARCHIVE.md，符合 §0。LOCKED 區逐 byte 一致；85af155 只動目錄樹與 §3 兩行。主檔由 16,311 B 降到 15,755 B，workflow_check.py 0 FAIL/0 WARN，LLM_MEMORY.md 有 wc -c 驗證紀錄。suggest 3.1：v22 推行時把反引號路徑改成 md 相對連結，納入檢3 保護（gemini）。
+- 【取捨總述】兩稿主要分歧在分級。claude 稿判三項全 Pass，但對常駐成本只採信草案估算，沒有實算；合併者逐段量 UTF-8 位元組，結果與 gemini 稿相符（新增約 +2.9 KB、縮減 −1,019 B），因此推翻「可接受」。註腳誤擋經讀碼確認確實會進 @errs 硬擋。所以項目 1、2 改判 Fail。項目 3 兩稿一致 Pass。
+
+### 風險
+
+- [高｜項目 1] 檢3 誤擋 GFM 註腳和行首標籤，又禁用 --no-verify；推到 9 倉後，筆記類倉的合法文件可能無法 commit。
+- [高｜項目 1] 模板 6 已含 D52 但仍標 v21，且 upgrade 不升級既有 hook，9 倉 hook 會出現靜默版本漂移，版號也偵測不出來。
+- [高｜項目 2] 照現稿升 v22，AGENTS.md 約 16,508 B，超過 16,384 B，全倉 workflow_check 會 WARN、--strict 會 FAIL。〈六十秒進入狀況〉包進 LOCKED 則會擋日常 [build]。
+- [中｜項目 2] v22 綁 D52 步驟④⑤，會延後已定案 D52 的落地，屬變更定案時程，需 user 明裁。
+- [中｜項目 2] 沒有 agent-git-sync skill 或舊版 workflow_check 的環境，看不到移出的細節（衝突時下壓待審、ARCHIVE 4 欄格式）。分層與縮減同版推出，試行出問題時較難歸因。
+- [中｜項目 1] index_lines 逐檔 fork，在 Win Git Bash 大倉可能讓 commit 延遲數秒以上。只有 perl-base 的環境，或非 UTF-8 locale 下 raw 檔名，可能誤擋 commit。
+- [中｜項目 1] commit-msg 的 Merge/Revert 白名單與 LOCKED:END 純新增只警告，都可能被利用來繞過 L1 鎖定保護。
+- [低｜項目 1] [plan] 留下未提交的 LOCKED 改動後中斷，下一手 [takeover] WIP 會被檢2 擋，需要人工介入。
+
+### 未驗證
+
+- 沒有實跑 scripts/run_tests.py 與 tests/run_hook_tests.sh（會建刪 /tmp 暫存倉，違反唯讀）。5/5 PASS、hooks 85、83 PASS/1 SKIP 都依日誌與草案 §7 採信。
+- Windows Git Bash 實機沒測：TZ=UTC-8 與 perl 模組、中文檔名 argv、§19 NOPERL 的 ln -sf、檢5 耗時。只驗過 macOS perl v5.34.1。
+- dash/ksh 實跑沒測，只有 sh -n/bash -n 語法檢查（gemini 端 sh 指令被攔，只靠讀碼）。
+- §1.3、§1.4 的增量 +12 B、+112 B 引自 gemini 稿，合併者沒有單獨重量（其餘各段都已實算吻合），淨增 +1,906 B 可能差幾十 B，但不影響超過 16 KB 的結論。
+- GFM 註腳誤擋是讀碼確認（find_links→resolve_link→path_exists→@errs），合併者沒有在暫存倉實際 commit 重現。
+- fence info string、0-byte 刪檔、LOCKED:END 插入等邊界案例是 gemini 稿所稱的實測，合併者沒有重現。
+- 其餘 8 個下游倉的目標節標題格式、是否使用 GFM 註腳、是否有自訂 hook，都沒有檢視。
+- 修憲提案.md 的 CR-AGENT-001 Duet 實際運作沒有實測，也沒有逐行比對全文。
+- GitHub 中文 slug 規則是否與 slugs_of 一致沒有驗證（只影響警告）。
+
+### 出處(v1 合併)
+
+- [both] 項目 3 Pass：逐字搬移、指路正確、未動 LOCKED、15,755 B
+- [gemini] 項目 3 suggest：反引號路徑改 md 相對連結
+- [both] 項目 1 五檢與 R1～R4 落實、模板 6 逐字一致、34 項 test
+- [both] 項目 1 驗證紀錄（perl -c、hooksPath、workflow_check、全倉檢3 模擬 0 誤報、sh -n）
+- [claude] hooks 85 vs 84 記載出入
+- [gemini] blocking 1.1 檢3 誤擋 GFM 註腳／行首標籤
+- [both] blocking 1.2 v21 版號漂移與 workflow_upgrade.py 不升級雙 hook
+- [claude] suggest：Merge/Revert 白名單繞過檢2
+- [claude] suggest：a[i](j) 誤報、檢5 警告洪流、試行統計
+- [gemini] suggest：fence info string、0-byte 刪檔、cat-file 效能、LOCKED:END 插入、takeover 擋、raw UTF-8 檔名、perl-base、NOPERL ln -sf
+- [both] 項目 2 層級表與 §0/§2.1/§4 無矛盾、Supremacy 限 3 類、CR-AGENT-001 合規
+- [claude] Sync 縮減承載於 agent-git-sync SKILL.md 60～65 行、§6 步驟0
+- [gemini] blocking 2.1 常駐成本實算超過 16,384 B
+- [gemini] blocking 2.2 L1／LOCKED 範圍矛盾、done goals 搬移被擋
+- [claude] L1 LOCKED 與 Anti-Bloat 任何階段處理衝突
+- [both] blocking 2.3 常設免審未明列 AGENTS.md／COMPONENT_MAP／code／L2
+- [claude] 例外 (1) 尺寸門檻設上限
+- [gemini] blocking 2.4 ARCHIVE 格式託付的機檢不存在
+- [gemini] blocking 2.5(a) B3/B4 機械搬遷假設失準
+- [both] blocking 2.5(b) v22 綁定 D52 步驟④ 須 user 裁示、漏 hook 升級
+- [both] suggest：Sync 補回 push unresolved reviews
+- [both] suggest：hook-enforced／機械保證措辭過頭
+- [claude] suggest：§2.1 excluding §4 exemptions 語意擴大
+- [gemini] suggest：Plan 移轉範圍、Env 保留 NEVER force invalid path、LOCAL v15 待補、過期紀錄、CR-AGENT-001 欄數
+- [both] 風險：無 skill 環境看不到移出細節、分層＋縮減同版歸因難
+- [both] unverified：未實跑 run_tests、Win Git Bash、dash/ksh
+- [both] unverified：下游 8 倉結構、CR-AGENT-001 實測
+- [claude] unverified：GitHub 中文 slug 一致性
+
+### 未解 blocking（交 user 裁決）
+
+（無）
+
+### 建議（suggest，未套用）
+
+- T1.2 Gemini(A)｜rationale[3]、rationale[10]、rationale[11]｜brief 驗收要求各 blocking 與 suggest 附檔案:行或條文錨點；v1 合併壓縮時略去 GEMINI 原稿已給之部分行號（如 blocking 1.2 之 src/AI_AGENT_Playbook_Online.md:7、206、374-1053，項目 1 suggest (2)～(6)、(8) 與項目 2 suggest (1)、(3)、(6)、(7)），建議補回以利後續實作定位。
+- T1.3 Gemini(A)｜rationale[5]、unverified[1]、unverified[3]｜本棒實測全部 9 段 UTF-8 位元組（不含尾換行）：§1.1 1,168→2,998（+1,830）、§1.2 含分段空行 +871、§1.3 160→172（+12）、§1.4 39→151（+112）、§1.5 136→236（+100）、§1.6 四段合計 −1,019，淨增 +1,906 B、升版後 16,508 B，與 v1 總計吻合但可修正段內 ±1 B 細數（如 §1.2 +870、§1.5 +101）並移除 unverified[3]；另 unverified[1] 可補明「僅裝 perl-base 缺 Encode/Time::Local 之精簡 Linux 降級行為未實測」。
+- T2.1 Claude(C)｜rationale[3] blocking 1.2｜本棒讀碼確認 workflow_upgrade.py:155-175 只在 hook 不存在時寫入，或在 pre-commit 屬 pre-v19 特徵時才升級，commit-msg 已存在就永遠不升級，這部分事實成立。不過 1.2 能否列為 blocking，取決於『自陳待辦是否可放行』這個政策判斷；建議 conclusion 或 risks 補一句：若 user 依 §2.1 裁示『模板 6 暫留 v21、併 v22 處理』，1.2 可降為已知待辦，方便 user 裁決。本條不改分級。
+- T2.2 Claude(C)｜rationale[2] blocking 1.1｜本棒讀碼確認 pre-commit:214 的 /\A {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/ 會匹配 [^1]: 註腳；line 316-320 經 resolve_link 後若 path_exists 不成立就 push @errs，line 341 的 R3 全倉搜尋也用同一支 regex，與稿相符。建議修法另註明：resolve_link 若已把含 ':' 或 '#' 開頭的目標判為外部或錨點，實際誤擋範圍會縮小，請在修法前先以暫存倉實測確認誤擋範圍（unverified[4] 已列）。
+- T3.1 Gemini(A)｜unverified[3]｜本棒以唯讀 python3 實作完整套換模擬複驗：`AGENTS.md`（14,602 B）套入 `修憲草案.md` §1.1～§1.6 後精確為 16,508 B（淨增 +1,906 B；§1.3 確為 +12 B、§1.4 確為 +112 B、§1.6 四段合計確為 −1,019 B）。blocking 2.1 數據與結論完全準確，此項可註記已複驗（不影響結論，不擋）。
+- T3.2 Gemini(A)｜unverified[4]｜本棒以唯讀 perl 記憶體內執行 `scripts/hooks/pre-commit` 同款 `find_links`＋`resolve_link` 複驗：`[^1]: 這是一段中文註腳`、`[^note]: See section 2 for details`、`[build]: 開始實作階段`、`[注意]: 不要刪除此行` 皆解析為不存在之相對路徑而進入 `@errs` 硬擋；`[^url]: https://...` 經 scheme 排除回空不擋、`[^a]: #heading` 僅進錨點警告（呼應 T2.2）。blocking 1.1 硬擋路徑無誤，暫存倉實 commit 重現留待修法時補回歸測項即可（不擋）。
+
+### issue 紀錄
+
+- T1.1 Gemini(A) [blocking]｜rationale[1]、rationale[10] suggest (11)、conclusion 項目 2 suggest 計數｜事實錯誤：v1 採信 claude 稿稱「12-12 日誌 83 PASS/1 SKIP＝84（基線 50＋34），草案 §7 與 brief 寫 hooks 85，差 1」並將其列為項目 2 suggest (11)。實查 tests/run_hook_tests.sh:136-148，for shell in sh bash dash ksh 每個 shell 跑 pre-commit 與 commit-msg 共 2 項；12-12 Linux 容器無 ksh，1 行 SKIP 實係略過 2 項（基線 51−2＝49 PASS/1 SKIP，加 34 項 D52＝83 PASS/1 SKIP），macOS 四 shell 全備則為基線 51＋34＝85 PASS，COMPONENT_MAP.md:13 亦明記「85 項含 ksh 語法 2 項」。兩份紀錄完全一致、並無出入，於正式 §2.1 審閱報告留下錯誤事實與無效待辦會誤導後續修改。
+- T1.2 Gemini(A) [suggest]｜rationale[3]、rationale[10]、rationale[11]｜brief 驗收要求各 blocking 與 suggest 附檔案:行或條文錨點；v1 合併壓縮時略去 GEMINI 原稿已給之部分行號（如 blocking 1.2 之 src/AI_AGENT_Playbook_Online.md:7、206、374-1053，項目 1 suggest (2)～(6)、(8) 與項目 2 suggest (1)、(3)、(6)、(7)），建議補回以利後續實作定位。
+- T1.3 Gemini(A) [suggest]｜rationale[5]、unverified[1]、unverified[3]｜本棒實測全部 9 段 UTF-8 位元組（不含尾換行）：§1.1 1,168→2,998（+1,830）、§1.2 含分段空行 +871、§1.3 160→172（+12）、§1.4 39→151（+112）、§1.5 136→236（+100）、§1.6 四段合計 −1,019，淨增 +1,906 B、升版後 16,508 B，與 v1 總計吻合但可修正段內 ±1 B 細數（如 §1.2 +870、§1.5 +101）並移除 unverified[3]；另 unverified[1] 可補明「僅裝 perl-base 缺 Encode/Time::Local 之精簡 Linux 降級行為未實測」。
+- T2.1 Claude(C) [suggest]｜rationale[3] blocking 1.2｜本棒讀碼確認 workflow_upgrade.py:155-175 只在 hook 不存在時寫入，或在 pre-commit 屬 pre-v19 特徵時才升級，commit-msg 已存在就永遠不升級，這部分事實成立。不過 1.2 能否列為 blocking，取決於『自陳待辦是否可放行』這個政策判斷；建議 conclusion 或 risks 補一句：若 user 依 §2.1 裁示『模板 6 暫留 v21、併 v22 處理』，1.2 可降為已知待辦，方便 user 裁決。本條不改分級。
+- T2.2 Claude(C) [suggest]｜rationale[2] blocking 1.1｜本棒讀碼確認 pre-commit:214 的 /\A {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/ 會匹配 [^1]: 註腳；line 316-320 經 resolve_link 後若 path_exists 不成立就 push @errs，line 341 的 R3 全倉搜尋也用同一支 regex，與稿相符。建議修法另註明：resolve_link 若已把含 ':' 或 '#' 開頭的目標判為外部或錨點，實際誤擋範圍會縮小，請在修法前先以暫存倉實測確認誤擋範圍（unverified[4] 已列）。
+- T3.1 Gemini(A) [suggest]｜unverified[3]｜本棒以唯讀 python3 實作完整套換模擬複驗：`AGENTS.md`（14,602 B）套入 `修憲草案.md` §1.1～§1.6 後精確為 16,508 B（淨增 +1,906 B；§1.3 確為 +12 B、§1.4 確為 +112 B、§1.6 四段合計確為 −1,019 B）。blocking 2.1 數據與結論完全準確，此項可註記已複驗（不影響結論，不擋）。
+- T3.2 Gemini(A) [suggest]｜unverified[4]｜本棒以唯讀 perl 記憶體內執行 `scripts/hooks/pre-commit` 同款 `find_links`＋`resolve_link` 複驗：`[^1]: 這是一段中文註腳`、`[^note]: See section 2 for details`、`[build]: 開始實作階段`、`[注意]: 不要刪除此行` 皆解析為不存在之相對路徑而進入 `@errs` 硬擋；`[^url]: https://...` 經 scheme 排除回空不擋、`[^a]: #heading` 僅進錨點警告（呼應 T2.2）。blocking 1.1 硬擋路徑無誤，暫存倉實 commit 重現留待修法時補回歸測項即可（不擋）。
