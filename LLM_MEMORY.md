@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-11 15:04 宣告「切到 plan」）
-- 最後更新: 2026-12-11 15:08 / 當時階段: plan
+- 最後更新: 2026-12-17 09:21 / 當時階段: plan
 - 交接基準 commit: 7c3b085 [build] 使用者簽結主倉待審：f9f744e..e46be56
-- 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案。
-- 阻塞點: 無
+- 進行中任務: 〈C〉D52 hook 五檢規劃（草稿）待 user 換機器會審後定案；分層記憶修憲提案（見 `修憲提案.md`）待裁細項後擬逐字稿。
+- 阻塞點: D52 草稿待審（原 12-11 15:04 日誌 `需要審閱`）：user 換機器 `[會審]`，brief＝三檔＋`git diff 7c3b085..64f638e -- LLM_MEMORY.md`；2026-12-17 09:21 user 選擇延後會審、先記分層記憶提案；基準守 `7c3b085` 未覆寫。
 - 已解除: 2026-12-11 11:49 user 簽結 `f9f744e..e46be56`(D15 單審同步)；10:58 會審通過 `5a1435c..c297263`(changelog 拆檔)；2026-12-10 20:03 會審通過 `97917d9..12264bd`(Grok headless 修復)；19:33 會審通過 `77d8056..57764e0`(D11～D14＋B1～B4)；2026-12-09 21:01 會審通過 `12529c7..827c094`(D50)；歷次見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -60,6 +60,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-17 09:21 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 與 user 議定分層記憶（聯邦制 L0～L4＋職人層）方向，寫入 `修憲提案.md`〈待裁提案〉；user 裁：職人層做全域 skill、收錄門檻 OS/工具類 1 次／領域類 ≥2 倉、併入 `[套WF]` 稽核收件、各倉加「相關職人主題」行。依 user 選 A：D52 待審下壓〈阻塞點〉延後會審，本次未審 D52、未覆寫基準；封存 12-11 10:11～11:49 已結案 5 筆入 `ARCHIVE.md` 減重。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；提案內容未驗證（逐字稿未擬）。
+- 下一個 agent 該做什麼: ①D52 仍待 user 換機器 `[會審]`（見〈阻塞點〉）；②分層記憶提案待 user 裁〈待裁〉細項（可例外條款、L2 觸發情境、skill 名、試行倉）後建 `修憲草案.md` 擬逐字稿。`修憲提案.md` 依 2026-11-25 user 規則免審。
+- 地雷警告: 階段仍 `plan`；未 push。
+
 ### 2026-12-11 15:04 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user「切到 plan 寫提案」切 `plan`，將 15:02 提案寫成〈C〉D52 完整草稿（動機、39 項分類依據、五檢規則與擋/警告分界、perl 依賴、2A/2B 與 3A/3B 待裁、不涵蓋項、步驟與驗收）。僅改本檔。
@@ -74,44 +81,10 @@
 - 下一個 agent 該做什麼: 待 user 裁示：1 是否切 `[plan]` 寫入 B 區草案；2〈已定案〉標記 2A `<!-- LOCKED:START/END -->`／2B 沿用「狀態: 已定案」；3 時區 3A 固定 `Asia/Taipei`／3B 本機時區。注意 §1 build 禁改 `scripts/hooks/*`，實作須 plan 定案明示授權後再補 `tests/run_hook_tests.sh` 並同步 8 倉。
 - 地雷警告: 接手時 `core.hooksPath` 為空，已設 `scripts/hooks`＋`chmod +x`；雲端容器時區 UTC，本筆時間以 `TZ=Asia/Taipei date` 取得。
 
-### 2026-12-11 11:49 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 使用者於 2026-12-11 11:49 明示「簽結」— **使用者已審閱結案** `f9f744e..e46be56`（`skills/agent-council` D15 單審同步，經 `MC cah` 實打跑通且單審 0 blocking），清〈阻塞點〉並覆寫交接基準為 `e46be56`。
-- 驗證方式: `git diff --name-only` 僅異動本檔（純簽結免再審）；`workflow_check.py .` 0 FAIL；`git diff --check`。
-- 下一個 agent 該做什麼: 無（本倉與 `Model_Council` 均無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
-- 地雷警告: 僅本地提交未 `push`。
-
-### 2026-12-11 11:44 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 執行 D15 單審 `solo-review-20261211-pending`（`MC cah`，單審 `C=opus/high`；`status=unresolved`、`degraded=claude`、0 輪 1 呼，非跨模型共識；原改動為 Opus 撰寫屬同模型複查）併審 `f9f744e..HEAD`：**0 blocking，建議 user 可簽結**（`SKILL.md` 單審說明與實作一致、`lib/council.py`/`council.sh`/`prompts`/`schemas` 副本零漂移、兩處記憶基準與門檻合規）。未套用 suggest：`SKILL.md` 補「1 call 失敗重試 1 次」與 `[會審 <code>]`／裸代號觸發說明、單審降級文案優化、未實跑 `run_tests.py`。已下壓 `11:24` 待審入〈阻塞點〉、封存 12-10 已結案 7 筆入 `ARCHIVE.md` 減重，基準守 `f9f744e`。
-- 驗證方式: `council.sh run --spec cah`（exit 0，`final.md` 原樣摘錄）；`workflow_check.py .` 0 FAIL；`git diff --check`。
-- 下一個 agent 該做什麼: 單審不算 §2.1 審結；待 user 簽結（「我看過，結案」）或改跑跨模型會審後再覆寫基準。
-- 地雷警告: 僅改記憶與封存檔（免再審）並刪 `/tmp` 暫存；未 `push`；單審禁當 §2.1 通過。
-
-### 2026-12-11 11:24 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 同步 `Model_Council` D15 單審至 `skills/agent-council/`：`SKILL.md` 步驟 3 加 Solo review `[MC <code>]`(恰 1 代號、1 呼、沿用降級輸出、不算會審/§2.1)；`sync_skills.sh` 同步 `lib/council.py`。為何：user 要 C 內一鍵叫 A 單審當參考(詳 `Model_Council` B1 D15)。
-- 驗證方式: `scripts/run_tests.py` 5/5 PASS（sync 13/13、skills 56、council 58、hooks 51、e2e 9）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff f9f744e..HEAD -- skills/agent-council`（SKILL.md 單審敘述與實作一致、副本零漂移）。與 `Model_Council` 併審。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 僅本地提交未 `push`；symlink 安裝即時生效。
-
-### 2026-12-11 10:58 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 §2.1 `Council Review`（抽 A=`gemini-4-neon-medium`/C=`opus/medium`、審 A=`gemini-4-neon-medium`/C=`opus/medium`、合 C=`opus/medium`，`converged` 1 輪 5 呼、`degraded=None`）審 `5a1435c..c297263`（排除 `Model_Council`）→ **會審通過（PASS，0 blocking）**。拆檔逐 byte 還原 src/、`--check` 13/13、src/ 與 AGENTS.md 零變動皆過。覆寫基準 `c297263`。suggest 未套用：`--check` 加反向驗證(src 缺尾端換行盲點)、`mktemp` 補 trap、補 split_playbook 負向測試、COMPONENT_MAP 第 13 行 skills 55→56。
-- 驗證方式: `agent-council` `changelog-split-review-20261211-1054`（`final.md`）；純記憶更新未改 code；已刪 `/tmp/council/` 與暫存 brief。
-- 下一個 agent 該做什麼: 無（無待審；下次寫 `COMPONENT_MAP.md` 前須先分流，現 15,634 B ≈95%）。
-- 地雷警告: 僅本地提交未 `push`；copy 安裝機器須重跑 `install_local_skills.sh`。
-
-### 2026-12-11 10:11 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 依 user 授權瘦身 skill 內 Playbook 副本：sync_skills.sh 改拆檔同步，文末〈版本紀錄〉移至 references/playbook-{online,local}-changelog.md，主檔只留指引（online 81→48 KB、local 53→37 KB）；SKILL.md 手動分支 C 加讀 changelog；src/ 與模板零變動、不升版。為何：平時導入／稽核少讀歷史，詳 docs/skills-runtime.md。
-- 驗證方式: run_tests.py 5/5 PASS（sync 13/13、skills 56、council 57、hooks 51、e2e 9）；主檔去指引＋changelog 與 src/ cmp 逐 byte 一致（online/local 皆無損）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 5a1435c..HEAD -- . ':!Model_Council'`（git diff 5a1435c..HEAD（sync_skills.sh 拆檔邏輯與 --check、SKILL.md 分支 C 指引、changelog 指引文字）。等待 new session（或 /clear 清空 context，建議換模型）審閱。）。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: 僅本地提交未 push；symlink 安裝即時生效，copy 安裝機器須重跑 install_local_skills.sh。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-11 10:11～11:49：changelog 拆檔會審通過、D15 單審同步與 user 簽結全數審結（2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-10 15:57～20:03：D11～D14 多方盲抽／選單／代號同步與首輪 FAIL→修正→複審 PASS、Grok headless 修復同步與會審 PASS 全數審結（2026-12-11 搬入 `ARCHIVE.md`）。
 > - 12-09 15:30～21:01：Online v21/LOCAL v14（D51）全 9 倉同步與 D50 P1～P4 實作／會審通過全數審結（詳 `ARCHIVE.md`）。
 > - 12-03～12-09 15:25：D49 `config/models.json`＋三級強度＋標記檔反推對照檔＋D50 定案計畫全數審結（詳 `COMPONENT_MAP.md` D49/D50、`ARCHIVE.md`）。
