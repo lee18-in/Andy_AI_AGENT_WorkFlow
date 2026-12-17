@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17｜#封存 #修憲草案 #分層記憶｜錨點：`## 2026-12-17 封存：12-17 09:29／09:48 修憲草案交接原文`｜修憲草案擬定與 D52 對齊 2 筆原文（待審點併阻塞點）
 - 2026-12-17｜#封存 #D52 #hook｜錨點：`## 2026-12-17 封存：12-12 20:31 D52 實作交接原文`｜D52 五檢＋34 項 test 實作日誌原文（待審點已併阻塞點）
 - 2026-12-17｜#會審 #D52 #修憲草案｜錨點：`## 2026-12-17 會審報告：review-blockers-1217`｜阻塞點 3 項會審 final.md 原文：①②Fail 7 blocking、③通過
 - 2026-12-17｜#封存 #合併 #分流｜錨點：`## 2026-12-17 封存：12-17 09:44～09:45 遠端合併與 COMPONENT_MAP 分流交接原文`｜遠端合併取 build 與 COMPONENT_MAP 分流（會審通過）2 筆原文
@@ -411,3 +412,19 @@
 - 驗證方式: `run_hook_tests.sh` 83 PASS／1 SKIP(ksh)；`run_tests.py` 4/5（council 舊失敗，改動前即同）；sh/bash/dash `-n`；`wc -c`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：等待 new session（或 /clear 清空 context，建議換模型）審閱 `75d4bdd..HEAD`：①五檢誤報②perl 於 Win Git Bash／macOS 實跑③模板 6 改動是否升 v22（屬修憲，未做）④`workflow_upgrade.py` 不會升級新 hook，步驟④須另補。
 - 地雷警告: clone 後 `core.hooksPath` 空，已設＋`chmod +x`；`COMPONENT_MAP.md` 16,311 B 近門檻須先分流；未併 main。
+
+## 2026-12-17 封存：12-17 09:29／09:48 修憲草案交接原文
+
+#### 2026-12-17 09:48 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「跑簡易測試→都寫進草案」：`run_tests.py` 5/5 PASS；`修憲草案.md` 補 D52 對齊（L1 包 LOCKED 由檢2 保護、指路用 md 連結由檢3 擋死鏈、模板 6 五檢併 v22、D52 ④與 v22 同輪同步）、試行起點 `docs/env-pitfalls.md`、Duet 批次＋跟進、§7 驗證紀錄；`修憲提案.md` `CR-AGENT-001` 補架構（本機 CLI→Remote Control→Duet 驅動；app/web 入口；權限沿用本機）；12-17 09:21 日誌移 `ARCHIVE.md`。
+- 驗證方式: `run_tests.py` 5/5 PASS（hooks 85）；`workflow_check.py .`；草案條文未驗證。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 952af99..HEAD -- 修憲草案.md 修憲提案.md`（D52 對齊是否與已定案 D52 一致、v22 併模板 6 範圍）；併〈阻塞點〉同 `[會審]`。
+- 地雷警告: 無。
+
+#### 2026-12-17 09:29 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「寫草案」建 `修憲草案.md`（Online v22/LOCAL v15）：模板 1 逐字異動（層級表、L2 指路、例外白名單、Crafts 節、§1 plan 微調）、模板 2 移 B3/B4 至 L1、分支 C 非純同步、LOCAL 待補、開工清單；`修憲提案.md` 狀態改指草案；同 session 依 user 裁 T2＝2A（各倉自列子檔指路表）、T3＝`agent-crafts`、T4＝本倉、T1＝1A、T5＝5B 更新草案＋例外格式＋電報體極限壓縮，無待裁。
+- 驗證方式: `workflow_check.py .`；`git diff --check`；草案未驗證（未改 `src/`、未跑 test）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 7c3b085..HEAD -- 修憲草案.md 修憲提案.md`，核 ①層級表與現行 §0/§2.1/§4 無矛盾 ②例外白名單不放寬紅線 ③分支 C 搬遷可機械化範圍 ④+2.2 KB 常駐成本是否可接受；⑤常設免審與縮減未放寬紅線。等待 new session（或 /clear 清空 context，建議換模型）審閱；可與〈阻塞點〉D52 併同 `[會審]`。
+- 地雷警告: 階段 `plan`；未 push；定案前禁動 `src/`/`AGENTS.md`。
