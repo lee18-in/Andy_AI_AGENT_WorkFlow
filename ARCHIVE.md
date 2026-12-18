@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案 #D52｜錨點：`2026-12-18 封存：12-17 11:06～11:54 D52 同步與修憲草案 r2→r3 交接原文`｜D52 九倉同步、r2 修訂／會審 Fail、r3 修訂、職人候選 5 筆（r3 已審過）
 - 2026-12-17｜#會審 #修憲草案 #r2｜錨點：`## 2026-12-17 會審報告：review-draft-r2-1217`｜修憲草案 r2 會審 Fail：2 blocking（LOCKED 遷移死鎖、免審清單漏項）
 - 2026-12-17｜#封存 #會審 #D52｜錨點：`## 2026-12-17 封存：12-17 10:54～10:59 會審與 D52 修正交接原文`｜阻塞點會審結果與 D52 兩 blocking 修正 2 筆原文（已簽結）
 - 2026-12-17｜#封存 #修憲草案 #分層記憶｜錨點：`## 2026-12-17 封存：12-17 09:29／09:48 修憲草案交接原文`｜修憲草案擬定與 D52 對齊 2 筆原文（待審點併阻塞點）
@@ -548,3 +549,40 @@
 ### issue 紀錄
 
 - T2.1 Claude(C) [blocking]｜conclusion【blocking 1】／rationale[blocking 1 實查]｜blocking 1 的修補方向是「遷移既有 LOCKED 區必須在 [plan] 進行」，但不完整。草案 §1.5（修憲草案.md:69）的 Plan 條文只授權兩件事：在 LLM_MEMORY.md 寫計畫（ONLY），以及「on user〈已定案〉」時把定案內容移入 L1。v21→v22 遷移還包含重包 LOCKED、重組或拆分 COMPONENT_MAP 各條到 L1/L2、把完成目標封存到 ARCHIVE，這幾項在 [plan] 都沒有授權；[build]/[maintain] 又會被檢2 硬擋。只規定切 [plan]，遷移仍然沒有任何階段能合法執行，死鎖只是換了位置。所以修補必須同時擴充 §1.5 Plan 條文，授權 Branch C 的 L1 遷移、重包 LOCKED，以及封存完成目標和淘汰 L1 條目。這是把原 suggest 2 的前半升為 blocking 1 修補的必要部分，沒有改回前棒的任何修改。
+
+## 2026-12-18 封存：12-17 11:06～11:54 D52 同步與修憲草案 r2→r3 交接原文
+
+### 2026-12-17 11:54 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user「這要是一個職人記憶」於 `修憲提案.md` 加職人候選 `CR-AGENT-002`（遠端代理不認本機 skill 啟動詞→Remote Control 頁原文直送／代理加前綴）、`CR-AGENT-003`（結果推手機，待驗）；Claude 本機記憶改指此 SSOT（Gemini 亦適用）。修正 11:49 日誌時間。
+- 驗證方式: `git diff --check`；002 依 user 實測 Duet 不認 `[MC]`；003 手機實收未確認。
+- 下一個 agent 該做什麼: 無（`修憲提案.md` 免審）；r3 會審進行中，結果待寫回。
+- 地雷警告: 無。
+
+### 2026-12-17 11:49 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 裁 1A：`修憲草案.md` r3 修 r2 會審 2 blocking：①§1.5 Plan 授權 L1 重組（遷移、重包 LOCKED、封存／淘汰）僅限 `[plan]`；§3 遷移須於 plan＋`workflow_upgrade.py` 預檢 `HOLD:NEED_PLAN`；§6-6 本倉試行於 plan ②Supremacy (3) 補 plans/proposals／`src/`／`skills/`／`crafts/`，§6-3 機檢補列＋寬 glob（`**/*.md`）偵測；壓 L2 段抵銷。
+- 驗證方式: 模擬套用 16,153 B（CRLF 16,265）<16,384；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 75b923b..HEAD -- 修憲草案.md`（2 blocking 是否真解、餘 231 B）。依 user 1A 同 session 送 `[會審]`。
+- 地雷警告: 無。
+
+### 2026-12-17 11:47 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user `[MC aax cam . aam cam . cam]` 會審草案 r2（抽 A=gemini-4-neon-xhigh C=opus/medium｜審 A=gemini-4-neon-medium C=opus/medium｜合 C=opus/medium；converged，2 輪 7 呼叫）。結論照抄：Fail，2 blocking、9 suggest；前版 B2.1／B2.2／B2.4／B2.5 已解，16,043 B（CRLF 16,155）<16,384 可接受。blocking 見〈阻塞點〉；`final.md` 原文封存 `ARCHIVE.md`。
+- 驗證方式: 會審 `final.md`（模型唯讀＋`sim_v22.py` 複算）。
+- 下一個 agent 該做什麼: 等 user 裁示 2 blocking 修法（plan 內修草案 r3）；禁自修。
+- 地雷警告: 未 push（本筆）。
+
+### 2026-12-17 11:27 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「切規劃寫草案」切 plan；`修憲草案.md` r2 修會審 5 blocking（壓常駐至 16,043 B、僅〈專案根本法〉LOCKED、永不免審清單、留 ARCHIVE 格式句、分支 C 語意比對＋刪綁 D52）＋suggest 7 項；`修憲提案.md` 清過期待裁。11:29 user「推」：9 倉全推（3 倉先 merge 遠端分歧）。
+- 驗證方式: scratchpad 模擬套 §1 九段實算 16,043 B；推後 9 倉 `status -sb` 與 origin 同步。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 9970522..HEAD -- 修憲草案.md 修憲提案.md`（blocking 是否真解、餘 341 B、免審清單完整）。等待 new session（或 /clear 清空 context，建議換模型）或 `[會審]`。
+- 地雷警告: 禁動 `src/`／`AGENTS.md`。D52 試行誤報（僅警告）：merge 帶入舊日誌觸發檢1、bot `health.json` 韓文標題觸發檢4 → build 評估。跨倉升級前須先 fetch。
+
+### 2026-12-17 11:06 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「我看過 直接部屬」→ D52 實作＋修正簽結、覆寫基準；D52 步驟④：`workflow_upgrade.py ~/github --apply` 同步雙 hook（hook-rev 1）至 6 倉（AndyLee18_WorkSpace、AndyToolBox、ko-cli、launcher、my-uav-backup、taiwan_web_cam），各倉改寫升級器自動日誌為實況並 commit；11:12 依 user「封存」將 Development_Learning_Notes／buswatch 已結案舊日誌移各自 `ARCHIVE.md`（含索引）後補同步，9 倉全完成。F 區 09:29/09:48 移 `ARCHIVE.md`。
+- 驗證方式: 8 倉 hook 與本倉 `cmp` 一致、各倉 commit 經新 hook 通過、`status` 乾淨；`workflow_upgrade.py --dry-run` 38 工作流 `UP_TO_DATE`／0 HOLD；未 push。
+- 下一個 agent 該做什麼: ⑤試行至 2026-12-31 統計誤報（各倉日誌／user 回報）。
+- 地雷警告: 升級器對「AGENTS 未變、只升 hook」仍寫「v21→v21 整份覆蓋」日誌，須人工改寫。
