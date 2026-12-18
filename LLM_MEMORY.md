@@ -70,7 +70,7 @@
 
 ### 2026-12-18 13:31 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: user 裁 S1＝1B「提案免審 因為變草案會審一次」→ `修憲草案.md` r4：Supremacy (3)／§2.1／§6-3 `proposals`→`drafts`，純構想提案籃可常設免審；§6-6 本倉〈本專案例外條款〉列 `修憲提案.md`。
+- 完成了什麼: user 裁 S1＝1B「提案免審 因為變草案會審一次」→ `修憲草案.md` r4：Supremacy (3)／§2.1／§6-3 `proposals`→`drafts`，純構想提案籃可常設免審（user why：提案＝概念發想，審了阻礙創意；草案才審，審完才修憲，已記草案 §0 與 `修憲提案.md`）；§6-6 本倉〈本專案例外條款〉列 `修憲提案.md`。
 - 驗證方式: §1 異動 byte 差 +64 → 16,217 B（CRLF 16,329）<16,384；`git diff --check`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（drafts／proposal basket 界線是否可機檢、是否誤放行設計提案）；user 另裁 suggest②。等待 new session（或 /clear）審閱。
 - 地雷警告: 常駐餘量僅 167 B（CRLF 55 B），再增條須先縮。
