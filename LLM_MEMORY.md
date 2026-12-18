@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 15:48 / 當時階段: plan（new session 審 r4～r9 Fail 1 blocking，待 user 裁）
+- 最後更新: 2026-12-18 15:52 / 當時階段: plan（修憲草案 r10 依 15:48 審閱全建議修訂，待審）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r9 待審（plan）。
-- 阻塞點: 修憲草案 r4～r9 `a062e5d..875ae70 -- 修憲草案.md` 12-18 15:48 new session 審 Fail 1 blocking（r9 `Script-First` 未限 §1 階段且可被讀成免 §2.1 語意審閱；詳〈F〉15:48），待 user 裁修法後 r10 重審。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r10 待審（plan）。
+- 阻塞點: 修憲草案 r4～r10 待審 `a062e5d..HEAD -- 修憲草案.md`（r4～r9 於 12-18 15:48 new session 審 Fail 1 blocking；r10 依 user「依照你全建議修」修訂，詳〈F〉15:52）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 15:52 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 15:50「依照你全建議修」修 `修憲草案.md` r10：B1 `Script-First` 補 `Within §1`＋`NEVER replaces §2.1 review`；S1 §4B／§5 舊 Playbook 大小更正；S2 `workflow_upgrade.py` 冪等重跑＋末步 `--finalize` 複驗 ①～④ 才覆蓋 `AGENTS.md`；S3 Env self-check 改 `if empty:` 分支補 `chmod +x scripts/hooks/*`、COMPONENT_MAP 句補 `in this dir`；等量縮 Layer Map／表格分隔線／L0 列／`LLM_MEMORY.md` 句抵銷。
+- 驗證方式: r9 實算＋r10 異動字串 byte 差（非整檔重模擬）：Online 16,234 B（CRLF 16,347，餘 37 B）、LOCAL 13,635 B（CRLF 13,739）；每處替換 assert 命中數；`git diff --check`；`workflow_check.py .`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r10；重點驗 r10 `Script-First` 範圍措辭、`--finalize` 契約、等量縮是否保紅線；建議整檔重跑模擬套稿驗 byte）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 本 session 寫 r10，禁自審；基準維持 `2808d93`；未 push。
 
 ### 2026-12-18 15:48 [plan] Claude Code (Opus 5.5)
 
