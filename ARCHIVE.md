@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-18 13:55～14:10 修憲草案 r5 與 r4＋r5 會審 Fail 交接原文`｜r5 補 LOCAL 逐字稿與提案籃規則、r4＋r5 會審 Fail 2 blocking（r6 已修）
 - 2026-12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-18 13:31～13:50 修憲草案 r4 與 r4 會審 Fail 交接原文`｜r4 提案籃免審修訂、r4 會審 Fail 3 blocking（r5 已修，待審併阻塞點）
 - 2026-12-17～12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-17 11:58～12-18 13:20 修憲草案 r3 會審與審過交接原文`｜r3 會審 degraded、new session 審 r3 通過＋S1／suggest②
 - 2026-12-18｜#封存 #修憲草案 #D52｜錨點：`2026-12-18 封存：12-17 11:06～11:54 D52 同步與修憲草案 r2→r3 交接原文`｜D52 九倉同步、r2 修訂／會審 Fail、r3 修訂、職人候選 5 筆（r3 已審過）
@@ -620,3 +621,19 @@
 - 驗證方式: §1 異動 byte 差 +64、+20 → 16,237 B（CRLF 16,349）<16,384；`git diff --check`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（drafts／proposal basket 界線是否可機檢、是否誤放行設計提案）。等待 new session（或 /clear）審閱。
 - 地雷警告: 常駐餘量僅 147 B（CRLF 35 B），再增條須先縮。
+
+## 2026-12-18 封存：12-18 13:55～14:10 修憲草案 r5 與 r4＋r5 會審 Fail 交接原文
+
+### 2026-12-18 14:10 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: `[MC aah cam . cam aah . cam]` 會審 r4＋r5 `a062e5d..HEAD -- 修憲草案.md`：status=converged、2 輪 6 呼叫（抽/審 A=gemini-4-neon-high、C=opus/medium；合 C=opus/medium），**結論 Fail 2 blocking**：BL1 LOCAL §4.4 `cross-repo`、§4.5 `(same commit)` 照搬 Online 進無 Git 之 LOCAL → 拆獨立 block 改 `cross-project`（+3 B）／`(same handover)`（+2 B）；BL2 LOCAL §4.6 §2.1 首條拆 v14 括號致破折號不成對、Branch C 豁免語意反轉 → 補回括號或比照 Online `excluding…`。前次 B1～B3 確認修妥；Online byte 16,236（CRLF 16,348）、LOCAL 13,615（CRLF 13,719）兩方重現。8 suggest 未套用（S1 禁用檔名改不分大小寫詞界比對＋adr／計劃／規格／設計、S4「規則條文」定義、S5 §4.9 快照標籤、S6 模板 2 B1 標題等）。
+- 驗證方式: 會審 `final.md`（已刪）；未改草案，未覆寫基準。
+- 下一個 agent 該做什麼: user 裁 BL2 修法（A 補回括號／B 比照 Online excluding）及是否採 suggest 後，plan 修 r6 再送審；依 §2.1 Fail 禁自修。
+- 地雷警告: Online CRLF 餘量僅 36 B；`.gitattributes` 未鎖 `AGENTS.md` LF。
+
+### 2026-12-18 13:55 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 13:54 裁 3C（Online／LOCAL 同次升版）→ `修憲草案.md` r5：B1 Supremacy (3) 提案籃句移出 NEVER 清單成獨立分句（−1 B）＋§3／§6-3 提案籃限單一明確檔名、禁 glob／目錄／禁用位置與檔名樣式（WARN 機檢）；B2 日期→2026-11-25；B3 §4 補 LOCAL v15 逐字稿 4.1～4.9（LOCKED 無 hook 改審閱、Crafts user 手動收件、保留快照排除／Branch C 括號、C-Step 手動遷移須 plan）；S6 九段→十段。其餘 11 suggest 未採。
+- 驗證方式: scratchpad `sim.py` 套 13 block 入 Online `AGENTS.md`／LOCAL 模板 1，每處 assert 唯一：Online 16,236 B（CRLF 16,348）、LOCAL 13,615 B（CRLF 13,719）；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4＋r5 一併）：LOCAL 逐字稿是否漏 LOCAL 獨有條文、Supremacy LOCAL 版去 hooks 加 `_handover/` 是否妥、提案籃規則可否機檢。等待 new session（或 /clear）或 `[會審]` 審閱。
+- 地雷警告: Online CRLF 餘量僅 36 B。

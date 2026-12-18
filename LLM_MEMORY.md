@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 15:23 / 當時階段: plan（r6 審閱未通過；交接已補）
+- 最後更新: 2026-12-18 15:33 / 當時階段: plan（修憲草案 r7 修妥 r6 2 blocking 待審）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15 同次升版，user 3C）r6 審閱未通過（plan）。
-- 阻塞點: 修憲草案 r4～r6 `a062e5d..ec7424b -- 修憲草案.md` 審閱 Fail；提案籃漏辨識、升版可拆選，待 user 裁示；驗收見〈F〉首筆。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15 同次升版，user 3C）r7 待審（plan）。
+- 阻塞點: 修憲草案 r4～r7 待審 `a062e5d..HEAD -- 修憲草案.md`（r6 2 blocking 已於 r7 修妥：提案籃明確類型、兩版升版遷移單一綁定＋完成遷移後更新版號）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 15:33 [plan] Antigravity (Gemini 4 Neon High)
+
+- 完成了什麼: `[全同步]` 快轉 `5e79d5c..a2558b1` 複核 r6 2 blocking，依 user「直接改草案」修 `修憲草案.md` r7：①§0/§3/§4.9/§5/§6-3/§6-6 提案籃改明確類型 `常設免審（提案籃）` 強制單一檔案路徑，一般 `常設免審` 留防呆 WARN；②§3（Online 手動＋`workflow_upgrade.py`）與 §4.9（LOCAL）將升版與遷移①～④綁成單一選項，先 `[plan]` 預檢並完成遷移才覆蓋 `AGENTS.md` 改版號（HOLD/失敗/取消不改）。不動憲法本文。§0：13:55/14:10 兩筆移 `ARCHIVE.md`＋索引。
+- 驗證方式: 套稿 15 block 唯一命中（Online 16,236/CRLF 16,348 B；LOCAL 13,623/CRLF 13,727 B）；提案籃 10 案例全過；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r7；驗提案籃類型與防呆、兩版原子升版與失敗不改版號）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 保留原基準 `2808d93`；Online CRLF 餘 36 B；未 push。
+
 ### 2026-12-18 15:22 [plan] Codex
 
 - 完成了什麼: 新 session 審 r4～r6，LOCAL 前次 2 項已解；Fail 2 項。①§6-3 關鍵字辨識漏 §3 自帶範例、`ideas/**/*.md` 裁示「構想籃免審」；提案籃用明確類型套單一檔案規則。②Online 手動 C-Step 2 仍可分選憲法／遷移，版號先改會跳過重試；LOCAL 僅單向綁定。兩版同綁、遷移完成才更新版號。
@@ -82,23 +89,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r6 一併；重點 LOCAL 4.4～4.6 句法、提案籃詞界規則可否機檢且不誤殺）。等待 new session（或 /clear）或 `[會審]` 審閱。
 - 地雷警告: Online CRLF 餘量僅 36 B。
 
-### 2026-12-18 14:10 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: `[MC aah cam . cam aah . cam]` 會審 r4＋r5 `a062e5d..HEAD -- 修憲草案.md`：status=converged、2 輪 6 呼叫（抽/審 A=gemini-4-neon-high、C=opus/medium；合 C=opus/medium），**結論 Fail 2 blocking**：BL1 LOCAL §4.4 `cross-repo`、§4.5 `(same commit)` 照搬 Online 進無 Git 之 LOCAL → 拆獨立 block 改 `cross-project`（+3 B）／`(same handover)`（+2 B）；BL2 LOCAL §4.6 §2.1 首條拆 v14 括號致破折號不成對、Branch C 豁免語意反轉 → 補回括號或比照 Online `excluding…`。前次 B1～B3 確認修妥；Online byte 16,236（CRLF 16,348）、LOCAL 13,615（CRLF 13,719）兩方重現。8 suggest 未套用（S1 禁用檔名改不分大小寫詞界比對＋adr／計劃／規格／設計、S4「規則條文」定義、S5 §4.9 快照標籤、S6 模板 2 B1 標題等）。
-- 驗證方式: 會審 `final.md`（已刪）；未改草案，未覆寫基準。
-- 下一個 agent 該做什麼: user 裁 BL2 修法（A 補回括號／B 比照 Online excluding）及是否採 suggest 後，plan 修 r6 再送審；依 §2.1 Fail 禁自修。
-- 地雷警告: Online CRLF 餘量僅 36 B；`.gitattributes` 未鎖 `AGENTS.md` LF。
-
-### 2026-12-18 13:55 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: user 13:54 裁 3C（Online／LOCAL 同次升版）→ `修憲草案.md` r5：B1 Supremacy (3) 提案籃句移出 NEVER 清單（−1 B）＋§3／§6-3 提案籃限單一明確檔名、禁 glob／目錄／禁用位置與檔名樣式（WARN 機檢）；B2 日期→2026-11-25；B3 §4 補 LOCAL v15 逐字稿 4.1～4.9（LOCKED 無 hook 改審閱、Crafts user 手動收件、保留快照排除／Branch C 括號、C-Step 手動遷移須 plan）；S6 九段→十段。其餘 11 suggest 未採。
-- 驗證方式: scratchpad `sim.py` 套 13 block 入 Online `AGENTS.md`／LOCAL 模板 1，每處 assert 唯一：Online 16,236 B（CRLF 16,348）、LOCAL 13,615 B（CRLF 13,719）；`git diff --check`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4＋r5 一併）：LOCAL 逐字稿是否漏 LOCAL 獨有條文、Supremacy LOCAL 版去 hooks 加 `_handover/` 是否妥、提案籃規則可否機檢。等待 new session（或 /clear）或 `[會審]` 審閱。
-- 地雷警告: Online CRLF 餘量僅 36 B。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 13:55～14:10：r5 補 LOCAL 逐字稿與 r4＋r5 會審 Fail 2 筆（r6 已修；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 13:31～13:50：r4 修訂與 r4 會審 Fail 2 筆（r5／r6 已修，待審併〈阻塞點〉；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-17 11:58～12-18 13:20：r3 會審 degraded 與 new session 審 r3 通過 2 筆（2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-17 11:06～11:54：D52 步驟④9 倉同步、修憲草案 r2→r3 修訂與 r2 會審 Fail 共 5 筆（r3 已於 12-18 審過；2026-12-18 搬入 `ARCHIVE.md`）。
