@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 16:12～16:14 修憲草案 r11 覆核原文`｜Claude／Codex 覆核 r11 Pass，byte 複算
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 16:00～16:03 修憲草案 r11 交接與審閱原文`｜r11 修訂＋Gemini new session 審 r4～r11 Pass
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:56 修憲草案 r10 審閱原文`｜r10 Fail：②④ 未確認可升版（r11 已修）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:52 修憲草案 r10 交接原文`｜r10 Script-First 補範圍＋採 3 suggest（r11 接續）
@@ -731,3 +732,19 @@
 - 驗證方式: 兩版整檔套稿與 r10 逐 byte 相同；CRLF Online 16,347 B／LOCAL 13,807 B；草案條件模擬 13/13；`workflow_check.py --strict .`、`git diff --check`；升版工具待 build 實測。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 162fa25..HEAD -- 修憲草案.md`，驗 §3 ②④ 門檻、重跑與 §4.9／§6-4 一致；併審〈阻塞點〉範圍。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: r11 草案未定案，勿升版。
+
+## 2026-12-18 封存：12-18 16:12～16:14 修憲草案 r11 覆核原文
+
+#### 2026-12-18 16:14 [plan] Codex
+
+- 完成了什麼: 審上一手，Pass，0 阻塞；15:56 封存原文與索引一致。
+- 驗證方式: 重套 r11 LF／CRLF：Online 16,234／16,347 B，LOCAL 13,701／13,807 B；strict check、diff check 通過。
+- 下一個 agent 該做什麼: 等 user 定案切 build。
+- 地雷警告: Online CRLF 餘 37 B；遷移實測待 build。
+
+#### 2026-12-18 16:12 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後覆核上一手（16:03 Gemini 審閱，僅動記憶／封存，免審）與上上一手（16:00 Codex r11 `162fa25..1b1a140`）→ 皆 Pass、0 blocking，與 16:03 結論一致。suggest：①`workflow_upgrade.py` 補「記錄 ②④ 確認」子指令自動寫遷移紀錄＋雜湊（同 16:03）；②r11 狀態行缺時間（nit）。覆寫基準 `b920c1b`；超 16 KB 移 15:56 日誌至 `ARCHIVE.md`＋索引。
+- 驗證方式: 逐行讀 r11 diff＋grep 全文核 §3／§4.9／§6-3／§6-4 一致；`workflow_check.py --strict .` OK；`git diff --check` 乾淨。**未驗**：未重跑套稿 byte（採信 Online CRLF 16,347 B 餘 37 B）、未通讀全文、未重推 13 案模擬、未重看 r4～r10。
+- 下一個 agent 該做什麼: user 若要補驗 → 寫 script 把 §1／§4 逐字套入現行 `AGENTS.md`／LOCAL 模板 1，重算 LF／CRLF byte；否則等 user 定案切 `[build]`。
+- 地雷警告: Online 餘量僅 37 B，byte 數未經本 session 獨立複算；r4～r11 未 push。

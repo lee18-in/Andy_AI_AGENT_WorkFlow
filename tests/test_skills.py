@@ -24,6 +24,18 @@ def load_script(name):
 
 scan = load_script('workflow_scan')
 upgrade = load_script('workflow_upgrade')
+mig = load_script('_l1_migrate')
+check = load_script('workflow_check')
+
+# 通用升版機制測試用「假下一版」skill 副本：模板版號 +1（內容同），fixture 取 latest 版，
+# 使 vN→vN+1 不落入 v21→v22 記憶遷移閘（遷移另由 L1MigrationTests 以真 SKILL 測）。
+_FAKE_TMP = tempfile.TemporaryDirectory(prefix='fake-skill-')
+FAKE_SKILL = Path(_FAKE_TMP.name) / 'agent-workflow'
+shutil.copytree(SKILL, FAKE_SKILL, ignore=shutil.ignore_patterns('__pycache__'))
+_tpl = FAKE_SKILL / 'templates/online/AGENTS.md.tmpl'
+_real = upgrade.extract_online_template(SKILL)[1]
+_tpl.write_bytes(_tpl.read_bytes().replace(f'Playbook-Version: {_real}'.encode(),
+                                           f'Playbook-Version: {_real + 1}'.encode()))
 
 
 def command(argv, cwd=None, env=None):
@@ -71,7 +83,7 @@ class Sandbox(unittest.TestCase):
         return repo
 
     def workflow(self, repo, stage='build', blocker='無', top='無', crlf=False):
-        template, version, _ = upgrade.extract_online_template(SKILL)
+        template, version, _ = upgrade.extract_online_template(FAKE_SKILL)
         (repo / 'AGENTS.md').write_bytes(template.replace(
             f'Playbook-Version: {version}'.encode(), f'Playbook-Version: {version-1}'.encode()))
         text = (f'# Memory\n\n## A. 目前狀態\n- 目前階段: {stage}\n'
@@ -219,7 +231,7 @@ class InstallerTests(Sandbox):
 
 class ScannerTests(Sandbox):
     def test_local_parent_online_child(self):
-        latest = scan.read_latest_versions(SKILL)
+        latest = scan.read_latest_versions(FAKE_SKILL)
         child = self.workflow(self.repo('local/child'))
         (child.parent / 'AGENTS.md').write_text(
             f"<!-- Playbook-Version: {latest['local']} -->\n<!-- Playbook-Variant: local -->"
@@ -231,7 +243,7 @@ class ScannerTests(Sandbox):
         self.assertIn('UPGRADE', row)
 
     def test_nested_repo_uses_own_hooks(self):
-        latest = scan.read_latest_versions(SKILL)
+        latest = scan.read_latest_versions(FAKE_SKILL)
         outer = self.workflow(self.repo())
         child = self.workflow(self.repo('repo/child'))
         git(outer, 'config', 'core.hooksPath', 'outer-hooks')
@@ -244,7 +256,7 @@ class ScannerTests(Sandbox):
 
 class UpgradeTests(Sandbox):
     def run_upgrade(self, repo, apply=True, now='2030-01-01 12:00'):
-        template, version, lines = upgrade.extract_online_template(SKILL)
+        template, version, lines = upgrade.extract_online_template(FAKE_SKILL)
         args = argparse.Namespace(apply=apply, force_overwrite_custom=False,
                                   allow_bloat=False, tool='Test', reason='測試升版')
         return upgrade.process_dir(repo, upgrade.find_git_root(repo), template, version,
@@ -323,7 +335,7 @@ class UpgradeTests(Sandbox):
         memory = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
         self.assertNotIn('無模板外自訂規則', memory)
         self.assertIn(old_hash, memory)
-        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(SKILL)[0])
+        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(FAKE_SKILL)[0])
 
     def test_existing_default_hooks_preserved(self):
         repo = self.workflow(self.repo())
@@ -358,7 +370,7 @@ class UpgradeTests(Sandbox):
 
     def test_up_to_date_still_repairs_assets(self):
         repo = self.workflow(self.repo())
-        (repo / 'AGENTS.md').write_bytes(upgrade.extract_online_template(SKILL)[0])
+        (repo / 'AGENTS.md').write_bytes(upgrade.extract_online_template(FAKE_SKILL)[0])
         git(repo, 'add', 'AGENTS.md')
         git(repo, 'commit', '-qm', 'latest')
         result = self.run_upgrade(repo)
@@ -384,7 +396,7 @@ class UpgradeTests(Sandbox):
     def test_nested_cli_staging_uses_separate_repos(self):
         outer = self.workflow(self.repo())
         child = self.workflow(self.repo('repo/child'))
-        result = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', outer,
+        result = command([sys.executable, FAKE_SKILL / 'scripts/workflow_upgrade.py', outer,
                           '--apply', '--now', '2030-01-01 12:00'])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(str(child.resolve()), result.stdout)
@@ -479,7 +491,7 @@ class UpgradeTests(Sandbox):
         self.assertIn('memory=untouched(v19_exempt)', result[2])
         self.assertEqual(result[3], ['AGENTS.md'])
         self.assertEqual(mem_path.read_bytes(), before_mem)
-        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(SKILL)[0])
+        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(FAKE_SKILL)[0])
         # 驗證真實 v19 pre-commit hook 放行純 AGENTS.md commit
         git(repo, 'add', '--', *result[3])
         commit_res = command(['git', '-C', repo, 'commit', '-m', '[maintain] 同步憲法至最新版'])
@@ -559,14 +571,14 @@ class UpgradeTests(Sandbox):
         git(repo, 'commit', '-qm', '[build] seed monorepo old root hook')
         sub_mem_before = (sub / 'LLM_MEMORY.md').read_bytes()
 
-        dry = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', repo,
+        dry = command([sys.executable, FAKE_SKILL / 'scripts/workflow_upgrade.py', repo,
                        '--dry-run', '--now', '2030-01-01 12:00'])
         self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
         sub_dry_line = next(ln for ln in dry.stdout.splitlines() if '/sub' in ln)
         self.assertIn('[DRY-RUN', sub_dry_line)
         self.assertIn('memory=untouched(v19_exempt)', sub_dry_line)
 
-        applied = command([sys.executable, SKILL / 'scripts/workflow_upgrade.py', repo,
+        applied = command([sys.executable, FAKE_SKILL / 'scripts/workflow_upgrade.py', repo,
                            '--apply', '--now', '2030-01-01 12:00'])
         self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
         sub_apply_line = next(ln for ln in applied.stdout.splitlines() if '/sub' in ln)
@@ -643,13 +655,12 @@ class AgentCouncilSkillTests(unittest.TestCase):
 
     def test_constitution_single_source(self):
         # v20 D47：Council Review 條只在 Online 模板 §2.1；LOCAL 不動（3A）；SKILL 引用之條名須真實存在
-        online = (ROOT / 'src/AI_AGENT_Playbook_Online.md').read_text(encoding='utf-8')
-        local = (ROOT / 'src/AI_AGENT_Playbook_LOCAL.md').read_text(encoding='utf-8')
-        tpl = online.split('### 模板 1', 1)[1].split('### 模板 2', 1)[0]
+        tpl = (ROOT / 'src/templates/online/AGENTS.md.tmpl').read_text(encoding='utf-8')
+        local = (ROOT / 'src/templates/local/AGENTS.md.tmpl').read_text(encoding='utf-8')
         sec = tpl.split('### 2.1 Review Loop', 1)[1].split('## 3.', 1)[0]
         self.assertIn('- **Council Review**:', sec)
         self.assertIn('sole exception: Council Review below', sec)
-        self.assertNotIn('Council Review', local.split('### 模板 1', 1)[1].split('### 模板 2', 1)[0])
+        self.assertNotIn('Council Review', local)
         agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn('- **Council Review**:', agents)
 
@@ -1138,6 +1149,198 @@ class RunTestsRunnerTests(Sandbox):
 
         r_fail = command([sys.executable, self.RUNNER, '--repo', fake, '--only', 'sync,skills'], env=env)
         self.assertEqual(r_fail.returncode, 1, r_fail.stdout)
+
+
+class L1MigrationTests(Sandbox):
+    """v21→v22 記憶遷移（修憲草案 r11 §3／§6-4）：未完成一律 HOLD 且版號不變。"""
+
+    MEM = ('# Memory\n\n> - **Language and Encoding Standards**: x\n\n## A. 目前狀態\n'
+           '- 目前階段: {stage}\n- 最後更新: 2020-01-01 00:00 / 當時階段: plan\n'
+           '- 交接基準 commit: deadbee old\n- 進行中任務: 保留任務\n- 阻塞點: 無\n\n'
+           '## B. 規劃\n\n### B2. 短期目標(本週)\n\n- [ ] 短期\n\n'
+           '{goals}'
+           '## C. 交接日誌\n\n### 2020-01-01 00:00 [plan] Fixture\n\n- 下一個 agent 該做什麼: 無\n')
+    GOALS = '### B3. 中期目標(本月)\n\n- [ ] 中期甲\n\n### B4. 長期目標\n\n- [ ] 長期乙\n\n'
+
+    def fixture(self, stage='plan', goals=None, archive=False):
+        repo = self.repo()
+        template, version, _ = upgrade.extract_online_template(SKILL)
+        (repo / 'AGENTS.md').write_bytes(template.replace(
+            f'Playbook-Version: {version}'.encode(), b'Playbook-Version: 21'))
+        (repo / 'LLM_MEMORY.md').write_text(
+            self.MEM.format(stage=stage, goals=self.GOALS if goals is None else goals), encoding='utf-8')
+        (repo / 'COMPONENT_MAP.md').write_text(
+            '# CM\n\n> - **Language and Encoding Standards**: x\n\n## 0. 六十秒進入狀況\n\n- 定位\n\n## 3. 地雷\n\n- 坑A\n',
+            encoding='utf-8')
+        if archive:
+            (repo / 'ARCHIVE.md').write_text('# AR\n\n> - **Language and Encoding Standards**: x\n', encoding='utf-8')
+        git(repo, 'add', '.')
+        git(repo, 'commit', '-qm', 'fixture')
+        return repo
+
+    def run_up(self, repo, apply=True, finalize=False, confirm=None):
+        template, version, lines = upgrade.extract_online_template(SKILL)
+        item, result, basis, l2 = confirm or (None, None, '', '')
+        args = argparse.Namespace(apply=apply, force_overwrite_custom=False, allow_bloat=False,
+                                  tool='Test', reason='測試 v22', finalize=finalize,
+                                  confirm_item=item, confirm_result=result, confirm_basis=basis,
+                                  l2_files=l2)
+        return upgrade.process_dir(repo, upgrade.find_git_root(repo), template, version, lines, args,
+                                   '2030-01-01 12:00')
+
+    def ver(self, repo):
+        return upgrade.RE_VER.search((repo / 'AGENTS.md').read_text(encoding='utf-8')).group(1)
+
+    def confirm_both(self, repo):
+        self.assertEqual(self.run_up(repo, confirm=('2', '完成', '§3→〈專案環境〉', ''))[0], 'MIGRATING')
+        self.assertEqual(self.run_up(repo, confirm=('4', '不適用', '已查 §3 坑A：專案綁定', ''))[0], 'MIGRATING')
+
+    def test_needs_plan_stage(self):
+        repo = self.fixture(stage='build')
+        before = (repo / 'LLM_MEMORY.md').read_bytes()
+        self.assertEqual(self.run_up(repo)[0], 'HOLD:NEED_PLAN')
+        self.assertEqual((repo / 'LLM_MEMORY.md').read_bytes(), before)
+        self.assertEqual(self.ver(repo), '21')
+
+    def test_missing_or_duplicate_source_holds(self):
+        for goals in ('### B3. 中期目標\n\n- a\n\n',
+                      self.GOALS + '### 中期目標補充\n\n- b\n\n'):
+            with self.subTest(goals=goals[:12]):
+                self.tearDown(); self.setUp()
+                repo = self.fixture(goals=goals)
+                self.assertEqual(self.run_up(repo)[0], 'HOLD:L1_MIGRATE')
+                self.assertEqual(self.ver(repo), '21')
+
+    def test_dry_run_no_writes(self):
+        repo = self.fixture()
+        before = {n: (repo / n).read_bytes() for n in ('LLM_MEMORY.md', 'COMPONENT_MAP.md')}
+        result = self.run_up(repo, apply=False)
+        self.assertEqual(result[0], 'MIGRATING', result)
+        for n, b in before.items():
+            self.assertEqual((repo / n).read_bytes(), b)
+
+    def test_migrate_idempotent_and_layers(self):
+        repo = self.fixture()
+        self.assertEqual(self.run_up(repo)[0], 'MIGRATING')
+        llm = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        cmap = (repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8')
+        self.assertNotIn('中期甲', llm)
+        self.assertIn('層級: L3', llm)
+        self.assertIn('短期', llm)
+        self.assertEqual(cmap.count('中期甲'), 1)
+        self.assertEqual(cmap.count('長期乙'), 1)
+        self.assertIn('層級: L1+L2', cmap)
+        self.assertIn('<!-- LOCKED:START -->', cmap)
+        self.assertFalse((repo / 'ARCHIVE.md').exists())
+        self.assertEqual(self.ver(repo), '21')
+        self.assertEqual(self.run_up(repo)[0], 'MIGRATING')
+        self.assertEqual((repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8'), cmap)
+
+    def test_interrupted_source_not_removed_resumes(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        llm = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        (repo / 'LLM_MEMORY.md').write_text(llm.replace('## C. 交接日誌', self.GOALS + '## C. 交接日誌'),
+                                            encoding='utf-8')
+        self.assertEqual(self.run_up(repo)[0], 'MIGRATING')
+        self.assertNotIn('中期甲', (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8'))
+        self.assertEqual((repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8').count('中期甲'), 1)
+
+    def test_no_record_and_source_gone_holds(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        mig.record_path(repo, repo).unlink()
+        self.assertEqual(self.run_up(repo)[0], 'HOLD:L1_MIGRATE')
+
+    def test_destination_missing_holds(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        cmap = (repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8')
+        (repo / 'COMPONENT_MAP.md').write_text(cmap.replace('- [ ] 中期甲\n', ''), encoding='utf-8')
+        self.assertEqual(self.run_up(repo)[0], 'HOLD:L1_MIGRATE')
+        self.assertEqual(self.ver(repo), '21')
+
+    def test_finalize_requires_confirmations(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        self.assertEqual(self.run_up(repo, finalize=True)[0], 'HOLD:L1_MIGRATE')
+        self.assertEqual(self.run_up(repo, confirm=('2', '完成', '', ''))[0], 'HOLD:L1_MIGRATE')
+        self.run_up(repo, confirm=('2', '完成', '§3→L2', ''))
+        self.assertEqual(self.run_up(repo, finalize=True)[0], 'HOLD:L1_MIGRATE')
+        self.assertEqual(self.ver(repo), '21')
+
+    def test_stale_confirmation_holds(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        self.confirm_both(repo)
+        with (repo / 'COMPONENT_MAP.md').open('a', encoding='utf-8') as f:
+            f.write('- 後改\n')
+        self.assertEqual(self.run_up(repo, finalize=True)[0], 'HOLD:L1_MIGRATE')
+        self.assertEqual(self.ver(repo), '21')
+
+    def test_full_flow_upgrades_and_cleans_record(self):
+        repo = self.fixture(archive=True)
+        self.run_up(repo)
+        self.assertIn('層級: L4', (repo / 'ARCHIVE.md').read_text(encoding='utf-8'))
+        self.confirm_both(repo)
+        result = self.run_up(repo, finalize=True)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        self.assertEqual((repo / 'AGENTS.md').read_bytes(), upgrade.extract_online_template(SKILL)[0])
+        self.assertFalse(mig.record_path(repo, repo).exists())
+        self.assertIn('需要審閱', (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8'))
+
+
+class LayerAuditTests(Sandbox):
+    """§6-3：v22 層級標記與〈本專案例外條款〉稽核（WARN）。"""
+
+    def wf(self, clauses, ver=22, layers=True):
+        d = self.base / f'w{abs(hash((tuple(clauses), ver, layers))) % 100000}'
+        d.mkdir()
+        (d / 'AGENTS.md').write_text(f'<!-- Playbook-Version: {ver} -->\n<!-- Playbook-Variant: online -->\n',
+                                     encoding='utf-8')
+        lay = '層級: L1+L2\n' if layers else ''
+        body = '\n'.join(clauses) or '- （無）'
+        (d / 'COMPONENT_MAP.md').write_text(
+            f'# CM\n{lay}\n## 0. 六十秒進入狀況\n\n## 1. 專案根本法\n\n<!-- LOCKED:START -->\n'
+            f'### 1.6 本專案例外條款\n\n{body}\n<!-- LOCKED:END -->\n', encoding='utf-8')
+        (d / 'LLM_MEMORY.md').write_text('# M\n層級: L3\n', encoding='utf-8')
+        return [m for _, m in check.check_layers(d)]
+
+    def test_pre_v22_skipped(self):
+        self.assertEqual(self.wf(['- 亂寫'], ver=21, layers=False), [])
+
+    def test_missing_layer_and_bad_format(self):
+        msgs = self.wf(['- 亂寫'], layers=False)
+        self.assertTrue(any('NO_LAYER_MARK in COMPONENT_MAP.md' in m for m in msgs), msgs)
+        self.assertTrue(any('EXCEPTION_FORMAT' in m for m in msgs), msgs)
+
+    def test_valid_clauses_clean(self):
+        msgs = self.wf([
+            '- 常設免審｜範圍: notes/**/*.md｜依據: Supremacy (3)｜user 2026-12-17 裁「筆記免審」',
+            '- 常設免審（提案籃）｜範圍: 修憲提案.md｜依據: Supremacy (3)｜user 2026-11-25 裁「免審」',
+            '- 日誌門檻 2x｜範圍: LLM_MEMORY.md｜依據: Supremacy (1)｜user 2026-12-17 裁「放寬」',
+        ])
+        self.assertEqual(msgs, [])
+
+    def test_never_exempt_and_basket_rules(self):
+        cases = {
+            'scripts/run.py': 'EXEMPT_NEVER_SCOPE', 'docs/a.md': 'EXEMPT_NEVER_SCOPE',
+            '**/*.md': 'EXEMPT_NEVER_SCOPE', 'COMPONENT_MAP.md': 'EXEMPT_NEVER_SCOPE',
+            'ideas/提案.md': 'BASKET_UNTYPED',
+        }
+        for scope, want in cases.items():
+            with self.subTest(scope=scope):
+                msgs = self.wf([f'- 常設免審｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
+                self.assertTrue(any(want in m for m in msgs), msgs)
+        for scope in ('ideas/*.md', 'proposals/x.md', 'my-plan.md', '設計.md'):
+            with self.subTest(basket=scope):
+                msgs = self.wf([f'- 常設免審（提案籃）｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
+                self.assertTrue(any('BASKET_SCOPE' in m for m in msgs), msgs)
+        self.assertEqual(self.wf(['- 常設免審（提案籃）｜範圍: explanation.md｜依據: Supremacy (3)｜user 2026-12-17 裁「x」']), [])
+
+    def test_threshold_over_2x(self):
+        msgs = self.wf(['- 日誌門檻 3x｜範圍: LLM_MEMORY.md｜依據: Supremacy (1)｜user 2026-12-17 裁「放寬」'])
+        self.assertTrue(any('OVER_2X' in m for m in msgs), msgs)
 
 
 if __name__ == '__main__':

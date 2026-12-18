@@ -7,19 +7,19 @@
 #
 # 用法：
 #   sh tests/run_hook_tests.sh
-#   PLAYBOOK=/path/to/other.md sh .../run_hook_tests.sh   # 指定別份 playbook
+#   HOOKS_DIR=/path/to/hooks sh .../run_hook_tests.sh     # 指定別份 hooks（如 skill 副本）
 #
-# 測的是「出貨內容」：腳本直接從 src/AI_AGENT_Playbook_Online.md 的模板 6 圍籬內抽出，
-# 不另存副本，所以模板改了測試立刻跟著改，不會出現「測試通過但出貨的是舊版」。
+# 測的是「出貨內容」：直接測 SSOT `scripts/hooks/*`（v22 起模板 6 不再內嵌於 Playbook），
+# 複製至暫存區執行，不另存副本。
 #
 # 退出碼：0 = 全過；1 = 有測項失敗；2 = 抽取或環境準備失敗。
 
 set -u
 
 SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PLAYBOOK=${PLAYBOOK:-"$SELF_DIR/../src/AI_AGENT_Playbook_Online.md"}
+HOOKS_DIR=${HOOKS_DIR:-"$SELF_DIR/../scripts/hooks"}
 
-[ -f "$PLAYBOOK" ] || { echo "找不到 playbook：$PLAYBOOK" >&2; exit 2; }
+[ -f "$HOOKS_DIR/pre-commit" ] && [ -f "$HOOKS_DIR/commit-msg" ] || { echo "找不到 hooks：$HOOKS_DIR" >&2; exit 2; }
 
 WORK=$(mktemp -d 2>/dev/null) || { echo "mktemp 失敗" >&2; exit 2; }
 trap 'rm -rf "$WORK"' EXIT INT TERM
@@ -40,23 +40,11 @@ bad() {
 section() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 
 # ---------------------------------------------------------------------------
-# 從 playbook 抽出兩支腳本
-#
-# 標記行必須整行精確等於 `scripts/hooks/<name>`：——不能只用 index() 比對，
-# 因為模板 6 的標題行同時含有兩個檔名，會讓 commit-msg 抽到 pre-commit 的區塊。
+# 複製 SSOT hooks 至暫存區（去 CR：Windows autocrlf 工作樹防 dash 死鎖誤報）
 # ---------------------------------------------------------------------------
-extract_hook() {
-  awk -v want="\`scripts/hooks/$1\`：" '
-    $0 == want            { found = 1; next }
-    found && /^```sh$/    { inblock = 1; next }
-    inblock && /^```$/    { exit }
-    inblock               { print }
-  ' "$PLAYBOOK"
-}
-
 mkdir -p "$WORK/hooks"
-extract_hook pre-commit > "$WORK/hooks/pre-commit"
-extract_hook commit-msg > "$WORK/hooks/commit-msg"
+tr -d '\r' < "$HOOKS_DIR/pre-commit" > "$WORK/hooks/pre-commit"
+tr -d '\r' < "$HOOKS_DIR/commit-msg" > "$WORK/hooks/commit-msg"
 chmod +x "$WORK/hooks/pre-commit" "$WORK/hooks/commit-msg"
 
 [ -s "$WORK/hooks/pre-commit" ] || { echo "pre-commit 抽取失敗（圍籬標記可能被改動）" >&2; exit 2; }

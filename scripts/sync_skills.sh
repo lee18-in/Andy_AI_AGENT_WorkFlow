@@ -2,7 +2,7 @@
 # 單向同步母倉 SSOT 至 skills/（避免雙份手動維護漂移）
 #
 # 用法：
-#   sh scripts/sync_skills.sh          # 自 src/ 與 scripts/ 同步進 skills/ 並驗逐 byte 一致
+#   sh scripts/sync_skills.sh          # 自 src/（Playbook／CHANGELOG／templates）與 scripts/ 同步進 skills/ 並驗逐 byte 一致
 #   sh scripts/sync_skills.sh --check  # 唯讀檢查是否已同步（未同步則回傳 1）
 
 set -eu
@@ -53,52 +53,54 @@ sync_one() {
   echo "[SYNC]  $1 -> $2 (byte-identical)"
 }
 
-# Playbook 拆檔：src/ 保持單檔（供全文貼給 agent），skill 副本將文末〈版本紀錄〉拆至 *-changelog.md，
-# 主檔該節只留指引，平時導入／稽核少讀歷史；分支 C 版本比對才讀 changelog。
-split_playbook() {
-  src="$REPO_ROOT/$1"
-  main="$2"
-  log="${2%.md}-changelog.md"
-
-  if [ ! -f "$src" ]; then
-    echo "錯誤：來源檔不存在：$src" >&2
-    exit 2
-  fi
-  if [ "$(grep -c '^## 版本紀錄$' "$src")" -ne 1 ]; then
-    echo "錯誤：$1 須恰有 1 行 '## 版本紀錄'" >&2
-    exit 2
-  fi
-
-  _tmp=$(mktemp -d)
-  awk '/^## 版本紀錄$/{exit} {print}' "$src" > "$_tmp/main"
-  printf '## 版本紀錄\n\n> 已拆至同 dir `%s`（僅分支 C 版本比對時讀取）。\n' "$(basename -- "$log")" >> "$_tmp/main"
-  awk 'f{print} /^## 版本紀錄$/{f=1; print}' "$src" > "$_tmp/log"
-
-  _rc=0
-  for _pair in "main:$main" "log:$log"; do
-    _k=${_pair%%:*}
-    _dst=${_pair#*:}
-    if [ "$CHECK_ONLY" -eq 1 ]; then
-      if [ ! -f "$REPO_ROOT/$_dst" ] || ! cmp -s "$_tmp/$_k" "$REPO_ROOT/$_dst"; then
-        echo "[DRIFT] $_dst 與 $1 拆檔結果不一致（請執行 sh scripts/sync_skills.sh）" >&2
-        _rc=1
+# v22 解綁單檔自足：Playbook／CHANGELOG／模板／hooks 全線逐 byte 同步（廢 awk 拆檔與 regex 擷取）
+FAILED=0
+sync_one "src/AI_AGENT_Playbook_Online.md" "skills/agent-workflow/references/playbook-online.md" 0 || FAILED=1
+sync_one "src/AI_AGENT_Playbook_LOCAL.md" "skills/agent-workflow/references/playbook-local.md" 0 || FAILED=1
+sync_one "src/CHANGELOG_Online.md" "skills/agent-workflow/references/playbook-online-changelog.md" 0 || FAILED=1
+sync_one "src/CHANGELOG_LOCAL.md" "skills/agent-workflow/references/playbook-local-changelog.md" 0 || FAILED=1
+for _var in online local; do
+  for _src in "$REPO_ROOT"/src/templates/$_var/*.tmpl; do
+    _n=$(basename -- "$_src")
+    sync_one "src/templates/$_var/$_n" "skills/agent-workflow/templates/$_var/$_n" 0 || FAILED=1
+  done
+  # 孤兒檢查：skill 副本有而 src 無之模板 → 漂移（同步模式直接刪除）
+  for _dst in "$REPO_ROOT"/skills/agent-workflow/templates/$_var/*.tmpl; do
+    [ -f "$_dst" ] || continue
+    _n=$(basename -- "$_dst")
+    if [ ! -f "$REPO_ROOT/src/templates/$_var/$_n" ]; then
+      if [ "$CHECK_ONLY" -eq 1 ]; then
+        echo "[DRIFT] skills/agent-workflow/templates/$_var/$_n 無對應 src（孤兒）" >&2
+        FAILED=1
       else
-        echo "[OK]    $_dst == split($1)"
+        rm -f -- "$_dst"
+        echo "[RM]    skills/agent-workflow/templates/$_var/$_n (orphan)"
       fi
-    else
-      mkdir -p "$(dirname -- "$REPO_ROOT/$_dst")"
-      cp "$_tmp/$_k" "$REPO_ROOT/$_dst"
-      echo "[SYNC]  $1 -> $_dst (split)"
     fi
   done
-  rm -rf -- "$_tmp"
-  return "$_rc"
-}
-
-FAILED=0
-split_playbook "src/AI_AGENT_Playbook_Online.md" "skills/agent-workflow/references/playbook-online.md" || FAILED=1
-split_playbook "src/AI_AGENT_Playbook_LOCAL.md" "skills/agent-workflow/references/playbook-local.md" || FAILED=1
+done
+sync_one "scripts/hooks/pre-commit" "skills/agent-workflow/templates/online/hooks/pre-commit" 1 || FAILED=1
+sync_one "scripts/hooks/commit-msg" "skills/agent-workflow/templates/online/hooks/commit-msg" 1 || FAILED=1
 sync_one "scripts/check_hooks.sh" "skills/agent-workflow/scripts/check_hooks.sh" 1 || FAILED=1
+# 職人層：母倉 crafts/*.md → skills/agent-crafts/crafts/（孤兒同模板規則）
+for _src in "$REPO_ROOT"/crafts/*.md; do
+  [ -f "$_src" ] || continue
+  _n=$(basename -- "$_src")
+  sync_one "crafts/$_n" "skills/agent-crafts/crafts/$_n" 0 || FAILED=1
+done
+for _dst in "$REPO_ROOT"/skills/agent-crafts/crafts/*.md; do
+  [ -f "$_dst" ] || continue
+  _n=$(basename -- "$_dst")
+  if [ ! -f "$REPO_ROOT/crafts/$_n" ]; then
+    if [ "$CHECK_ONLY" -eq 1 ]; then
+      echo "[DRIFT] skills/agent-crafts/crafts/$_n 無對應 crafts/（孤兒）" >&2
+      FAILED=1
+    else
+      rm -f -- "$_dst"
+      echo "[RM]    skills/agent-crafts/crafts/$_n (orphan)"
+    fi
+  fi
+done
 # agent-council：原型 SSOT 在 Model_Council/（子工作流自行開發與 test），此處只單向複製執行所需檔
 sync_one "Model_Council/council.sh" "skills/agent-council/council.sh" 1 || FAILED=1
 sync_one "Model_Council/lib/council.py" "skills/agent-council/lib/council.py" 0 || FAILED=1
@@ -106,6 +108,19 @@ for _n in draft merge review; do
   sync_one "Model_Council/schemas/$_n.json" "skills/agent-council/schemas/$_n.json" 0 || FAILED=1
   sync_one "Model_Council/prompts/$_n.md" "skills/agent-council/prompts/$_n.md" 0 || FAILED=1
 done
+
+# SSOT 互驗：本倉 dogfood AGENTS.md 須與 Online 模板同版同內容（去 CR 比對：Windows autocrlf 工作樹）。
+# 本倉版號落後模板＝待遷移（v21→v22 須先於 [plan] 完成記憶遷移，r7 先遷移後覆蓋）→ 僅提示不算漂移。
+_root_ver=$(sed -n 's/^<!-- Playbook-Version: \([0-9]*\) -->.*/\1/p' "$REPO_ROOT/AGENTS.md" | head -n 1)
+_tpl_ver=$(sed -n 's/^<!-- Playbook-Version: \([0-9]*\) -->.*/\1/p' "$REPO_ROOT/src/templates/online/AGENTS.md.tmpl" | head -n 1)
+if [ -n "$_root_ver" ] && [ -n "$_tpl_ver" ] && [ "$_root_ver" -lt "$_tpl_ver" ]; then
+  echo "[PENDING] AGENTS.md v$_root_ver < 模板 v$_tpl_ver（本倉待 [plan] 記憶遷移後覆蓋）"
+elif tr -d '\r' < "$REPO_ROOT/AGENTS.md" | cmp -s - "$REPO_ROOT/src/templates/online/AGENTS.md.tmpl"; then
+  echo "[OK]    AGENTS.md == src/templates/online/AGENTS.md.tmpl"
+else
+  echo "[DRIFT] AGENTS.md 與 src/templates/online/AGENTS.md.tmpl 不一致" >&2
+  FAILED=1
+fi
 
 if [ "$CHECK_ONLY" -eq 0 ]; then
   chmod +x "$REPO_ROOT/skills/agent-workflow/scripts/workflow_scan.py" 2>/dev/null || true

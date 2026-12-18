@@ -12,10 +12,10 @@
 
 本倉以自身 dogfooding 標準三層工作流（`AGENTS.md` + `LLM_MEMORY.md` + `COMPONENT_MAP.md`），並產出兩類交付物：
 
-1. **獨立 Playbook 文件（`src/`）**：單檔複製貼給任何 LLM Agent 即可導入，分有 Git 與無 Git 雙變體：
-   - **`src/AI_AGENT_Playbook_Online.md`**（**v21**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
-   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v14**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
-2. **標準 Agent Skills（`skills/`）**：封裝 `[套WF]`（導入／升級／健檢）與 `[全同步]`／`推`（雙向同步與語意合併），搭配確定性 Python／POSIX sh 工具取代多輪人工貼文。
+1. **Playbook 程序手冊＋實體模板（`src/`）**：手冊交給 LLM Agent 執行，模板（`src/templates/*/*.md.tmpl`）以指令直接複製（v22 起解綁單檔自足），分有 Git 與無 Git 雙變體：
+   - **`src/AI_AGENT_Playbook_Online.md`**（**v22**，Git 專案）：以 commit、`git diff <交接基準 commit>..HEAD -- <dir>`、Git Hook（`pre-commit` + `commit-msg`）與 §0 環境自檢約束交接。
+   - **`src/AI_AGENT_Playbook_LOCAL.md`**（**v15**，無 Git 小專案）：以 `_handover/snapshots/<時間戳>-<階段>/` 快照資料夾與 `_handover/HOWTO.md` 交接，無腳本與環境依賴。
+2. **標準 Agent Skills（`skills/`）**：封裝 `[套WF]`（導入／升級／健檢）、`[全同步]`／`推`（雙向同步與語意合併）、`[會審]` 與職人層 `agent-crafts`（跨倉通用訣竅），搭配確定性 Python／POSIX sh 工具取代多輪人工貼文。
 
 ---
 
@@ -69,7 +69,7 @@
 ```
 Andy_AI_AGENT_WorkFlow/
 ├── .gitattributes                       ← 鎖定 shell／Python script text eol=lf（防 Linux dash CRLF 死鎖）
-├── AGENTS.md                            ← 本倉憲法（Online v21，精簡英文）
+├── AGENTS.md                            ← 本倉憲法（Online，精簡英文）
 ├── CLAUDE.md / GEMINI.md                ← 工具入口轉接頭（@./AGENTS.md）
 ├── LLM_MEMORY.md                        ← 會衰減層：目前狀態、交接基準、交接日誌
 ├── COMPONENT_MAP.md                     ← 不衰減層：六十秒進入狀況、結構契約、決策、地雷、驗證台帳
@@ -83,23 +83,26 @@ Andy_AI_AGENT_WorkFlow/
 │   ├── skills-logic-audit-2026-11-27.md ← Skills 9 項邏輯審計事證與裁定
 │   └── skills-runtime.md                ← Skills 落地契約、測試覆蓋與跨 OS 限制
 ├── src/                                 ← 【交付物】獨立 Playbook 母本（SSOT）
-│   ├── AI_AGENT_Playbook_Online.md      ← Online 變體（v21，Git）
-│   └── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 變體（v14，無 Git 快照）
+│   ├── AI_AGENT_Playbook_Online.md      ← Online 程序手冊（v22，Git）
+│   ├── AI_AGENT_Playbook_LOCAL.md       ← LOCAL 程序手冊（v15，無 Git 快照）
+│   ├── CHANGELOG_{Online,LOCAL}.md      ← 版本紀錄（分支 C 版差比對用）
+│   └── templates/{online,local}/*.md.tmpl ← 實體模板（直接複製覆蓋；hooks SSOT 為 scripts/hooks/）
+├── crafts/*.md                          ← 職人層 SSOT（跨倉通用訣竅，同步入 skills/agent-crafts/）
 ├── skills/                              ← 【交付物】標準 Agent Skills
-│   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{_workflow_lib,workflow_scan,workflow_upgrade,handover,workflow_check}.py + check_hooks.sh + references/）
+│   ├── agent-workflow/                  ← [套WF]（SKILL.md + scripts/{_workflow_lib,workflow_scan,workflow_upgrade,handover,workflow_check}.py + check_hooks.sh + references/ + templates/）
 │   ├── agent-git-sync/                  ← [全同步] / 推（SKILL.md）
+│   ├── agent-crafts/                    ← 職人層（SKILL.md + crafts/ 自母倉同步）
 │   └── agent-council/                   ← [會審]（SKILL.md；council.sh／lib／schemas／prompts 自 Model_Council/ 同步）
 ├── scripts/
 │   ├── hooks/{pre-commit, commit-msg}   ← 本倉啟用之模板 6 Git Hook（core.hooksPath=scripts/hooks）
 │   ├── check_hooks.sh                   ← 單倉／多倉 core.hooksPath 健檢（預設唯讀，--fix 僅修空值倉）
-│   ├── sync_skills.sh                   ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（Playbook〈版本紀錄〉拆成 changelog；--check 驗零漂移）
+│   ├── sync_skills.sh                   ← 逐 byte 同步 Playbook／CHANGELOG／templates／hooks／crafts／check_hooks.sh／Model_Council/ 至 skills/（--check 驗零漂移＋孤兒）
 │   ├── run_tests.py                     ← 統一精簡測試入口（5 套全過 6 行、失敗只印錯處；--verbose 看全文）
 │   └── install_local_skills.sh          ← 本機全域 Skills 安裝／更新／狀態／卸載腳本
 └── tests/
     ├── run_hook_tests.sh                ← 雙 Hook、巢狀管轄、非 ASCII、前提缺失與 v19 豁免回歸（51 測項）
     ├── run_e2e_playbook_tests.sh        ← Online／LOCAL 分支 A/B/C 與跨變體守衛 E2E（9 測項）
-    ├── test_skills.py                   ← Installer（含無 symlink 權限 fallback）／Scanner／Upgrader 沙盒測試（含 agent-council，41 測項）
-    └── extract_template.py              ← 自 Playbook 抽取模板供測試使用
+    └── test_skills.py                   ← Installer／Scanner／Upgrader（含 v21→v22 記憶遷移）／稽核沙盒測試
 ```
 
 ---

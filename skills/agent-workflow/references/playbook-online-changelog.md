@@ -1,4 +1,7 @@
-## 版本紀錄
+# CHANGELOG — AI_AGENT_Playbook_Online（版本紀錄）
+
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
+
 
 > 供分支C版本升級判定使用：每次對六份模板的規則有實質新增/修改時才 +1，純文字潤飾不算版本異動。
 
@@ -104,3 +107,12 @@
 * **v21**（2026-12-09）：§5 `Plain Replies` 補預設篇幅上限，並於 §4 明訂快速修憲授權門檻（D51）。**升級時 `AGENTS.md` 需整份覆蓋。**
   1. **§5 `Plain Replies` 增設預設上限（雙版同句）**：明訂預設 `<=10 short lines`（結論、具體影響、下一步先行），除非為操作／決策所必需或使用者追問展開，否則略去檔名路徑、commit hash 與測試／指令明細。
   2. **§4 快速修憲授權門檻（雙版同原則）**：小幅度安全修憲若欲略過提案／草案流程，須先呈現精確修改字句並取得使用者明確回覆 `同意快速修憲` 後始得改檔與同步。
+
+* **v22**（2026-12-18）：分層記憶（聯邦制 L0～L4＋職人層）＋`Script-First`＋解綁單檔自足。**升級非純憲法同步：須先於 `[plan]` 完成記憶遷移 ①～④ 與確認，最後才覆蓋 `AGENTS.md`。**
+  1. **§0 `Script-First`**：重複任務／test 優先 script／CLI；限 §1 權限內，不取代 §2.1 審閱。
+  2. **§0 `Three-File Division` → `Layered Memory (Federal Model)`**：L0 `AGENTS.md`／L1〈六十秒〉＋〈專案根本法〉／L2〈專案環境〉＋`docs/`／L3 `LLM_MEMORY.md`／L4 `ARCHIVE.md`／Crafts；`層級: Lx` 標記；L2 子檔指路表；Supremacy（下層只可收緊，例外限門檻 ≤2x 與常設免審）；〈專案根本法〉LOCKED 僅 `[plan]` 刪改；Telegraphic 升 Max Compression。
+  3. **§0 新增 `Crafts`**：跨倉通用坑標 `#職人候選`，由 `[套WF]` 稽核收件至 skill `agent-crafts`。
+  4. **縮減**：Env self-check、`ARCHIVE.md` 索引、§2 `Sync Conflicts`（細節移 `agent-git-sync`）、§2.1 首條（納常設免審）；§1 `Plan` 補定案移 L1 與 L1 重組限 `[plan]`；`Stage-independent` 補 `(L1: [plan] only)`。
+  5. **模板 2**：加 `層級: L3`；刪 B3／B4（中／長期目標移 L1）；B1 改草稿區。新 `COMPONENT_MAP.md.tmpl` 骨架。
+  6. **解綁單檔自足**：模板改 `src/templates/online/*.tmpl` 實體檔直接複製覆蓋；hooks SSOT 唯 `scripts/hooks/*`；版本紀錄拆本檔。
+  7. **分支 C v21→v22 遷移**：①中／長期目標搬 L1 ②`COMPONENT_MAP.md` 各條歸 L1／L2 ③標 `層級:` ④跨倉坑標 `#職人候選`；②④ 須逐項記結論與依據；`workflow_upgrade.py --finalize` 驗畢才覆蓋 `AGENTS.md`。

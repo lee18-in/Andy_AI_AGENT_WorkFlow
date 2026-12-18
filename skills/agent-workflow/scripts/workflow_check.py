@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import re
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -23,6 +24,119 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import _workflow_lib as _wl  # noqa: E402
+
+
+# --- v22／v15 分層記憶稽核（修憲草案 §6-3；僅 WARN，不擋）---
+V22_MIN = {"online": 22, "local": 15}
+RE_EXC = re.compile(
+    r"^-[ \t]*(?P<kind>[^｜\n]+?)[ \t]*｜[ \t]*範圍:[ \t]*(?P<scope>[^｜\n]*?)[ \t]*"
+    r"｜[ \t]*依據:[ \t]*Supremacy[ \t]*\((?P<n>[123])\)[ \t]*｜[ \t]*(?P<ruling>user[ \t]+\d{4}-\d{2}-\d{2}[ \t]*裁「[^」]+」.*)$"
+)
+NEVER_EXEMPT_DIRS = ("scripts/", "config/", "config.", "plans/", "drafts/", "src/", "skills/", "crafts/", "docs/")
+NEVER_EXEMPT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "COMPONENT_MAP.md", "修憲草案.md")
+CODE_EXT = (".py", ".sh", ".js", ".ts", ".tsx", ".jsx", ".c", ".h", ".cpp", ".hpp", ".ino", ".go", ".rs",
+            ".java", ".kt", ".cs", ".rb", ".php", ".ps1", ".bat", ".json", ".yml", ".yaml", ".toml",
+            ".ini", ".cfg", ".tmpl")
+BASKET_BAD_DIRS = ("docs/", "plans/", "drafts/", "proposals/")
+BASKET_BAD_WORDS = ("plan", "draft", "rfc", "spec", "adr")
+BASKET_BAD_ZH = ("草案", "計畫", "計劃", "規格", "設計")
+BASKET_HINTS = ("提案", "提案籃", "構想籃")
+
+
+def _variant_ver(wf_dir: Path) -> tuple[str, int]:
+    agents = wf_dir / "AGENTS.md"
+    if not agents.is_file():
+        return "", 0
+    head = agents.read_text(encoding="utf-8", errors="replace")[:512]
+    m_ver, m_var = _wl.RE_VER.search(head), _wl.RE_VAR.search(head)
+    return (m_var.group(1).lower() if m_var else ""), (int(m_ver.group(1)) if m_ver else 0)
+
+
+def _scope_hits_never(scope: str, variant: str) -> str:
+    sc = scope.strip().lstrip("./")
+    low = sc.lower()
+    dirs = NEVER_EXEMPT_DIRS + (("_handover/",) if variant == "local" else ())
+    for d in dirs:
+        if low.startswith(d) or f"/{d}" in low:
+            return d
+    base = sc.rsplit("/", 1)[-1]
+    if base in NEVER_EXEMPT_FILES:
+        return base
+    if low.endswith(CODE_EXT):
+        return "code/config ext"
+    if "hooks" in low:
+        return "hooks"
+    # 寬 glob 可展開覆蓋永不免審項（如 **/*.md、*、**）
+    if re.fullmatch(r"(\*\*/)?\*(\.md)?|\*\*(/\*)?", sc):
+        return "broad glob"
+    return ""
+
+
+def _basket_violation(scope: str) -> str:
+    sc = scope.strip()
+    if any(ch in sc for ch in "*?[") or sc.endswith("/") or ".." in sc or not sc:
+        return "must be single explicit file path"
+    low = sc.lower()
+    for d in BASKET_BAD_DIRS:
+        if low.startswith(d) or f"/{d}" in low:
+            return f"under forbidden dir {d}"
+    name = sc.rsplit("/", 1)[-1]
+    tokens = [t for t in re.split(r"[-_.\s]+", name.lower()) if t]
+    for w in BASKET_BAD_WORDS:
+        if w in tokens:
+            return f"name contains '{w}'"
+    for w in BASKET_BAD_ZH:
+        if w in name:
+            return f"name contains '{w}'"
+    return ""
+
+
+def check_layers(wf_dir: Path) -> list[tuple[str, str]]:
+    findings: list[tuple[str, str]] = []
+    variant, ver = _variant_ver(wf_dir)
+    if not variant or ver < V22_MIN.get(variant, 10**6):
+        return findings
+    marks = (("COMPONENT_MAP.md", r"^層級: L1\+L2"), ("LLM_MEMORY.md", r"^層級: L3"), ("ARCHIVE.md", r"^層級: L4"))
+    for name, pat in marks:
+        p = wf_dir / name
+        if p.is_file() and not re.search(pat, p.read_text(encoding="utf-8", errors="replace")[:4096], re.M):
+            findings.append(("WARN", f"NO_LAYER_MARK in {name}"))
+    cmap = wf_dir / "COMPONENT_MAP.md"
+    if not cmap.is_file():
+        return findings
+    text = cmap.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    m = re.search(r"^#{2,4}[ \t]+[^\n]*本專案例外條款[^\n]*\n(.*?)(?=^#{1,4}[ \t]|<!-- LOCKED:END -->|\Z)", text, re.M | re.S)
+    if not m:
+        findings.append(("WARN", "NO_EXCEPTION_SECTION in COMPONENT_MAP.md"))
+        return findings
+    for ln in m.group(1).splitlines():
+        s = ln.strip()
+        if not s.startswith("- ") or s in ("- （無）", "- (無)", "- 無"):
+            continue
+        mm = RE_EXC.match(s)
+        if not mm:
+            findings.append(("WARN", f"EXCEPTION_FORMAT: {s[:60]}"))
+            continue
+        kind, scope, n = mm.group("kind").strip(), mm.group("scope"), mm.group("n")
+        if n in ("1", "2"):
+            for num in re.findall(r"(\d+(?:\.\d+)?)[ \t]*(?:x|×|倍)", s):
+                if float(num) > 2:
+                    findings.append(("WARN", f"EXCEPTION_OVER_2X: {s[:60]}"))
+            continue
+        is_basket = re.fullmatch(r"常設免審[（(]提案籃[）)]", kind) is not None
+        if is_basket:
+            why = _basket_violation(scope)
+            if why:
+                findings.append(("WARN", f"BASKET_SCOPE({why}): {scope[:40]}"))
+            continue
+        hit = _scope_hits_never(scope, variant)
+        if hit:
+            findings.append(("WARN", f"EXEMPT_NEVER_SCOPE({hit}): {scope[:40]}"))
+        low_all = s.lower()
+        if "proposals/" in scope.lower() or "proposal" in low_all or any(h in s for h in BASKET_HINTS):
+            findings.append(("WARN", f"BASKET_UNTYPED (mark 常設免審（提案籃）): {scope[:40]}"))
+    return findings
+
 
 
 def check_workflow_dir(wf_dir: Path) -> tuple[list[tuple[str, str]], dict[str, int]]:
@@ -56,6 +170,8 @@ def check_workflow_dir(wf_dir: Path) -> tuple[list[tuple[str, str]], dict[str, i
             head4k = arch.read_text(encoding="utf-8", errors="replace")[:4096]
             if not _wl.RE_ARCHIVE_IDX.search(head4k):
                 findings.append(("FAIL", f"ARCHIVE.md={arb}B(>16KB, NO_INDEX)"))
+
+    findings.extend(check_layers(wf_dir))
 
     llm = wf_dir / "LLM_MEMORY.md"
     raw = llm.read_bytes()

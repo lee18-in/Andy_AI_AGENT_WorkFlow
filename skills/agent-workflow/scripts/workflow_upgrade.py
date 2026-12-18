@@ -34,6 +34,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import _workflow_lib as _wl  # noqa: E402
+import _l1_migrate as _mig  # noqa: E402
 
 SKIP_DIRS = _wl.SKIP_DIRS
 RE_VER = _wl.RE_VER
@@ -67,40 +68,25 @@ def find_workflow_dirs(root: Path) -> list[Path]:
 
 
 def extract_online_template(skill_dir: Path) -> tuple[bytes, int, int]:
-    pb_path = skill_dir / "references" / "playbook-online.md"
-    if not pb_path.is_file():
-        raise FileNotFoundError(f"Bundled playbook not found: {pb_path}")
-    text = pb_path.read_text(encoding="utf-8")
-    m = re.search(
-        r"### 模板 1：AGENTS\.md\n\n```markdown\n(.*?)\n```", text, re.S
-    )
-    if not m:
-        raise ValueError(f"Could not extract Template 1 from {pb_path}")
-
-    raw_t1 = m.group(1) + "\n"
-    out_lines: list[str] = []
-    skip_blank = False
-    for ln in raw_t1.splitlines(keepends=True):
-        if "⚠️ 本檔為模板" in ln:
-            skip_blank = True
-            continue
-        if skip_blank and ln.strip() == "":
-            skip_blank = False
-            continue
-        skip_blank = False
-        out_lines.append(ln)
-
-    final_text = "".join(out_lines)
+    """讀 bundled Online 憲法模板（v22 起為實體檔 templates/online/AGENTS.md.tmpl，逐 byte 生效，無擷取）。"""
+    tpl = skill_dir / "templates" / "online" / "AGENTS.md.tmpl"
+    if not tpl.is_file():
+        raise FileNotFoundError(f"Bundled template not found: {tpl}")
+    raw = tpl.read_bytes().replace(b"\r\n", b"\n")
+    final_text = raw.decode("utf-8")
     m_ver = RE_VER.search(final_text[:512])
     m_var = RE_VAR.search(final_text[:512])
     if not m_ver or not m_var or m_var.group(1).lower() != "online":
-        raise ValueError("Extracted Template 1 missing online version/variant markers")
+        raise ValueError("Template missing online version/variant markers")
+    return raw, int(m_ver.group(1)), len(final_text.splitlines())
 
-    return (
-        final_text.encode("utf-8"),
-        int(m_ver.group(1)),
-        len(final_text.splitlines()),
-    )
+
+def bundled_hook(name: str) -> bytes:
+    """模板 6 hooks SSOT 副本（templates/online/hooks/*，去 CR）。"""
+    p = Path(__file__).resolve().parent.parent / "templates" / "online" / "hooks" / name
+    if not p.is_file():
+        raise ValueError(f"missing bundled hook: {name}")
+    return p.read_bytes().replace(b"\r\n", b"\n")
 
 
 def detect_custom_agents(old_bytes: bytes, old_text: str) -> str | None:
@@ -164,19 +150,15 @@ def auxiliary_plan(wf_dir: Path, git_root: Path) -> tuple[dict[Path, bytes], boo
             warnings.append('ROOT_HOOKS_MISSING:run_at_repo_root')
         return writes, False, warnings
 
-    playbook = (Path(__file__).resolve().parent.parent / 'references/playbook-online.md').read_text(encoding='utf-8')
     for name in ('pre-commit', 'commit-msg'):
         path = git_root / 'scripts/hooks' / name
-        match = re.search(r'`scripts/hooks/' + name + r'`[：:]\s*\n+```(?:sh|bash)?\n(.*?)```', playbook, re.S)
-        if not match:
-            raise ValueError(f'missing bundled hook: {name}')
-        bundled = match.group(1).encode('utf-8')
+        bundled = bundled_hook(name)
         if not path.exists() and not path.is_symlink():
             writes[path] = bundled
         elif path.is_file() and not path.is_symlink():
             cur_txt = path.read_text(encoding='utf-8', errors='replace')
             # 僅自動升級帶標準簽名且 hook-rev 落後（含無 hook-rev 之舊版）之 Playbook hook；自訂 hook 保留不動。
-            if HOOK_SIGNATURES[name] in cur_txt and hook_rev(cur_txt) < hook_rev(match.group(1)):
+            if HOOK_SIGNATURES[name] in cur_txt and hook_rev(cur_txt) < hook_rev(bundled.decode('utf-8')):
                 writes[path] = bundled
     attrs = git_root / '.gitattributes'
     rule = 'scripts/hooks/* text eol=lf'
@@ -330,6 +312,27 @@ def process_dir(
             [],
         )
 
+    # v21→v22（修憲草案 r11 §3）：非純憲法同步；須 [plan]、先遷移 ①～④＋確認，--finalize 全驗才覆蓋 AGENTS.md
+    migrating = _mig.needs_migration(old_ver, latest_ver)
+    mig_cleanup = None
+    if migrating:
+        stage_now = _wl.parse_stage(llm_path.read_bytes().decode("utf-8", errors="replace").replace("\r\n", "\n"))
+        if stage_now != "plan":
+            return ("HOLD:NEED_PLAN", label, f"v{old_ver}->v{latest_ver} L1 migration requires stage plan (now {stage_now}); ask user to switch", [])
+        try:
+            rec_path = _mig.record_path(git_root, wf_dir)
+            if getattr(args, "confirm_item", None):
+                msg = _mig.confirm(wf_dir, git_root, rec_path, args.confirm_item, args.confirm_result or "",
+                                   args.confirm_basis or "", [f for f in (args.l2_files or "").split(",") if f])
+                return ("MIGRATING", label, msg, [])
+            if not getattr(args, "finalize", False):
+                detail, changed = _mig.migrate(wf_dir, git_root, rec_path, args.apply)
+                return ("MIGRATING", label, ("" if args.apply else "[dry-run] ") + detail, changed)
+            _mig.verify_finalize(wf_dir, rec_path)
+            mig_cleanup = rec_path
+        except _mig.MigrateHold as exc:
+            return ("HOLD:L1_MIGRATE", label, str(exc), [])
+
     llm_raw_orig = llm_path.read_bytes()
     orig_crlf = b"\r\n" in llm_raw_orig
     llm_text = llm_raw_orig.decode("utf-8").replace("\r\n", "\n")
@@ -347,7 +350,7 @@ def process_dir(
         (rc_hp == 0 and active_hp == 'scripts/hooks' and hook_has_v19)
         or (upgraded_hook_repos is not None and git_root in upgraded_hook_repos)
     )
-    needs_memory = bool(non_adapter_writes or enable_hooks or not hook_exempt)
+    needs_memory = bool(non_adapter_writes or enable_hooks or not hook_exempt or migrating)
 
     m_stage = re.search(
         r'^- 目前階段:[ \t]*(?:\*\*)?(?:\[(plan|build|maintain)\]|(plan|build|maintain))(?:\*\*)?(?:$|[ \t]*[（(]|[ \t]+(?!/)[^\n]*)',
@@ -539,10 +542,23 @@ def process_dir(
         rc, _ = run_git(git_root, 'config', 'core.hooksPath', 'scripts/hooks')
         if rc:
             return ('HOLD:WRITE_ERR', label, 'could not enable hooksPath; inspect auxiliary files', rel_files)
-    agents_path.write_bytes(template_bytes)
+    if mig_cleanup is not None:
+        # 原子替換：暫存副本先驗逐 byte 一致再 os.replace
+        tmp = agents_path.with_name(".AGENTS.md.v22tmp")
+        tmp.write_bytes(template_bytes)
+        if tmp.read_bytes() != template_bytes:
+            tmp.unlink(missing_ok=True)
+            return ("HOLD:WRITE_ERR", label, "temp copy byte-identity failed", [])
+        os.replace(tmp, agents_path)
+    else:
+        agents_path.write_bytes(template_bytes)
     if agents_path.read_bytes() != template_bytes:
         return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
     llm_path.write_bytes(out_llm_text.encode("utf-8"))
+    if mig_cleanup is not None:
+        warn = _mig.clear_record(mig_cleanup)
+        if warn:
+            detail += " | " + warn
     if upgraded_hook_repos is not None and wf_dir == git_root and will_have_v19_hook and will_use_std_hooks:
         upgraded_hook_repos.add(git_root)
     return ("UPGRADED", label, detail, rel_files)
@@ -589,6 +605,15 @@ def main() -> int:
         action="store_true",
         help="Apply even if memory thresholds are breached (for immediate manual trim)",
     )
+    parser.add_argument(
+        "--finalize",
+        action="store_true",
+        help="v21->v22: verify ①～④ + confirmations, then overwrite AGENTS.md (requires --apply to write)",
+    )
+    parser.add_argument("--confirm-item", choices=("2", "4"), help="v21->v22: record ②/④ semantic confirmation")
+    parser.add_argument("--confirm-result", choices=("完成", "不適用"), help="confirmation result")
+    parser.add_argument("--confirm-basis", default="", help="confirmation basis (range + anchors)")
+    parser.add_argument("--l2-files", default="", help="comma-separated L2 subfiles (relative) to hash with confirmation")
     parser.add_argument(
         "--now",
         default="",
@@ -637,7 +662,7 @@ def main() -> int:
         )
         roots = children if children else [target]
 
-    counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0}
+    counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0, "MIGRATING": 0}
     repo_files: dict[Path, list[str]] = {}
     repo_stages: dict[Path, set[str]] = {}
     upgraded_hook_repos: set[Path] = set()
@@ -670,7 +695,7 @@ def main() -> int:
     print(
         f"--- Summary ({mode_str}): UPGRADED={counts['UPGRADED']} | "
         f"DRY-RUN={counts['DRY-RUN']} | UP_TO_DATE={counts['UP_TO_DATE']} | "
-        f"HOLD={counts['HOLD']} ---"
+        f"MIGRATING={counts['MIGRATING']} | HOLD={counts['HOLD']} ---"
     )
 
     if args.apply and repo_files:
@@ -697,7 +722,7 @@ def main() -> int:
                 )
             )
 
-    return 3 if counts["HOLD"] > 0 else 0
+    return 3 if counts["HOLD"] > 0 or counts["MIGRATING"] > 0 else 0
 
 
 if __name__ == "__main__":

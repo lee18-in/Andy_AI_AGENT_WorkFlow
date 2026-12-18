@@ -7,3 +7,5 @@ skills/agent-workflow/scripts/check_hooks.sh text eol=lf
 skills/agent-workflow/scripts/*.py text eol=lf
 tests/*.sh text eol=lf
 tests/*.py text eol=lf
+src/templates/** text eol=lf
+skills/agent-workflow/templates/** text eol=lf

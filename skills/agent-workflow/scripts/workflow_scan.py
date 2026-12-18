@@ -31,11 +31,9 @@ def run_git(repo: Path, *args: str) -> str:
 
 def read_latest_versions(skill_dir: Path) -> dict[str, int]:
     versions: dict[str, int] = {}
-    for variant, fname in (
-        ("online", "playbook-online.md"),
-        ("local", "playbook-local.md"),
-    ):
-        p = skill_dir / "references" / fname
+    # v22 起版號唯一來源＝實體模板 templates/<variant>/AGENTS.md.tmpl
+    for variant in ("online", "local"):
+        p = skill_dir / "templates" / variant / "AGENTS.md.tmpl"
         if p.is_file():
             text = p.read_text(encoding="utf-8", errors="replace")
             m = RE_VER.search(text)
@@ -109,6 +107,14 @@ def scan_repo_or_dir(target: Path, latest: dict[str, int]) -> list[str]:
         )
         if report_hooks and action != "SETUP" and hooks_bad:
             issues.insert(0, f"HOOKS={hooks_status}")
+
+        # §6-3：列 `#職人候選`（L2 跨倉坑候選，[套WF] 稽核收件至 crafts/）
+        crafts = 0
+        for cand in [d / "COMPONENT_MAP.md", *sorted((d / "docs").glob("*.md"))]:
+            if cand.is_file():
+                crafts += cand.read_text(encoding="utf-8", errors="replace").count("#職人候選")
+        if crafts:
+            issues.append(f"CRAFT_CANDIDATES={crafts}")
 
         ver_str = f"{var} v{ver}" if ver is not None else "none"
         target_str = f"{expected_var} v{latest_ver}" if latest_ver else expected_var

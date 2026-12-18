@@ -5,7 +5,7 @@
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding。
-- **交付物**(`src/`): `AI_AGENT_Playbook_Online.md`(Git，現 **v21**)／`AI_AGENT_Playbook_LOCAL.md`(無 Git，現 **v14**)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
+- **交付物**(`src/`): Playbook 程序手冊 `AI_AGENT_Playbook_{Online,LOCAL}.md`(現 **v22／v15**)＋`CHANGELOG_*.md`＋實體模板 `templates/{online,local}/*.md.tmpl`(直接複製，hooks SSOT `scripts/hooks/*`)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
 - **Build**：無（純文件＋script／test）。
 - **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
 - **Test**(repo 根執行)：
@@ -26,19 +26,19 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 ├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單＋D52 檢2 鎖定區
 │                                   （兩 hook 第 3 行 `# hook-rev: N`＝模板 6 修訂號，獨立於 Playbook-Version；`workflow_upgrade.py` 依標準簽名＋rev 落後自動覆寫，改 hook 必 +1）
 ├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
-├── scripts/sync_skills.sh       ← 單向同步 src/、check_hooks.sh 與 Model_Council/ 會審執行檔至 skills/（Playbook 文末〈版本紀錄〉拆至 `references/playbook-*-changelog.md`；--check 驗零漂移）
+├── scripts/sync_skills.sh       ← 逐 byte 同步 Playbook／CHANGELOG→`references/`、`src/templates/`→`skills/agent-workflow/templates/`、hooks→`templates/online/hooks/`、check_hooks.sh、Model_Council/；--check 驗零漂移＋孤兒＋根 `AGENTS.md`==模板（落後版號標 PENDING）
 ├── scripts/run_tests.py         ← 統一精簡測試 runner（5 套全過 6 行、失敗只印錯處、Win 無 sh 標 SKIP 回 4；D50 P3）
 ├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
 ├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF] 含 _workflow_lib/scan/upgrade/handover/check；[全同步]；[會審]）
 ├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md, env-pitfalls.md} ← Skills 審計、落地契約、環境地雷明細
-├── AGENTS.md                    ← 規則層（Online v21，精簡英文）
+├── AGENTS.md                    ← 規則層（本倉 Online v21，待 `[plan]` 遷移後升 v22）
 ├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
 ├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
 ├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
 ├── LLM_Skills/PLAYBOOK.md       ← 外部 LLM tool/skill/memory 參考
 ├── 憲法候選議題-宣告未驗證.md   ← 2026-09-12 全機稽核事證（D29～D33）
-├── src/{AI_AGENT_Playbook_Online.md, AI_AGENT_Playbook_LOCAL.md}
-└── tests/{extract_template.py, run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}
+├── src/{AI_AGENT_Playbook_*.md, CHANGELOG_*.md, templates/{online,local}/*.md.tmpl}
+└── tests/{run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}（v22 遷移邏輯 `skills/agent-workflow/scripts/_l1_migrate.py`）
 ```
 
 ## 2. 核心決策與否決理由（D1～D52 已定案）
@@ -69,7 +69,7 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 2. **`core.hooksPath` 屬本機 `.git/config`**：不隨 `git clone` 同步，靠 §0 自檢根除靜默空轉。
 3. **POSIX sh LF 硬要求**：`.gitattributes` 須含 `scripts/hooks/* text eol=lf` 與 `tests/*.{sh,py} text eol=lf`，防 Debian/Ubuntu `dash` 因 CRLF `exit 2` 死鎖。
 4. **Win PowerShell 跑 test**：預設無 `sh`，須用 Git Bash `sh.exe`。
-5. **Playbook 升版同步點**：文首 `Playbook 版本`、模板 1 `Playbook-Version`、文末〈版本紀錄〉、**`C-Step 1` 範例版號**、LOCAL 模板 2、本倉 `AGENTS.md`，並跑 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）與全套測試（`test_skills.py` 已改動態讀版號）。
+5. **Playbook 升版同步點**：`src/templates/*/AGENTS.md.tmpl` 版號、Playbook 文首版號＋`C-Step 1` 範例版號、`CHANGELOG_*.md`、本倉 `AGENTS.md`（逐 byte＝Online 模板），並跑 `sh scripts/sync_skills.sh`（＋`--check`）與全套測試；跨需遷移版號時 `_l1_migrate.py` `MIGRATE_FROM/TO` 同步。
 6. **MSYS2 路徑與 `ln -s` 陷阱**：詳 `docs/env-pitfalls.md` §1（Win Git Bash 路徑轉換、`ln -s` 靜默深複製）。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 採 `SELF_DIR` 與 `python3` 可攜版。
 8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：詳 `docs/env-pitfalls.md` §2（`$(...)` 內禁 `case`、`${VAR}` 接全形標點、`/var`→`/private/var`）。

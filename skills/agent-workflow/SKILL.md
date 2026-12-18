@@ -36,6 +36,7 @@ The scanner reports for each target (auto-expanding a parent folder containing m
 ## Step 2: Execute by Auto-Detected Action
 
 Use progressive disclosure: read **only** the playbook matching the target's variant (`<SKILL_DIR>/references/playbook-online.md` for Git repos; `<SKILL_DIR>/references/playbook-local.md` for non-Git directories).
+Templates are real files (v22+): `<SKILL_DIR>/templates/{online,local}/*.md.tmpl` + `<SKILL_DIR>/templates/online/hooks/*`. **Copy them with commands (`cp`／`shutil.copyfile`)—NEVER retype or regex-extract template text** (Script-First, zero drift).
 
 ### Case A: `SETUP` (Not Yet Onboarded)
 1. Determine Branch A (empty/new project) vs Branch B (existing project defensive onboarding) per the matching playbook.
@@ -53,9 +54,14 @@ Use progressive disclosure: read **only** the playbook matching the target's var
    - The script retains the target's declared stage, resolves each workflow's nearest Git repo, and fills missing adapters and repo-root hooks/attributes. Existing adapters/hooks and non-empty hooksPath are preserved. Default `.git/hooks` with non-sample files prevents automatic hooksPath activation. Missing `COMPONENT_MAP.md` is reported, not fabricated. Child-only runs never write parent assets: handle reported root omissions separately within authorized scope. `UPGRADED` is not a claim of full health; inspect warnings and audit afterward.
    - **Any `[HOLD:*]` output** requires attention before retrying. Preflight holds leave files untouched; `HOLD:WRITE_ERR` may mean partial filesystem writes and must be inspected. Handle memory routing, legacy context migration, or LOCAL snapshots as appropriate.
    - Stage **only** the exact file paths printed by the script (NEVER `git add -A`) before committing.
+   - **v21→v22 layered-memory migration (NOT pure constitution sync)**: requires target stage `plan` (else `HOLD:NEED_PLAN`—ask user to switch). Flow:
+     1. `--apply` → `MIGRATING`: script saves a migration record in the Git dir, builds L1 (`〈專案根本法〉` inside LOCKED) / L2 (`〈專案環境〉`) skeleton, moves ① mid/long-term goals from `LLM_MEMORY.md` to L1, marks ③ `層級:` (L4 only if `ARCHIVE.md` exists). Re-run is idempotent.
+     2. Agent semantically does ② (route each `COMPONENT_MAP.md` item to L1/L2) and ④ (tag cross-repo pitfalls `#職人候選`), then records each: `--confirm-item 2|4 --confirm-result 完成|不適用 --confirm-basis "<range→anchors>" [--l2-files docs/x.md]`. Also log results + evidence anchors in the handover entry `驗證方式`. Editing files after confirming makes it stale—re-confirm.
+     3. `--apply --finalize`: verifies ②④ confirmed & unchanged, ① destination exactly once & source removed, ③ layers/skeleton; only then atomically overwrites `AGENTS.md` and removes the record. Any HOLD keeps the old version.
+     4. Commit as `[plan]` (LOCKED edits need `[plan]`); `COMPONENT_MAP.md` change → §2.1 review.
 2. **For LOCAL targets or manual Branch C fallback**: Read `<SKILL_DIR>/references/playbook-local.md` (or `playbook-online.md`) Branch C strictly; for C-Step 1/2 version diffs, also read the matching `playbook-*-changelog.md` (version history is split out of the bundled playbook):
    - **NEVER overwrite `LLM_MEMORY.md` status/logs**—preserve all existing status, pending reviews, and history.
-   - Check if target `AGENTS.md` had custom rules outside the standard template; record pre-overwrite reference (Online: `git log -1 --format='%h' -- AGENTS.md`; LOCAL: create pre-upgrade snapshot under `_handover/snapshots/` first), then overwrite `AGENTS.md` byte-identically from Template 1.
+   - Check if target `AGENTS.md` had custom rules outside the standard template; record pre-overwrite reference (Online: `git log -1 --format='%h' -- AGENTS.md`; LOCAL: create pre-upgrade snapshot under `_handover/snapshots/` first), then copy `templates/<variant>/AGENTS.md.tmpl` over `AGENTS.md` (byte-identical). LOCAL v14→v15 follows playbook C-Step 3 migration ①～④ (stage `plan`, snapshot-based) before overwriting.
    - Apply Pending-Review Push-Down (`〈待審下壓保護〉`), keeping original `交接基準 commit` if unresolved reviews exist, and verify memory size thresholds.
 3. For multi-repo batch upgrades: report per-repo status table (repo, old→new version, hooks, memory sizes, commit hash, and any `[HOLD:*]` items).
 

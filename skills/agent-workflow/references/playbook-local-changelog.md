@@ -1,4 +1,7 @@
-## 版本紀錄
+# CHANGELOG — AI_AGENT_Playbook_LOCAL（版本紀錄）
+
+> - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
+
 
 > 供分支 C 版本升級判定使用：每次對模板的規則有實質新增/修改時才 +1，純文字潤飾不算版本異動。
 
@@ -62,3 +65,5 @@
 * **v13**（2026-11-27）：對齊 Online v19（D45），純 Branch C 憲法同步（僅覆蓋 `AGENTS.md` 或補單行 `CLAUDE.md`/`GEMINI.md` 轉接頭）免寫 `LLM_MEMORY.md` 與免審閱（升級前基準快照仍保留）；手改 `AGENTS.md` 或混改其他檔案仍照常紀錄與送審。**升級時 `AGENTS.md` 需整份覆蓋。**
 
 * **v14**（2026-12-09）：對齊 Online v21（D51）：§5 `Plain Replies` 補預設篇幅上限（`<=10 short lines`，略去非必要檔名、hash 與測試明細）；§4 明訂小幅安全修憲略過草案前須先呈現字句並獲使用者明確回覆 `同意快速修憲`。**升級時 `AGENTS.md` 需整份覆蓋。**
+
+* **v15**（2026-12-18）：對齊 Online v22：分層記憶（L0～L4＋職人層，LOCKED 無 hook 改審閱把關）＋`Script-First`＋`ARCHIVE.md` 索引條縮減＋§2.1 首條納常設免審（永不免審清單另含 `_handover/`）＋解綁單檔自足（`src/templates/local/*.tmpl`）。**升級非純憲法同步：須先於 `plan` 建升級前快照並完成記憶遷移 ①～④ 與確認，最後才覆蓋 `AGENTS.md`。**

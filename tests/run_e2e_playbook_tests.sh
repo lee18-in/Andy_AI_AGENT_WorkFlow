@@ -19,11 +19,12 @@ fi
 TMP_BASE=$(mktemp -d)
 trap 'rm -rf "$TMP_BASE"' EXIT
 
-ONLINE_PB="$REPO_ROOT/src/AI_AGENT_Playbook_Online.md"
-LOCAL_PB="$REPO_ROOT/src/AI_AGENT_Playbook_LOCAL.md"
+# v22 起模板為 src/templates/{online,local}/*.tmpl 實體檔（直接複製覆蓋），hooks SSOT 為 scripts/hooks/*
+ONLINE_PB="$REPO_ROOT/src/templates/online"
+LOCAL_PB="$REPO_ROOT/src/templates/local"
 
-ONLINE_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$ONLINE_PB")
-LOCAL_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$LOCAL_PB")
+ONLINE_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$ONLINE_PB/AGENTS.md.tmpl")
+LOCAL_VER=$("$PYTHON_BIN" -c "import re, sys; m=re.search(r'Playbook-Version:\s*(\d+)', open(sys.argv[1], encoding='utf-8').read()); print(m.group(1) if m else '')" "$LOCAL_PB/AGENTS.md.tmpl")
 ONLINE_PREV=$((ONLINE_VER - 1))
 LOCAL_PREV=$((LOCAL_VER - 1))
 
@@ -44,10 +45,19 @@ fail() {
   printf "  \033[31mFAIL\033[0m  %s\n" "$1"
 }
 
+# 直接複製實體模板（取代舊 regex 擷取）：$1＝模板 dir，$2＝舊模板編號
 extract_template() {
-  pb="$1"
-  template_key="$2"
-  "$PYTHON_BIN" "$REPO_ROOT/tests/extract_template.py" "$pb" "$template_key"
+  case "$2" in
+    1) cat "$1/AGENTS.md.tmpl" ;;
+    2) cat "$1/LLM_MEMORY.md.tmpl" ;;
+    3) cat "$1/CLAUDE.md.tmpl" ;;
+    4) cat "$1/GEMINI.md.tmpl" ;;
+    5) cat "$1/README_HEADER.md.tmpl" ;;
+    6) cat "$1/HOWTO.md.tmpl" ;;
+    6-pre) cat "$REPO_ROOT/scripts/hooks/pre-commit" ;;
+    6-msg) cat "$REPO_ROOT/scripts/hooks/commit-msg" ;;
+    *) echo "未知模板 $2" >&2; return 2 ;;
+  esac
 }
 
 strip_template_notice() {

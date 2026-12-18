@@ -5,7 +5,7 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 16:17 / 當時階段: build
+- 最後更新: 2026-12-18 16:52 / 當時階段: build
 - 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
 - 阻塞點: 無
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 16:52 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 草案 §6 步驟 0～4：模板拆 `src/templates/*/*.tmpl`（套 v22／v15）、Playbook 瘦身＋`CHANGELOG_*`、`sync_skills.sh` 逐 byte＋孤兒＋根互驗、`_l1_migrate.py`＋upgrade `--confirm-*`／`--finalize`、check 層級／例外條款、scan 列 `#職人候選`、`crafts/`＋`agent-crafts`；刪 `extract_template.py`。
+- 驗證方式: Online 16,234 B（＝草案）／LOCAL 13,700 B；sync `--check` rc=0；e2e 9/9；test_skills 72 OK（3 skip，含遷移 10＋稽核 5 新測項）；hooks 83/85（缺 perl 2 項 Win rc=127 找不到 sh，環境限制，hook 未改）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`，查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。等待 new session（或 /clear，建議換模型）審閱；審過 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22。
+- 地雷警告: 根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`修憲草案.md` 待升版完成同次 `git rm`。
+
 ### 2026-12-18 16:17 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user「修憲開工 先修本倉 其他倉叫雲代理慢慢跑」→ 記 `修憲草案.md` r11 定案＋切 build；覆寫基準 `3cd9c48`；16:00／16:03 日誌移 `ARCHIVE.md`＋索引。
@@ -75,23 +82,10 @@
 - 下一個 agent 該做什麼: 依草案 §6 步驟 0→4 實作（模板拆 `.tmpl`、Playbook 瘦身、sync／scan／upgrade／check script、test）。
 - 地雷警告: 本倉 L1 遷移與 LOCKED 重包須 `[plan]`（草案 §6-6），build 完成後須 user 切 plan 才能遷移本倉記憶。
 
-### 2026-12-18 16:14 [plan] Codex
-
-- 完成了什麼: 審上一手，Pass，0 阻塞；15:56 封存原文與索引一致。
-- 驗證方式: 重套 r11 LF／CRLF：Online 16,234／16,347 B，LOCAL 13,701／13,807 B；strict check、diff check 通過。
-- 下一個 agent 該做什麼: 等 user 定案切 build。
-- 地雷警告: Online CRLF 餘 37 B；遷移實測待 build。
-
-### 2026-12-18 16:12 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: /clear 後覆核上一手（16:03 Gemini 審閱，僅動記憶／封存，免審）與上上一手（16:00 Codex r11 `162fa25..1b1a140`）→ 皆 Pass、0 blocking，與 16:03 結論一致。suggest：①`workflow_upgrade.py` 補「記錄 ②④ 確認」子指令自動寫遷移紀錄＋雜湊（同 16:03）；②r11 狀態行缺時間（nit）。覆寫基準 `b920c1b`；超 16 KB 移 15:56 日誌至 `ARCHIVE.md`＋索引。
-- 驗證方式: 逐行讀 r11 diff＋grep 全文核 §3／§4.9／§6-3／§6-4 一致；`workflow_check.py --strict .` OK；`git diff --check` 乾淨。**未驗**：未重跑套稿 byte（採信 Online CRLF 16,347 B 餘 37 B）、未通讀全文、未重推 13 案模擬、未重看 r4～r10。
-- 下一個 agent 該做什麼: user 若要補驗 → 寫 script 把 §1／§4 逐字套入現行 `AGENTS.md`／LOCAL 模板 1，重算 LF／CRLF byte；否則等 user 定案切 `[build]`。
-- 地雷警告: Online 餘量僅 37 B，byte 數未經本 session 獨立複算；r4～r11 未 push。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 16:12～16:14：覆核 r11 Pass 2 筆（原文見 `ARCHIVE.md`）。
 > - 12-18 16:00～16:03：r11 修訂＋new session 審 r4～r11 Pass（原文見 `ARCHIVE.md`）。
 > - 12-18 15:56：Codex 審 r10 Fail 1 blocking（②④ 未確認可升版；r11 已修，原文見 `ARCHIVE.md`）。
 > - 12-18 15:52：r10 修訂原文（15:56 Fail→r11 接續，原文見 `ARCHIVE.md`）。
