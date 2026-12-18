@@ -70,7 +70,7 @@
 
 ### 2026-12-18 16:12 [plan] Claude Code (Opus 5.5)
 
-- 完成了什麼: /clear 後覆核上一手（16:03 Gemini 審閱，僅動記憶／封存，免審）與上上一手（16:00 Codex r11 `162fa25..1b1a140`）→ 皆 Pass、0 blocking，與 16:03 結論一致。suggest：①`workflow_upgrade.py` 補「記錄 ②④ 確認」子指令自動寫遷移紀錄＋雜湊（同 16:03）；②r11 狀態行缺時間（nit）。覆寫基準 `b920c1b`。
+- 完成了什麼: /clear 後覆核上一手（16:03 Gemini 審閱，僅動記憶／封存，免審）與上上一手（16:00 Codex r11 `162fa25..1b1a140`）→ 皆 Pass、0 blocking，與 16:03 結論一致。suggest：①`workflow_upgrade.py` 補「記錄 ②④ 確認」子指令自動寫遷移紀錄＋雜湊（同 16:03）；②r11 狀態行缺時間（nit）。覆寫基準 `b920c1b`；超 16 KB 移 15:56 日誌至 `ARCHIVE.md`＋索引。
 - 驗證方式: 逐行讀 r11 diff＋grep 全文核 §3／§4.9／§6-3／§6-4 一致；`workflow_check.py --strict .` OK；`git diff --check` 乾淨。**未驗**：未重跑套稿 byte（採信 Online CRLF 16,347 B 餘 37 B）、未通讀全文、未重推 13 案模擬、未重看 r4～r10。
 - 下一個 agent 該做什麼: user 若要補驗 → 寫 script 把 §1／§4 逐字套入現行 `AGENTS.md`／LOCAL 模板 1，重算 LF／CRLF byte；否則等 user 定案切 `[build]`。
 - 地雷警告: Online 餘量僅 37 B，byte 數未經本 session 獨立複算；r4～r11 未 push。
@@ -89,16 +89,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 162fa25..HEAD -- 修憲草案.md`，驗 §3 ②④ 門檻、重跑與 §4.9／§6-4 一致；併審〈阻塞點〉範圍。等待 new session（或 /clear 清空 context，建議換模型）審閱。
 - 地雷警告: r11 草案未定案，勿升版。
 
-### 2026-12-18 15:56 [plan] Codex
-
-- 完成了什麼: 審 `a062e5d..c557291` 草案／提案，Fail 1 blocking：§3／§6-3 `--finalize` 查標題、層級、舊區消失，即使 ②未歸類、④未標候選仍可升版。前次 Script-First 阻塞已解。建議同步釐清無 ARCHIVE 倉與已搬後重跑，校正 LOCAL byte。
-- 驗證方式: 整檔套稿 LF／CRLF：Online 16,234／16,347 B（餘 37 B），LOCAL 13,701／13,807 B（與草案數字異；仍低於門檻）；依草案列舉條件模擬 ②④ 未完成反例；`workflow_check.py .`、`git diff --check`。
-- 下一個 agent 該做什麼: 等 user 裁示；草案須明訂 ②④ 逐項確認或不適用，補未完成不得升版的反例驗收，再送 new session 審閱。
-- 地雷警告: Fail 保留原基準；草案未改。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 15:56：Codex 審 r10 Fail 1 blocking（②④ 未確認可升版；r11 已修，原文見 `ARCHIVE.md`）。
 > - 12-18 15:52：r10 修訂原文（15:56 Fail→r11 接續，原文見 `ARCHIVE.md`）。
 > - 12-18 15:48：r4～r9 審閱原文（Script-First 阻塞已修，見 `ARCHIVE.md`）。
 > - 12-18 15:45：r9 Script-First 修訂（r10 接續，原文見 `ARCHIVE.md`）。
