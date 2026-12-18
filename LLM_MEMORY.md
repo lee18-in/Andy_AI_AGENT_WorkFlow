@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 16:12 / 當時階段: plan（r11 第二意見覆核 Pass，待 user 定案）
-- 交接基準 commit: b920c1b [plan] new session 審修憲草案 r4～r11 通過，待 user 定案
+- 最後更新: 2026-12-18 16:14 / 當時階段: plan（覆核上一手通過，待 user 定案）
+- 交接基準 commit: 9816f6b [plan] LLM_MEMORY 超 16 KB：封存 15:56 日誌
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r11 已審閱通過，待 user 定案並切 `[build]`。
 - 阻塞點: 無
 - 已解除: 2026-12-18 16:03 new session 審修憲草案 r4～r11＋修憲提案通過 `a062e5d..1b1a140`；2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 16:14 [plan] Codex
+
+- 完成了什麼: 審上一手，Pass，0 阻塞；15:56 封存原文與索引一致。
+- 驗證方式: 重套 r11 LF／CRLF：Online 16,234／16,347 B，LOCAL 13,701／13,807 B；strict check、diff check 通過。
+- 下一個 agent 該做什麼: 等 user 定案切 build。
+- 地雷警告: Online CRLF 餘 37 B；遷移實測待 build。
 
 ### 2026-12-18 16:12 [plan] Claude Code (Opus 5.5)
 
