@@ -5,12 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:08 / 當時階段: build
-- 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
-- 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
-- 阻塞點:
-  - 2026-12-18 16:52 需要審閱（`3cd9c48..HEAD`）：17:06 四組與 21:04 macOS 審閱 1 blocking＋2 順修均已修並補 regression test，待 new session 複審 `3cd9c48..HEAD`。
-- 已解除: 12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
+- 最後更新: 2026-12-18 21:11 / 當時階段: build
+- 交接基準 commit: c0dc3bc [build] 修 macOS Bash 3.2 變數寫法、補 SKILL.md --apply 與 regression test
+- 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build 已審過（本倉 v22 實作完成）；下一步待 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22；他倉 user 交雲端 agent；D52 ⑤試行至 12-31。
+- 阻塞點: （無）
+- 已解除: 12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -68,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 21:11 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session 複審 `3cd9c48..c0dc3bc`（v22/v15 build＋17:37／21:08 修正）：Pass。17:06 四組（目標段計數／合併標題 HOLD、confirm 須 `--apply`＋壞紀錄 HOLD＋先 LLM 後原子換 AGENTS、提案籃禁區／空範圍／glob 展開、Playbook 覆蓋移遷移第 4 步後）與 21:04 Bash 3.2 修正皆到位；移除〈阻塞點〉，基準覆蓋至 `c0dc3bc`。
+- 驗證方式: macOS `python3 scripts/run_tests.py` 5/5 PASS（sync 31、skills 84、council 58、hooks 87、e2e 14）；script 核草案 §1／§4 16 段逐字區塊皆在模板；`workflow_check.py` 0 警告；`git diff --check` 無誤。
+- 下一個 agent 該做什麼: 待 user 切 `[plan]` 遷移本倉（`workflow_upgrade.py --apply`→②④ `--confirm`→`--finalize --apply`）。suggest（未套用）：① `--confirm-item` 對 workspace 多倉目標會對所有遷移中倉寫同一確認，宜限單一 dir；② Bash 3.2 regression 未涵蓋 `scripts/hooks/*` 與 `skills/*/scripts/*.sh`。
+- 地雷警告: 未 push；根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`COMPONENT_MAP.md` 16,250 B 近 16 KB 門檻。
 
 ### 2026-12-18 21:08 [build] Antigravity (Gemini 4 Neon)
 
