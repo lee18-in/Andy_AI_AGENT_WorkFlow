@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 14:20 修憲草案 r6 交接原文`｜r6 修 LOCAL 4.4～4.6 2 blocking＋全採 8 suggest（r7 已接續修妥）
 - 2026-12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-18 13:55～14:10 修憲草案 r5 與 r4＋r5 會審 Fail 交接原文`｜r5 補 LOCAL 逐字稿與提案籃規則、r4＋r5 會審 Fail 2 blocking（r6 已修）
 - 2026-12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-18 13:31～13:50 修憲草案 r4 與 r4 會審 Fail 交接原文`｜r4 提案籃免審修訂、r4 會審 Fail 3 blocking（r5 已修，待審併阻塞點）
 - 2026-12-17～12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-17 11:58～12-18 13:20 修憲草案 r3 會審與審過交接原文`｜r3 會審 degraded、new session 審 r3 通過＋S1／suggest②
@@ -636,4 +637,13 @@
 - 完成了什麼: user 13:54 裁 3C（Online／LOCAL 同次升版）→ `修憲草案.md` r5：B1 Supremacy (3) 提案籃句移出 NEVER 清單成獨立分句（−1 B）＋§3／§6-3 提案籃限單一明確檔名、禁 glob／目錄／禁用位置與檔名樣式（WARN 機檢）；B2 日期→2026-11-25；B3 §4 補 LOCAL v15 逐字稿 4.1～4.9（LOCKED 無 hook 改審閱、Crafts user 手動收件、保留快照排除／Branch C 括號、C-Step 手動遷移須 plan）；S6 九段→十段。其餘 11 suggest 未採。
 - 驗證方式: scratchpad `sim.py` 套 13 block 入 Online `AGENTS.md`／LOCAL 模板 1，每處 assert 唯一：Online 16,236 B（CRLF 16,348）、LOCAL 13,615 B（CRLF 13,719）；`git diff --check`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4＋r5 一併）：LOCAL 逐字稿是否漏 LOCAL 獨有條文、Supremacy LOCAL 版去 hooks 加 `_handover/` 是否妥、提案籃規則可否機檢。等待 new session（或 /clear）或 `[會審]` 審閱。
+- 地雷警告: Online CRLF 餘量僅 36 B。
+
+## 2026-12-18 封存：12-18 14:20 修憲草案 r6 交接原文
+
+### 2026-12-18 14:20 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 14:15 裁「2A 3處理」→ `修憲草案.md` r6：BL1 LOCAL 4.4／4.5 拆獨立 block（`cross-project`／`(same handover)`）；BL2 LOCAL 4.6 §2.1 首條補回 v14 括號（`per §0 Supremacy (including …)`）；8 suggest 全採：S1 提案籃單一檔案路徑＋不分大小寫詞界禁用詞（加 adr／計劃／規格／設計）、S2 §6-3 例外辨識、S3 改記 §5 風險（不增常駐 byte）、S4 規則條文定義、S5 遷移快照填 `plan`＋勾選連動、S6 模板 2 B1 標題、S7 骨架註 LOCKED、S8 LOCAL 禁 `_handover/`＋byte 口徑。封存 13:31／13:50 日誌防 16 KB。
+- 驗證方式: 每處替換 python assert 唯一命中；LOCAL 逐行 byte 差 +8 → 13,623 B（CRLF 13,727）；Online 未動 16,236 B；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r6 一併；重點 LOCAL 4.4～4.6 句法、提案籃詞界規則可否機檢且不誤殺）。等待 new session（或 /clear）或 `[會審]` 審閱。
 - 地雷警告: Online CRLF 餘量僅 36 B。
