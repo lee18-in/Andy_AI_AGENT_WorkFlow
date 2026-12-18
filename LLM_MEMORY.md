@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 13:50 / 當時階段: plan（r4 全文會審 Fail 3 blocking）
+- 最後更新: 2026-12-18 13:55 / 當時階段: plan（修憲草案 r5：修 3 blocking＋LOCAL v15 逐字稿）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r4 修訂（user 1B）待審（plan）。
-- 阻塞點: 修憲草案 r4 `a062e5d..HEAD -- 修憲草案.md` 2026-12-18 13:50 會審 **Fail 3 blocking**（B1 提案籃界線不可機檢、B2 日期誤植、B3 LOCAL 逐字稿缺；詳〈F〉13:50），待 user 裁 B3 後 plan 修 r5 再審。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15 同次升版，user 3C）r5 待審（plan）。
+- 阻塞點: 修憲草案 r4＋r5 待審 `a062e5d..HEAD -- 修憲草案.md`（r4 13:50 會審 Fail 3 blocking → r5 修訂＋LOCAL v15 逐字稿，user 3C 同次升版；詳〈F〉13:55）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 13:55 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 13:54 裁 3C（Online／LOCAL 同次升版）→ `修憲草案.md` r5：B1 Supremacy (3) 提案籃句移出 NEVER 清單（−1 B）＋§3／§6-3 提案籃限單一明確檔名、禁 glob／目錄／禁用位置與檔名樣式（WARN 機檢）；B2 日期→2026-11-25；B3 §4 補 LOCAL v15 逐字稿 4.1～4.9（LOCKED 無 hook 改審閱、Crafts user 手動收件、保留快照排除／Branch C 括號、C-Step 手動遷移須 plan）；S6 九段→十段。其餘 11 suggest 未採。
+- 驗證方式: scratchpad `sim.py` 套 13 block 入 Online `AGENTS.md`／LOCAL 模板 1，每處 assert 唯一：Online 16,236 B（CRLF 16,348）、LOCAL 13,615 B（CRLF 13,719）；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4＋r5 一併）：LOCAL 逐字稿是否漏 LOCAL 獨有條文、Supremacy LOCAL 版去 hooks 加 `_handover/` 是否妥、提案籃規則可否機檢。等待 new session（或 /clear）或 `[會審]` 審閱。
+- 地雷警告: Online CRLF 餘量僅 36 B。
+
 ### 2026-12-18 13:50 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: `[MC aah cam . cam aah . cam]` 會審草案全文＋r4 diff `a062e5d..HEAD`：status=converged、2 輪 6 呼叫，**結論 Fail 3 blocking**：B1 純構想提案籃界線不可機檢（§6-3 限單一明確檔名、glob／目錄 WARN；Supremacy (3) 括號移清單尾 0 B 或獨立分句 −1 B，禁長句超 CRLF 門檻）；B2 例外條款日期 `2025-11-25`→`2026-11-25`；B3 LOCAL v15 逐字稿缺，與 §0「無待裁項」、§6-1 改 LOCAL 矛盾（擇一：本次只定案 Online／拆兩次升版）。12 suggest 未套用（S1 `(L1/LOCKED: [plan] only)`、S6「九段」→「十段」、S10〈使用規則〉放免審籃有放寬風險等）。byte 16,237 B 雙方驗算吻合。
@@ -82,23 +89,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（drafts／proposal basket 界線是否可機檢、是否誤放行設計提案）。等待 new session（或 /clear）審閱。
 - 地雷警告: 常駐餘量僅 147 B（CRLF 35 B），再增條須先縮。
 
-### 2026-12-18 13:20 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: /clear 後 new session 審 r3（`git diff 75b923b..HEAD -- 修憲草案.md`）→ **通過**：R3-1 §1.5／§3 `HOLD:NEED_PLAN`／§6-6 解 LOCKED 遷移死鎖；R3-2 Supremacy (3)＋§6-3 補清單＋寬 glob；與 D52 檢2 純勾選排除（R1）相容。suggest：①S1 需 user 裁 ②§0 Anti-Bloat `Stage-independent` 未加「L1 例外」，與新句「非 plan 時 L1 超門檻記阻塞」字面衝突，建議補 1 短語（餘 231 B 內）。覆寫基準。
-- 驗證方式: diff 中 §1 異動行 byte 差 +110，16,043+110=16,153 與宣稱相符；`AGENTS.md` 現 LF（CRLF 數僅 Windows checkout 參考）。
-- 下一個 agent 該做什麼: user 裁 S1（保留 `修憲提案.md` 免審須改 Supremacy (3) 或列例外；廢止則改 `修憲提案.md`〈使用規則〉）＋是否採 suggest②，再 plan 修 r4／定案。
-- 地雷警告: 無。
-
-### 2026-12-17 11:58 [plan] Claude Code (Opus 5.5)
-
-- 完成了什麼: r3 `[會審]`（同組合）status=unresolved、degraded=claude（1 輪 6 呼叫）；單側結論 Pass 0 blocking、10 suggest（S1 高優先：`修憲提案.md` 常設免審與新清單衝突待 user 裁）。依 §2.1 degraded 不算會審通過。
-- 驗證方式: 會審 `final.md`（已刪，摘要見〈阻塞點〉）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：new session（或 /clear）審 `75b923b..HEAD -- 修憲草案.md`，或 user 重跑 `[會審]`；並請 user 裁 S1。
-- 地雷警告: 用量上限中斷；本批 commit 未 push。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-17 11:58～12-18 13:20：r3 會審 degraded 與 new session 審 r3 通過 2 筆（2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-17 11:06～11:54：D52 步驟④9 倉同步、修憲草案 r2→r3 修訂與 r2 會審 Fail 共 5 筆（r3 已於 12-18 審過；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-17 10:54～10:59：阻塞點會審（①②Fail／③通過）與 D52 會審修正（11:03 user 簽結）2 筆（2026-12-17 搬入 `ARCHIVE.md`）。
 > - 12-17 09:29／09:48：分層記憶修憲草案擬定與 D52 對齊（待審點併〈阻塞點〉，2026-12-17 搬入 `ARCHIVE.md`）。

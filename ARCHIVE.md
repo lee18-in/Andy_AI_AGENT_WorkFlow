@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-17～12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-17 11:58～12-18 13:20 修憲草案 r3 會審與審過交接原文`｜r3 會審 degraded、new session 審 r3 通過＋S1／suggest②
 - 2026-12-18｜#封存 #修憲草案 #D52｜錨點：`2026-12-18 封存：12-17 11:06～11:54 D52 同步與修憲草案 r2→r3 交接原文`｜D52 九倉同步、r2 修訂／會審 Fail、r3 修訂、職人候選 5 筆（r3 已審過）
 - 2026-12-17｜#會審 #修憲草案 #r2｜錨點：`## 2026-12-17 會審報告：review-draft-r2-1217`｜修憲草案 r2 會審 Fail：2 blocking（LOCKED 遷移死鎖、免審清單漏項）
 - 2026-12-17｜#封存 #會審 #D52｜錨點：`## 2026-12-17 封存：12-17 10:54～10:59 會審與 D52 修正交接原文`｜阻塞點會審結果與 D52 兩 blocking 修正 2 筆原文（已簽結）
@@ -586,3 +587,19 @@
 - 驗證方式: 8 倉 hook 與本倉 `cmp` 一致、各倉 commit 經新 hook 通過、`status` 乾淨；`workflow_upgrade.py --dry-run` 38 工作流 `UP_TO_DATE`／0 HOLD；未 push。
 - 下一個 agent 該做什麼: ⑤試行至 2026-12-31 統計誤報（各倉日誌／user 回報）。
 - 地雷警告: 升級器對「AGENTS 未變、只升 hook」仍寫「v21→v21 整份覆蓋」日誌，須人工改寫。
+
+## 2026-12-18 封存：12-17 11:58～12-18 13:20 修憲草案 r3 會審與審過交接原文
+
+### 2026-12-18 13:20 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後 new session 審 r3（`git diff 75b923b..HEAD -- 修憲草案.md`）→ **通過**：R3-1 §1.5／§3 `HOLD:NEED_PLAN`／§6-6 解 LOCKED 遷移死鎖；R3-2 Supremacy (3)＋§6-3 補清單＋寬 glob；與 D52 檢2 純勾選排除（R1）相容。suggest：①S1 需 user 裁 ②§0 Anti-Bloat `Stage-independent` 未加「L1 例外」，與新句「非 plan 時 L1 超門檻記阻塞」字面衝突，建議補 1 短語（餘 231 B 內）。覆寫基準。
+- 驗證方式: diff 中 §1 異動行 byte 差 +110，16,043+110=16,153 與宣稱相符；`AGENTS.md` 現 LF（CRLF 數僅 Windows checkout 參考）。
+- 下一個 agent 該做什麼: user 裁 S1（保留 `修憲提案.md` 免審須改 Supremacy (3) 或列例外；廢止則改 `修憲提案.md`〈使用規則〉）＋是否採 suggest②，再 plan 修 r4／定案。
+- 地雷警告: 無。
+
+### 2026-12-17 11:58 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: r3 `[會審]`（同組合）status=unresolved、degraded=claude（1 輪 6 呼叫）；單側結論 Pass 0 blocking、10 suggest（S1 高優先：`修憲提案.md` 常設免審與新清單衝突待 user 裁）。依 §2.1 degraded 不算會審通過。
+- 驗證方式: 會審 `final.md`（已刪，摘要見〈阻塞點〉）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：new session（或 /clear）審 `75b923b..HEAD -- 修憲草案.md`，或 user 重跑 `[會審]`；並請 user 裁 S1。
+- 地雷警告: 用量上限中斷；本批 commit 未 push。
