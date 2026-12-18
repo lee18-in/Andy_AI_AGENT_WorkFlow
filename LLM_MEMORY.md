@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 15:41 / 當時階段: plan（修憲草案 r8 併入解綁單檔自足待審）
+- 最後更新: 2026-12-18 15:45 / 當時階段: plan（修憲草案 r9 新增高優先權 Script-First 省 token 條文待審）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15 同次升版＋解綁單檔自足）r8 待審（plan）。
-- 阻塞點: 修憲草案 r4～r8 待審 `a062e5d..HEAD -- 修憲草案.md`（r7 修妥 r6 2 blocking；r8 依 user 1B 併入 §4B 解綁單檔自足、`src/templates/*.tmpl` 直接指令覆蓋）。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r9 待審（plan）。
+- 阻塞點: 修憲草案 r4～r9 待審 `a062e5d..HEAD -- 修憲草案.md`（r7 修 r6 兩阻塞；r8 §4B 解綁單檔自足；r9 §0 增高優先權 `Script-First` 省 token 條文並等量精簡守 16 KB）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 15:45 [plan] Antigravity (Gemini 4 Neon High)
+
+- 完成了什麼: 依 user 15:42～15:43 指示（重複調用功能／測試優先規劃跑程式指令、一次性不寫程式、一切省 token）修 `修憲草案.md` r9：Online §1.0 與 LOCAL §4.0 於 `## 0. Mandatory First Step` 頂端加高優先權 `Script-First (High Priority, Minimize Tokens)`；同步於本草案 §1.1/1.2/1.5/1.6 與 §4.1/4.2/4.5 等量精簡措辭（零刪紅線與門檻），反增 CRLF 餘量至 44 B。§0：15:22 Codex 審閱紀錄移 `ARCHIVE.md`＋索引。
+- 驗證方式: 模擬套稿 16 block 逐處唯一命中＋實算：Online 16,227 B（CRLF 16,340，餘 44 B）、LOCAL 13,646 B（CRLF 13,750）；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r9；驗 r9 `Script-First` 條文與精簡是否保紅線、r8 §4B `.tmpl` 契約、r7 兩阻塞）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 保留原基準 `2808d93`；r7～r9 皆未 push。
+
 ### 2026-12-18 15:41 [plan] Antigravity (Gemini 4 Neon High)
 
 - 完成了什麼: user 15:36 裁「解綁單檔自足、省 token、`src/` 獨立現行檔直接指令覆蓋」＋1B → 修 `修憲草案.md` r8（新增 §4B 並同步 §0/§2/§3/§4.8/§4.9/§5/§6）：Playbook 瘦身純步驟、模板拆 `src/templates/{online,local}/*.tmpl`（防誤判錨點/IDE 並去警語行）、changelog 拆 `src/CHANGELOG_*.md`、hooks 唯留 `scripts/hooks/*`；升版直接複製覆蓋（v22/v15 守先遷移後覆蓋）；`sync_skills.sh` 改 `sync_one`＋SSOT 互驗、退役 `extract_template.py`。不動憲法本文。§0：14:20 移 `ARCHIVE.md`＋索引。
@@ -82,16 +89,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r7；驗提案籃類型與防呆、兩版原子升版與失敗不改版號）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
 - 地雷警告: 保留原基準 `2808d93`；Online CRLF 餘 36 B；未 push。
 
-### 2026-12-18 15:22 [plan] Codex
-
-- 完成了什麼: 新 session 審 r4～r6，LOCAL 前次 2 項已解；Fail 2 項。①§6-3 關鍵字辨識漏 §3 自帶範例、`ideas/**/*.md` 裁示「構想籃免審」；提案籃用明確類型套單一檔案規則。②Online 手動 C-Step 2 仍可分選憲法／遷移，版號先改會跳過重試；LOCAL 僅單向綁定。兩版同綁、遷移完成才更新版號。
-- 驗證方式: `git diff --check`、依兩版原文唯一匹配套稿；CRLF 16,348／13,727 B；依 §6-3 模擬辨識、核對兩版 C-Step。
-- 下一個 agent 該做什麼: user 裁示後改 r7 §3／§6-3、§4.9；驗 `修憲提案.md` 可過、`ideas/**/*.md` 提案籃告警、兩版遷移失敗或取消時版號不變，再交 new session 審。
-- 地雷警告: 保留原基準。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 15:22：Codex 審 r4～r6 Fail 2 blocking 1 筆（r7 已修；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 14:20：r6 修 LOCAL 2 blocking＋8 suggest 1 筆（r7/r8 已接續；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 13:55～14:10：r5 補 LOCAL 逐字稿與 r4＋r5 會審 Fail 2 筆（r6 已修；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 13:31～13:50：r4 修訂與 r4 會審 Fail 2 筆（r5／r6 已修，待審併〈阻塞點〉；2026-12-18 搬入 `ARCHIVE.md`）。
