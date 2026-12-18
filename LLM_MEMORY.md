@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 16:03 / 當時階段: plan（修憲草案 r11 審過，待 user 定案）
-- 交接基準 commit: 1b1a140 [plan] 修憲草案 r11：遷移完成確認後才升版
+- 最後更新: 2026-12-18 16:12 / 當時階段: plan（r11 第二意見覆核 Pass，待 user 定案）
+- 交接基準 commit: b920c1b [plan] new session 審修憲草案 r4～r11 通過，待 user 定案
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r11 已審閱通過，待 user 定案並切 `[build]`。
 - 阻塞點: 無
 - 已解除: 2026-12-18 16:03 new session 審修憲草案 r4～r11＋修憲提案通過 `a062e5d..1b1a140`；2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 16:12 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後覆核上一手（16:03 Gemini 審閱，僅動記憶／封存，免審）與上上一手（16:00 Codex r11 `162fa25..1b1a140`）→ 皆 Pass、0 blocking，與 16:03 結論一致。suggest：①`workflow_upgrade.py` 補「記錄 ②④ 確認」子指令自動寫遷移紀錄＋雜湊（同 16:03）；②r11 狀態行缺時間（nit）。覆寫基準 `b920c1b`。
+- 驗證方式: 逐行讀 r11 diff＋grep 全文核 §3／§4.9／§6-3／§6-4 一致；`workflow_check.py --strict .` OK；`git diff --check` 乾淨。**未驗**：未重跑套稿 byte（採信 Online CRLF 16,347 B 餘 37 B）、未通讀全文、未重推 13 案模擬、未重看 r4～r10。
+- 下一個 agent 該做什麼: user 若要補驗 → 寫 script 把 §1／§4 逐字套入現行 `AGENTS.md`／LOCAL 模板 1，重算 LF／CRLF byte；否則等 user 定案切 `[build]`。
+- 地雷警告: Online 餘量僅 37 B，byte 數未經本 session 獨立複算；r4～r11 未 push。
 
 ### 2026-12-18 16:03 [plan] Antigravity (Gemini 4 Neon High)
 
