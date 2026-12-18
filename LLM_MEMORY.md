@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:24 / 當時階段: build
-- 交接基準 commit: 6c7d927 [build] 限 --confirm-item 僅單工作流目錄並擴充 Bash 3.2 測試涵蓋範圍
+- 最後更新: 2026-12-18 21:35 / 當時階段: build
+- 交接基準 commit: e32bd15 [build] 封存 12-18 17:37～21:08 舊日誌，LLM_MEMORY.md 降回 16 KB 以下
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build 已審過（本倉 v22 實作完成）；下一步待 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22；他倉 user 交雲端 agent；D52 ⑤試行至 12-31。
 - 阻塞點: （無）
 - 已解除: 12-18 21:24 `6ea6e83..6c7d927`（`--confirm-item` 單 dir＋Bash 3.2 test 擴充）new session 複審 Pass；12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 21:35 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「直接改這版」→ 確認選 1A，套 21:24 複審 2 suggest：① `skills/agent-workflow/SKILL.md` v22 流程第 2 步補註 `--confirm-item` 限單一工作流 dir（workspace rc=2、不遞迴巢狀）；② `COMPONENT_MAP.md`〈六十秒〉test 數更新（sync 13→31、skills 83→85）。純文件，未動 code。
+- 驗證方式: macOS `python3 scripts/run_tests.py` 5/5 PASS（sync 31、skills 85、council 58、hooks 87、e2e 14）；`workflow_upgrade.py:686-693` 核對 rc=2 條件與註記一致。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e32bd15..HEAD`（`SKILL.md` 註記措辭是否與 code 行為一致、`COMPONENT_MAP.md` 數字）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後待 user 切 `[plan]` 遷移本倉升 v22。
+- 地雷警告: 未 push；根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`COMPONENT_MAP.md` 約 16.25 KB 近 16 KB 門檻。
 
 ### 2026-12-18 21:24 [build] Claude Code (Opus 5.5)
 
