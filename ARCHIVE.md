@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:33～15:41 修憲草案 r7／r8 交接原文`｜r7 提案籃類型＋升版原子綁定、r8 解綁單檔自足 `.tmpl`（r9 接續）
 - 2026-12-18｜#封存 #修憲草案 #審閱｜錨點：`2026-12-18 封存：12-18 15:22 修憲草案 r6 審閱 Fail 交接原文`｜Codex 審 r4～r6 Fail 2 blocking（提案籃漏辨識、升版可拆選；r7 已修）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 14:20 修憲草案 r6 交接原文`｜r6 修 LOCAL 4.4～4.6 2 blocking＋全採 8 suggest（r7 已接續修妥）
 - 2026-12-18｜#封存 #修憲草案 #會審｜錨點：`2026-12-18 封存：12-18 13:55～14:10 修憲草案 r5 與 r4＋r5 會審 Fail 交接原文`｜r5 補 LOCAL 逐字稿與提案籃規則、r4＋r5 會審 Fail 2 blocking（r6 已修）
@@ -657,3 +658,19 @@
 - 驗證方式: `git diff --check`、依兩版原文唯一匹配套稿；CRLF 16,348／13,727 B；依 §6-3 模擬辨識、核對兩版 C-Step。
 - 下一個 agent 該做什麼: user 裁示後改 r7 §3／§6-3、§4.9；驗 `修憲提案.md` 可過、`ideas/**/*.md` 提案籃告警、兩版遷移失敗或取消時版號不變，再交 new session 審。
 - 地雷警告: 保留原基準。
+
+## 2026-12-18 封存：12-18 15:33～15:41 修憲草案 r7／r8 交接原文
+
+### 2026-12-18 15:41 [plan] Antigravity (Gemini 4 Neon High)
+
+- 完成了什麼: user 15:36 裁「解綁單檔自足、省 token、`src/` 獨立現行檔直接指令覆蓋」＋1B → 修 `修憲草案.md` r8（新增 §4B 並同步 §0/§2/§3/§4.8/§4.9/§5/§6）：Playbook 瘦身純步驟、模板拆 `src/templates/{online,local}/*.tmpl`（防誤判錨點/IDE 並去警語行）、changelog 拆 `src/CHANGELOG_*.md`、hooks 唯留 `scripts/hooks/*`；升版直接複製覆蓋（v22/v15 守先遷移後覆蓋）；`sync_skills.sh` 改 `sync_one`＋SSOT 互驗、退役 `extract_template.py`。不動憲法本文。§0：14:20 移 `ARCHIVE.md`＋索引。
+- 驗證方式: 核對 `pre-commit`/`_workflow_lib.py`/`install_local_skills.sh`/`sync_skills.sh`/tests；15 block 未變；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r8；驗 r7 兩阻塞＋r8 §4B `.tmpl` 契約與同步/測試清單）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 保留原基準 `2808d93`；Online CRLF 餘 36 B；r7＋r8 未 push。
+
+### 2026-12-18 15:33 [plan] Antigravity (Gemini 4 Neon High)
+
+- 完成了什麼: `[全同步]` 快轉 `5e79d5c..a2558b1` 複核 r6 2 blocking，依 user「直接改草案」修 `修憲草案.md` r7：①§0/§3/§4.9/§5/§6-3/§6-6 提案籃改明確類型 `常設免審（提案籃）` 強制單一檔案路徑，一般 `常設免審` 留防呆 WARN；②§3（Online 手動＋`workflow_upgrade.py`）與 §4.9（LOCAL）將升版與遷移①～④綁成單一選項，先 `[plan]` 預檢並完成遷移才覆蓋 `AGENTS.md` 改版號（HOLD/失敗/取消不改）。不動憲法本文。§0：13:55/14:10 兩筆移 `ARCHIVE.md`＋索引。
+- 驗證方式: 套稿 15 block 唯一命中（Online 16,236/CRLF 16,348 B；LOCAL 13,623/CRLF 13,727 B）；提案籃 10 案例全過；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r7；驗提案籃類型與防呆、兩版原子升版與失敗不改版號）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 保留原基準 `2808d93`；Online CRLF 餘 36 B；未 push。
