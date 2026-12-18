@@ -1,8 +1,8 @@
 > - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
-# 環境地雷明細（`COMPONENT_MAP.md` §3 分流子檔）
+# 環境地雷明細（`COMPONENT_MAP.md`〈專案環境〉分流子檔）
 
-> 觸發：改 shell script、`install_local_skills.sh`、`workflow_upgrade.py`，或於 Win Git Bash／macOS 跑 test 前讀。分層記憶定案後擬收入 `crafts/`。
+> 觸發：改 shell script、`install_local_skills.sh`、`workflow_upgrade.py`，或於 Win Git Bash／macOS 跑 test 前讀。跨倉通則已收 `crafts/windows-gitbash.md`／`crafts/macos-shell.md`。
 
 ## 1. MSYS2 路徑與 `ln -s` 陷阱
 

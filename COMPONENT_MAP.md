@@ -2,48 +2,42 @@
 
 > - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
+層級: L1+L2（L1＝〈六十秒進入狀況〉＋〈專案根本法〉；L2＝〈專案環境〉；規則見 AGENTS.md §0）
+
 ## 0. 六十秒進入狀況
 
 - **定位**：開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding。
-- **交付物**(`src/`): Playbook 程序手冊 `AI_AGENT_Playbook_{Online,LOCAL}.md`(現 **v22／v15**)＋`CHANGELOG_*.md`＋實體模板 `templates/{online,local}/*.md.tmpl`(直接複製，hooks SSOT `scripts/hooks/*`)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`)。
+- **交付物**(`src/`): Playbook 程序手冊 `AI_AGENT_Playbook_{Online,LOCAL}.md`(現 **v22／v15**)＋`CHANGELOG_*.md`＋實體模板 `templates/{online,local}/*.md.tmpl`(直接複製，hooks SSOT `scripts/hooks/*`)；`skills/`(`agent-workflow`／`agent-git-sync`／`agent-council`／`agent-crafts`)；職人層 `crafts/`。
 - **Build**：無（純文件＋script／test）。
-- **Skills 審計／實作**：`docs/skills-logic-audit-2026-11-27.md`（9 項裁定，例外 D42）；`docs/skills-runtime.md`（落地契約、測試覆蓋與 OS 限制）。
-- **Test**(repo 根執行)：
-  - `python3 scripts/run_tests.py`（一鍵精簡跑全 5 套：`sync`/`skills`/`council`/`hooks`/`e2e`，全過 6 行、失敗只印錯處；`--verbose` 看全文；Win 無 `sh` 標 SKIP 回 4）
-  - 單套指令：`sh scripts/sync_skills.sh --check`(31 項)、`python3 tests/test_skills.py -v`(85 項)、`sh tests/run_hook_tests.sh`(87 項含 ksh 語法 2 項；無 perl 則 D52 段 SKIP)、`sh tests/run_e2e_playbook_tests.sh`(14 項)
+- **Test**：`python3 scripts/run_tests.py`（repo 根；全 5 套；單套指令見〈專案環境〉建置與測試）
 - **黃金鐵律**：
   1. 改 `src/` 任一 Playbook 或 `scripts/check_hooks.sh`，commit 前必跑全套 test 並執行 `sh scripts/sync_skills.sh`（＋`--check` 驗零漂移）記 log；未經 user 明示或 `plan` 定案禁改 `AGENTS.md`。
   2. **分層語系與回覆鐵律**：憲法(`AGENTS.md`)採精簡電報體英文；記憶(`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`ARCHIVE.md`)、`README.md`、code 註解與 log 採電報體繁中＋高頻/單 token 原詞（**禁省**物理單位、否定強制字、量化門檻與契約錨點）；**對人回覆不套電報體**，採自然繁中白話、結論先行、省 output token（§5 Plain Replies，v18/v12）。
 
-## 1. 結構與跨模組契約
-
-```
-Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Notes 拆出）
-├── .gitattributes               ← 鎖定全部 shell/Python script text eol=lf（防 Linux dash CRLF 死鎖）
-├── LICENSE                      ← MIT 授權全文（D48）
-├── config/models.json           ← 模型代號／等級／強度單一真相源（D49；會審與 ko-cli 讀取）
-├── scripts/hooks/pre-commit     ← 模板 6 原文：往上找成對 AGENTS.md+LLM_MEMORY.md 判管轄＋D52 檢1/3/4/5(perl)
-├── scripts/hooks/commit-msg     ← 模板 6 原文：驗 [plan|build|maintain|takeover] 與白名單＋D52 檢2 鎖定區
-│                                   （兩 hook 第 3 行 `# hook-rev: N`＝模板 6 修訂號，獨立於 Playbook-Version；`workflow_upgrade.py` 依標準簽名＋rev 落後自動覆寫，改 hook 必 +1）
-├── scripts/check_hooks.sh       ← 跨倉／單倉 core.hooksPath 健檢工具（預設唯讀，--fix 僅修空值倉；不進模板 6）
-├── scripts/sync_skills.sh       ← 逐 byte 同步 Playbook／CHANGELOG→`references/`、`src/templates/`→`skills/agent-workflow/templates/`、hooks→`templates/online/hooks/`、check_hooks.sh、Model_Council/；--check 驗零漂移＋孤兒＋根 `AGENTS.md`==模板（落後版號標 PENDING）
-├── scripts/run_tests.py         ← 統一精簡測試 runner（5 套全過 6 行、失敗只印錯處、Win 無 sh 標 SKIP 回 4；D50 P3）
-├── scripts/install_local_skills.sh ← 安裝 skills/* 至本機全域目錄（先暫存試建 symlink，無權限自動受管副本，防重疊誤刪＋孤兒清理）
-├── skills/{agent-workflow, agent-git-sync, agent-council}/ ← 標準 Agent Skills（[套WF] 含 _workflow_lib/scan/upgrade/handover/check；[全同步]；[會審]）
-├── docs/{skills-logic-audit-2026-11-27.md, skills-runtime.md, env-pitfalls.md} ← Skills 審計、落地契約、環境地雷明細
-├── AGENTS.md                    ← 規則層（本倉 Online v21，待 `[plan]` 遷移後升 v22）
-├── CLAUDE.md / GEMINI.md        ← @./AGENTS.md
-├── LLM_MEMORY.md / COMPONENT_MAP.md / ARCHIVE.md
-├── 修憲提案.md                  ← 常駐未拍板提案收集籃（定稿草案改用一次性修憲草案.md，升版同次 git rm）
-├── LLM_Skills/PLAYBOOK.md       ← 外部 LLM tool/skill/memory 參考
-├── 憲法候選議題-宣告未驗證.md   ← 2026-09-12 全機稽核事證（D29～D33）
-├── src/{AI_AGENT_Playbook_*.md, CHANGELOG_*.md, templates/{online,local}/*.md.tmpl}
-└── tests/{run_hook_tests.sh, run_e2e_playbook_tests.sh, test_skills.py}（v22 遷移邏輯 `skills/agent-workflow/scripts/_l1_migrate.py`）
-```
-
-## 2. 核心決策與否決理由（D1～D52 已定案）
+## 專案根本法（L1；僅 `[plan]` 可刪改）
 
 <!-- LOCKED:START -->
+### 最終目標
+
+- （待 user 定案）
+
+### 長期目標
+
+- （無）
+
+### 中期目標
+
+- （無）
+
+### 系統架構
+
+- 交付物：Playbook 雙變體（Online／LOCAL）＋實體模板 `src/templates/`；hooks SSOT `scripts/hooks/*`（模板 6 原文）。
+- 標準 Skills 4 支，`SKILL.md` 只存母倉；`sync_skills.sh` 單向逐 byte 同步 SSOT→`skills/*`，`--check` 守零漂移。
+- 本倉自套 Online 工作流 dogfooding；`Model_Council/` 為巢狀子工作流，獨立交接。
+- 職人層 SSOT `crafts/`（skill `agent-crafts` 收件）。
+
+### 核心決策與否決
+
 - **D1～D39 核心紅線總覽（詳文已封存至同 dir `ARCHIVE.md`）**：
   - **三檔與版本化(D1～D28)**：外層即標準三檔、單入口分支 A/B/C；整數版號＋`Playbook-Variant` 防跨變體誤升；`AGENTS.md` 整份覆蓋零例外、`LLM_MEMORY.md` 只追加不改寫；異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發 Review Loop，禁未清空同 context 自審與 subagent 代審（D8，`/clear` 非 `/compact` 重讀三檔視同 new session）；`交接基準 commit` 採先審後覆蓋消滅自我指涉（D25）；`pre-commit` 認同 dir 成對錨點硬擋零例外（D7/D26）；LOCAL 採 `_handover/snapshots/`＋`HOWTO.md`（禁自刪舊快照、排除 `_handover/` 與敏感檔）。
   - **自檢、驗證與防膨脹(D29～D39)**：§0 接手自檢 `core.hooksPath`（先驗 `scripts/hooks/` 雙檔防空設、禁覆寫非空值）；日誌必填 `驗證方式:` 與待審下壓保護；§2.1 支援事後簽結、事前豁免、批次 review、待審 >=2 軟性提醒（不免審）；防膨脹門檻：日誌 `>10 KB`、`LLM_MEMORY.md >16 KB`、`COMPONENT_MAP.md >16 KB`（失效歷史→`ARCHIVE.md`、有效明細→`docs/`、主檔留紅線＋指路）、`ARCHIVE.md >16 KB`（禁整檔載入、檔頭維 `## 0. 索引總表` 4 欄無死行號＋唯讀小模型兜底）；§2 Git 衝突禁機械 `--ours`/`--theirs` 覆蓋雙改檔（優先 index 或 temp dir 合完即刪、業務二選一／`AGENTS.md` 衝突停手問 user）；§0 純唯讀免自檢/交接、優先系統 metadata 時間戳；§4 排程/CI Bot 純 data file 邊界、轉接頭禁覆寫紅線、monorepo 巢狀限 dir；分層語系 `1B`（僅 `AGENTS.md` 英文，記憶/`README`/log 電報體繁中＋單 token 原詞）。
@@ -61,20 +55,50 @@ Andy_AI_AGENT_WorkFlow/          ← 獨立 repo（自 Development_Learning_Note
 - **D51(Online v21/LOCAL v14 — 回覆篇幅上限＋快速修憲門檻，user 2026-12-09 裁)**：(1)雙版 §5 `Plain Replies` 補預設上限 `Default to <=10 short lines`（結論、影響、下一步先行；非必需或未追問略去檔名／hash／測試明細）；(2)雙版 §4 明訂小幅安全修憲若欲略過草案，須先呈現字句並獲使用者明確回覆 `同意快速修憲` 始得改檔同步。全 9 倉純憲法同步（D45 免寫各倉記憶）。
 - **D52(審閱 B 類轉 hook 五檢，user 12-11 裁 2A＋3A＋R1～R4)**：可機判之 B 類移入模板 6：`pre-commit` 檢1 日誌時間(`TZ=UTC-8`，+2 min 擋／早 >3 h 警告)、檢3 md 連結(死檔擋、錨點警告、搬 `.md` 全倉搜舊連結)、檢4 韓文、檢5 已刪字串殘留(皆警告)；`commit-msg` 檢2 非 `[plan]` 刪改 `<!-- LOCKED:START/END -->` 區擋(勾選除外、merge 白名單繞過)。依賴 perl(缺則略過)；誤報解＝修內容或走 `[plan]`。否決 python3(Win 不保證)、3B 本機時區。
 - **否決／待決**：第 4 份 context 估算檔已否決（`UserPersonalizedMemory/` 已於 2026-11-26 搬遷至 `AndyLee18_WorkSpace`）。
+
+### 本專案例外條款
+
+- 常設免審（提案籃）｜範圍: 修憲提案.md｜依據: Supremacy (3)｜user 2026-11-25 裁「免審」；2026-12-18 重申「變草案會審一次」
+
+### 本專案相關職人主題
+
+- `crafts/macos-shell.md`、`crafts/windows-gitbash.md`、`crafts/remote-agent.md`
 <!-- LOCKED:END -->
 
-## 3. 環境隱性條件與跨專案地雷
+## 專案環境（L2；隨時更新）
 
-1. **五檔頭英文編碼聲明禁刪(v9)**：`AGENTS.md`/`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`README.md`/`ARCHIVE.md` 頂端 `Language and Encoding Standards` 防 Cursor 重複編碼偵測。
-2. **`core.hooksPath` 屬本機 `.git/config`**：不隨 `git clone` 同步，靠 §0 自檢根除靜默空轉。
-3. **POSIX sh LF 硬要求**：`.gitattributes` 須含 `scripts/hooks/* text eol=lf` 與 `tests/*.{sh,py} text eol=lf`，防 Debian/Ubuntu `dash` 因 CRLF `exit 2` 死鎖。
-4. **Win PowerShell 跑 test**：預設無 `sh`，須用 Git Bash `sh.exe`。
+### 子檔指路表
+
+| 子檔 path | 觸發情境 |
+|-|-|
+| `docs/structure.md` | 新增／搬移／改名 script、skill、模板或頂層檔；找檔案位置 |
+| `docs/env-pitfalls.md` | 改 shell script、`install_local_skills.sh`、`workflow_upgrade.py`，或 Win Git Bash／macOS 跑 test 前 |
+| `docs/skills-runtime.md` | 改 skill script；查落地契約、測試覆蓋、OS 限制 |
+| `docs/skills-logic-audit-2026-11-27.md` | 改 skills 邏輯；查 9 項裁定（例外 D42） |
+
+### 建置與測試
+
+- Build：無（純文件＋script／test）。
+- 全套：`python3 scripts/run_tests.py`（`sync`/`skills`/`council`/`hooks`/`e2e`，全過 6 行、失敗只印錯處；`--verbose` 看全文；Win 無 `sh` 標 SKIP 回 4）
+  - `python3 scripts/run_tests.py`（一鍵精簡跑全 5 套：`sync`/`skills`/`council`/`hooks`/`e2e`，全過 6 行、失敗只印錯處；`--verbose` 看全文；Win 無 `sh` 標 SKIP 回 4）
+  - 單套指令：`sh scripts/sync_skills.sh --check`(32 項)、`python3 tests/test_skills.py -v`(85 項)、`sh tests/run_hook_tests.sh`(87 項含 ksh 語法 2 項；無 perl 則 D52 段 SKIP)、`sh tests/run_e2e_playbook_tests.sh`(14 項)
+
+### 結構與跨模組契約
+
+- 檔案佈局＋各檔職責：`docs/structure.md`（見指路表）。
+
+### 環境隱性條件與地雷
+
+1. **五檔頭英文編碼聲明禁刪(v9)** #職人候選：`AGENTS.md`/`LLM_MEMORY.md`/`COMPONENT_MAP.md`/`README.md`/`ARCHIVE.md` 頂端 `Language and Encoding Standards` 防 Cursor 重複編碼偵測。
+2. **`core.hooksPath` 屬本機 `.git/config`** #職人候選：不隨 `git clone` 同步，靠 §0 自檢根除靜默空轉。
+3. **POSIX sh LF 硬要求** #職人候選：`.gitattributes` 須含 `scripts/hooks/* text eol=lf` 與 `tests/*.{sh,py} text eol=lf`，防 Debian/Ubuntu `dash` 因 CRLF `exit 2` 死鎖。
+4. **Win PowerShell 跑 test**：已收 `crafts/windows-gitbash.md` CR-WIN-001。
 5. **Playbook 升版同步點**：`src/templates/*/AGENTS.md.tmpl` 版號、Playbook 文首版號＋`C-Step 1` 範例版號、`CHANGELOG_*.md`、本倉 `AGENTS.md`（逐 byte＝Online 模板），並跑 `sh scripts/sync_skills.sh`（＋`--check`）與全套測試；跨需遷移版號時 `_l1_migrate.py` `MIGRATE_FROM/TO` 同步。
-6. **MSYS2 路徑與 `ln -s` 陷阱**：詳 `docs/env-pitfalls.md` §1（Win Git Bash 路徑轉換、`ln -s` 靜默深複製）。
+6. **MSYS2 路徑與 `ln -s` 陷阱**：已收 CR-WIN-002／003；本倉明細 `docs/env-pitfalls.md` §1。
 7. **獨立倉整備(2026-11-18 完成)**：已補 `scripts/hooks/`、`.gitattributes`、啟用 `core.hooksPath=scripts/hooks`，`run_e2e_playbook_tests.sh` 採 `SELF_DIR` 與 `python3` 可攜版。
-8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：詳 `docs/env-pitfalls.md` §2（`$(...)` 內禁 `case`、`${VAR}` 接全形標點、`/var`→`/private/var`）。
+8. **macOS Bash 3.2.57 與 `/var` symlink 紅線(2026-11-27 實測)**：已收 `crafts/macos-shell.md` CR-MAC-001～003；本倉明細 `docs/env-pitfalls.md` §2。
 
-## 4. 驗證台帳
+### 驗證台帳
 
 > 2026-08-11～11-27 v19 前段驗證紀錄已封存至同 dir `ARCHIVE.md`。
 

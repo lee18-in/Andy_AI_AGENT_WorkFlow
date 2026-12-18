@@ -2,36 +2,27 @@
 
 > - **Language and Encoding Standards**: All system files, code annotations, memory files (`LLM_MEMORY.md`), and handover logs for this project are uniformly encoded in **UTF-8** and **Traditional Chinese** by default.
 
+層級: L3 工作記憶（規則見 AGENTS.md）
+
 ## A. 目前狀態
 
-- 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:35 / 當時階段: build
+- 目前階段: plan（user 於 2026-12-18 21:36「套本倉」＝切 plan 遷移本倉升 v22；前 build 自 2026-12-18 16:15）
+- 最後更新: 2026-12-18 21:43 / 當時階段: plan
 - 交接基準 commit: e32bd15 [build] 封存 12-18 17:37～21:08 舊日誌，LLM_MEMORY.md 降回 16 KB 以下
-- 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build 已審過（本倉 v22 實作完成）；下一步待 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22；他倉 user 交雲端 agent；D52 ⑤試行至 12-31。
-- 阻塞點: （無）
+- 進行中任務: 本倉 v22 已遷移（待 new session 審閱）→ 試行 2 週至 2027-01-01 → 他倉交 Duet；`Model_Council/` 子工作流仍 v21（HOLD:NEED_PLAN，待 user 裁）；D52 ⑤試行至 12-31。
+- 阻塞點:
+  - 2026-12-18 21:35 需要審閱（基準 `e32bd15..HEAD`）：
+    ### 2026-12-18 21:35 [build] Claude Code (Opus 5.5)
+
+    - 完成了什麼: user「直接改這版」→ 確認選 1A，套 21:24 複審 2 suggest：① `skills/agent-workflow/SKILL.md` v22 流程第 2 步補註 `--confirm-item` 限單一工作流 dir（workspace rc=2、不遞迴巢狀）；② `COMPONENT_MAP.md`〈六十秒〉test 數更新（sync 13→31、skills 83→85）。純文件，未動 code。
+    - 驗證方式: macOS `python3 scripts/run_tests.py` 5/5 PASS（sync 31、skills 85、council 58、hooks 87、e2e 14）；`workflow_upgrade.py:686-693` 核對 rc=2 條件與註記一致。
+    - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e32bd15..HEAD`（`SKILL.md` 註記措辭是否與 code 行為一致、`COMPONENT_MAP.md` 數字）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後待 user 切 `[plan]` 遷移本倉升 v22。
+    - 地雷警告: 未 push；根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`COMPONENT_MAP.md` 約 16.25 KB 近 16 KB 門檻。
 - 已解除: 12-18 21:24 `6ea6e83..6c7d927`（`--confirm-item` 單 dir＋Bash 3.2 test 擴充）new session 複審 Pass；12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
-
-## B. 專案架構（已定案）
-
-<!-- LOCKED:START -->
-- **B1 核心決策(D1～D51)**與 **B4 建置/測試指令**：不重複存放，詳見同 dir `COMPONENT_MAP.md` §0 與 §2。
-- **B2 結構**：外層獨立 repo（`.gitattributes`、`scripts/hooks/{pre-commit,commit-msg}`、`scripts/{check_hooks,sync_skills,install_local_skills}.sh`、`skills/{agent-workflow,agent-git-sync,agent-council}/`、`docs/`、`AGENTS.md` v21、`CLAUDE.md`/`GEMINI.md`、`LLM_MEMORY.md`、`COMPONENT_MAP.md`、`ARCHIVE.md`、`修憲提案.md`、`LLM_Skills/PLAYBOOK.md`、`tests/`）；交付物 `src/AI_AGENT_Playbook_{Online(v21),LOCAL(v14)}.md`。
-- **B3 契約摘要**：
-  - **P1 Review Loop**：異動 `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` 外 file 觸發（純 Branch C 憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` 免寫記憶與免逐倉重審，D45）；`git diff <交接基準 commit>..HEAD -- <本 dir>` review；禁未清空同 context 自審與派 subagent 代審(D8)；`/clear`(非 `/compact`)重讀三檔獨立起手視同 new session；支援事後簽結與事前豁免(D34)；待決採 §5 白話優缺點編號呈現（純缺陷禁假優缺點，D41/D44）。
-  - **P2 Git Hooks**：`commit-msg` 驗 `[plan|build|maintain|takeover]`(白名單 `Merge/Revert/fixup!/squash!`)；`pre-commit` 強制帶管轄 `LLM_MEMORY.md`（僅放行同層純憲法同步 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`，D45），配 §0 自檢防空設與母本 `scripts/check_hooks.sh`。
-  - **P3 版本化(分支 C)**：整數版號（Online v20／LOCAL v13），`AGENTS.md` 整份覆蓋、`LLM_MEMORY.md` 只追加不改寫（純同步不碰記憶）。
-<!-- LOCKED:END -->
 
 ## C. 短期目標
 
-- [x] Online v18/LOCAL v12 正式升版、Skills 修補、`README.md` 重構與全 8 倉升級（2026-11-27 14:41 user 簽結）
-- [x] Online v19/LOCAL v13（D45 純憲法同步免寫記憶）、新版 `pre-commit`、`workflow_upgrade.py` 與全 8 倉同步＋清理 v10～v18 洗版日誌並推送（2026-11-27，本倉 v19 審結通過）
-- [x] **省 token harness 化(已定案 D50，2026-12-09 Step 0→5 實作＋B1/B2 修正均已會審通過結案)**：
-  - P1 交接 script `skills/agent-workflow/scripts/handover.py`：自動取本機時間、`git log -1` 填基準、產日誌骨架(4 欄＋標題格式)、檢大小門檻並提示封存；輸出精簡。
-  - P2 檢查 script(同 dir)：驗日誌標題 regex、4 欄必填、單筆 ≤~1200 B、〈交接日誌〉>10 KB、三檔/`ARCHIVE.md` >16 KB、`ARCHIVE.md` 索引存在；由 `agent-workflow` 稽核呼叫；**禁**改 `scripts/hooks/`。
-  - P3 統一 test runner(如 `scripts/run_tests.py`)：跑 `test_skills.py`＋`Model_Council` unittest(＋hooks/E2E)，成功每套 1 行、失敗只印失敗項，`--verbose` 看全文。
-  - P4 會審紀錄：`Model_Council/lib/council.py` 每次 `run` 結束附 1 行 JSONL 至本機(如 `~/.config/agent-council/runs.jsonl`：日期/id/兩側模型＋強度/呼叫數/status)，`sync_skills.sh` 同步；ko-cli 同款紀錄另於該倉做。
-  - 完成後：`SKILL.md`/`README.md`/`COMPONENT_MAP.md` 同步指令用法。
+- [ ] v22 本倉試行 2 週（至 2027-01-01；`修憲草案.md` §6-5）→ 其餘倉交 Duet 批次升級（§6-7，`CR-AGENT-001`）。
 - [ ] 暫緩(user 15:14 更正：非否決，大綱看來暫覺不安全)：①`AGENTS.md` 細節移 skill——agent 建議 P2 上線後只縮「已有 script 機檢」之條文，語意紅線(禁自審等)留原文；②`COMPONENT_MAP.md` 只必讀〈六十秒〉——風險較高，須先把全部紅線濃縮入〈六十秒〉並試用；皆於 P1～P4 跑數週後再評估，屬修憲。
 <!-- LOCKED:START -->
 - [ ] **D52 審閱 B 類轉 hook 五檢（狀態: 已定案，2026-12-11 15:24 user「全照推薦」：2A＋3A＋納入 R1～R4）**
@@ -58,15 +49,16 @@
 <!-- LOCKED:END -->
 - [ ] 待議(未裁)：test 後 `git status` 髒檢查；會審試 Zen/PAL MCP consensus；ko-cli 對比 Claude Squad 等；減輕交接日誌負擔；規則遵守統計 script(3B)。
 
-## D. 中期目標
-
-- （目前無）
-
-## E. 長期目標
-
-- （目前無）
+<!-- 中／長期目標屬 L1，見同 dir COMPONENT_MAP.md〈專案根本法〉 -->
 
 ## F. 交接日誌
+
+### 2026-12-18 21:43 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「套本倉」→ 切 plan，`workflow_upgrade.py` 遷移本倉 v21→v22（舊 `AGENTS.md` hash `12529c7`）。`COMPONENT_MAP.md` 重組 L1〈專案根本法〉／L2〈專案環境〉，結構樹分流 `docs/structure.md`（16,873→15,294 B）；例外條款照 `修憲草案.md` §6-6；B 區＋C 區 3 項 [x] 移 `ARCHIVE.md`（v22 L3 只留短期目標）。
+- 驗證方式: finalize ①～④ 通過；②④ 依據見 script 紀錄（②原 §0～§4→L1/L2；④地雷 1/2/3 標 `#職人候選`、4/6/8 已收 crafts）；`AGENTS.md`＝v22 模板逐 byte；macOS `run_tests.py` 5/5 PASS（sync 32、skills 85、council 58、hooks 87、e2e 14）；`workflow_check.py` clean。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e32bd15..HEAD`（含〈阻塞點〉21:35 項）：L1/L2 歸類、LOCKED 範圍、`docs/structure.md` 分流、B/C 封存無遺失。等待 new session（或 `/clear`，建議換模型）審閱。
+- 地雷警告: 未 push；L1〈最終目標〉仍「待 user 定案」；`Model_Council/` 未遷移；`修憲草案.md` 未 git rm（§6-7 仍引用）。
 
 ### 2026-12-18 21:35 [build] Claude Code (Opus 5.5)
 
