@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 13:31 / 當時階段: plan（修憲草案 r4：user 1B 提案籃免審）
+- 最後更新: 2026-12-18 13:50 / 當時階段: plan（r4 全文會審 Fail 3 blocking）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r4 修訂（user 1B）待審（plan）。
-- 阻塞點: 修憲草案 r4 待審 `a062e5d..HEAD -- 修憲草案.md`（user 1B：純構想提案籃免審）；含 suggest② `Stage-independent` 補 L1 例外（user 1A）。
+- 阻塞點: 修憲草案 r4 `a062e5d..HEAD -- 修憲草案.md` 2026-12-18 13:50 會審 **Fail 3 blocking**（B1 提案籃界線不可機檢、B2 日期誤植、B3 LOCAL 逐字稿缺；詳〈F〉13:50），待 user 裁 B3 後 plan 修 r5 再審。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 13:50 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: `[MC aah cam . cam aah . cam]` 會審草案全文＋r4 diff `a062e5d..HEAD`：status=converged、2 輪 6 呼叫，**結論 Fail 3 blocking**：B1 純構想提案籃界線不可機檢（§6-3 限單一明確檔名、glob／目錄 WARN；Supremacy (3) 括號移清單尾 0 B 或獨立分句 −1 B，禁長句超 CRLF 門檻）；B2 例外條款日期 `2025-11-25`→`2026-11-25`；B3 LOCAL v15 逐字稿缺，與 §0「無待裁項」、§6-1 改 LOCAL 矛盾（擇一：本次只定案 Online／拆兩次升版）。12 suggest 未套用（S1 `(L1/LOCKED: [plan] only)`、S6「九段」→「十段」、S10〈使用規則〉放免審籃有放寬風險等）。byte 16,237 B 雙方驗算吻合。
+- 驗證方式: 會審 `final.md`（已刪）；未改草案。
+- 下一個 agent 該做什麼: user 裁 B3（3A 只定案 Online／3B 拆兩次）後，plan 修 r5（B1/B2/B3＋選採 suggest），修完再送審。依 §2.1 Fail 禁自修，未覆寫基準。
+- 地雷警告: CRLF 餘量僅 35 B。
 
 ### 2026-12-18 13:31 [plan] Claude Code (Opus 5.5)
 
