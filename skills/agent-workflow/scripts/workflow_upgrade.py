@@ -683,47 +683,56 @@ def main() -> int:
         f"Bundled Online: v{latest_ver} ({len(template_bytes)}B/{latest_lines}L) ==="
     )
 
-    if (target / ".git").exists() or (target / "AGENTS.md").is_file():
-        roots = [target]
+    if args.confirm_item:
+        if not ((target / "AGENTS.md").is_file() and (target / "LLM_MEMORY.md").is_file()):
+            print(
+                f"ERROR: --confirm-item requires a single workflow directory "
+                f"(containing AGENTS.md and LLM_MEMORY.md): {target}",
+                file=sys.stderr,
+            )
+            return 2
+        wf_targets = [target]
     else:
-        children = sorted(
-            p
-            for p in target.iterdir()
-            if p.is_dir()
-            and p.name not in SKIP_DIRS
-            and ((p / ".git").exists() or (p / "AGENTS.md").is_file())
-        )
-        roots = children if children else [target]
+        if (target / ".git").exists() or (target / "AGENTS.md").is_file():
+            roots = [target]
+        else:
+            children = sorted(
+                p
+                for p in target.iterdir()
+                if p.is_dir()
+                and p.name not in SKIP_DIRS
+                and ((p / ".git").exists() or (p / "AGENTS.md").is_file())
+            )
+            roots = children if children else [target]
+        wf_targets = [wf_dir for root in roots for wf_dir in find_workflow_dirs(root)]
 
     counts = {"UPGRADED": 0, "DRY-RUN": 0, "UP_TO_DATE": 0, "HOLD": 0, "MIGRATING": 0}
     repo_files: dict[Path, list[str]] = {}
     repo_stages: dict[Path, set[str]] = {}
     upgraded_hook_repos: set[Path] = set()
 
-    for root in roots:
-        wf_dirs = find_workflow_dirs(root)
-        for wf_dir in wf_dirs:
-            git_root = find_git_root(wf_dir)
-            status, label, detail, rel_files = process_dir(
-                wf_dir,
-                git_root,
-                template_bytes,
-                latest_ver,
-                latest_lines,
-                args,
-                now_str,
-                upgraded_hook_repos=upgraded_hook_repos,
-            )
-            print(f"  [{status:17s}] {label:42s} | {detail}")
-            if status.startswith("HOLD:"):
-                counts["HOLD"] += 1
-            else:
-                counts[status] += 1
-            if rel_files and git_root is not None:
-                repo_files.setdefault(git_root, []).extend(rel_files)
-                stage_match = re.search(r'\bstage=(plan|build|maintain)\b', detail)
-                if stage_match:
-                    repo_stages.setdefault(git_root, set()).add(stage_match.group(1))
+    for wf_dir in wf_targets:
+        git_root = find_git_root(wf_dir)
+        status, label, detail, rel_files = process_dir(
+            wf_dir,
+            git_root,
+            template_bytes,
+            latest_ver,
+            latest_lines,
+            args,
+            now_str,
+            upgraded_hook_repos=upgraded_hook_repos,
+        )
+        print(f"  [{status:17s}] {label:42s} | {detail}")
+        if status.startswith("HOLD:"):
+            counts["HOLD"] += 1
+        else:
+            counts[status] += 1
+        if rel_files and git_root is not None:
+            repo_files.setdefault(git_root, []).extend(rel_files)
+            stage_match = re.search(r'\bstage=(plan|build|maintain)\b', detail)
+            if stage_match:
+                repo_stages.setdefault(git_root, set()).add(stage_match.group(1))
 
     print(
         f"--- Summary ({mode_str}): UPGRADED={counts['UPGRADED']} | "

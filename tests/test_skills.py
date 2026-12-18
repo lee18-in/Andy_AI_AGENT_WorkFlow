@@ -1162,8 +1162,8 @@ class L1MigrationTests(Sandbox):
            '## C. 交接日誌\n\n### 2020-01-01 00:00 [plan] Fixture\n\n- 下一個 agent 該做什麼: 無\n')
     GOALS = '### B3. 中期目標(本月)\n\n- [ ] 中期甲\n\n### B4. 長期目標\n\n- [ ] 長期乙\n\n'
 
-    def fixture(self, stage='plan', goals=None, archive=False):
-        repo = self.repo()
+    def fixture(self, stage='plan', goals=None, archive=False, name='repo'):
+        repo = self.repo(name)
         template, version, _ = upgrade.extract_online_template(SKILL)
         (repo / 'AGENTS.md').write_bytes(template.replace(
             f'Playbook-Version: {version}'.encode(), b'Playbook-Version: 21'))
@@ -1424,6 +1424,42 @@ class L1MigrationTests(Sandbox):
         self.assertFalse(mig.record_path(repo, repo).exists())
         self.assertIn('需要審閱', (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8'))
 
+    def test_confirm_item_rejects_workspace_and_does_not_recurse_nested(self):
+        # 1. workspace 多倉目標：--confirm-item 必拒（rc=2）且兩倉紀錄皆未被寫入
+        ws = self.base / 'ws'
+        r1 = self.fixture(name='ws/r1')
+        r2 = self.fixture(name='ws/r2')
+        # 先在 r1 內建未遷移之巢狀子工作流（複製尚未遷移之 r2 檔案）
+        nested = r1 / 'sub'
+        nested.mkdir()
+        for f in ('AGENTS.md', 'LLM_MEMORY.md', 'COMPONENT_MAP.md'):
+            shutil.copy2(r2 / f, nested / f)
+        git(r1, 'add', 'sub')
+        git(r1, 'commit', '-qm', '[plan] add nested workflow')
+
+        self.assertEqual(self.run_up(r1)[0], 'MIGRATING')
+        self.assertEqual(self.run_up(r2)[0], 'MIGRATING')
+        self.assertEqual(self.run_up(nested)[0], 'MIGRATING')
+        res = command([
+            sys.executable, SKILL / 'scripts/workflow_upgrade.py', ws,
+            '--confirm-item', '2', '--confirm-result', '完成',
+            '--confirm-basis', '§3→L2', '--apply',
+        ])
+        self.assertEqual(res.returncode, 2, res.stdout + res.stderr)
+        self.assertIn('--confirm-item requires a single workflow directory', res.stderr)
+        self.assertIsNone(mig.load_record(mig.record_path(r1, r1))['confirm']['2'])
+        self.assertIsNone(mig.load_record(mig.record_path(r2, r2))['confirm']['2'])
+
+        # 2. 單倉含巢狀子工作流：對根 dir --confirm-item 僅寫根紀錄，不動子工作流紀錄
+        res2 = command([
+            sys.executable, SKILL / 'scripts/workflow_upgrade.py', r1,
+            '--confirm-item', '2', '--confirm-result', '完成',
+            '--confirm-basis', '根§3→L2', '--apply',
+        ])
+        self.assertEqual(res2.returncode, 3, res2.stdout + res2.stderr)  # MIGRATING -> rc 3
+        self.assertIsNotNone(mig.load_record(mig.record_path(r1, r1))['confirm']['2'])
+        self.assertIsNone(mig.load_record(mig.record_path(r1, nested))['confirm']['2'])
+
 
 class LayerAuditTests(Sandbox):
     """§6-3：v22 層級標記與〈本專案例外條款〉稽核（WARN）。"""
@@ -1506,13 +1542,28 @@ class LayerAuditTests(Sandbox):
         import re
         bad = []
         pat = re.compile(r'\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7f]')
-        targets = sorted(list((ROOT / 'scripts').glob('*.sh')) + list((ROOT / 'tests').glob('*.sh')))
+        targets = sorted(
+            list((ROOT / 'scripts').glob('*.sh'))
+            + [p for p in (ROOT / 'scripts' / 'hooks').iterdir() if p.is_file()]
+            + list((ROOT / 'skills').glob('*/scripts/*.sh'))
+            + list((ROOT / 'tests').glob('*.sh'))
+        )
+        self.assertTrue(any(p.parent == ROOT / 'scripts' / 'hooks' for p in targets))
+        self.assertTrue(any('skills' in p.parts for p in targets))
         for p in targets:
+            heredoc_end = None
             for lineno, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
+                if heredoc_end is not None:
+                    if line.strip() == heredoc_end:
+                        heredoc_end = None
+                    continue
                 if line.lstrip().startswith('#'):
                     continue
                 for m in pat.finditer(line):
                     bad.append(f'{p.relative_to(ROOT)}:{lineno}: {m.group(0)}')
+                hm = re.search(r"<<-?\s*'([A-Za-z_][A-Za-z0-9_]*)'", line)
+                if hm:
+                    heredoc_end = hm.group(1)
         self.assertEqual(bad, [], f'Use ${{VAR}} before non-ASCII for macOS Bash 3.2: {bad}')
 
 

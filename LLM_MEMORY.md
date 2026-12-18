@@ -5,8 +5,8 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:11 / 當時階段: build
-- 交接基準 commit: c0dc3bc [build] 修 macOS Bash 3.2 變數寫法、補 SKILL.md --apply 與 regression test
+- 最後更新: 2026-12-18 21:18 / 當時階段: build
+- 交接基準 commit: 6ea6e83 [build] new session 複審 v22/v15 build：Pass，覆蓋交接基準
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build 已審過（本倉 v22 實作完成）；下一步待 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22；他倉 user 交雲端 agent；D52 ⑤試行至 12-31。
 - 阻塞點: （無）
 - 已解除: 12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 21:18 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user「做建議」→ 套 21:11 複審 2 suggest：① `workflow_upgrade.py` 限 `--confirm-item` 僅單一工作流 dir 且不遞迴子工作流（多倉 workspace 報錯 rc=2）；② `test_skills.py` 補單 dir／不遞迴 test，並擴充 Bash 3.2 變數 test 涵蓋 `scripts/hooks/*` 與 `skills/*/scripts/*.sh`（略單引號 heredoc 內嵌 Perl）。16:52／17:06 舊日誌封存至 `ARCHIVE.md`。
+- 驗證方式: macOS `run_tests.py --only sync,skills,hooks,e2e` 4/4 PASS（sync 31、skills 85、hooks 87、e2e 14；`Model_Council` 未動）；`workflow_check.py` 0 FAIL／0 WARN。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 6ea6e83..HEAD`（`--confirm-item` 單 dir 限制＋Bash 3.2 test 擴充）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後待 user 切 `[plan]` 遷移本倉升 v22。
+- 地雷警告: 未 push；根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`COMPONENT_MAP.md` 16,250 B 近 16 KB 門檻。
+
 ### 2026-12-18 21:11 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: new session 複審 `3cd9c48..c0dc3bc`（v22/v15 build＋17:37／21:08 修正）：Pass。17:06 四組（目標段計數／合併標題 HOLD、confirm 須 `--apply`＋壞紀錄 HOLD＋先 LLM 後原子換 AGENTS、提案籃禁區／空範圍／glob 展開、Playbook 覆蓋移遷移第 4 步後）與 21:04 Bash 3.2 修正皆到位；移除〈阻塞點〉，基準覆蓋至 `c0dc3bc`。
@@ -96,23 +103,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22 build＋本次修正），重點複查 17:06 四組。等待 new session（或 /clear，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
 - 地雷警告: 根 `AGENTS.md` 仍 v21；他倉暫停升版；合併目標標題刻意 HOLD 不自動拆。
 
-### 2026-12-18 17:06 [build] Codex
-
-- 完成了什麼: 審 `3cd9c48..8e1899f`，Fail。① 整區計數，等值中長期只搬一處；錯節照過。② dry-run 寫確認；log 寫入失敗版號已升；無效紀錄 `[]` 崩潰，收尾未列遷移檔與②④證據。③ 提案籃禁區、空範圍、敏感 glob 漏 WARN。④ 雙版 C-Step 3 提前列覆蓋；LOCAL E2E 直接覆蓋，缺未確認守衛。
-- 驗證方式: diff check、sync `--check`、E2E 9/9、遷移／稽核 15/15、會審 58/58；暫存重現錯節、乾跑寫入、log 寫入失敗升版、禁範圍漏警告。Hook 83 PASS／2 FAIL／1 SKIP，缺 perl 兩項為隔離 PATH 的 `sh` 啟動 rc=127；全套重跑中止。
-- 下一個 agent 該做什麼: 待 user 裁示修正；按此清單補 regression，再交 new session 複審。
-- 地雷警告: 保留 `3cd9c48` 基準；本倉及他倉暫停升版。
-
-### 2026-12-18 16:52 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: 草案 §6 步驟 0～4：模板拆 `src/templates/*/*.tmpl`（套 v22／v15）、Playbook 瘦身＋`CHANGELOG_*`、`sync_skills.sh` 逐 byte＋孤兒＋根互驗、`_l1_migrate.py`＋upgrade `--confirm-*`／`--finalize`、check 層級／例外條款、scan 列 `#職人候選`、`crafts/`＋`agent-crafts`；刪 `extract_template.py`。
-- 驗證方式: Online 16,234 B（＝草案）／LOCAL 13,700 B；sync `--check` rc=0；e2e 9/9；test_skills 72 OK（3 skip，含遷移 10＋稽核 5 新測項）；hooks 83/85（缺 perl 2 項 Win rc=127 找不到 sh，環境限制，hook 未改）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`，查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。等待 new session（或 /clear，建議換模型）審閱；審過 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22。
-- 地雷警告: 根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`修憲草案.md` 待升版完成同次 `git rm`。
-
 ## G. 已封存結論（唯讀）
 
-> 2026-07-05～12-18 16:17 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> 2026-07-05～12-18 17:06 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 16:52～17:06：v22／v15 build 初版與 Codex 審閱 Fail 四組（已修並於 21:11 複審 Pass，原文在 `ARCHIVE.md`）。
 > - 12-18 13:20～16:17：修憲草案 r3～r11 歷次修訂、會審與 new session 審閱 Pass→定案切 build（原文均在 `ARCHIVE.md`）。
 > - 12-11～12-17：D52 盤點／定案／實作／9 倉同步、`COMPONENT_MAP.md` 分流與分層記憶提案（原文均在 `ARCHIVE.md`）。
 > - 11-27～12-11：Online v17～v21／LOCAL v11～v14、D40～D51 與 3 支標準 Skills（詳 `COMPONENT_MAP.md`、`ARCHIVE.md`）。

@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #v22 #build｜錨點：`2026-12-18 封存：12-18 16:52～17:06 v22／v15 build 初版與 Codex 審閱 Fail 原文`｜v22/v15 build 初版＋Codex 審閱 Fail 四組（已修並於 21:11 複審 Pass）
 - 2026-12-18｜#封存 #修憲草案 #build｜錨點：`2026-12-18 封存：12-18 16:17 修憲草案 r11 定案切 build 原文`｜user 定案 r11＋切 build、覆寫基準 3cd9c48
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 16:12～16:14 修憲草案 r11 覆核原文`｜Claude／Codex 覆核 r11 Pass，byte 複算
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 16:00～16:03 修憲草案 r11 交接與審閱原文`｜r11 修訂＋Gemini new session 審 r4～r11 Pass
@@ -758,3 +759,19 @@
 - 驗證方式: 上一手無待審；`core.hooksPath=scripts/hooks` 已設。
 - 下一個 agent 該做什麼: 依草案 §6 步驟 0→4 實作（模板拆 `.tmpl`、Playbook 瘦身、sync／scan／upgrade／check script、test）。
 - 地雷警告: 本倉 L1 遷移與 LOCKED 重包須 `[plan]`（草案 §6-6），build 完成後須 user 切 plan 才能遷移本倉記憶。
+
+## 2026-12-18 封存：12-18 16:52～17:06 v22／v15 build 初版與 Codex 審閱 Fail 原文
+
+#### 2026-12-18 17:06 [build] Codex
+
+- 完成了什麼: 審 `3cd9c48..8e1899f`，Fail。① 整區計數，等值中長期只搬一處；錯節照過。② dry-run 寫確認；log 寫入失敗版號已升；無效紀錄 `[]` 崩潰，收尾未列遷移檔與②④證據。③ 提案籃禁區、空範圍、敏感 glob 漏 WARN。④ 雙版 C-Step 3 提前列覆蓋；LOCAL E2E 直接覆蓋，缺未確認守衛。
+- 驗證方式: diff check、sync `--check`、E2E 9/9、遷移／稽核 15/15、會審 58/58；暫存重現錯節、乾跑寫入、log 寫入失敗升版、禁範圍漏警告。Hook 83 PASS／2 FAIL／1 SKIP，缺 perl 兩項為隔離 PATH 的 `sh` 啟動 rc=127；全套重跑中止。
+- 下一個 agent 該做什麼: 待 user 裁示修正；按此清單補 regression，再交 new session 複審。
+- 地雷警告: 保留 `3cd9c48` 基準；本倉及他倉暫停升版。
+
+#### 2026-12-18 16:52 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 草案 §6 步驟 0～4：模板拆 `src/templates/*/*.tmpl`（套 v22／v15）、Playbook 瘦身＋`CHANGELOG_*`、`sync_skills.sh` 逐 byte＋孤兒＋根互驗、`_l1_migrate.py`＋upgrade `--confirm-*`／`--finalize`、check 層級／例外條款、scan 列 `#職人候選`、`crafts/`＋`agent-crafts`；刪 `extract_template.py`。
+- 驗證方式: Online 16,234 B（＝草案）／LOCAL 13,700 B；sync `--check` rc=0；e2e 9/9；test_skills 72 OK（3 skip，含遷移 10＋稽核 5 新測項）；hooks 83/85（缺 perl 2 項 Win rc=127 找不到 sh，環境限制，hook 未改）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`，查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。等待 new session（或 /clear，建議換模型）審閱；審過 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22。
+- 地雷警告: 根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`修憲草案.md` 待升版完成同次 `git rm`。
