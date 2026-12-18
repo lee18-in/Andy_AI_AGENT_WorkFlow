@@ -209,7 +209,7 @@ EOF2
 
   if [ "$NEEDS_MIG" = "1" ]; then
     up --apply
-    [ "$(ver_now)" = "$ONLINE_PREV" ] && pass "[Online-C] 未切 plan 執行升級：版號仍 v$ONLINE_PREV（未確認必擋）" \
+    [ "$(ver_now)" = "$ONLINE_PREV" ] && pass "[Online-C] 未切 plan 執行升級：版號仍 v${ONLINE_PREV}（未確認必擋）" \
       || fail "[Online-C] 未切 plan 卻升版"
     replace_in_file LLM_MEMORY.md "- 目前階段: build" "- 目前階段: plan"
     up --apply
@@ -225,7 +225,7 @@ EOF2
     up --confirm-item 4 --confirm-result 不適用 --confirm-basis "已查全檔" --apply
     up --finalize --apply
     if [ "$(ver_now)" = "$ONLINE_VER" ] && grep -q "②完成" LLM_MEMORY.md && grep -q "長期乙" COMPONENT_MAP.md; then
-      pass "[Online-C] ①～④ 確認後收尾才升級至 v$ONLINE_VER（日誌留 ②④ 證據）"
+      pass "[Online-C] ①～④ 確認後收尾才升級至 v${ONLINE_VER}（日誌留 ②④ 證據）"
     else
       fail "[Online-C] 收尾升級失敗"
     fi
@@ -308,7 +308,7 @@ mkdir -p "$target_local_c"
     fail "[LOCAL-C] 變體或版本判定出錯 (var: $var, ver: $(ver_now))"
   elif [ "$LOCAL_PREV" -le 14 ] && [ "$LOCAL_VER" -ge 15 ]; then
     local_finalize || true
-    [ "$(ver_now)" = "$LOCAL_PREV" ] && pass "[LOCAL-C] 未切 plan：版號仍 v$LOCAL_PREV（未確認必擋）" || fail "[LOCAL-C] 未切 plan 卻升版"
+    [ "$(ver_now)" = "$LOCAL_PREV" ] && pass "[LOCAL-C] 未切 plan：版號仍 v${LOCAL_PREV}（未確認必擋）" || fail "[LOCAL-C] 未切 plan 卻升版"
     # 切 plan＋完成 ①③，但 ②④ 未記
     printf '# M\n層級: L3\n\n- 目前階段: plan\n\n## C. 交接日誌\n\n### 2030-01-01 12:00 [plan] E2E\n\n- 驗證方式: ①③ 已核\n' > LLM_MEMORY.md
     printf '# CM\n層級: L1+L2\n\n## 0. 六十秒進入狀況\n\n## 專案根本法\n\n### 長期目標\n\n- 長\n\n### 中期目標\n\n- 中\n' > COMPONENT_MAP.md

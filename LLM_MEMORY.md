@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:04 / 當時階段: build
+- 最後更新: 2026-12-18 21:08 / 當時階段: build
 - 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
 - 阻塞點:
-  - 2026-12-18 16:52 需要審閱（`3cd9c48..HEAD`）：17:06 Fail 四組已修；21:04 macOS 複審 Fail（`scripts/sync_skills.sh:117` `$_tpl_ver（` 觸發 Bash 3.2 unbound variable 致 sync／skills 失敗；另附 E2E 3 處同類與 `SKILL.md` `--confirm-item` 漏 `--apply`）。待修後再交 new session 複審。
+  - 2026-12-18 16:52 需要審閱（`3cd9c48..HEAD`）：17:06 四組與 21:04 macOS 審閱 1 blocking＋2 順修均已修並補 regression test，待 new session 複審 `3cd9c48..HEAD`。
 - 已解除: 12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 21:08 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user「你直接修」→ 修 21:04 審閱 1 blocking＋2 順修：`scripts/sync_skills.sh:117` 與 `tests/run_e2e_playbook_tests.sh:212/228/311` 補 `${VAR}` 防 macOS Bash 3.2 全形標點誤解析；`skills/agent-workflow/SKILL.md:59` 補 `--apply`；`tests/test_skills.py` 補 `test_shell_scripts_brace_vars_before_non_ascii` 固化紅線。
+- 驗證方式: macOS 跑 `python3 scripts/run_tests.py --only sync,skills,hooks,e2e` 全過（sync 31/31＋PENDING 正常印出、skills 84 OK、hooks 87 PASS、e2e 14 PASS）；`workflow_check.py` 0 FAIL／0 WARN（`Model_Council` 未動）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22/v15 build、17:37 修正與本次 macOS 修正＋regression）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
+- 地雷警告: 保留 `3cd9c48` 基準；未 push；根 `AGENTS.md` 仍 v21，他倉暫停升版。
 
 ### 2026-12-18 21:04 [build] Antigravity (Gemini 4 Neon)
 

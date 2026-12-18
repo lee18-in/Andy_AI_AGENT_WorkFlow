@@ -114,7 +114,7 @@ done
 _root_ver=$(sed -n 's/^<!-- Playbook-Version: \([0-9]*\) -->.*/\1/p' "$REPO_ROOT/AGENTS.md" | head -n 1)
 _tpl_ver=$(sed -n 's/^<!-- Playbook-Version: \([0-9]*\) -->.*/\1/p' "$REPO_ROOT/src/templates/online/AGENTS.md.tmpl" | head -n 1)
 if [ -n "$_root_ver" ] && [ -n "$_tpl_ver" ] && [ "$_root_ver" -lt "$_tpl_ver" ]; then
-  echo "[PENDING] AGENTS.md v$_root_ver < 模板 v$_tpl_ver（本倉待 [plan] 記憶遷移後覆蓋）"
+  echo "[PENDING] AGENTS.md v${_root_ver} < 模板 v${_tpl_ver}（本倉待 [plan] 記憶遷移後覆蓋）"
 elif tr -d '\r' < "$REPO_ROOT/AGENTS.md" | cmp -s - "$REPO_ROOT/src/templates/online/AGENTS.md.tmpl"; then
   echo "[OK]    AGENTS.md == src/templates/online/AGENTS.md.tmpl"
 else

@@ -1501,6 +1501,20 @@ class LayerAuditTests(Sandbox):
         msgs = self.wf(['- 日誌門檻 3x｜範圍: LLM_MEMORY.md｜依據: Supremacy (1)｜user 2026-12-17 裁「放寬」'])
         self.assertTrue(any('OVER_2X' in m for m in msgs), msgs)
 
+    def test_shell_scripts_brace_vars_before_non_ascii(self):
+        """macOS /bin/sh (Bash 3.2) red line: $VAR directly before non-ASCII (e.g. 全形標點) fails or expands empty."""
+        import re
+        bad = []
+        pat = re.compile(r'\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7f]')
+        targets = sorted(list((ROOT / 'scripts').glob('*.sh')) + list((ROOT / 'tests').glob('*.sh')))
+        for p in targets:
+            for lineno, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
+                if line.lstrip().startswith('#'):
+                    continue
+                for m in pat.finditer(line):
+                    bad.append(f'{p.relative_to(ROOT)}:{lineno}: {m.group(0)}')
+        self.assertEqual(bad, [], f'Use ${{VAR}} before non-ASCII for macOS Bash 3.2: {bad}')
+
 
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):
