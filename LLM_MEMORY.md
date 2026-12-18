@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 13:20 / 當時階段: plan（new session 審 r3 通過）
+- 最後更新: 2026-12-18 13:31 / 當時階段: plan（修憲草案 r4：user 1B 提案籃免審）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r3 審閱通過，待 user 裁 S1 後定案（plan）。
-- 阻塞點: 無（待裁 S1：`修憲提案.md` 常設免審〔user 2025-11-25〕與 r3 Supremacy (3) 永不免審 proposals 衝突，草案須明寫保留或廢止）。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r4 修訂（user 1B）待審（plan）。
+- 阻塞點: 修憲草案 r4 待審 `a062e5d..HEAD -- 修憲草案.md`（user 1B：純構想提案籃免審）；待裁 suggest②（Anti-Bloat `Stage-independent` 補 L1 例外，CRLF 餘 55 B）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 13:31 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: user 裁 S1＝1B「提案免審 因為變草案會審一次」→ `修憲草案.md` r4：Supremacy (3)／§2.1／§6-3 `proposals`→`drafts`，純構想提案籃可常設免審；§6-6 本倉〈本專案例外條款〉列 `修憲提案.md`。
+- 驗證方式: §1 異動 byte 差 +64 → 16,217 B（CRLF 16,329）<16,384；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（drafts／proposal basket 界線是否可機檢、是否誤放行設計提案）；user 另裁 suggest②。等待 new session（或 /clear）審閱。
+- 地雷警告: 常駐餘量僅 167 B（CRLF 55 B），再增條須先縮。
 
 ### 2026-12-18 13:20 [plan] Claude Code (Opus 5.5)
 
