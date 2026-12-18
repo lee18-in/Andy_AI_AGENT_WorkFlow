@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:52 修憲草案 r10 交接原文`｜r10 Script-First 補範圍＋採 3 suggest（r11 接續）
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:48 修憲草案 r4～r9 審閱原文`｜r9 Script-First 範圍阻塞（r10 已修）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:45 修憲草案 r9 交接原文`｜r9 Script-First＋byte 驗證（r10 接續）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:33～15:41 修憲草案 r7／r8 交接原文`｜r7 提案籃類型＋升版原子綁定、r8 解綁單檔自足 `.tmpl`（r9 接續）
@@ -694,3 +695,12 @@
 - 驗證方式: 讀 diff 全文；HEAD `AGENTS.md` 14,602 B（工作樹 CRLF 14,701）與草案基準一致；`pre-commit` L287 `base_name eq 'LLM_MEMORY.md'` 判檢1，`.tmpl` 免疫屬實；未重跑模擬套稿。
 - 下一個 agent 該做什麼: 等 user 裁 blocking 修法（補範圍＋等量縮或其他）；修後 r10 仍須 new session／會審。
 - 地雷警告: 審閱 Fail 未覆蓋基準，維持 `2808d93`。
+
+## 2026-12-18 封存：12-18 15:52 修憲草案 r10 交接原文
+
+### 2026-12-18 15:52 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: 依 user 15:50「依照你全建議修」修 `修憲草案.md` r10：B1 `Script-First` 補 `Within §1`＋`NEVER replaces §2.1 review`；S1 §4B／§5 舊 Playbook 大小更正；S2 `workflow_upgrade.py` 冪等重跑＋末步 `--finalize` 複驗 ①～④ 才覆蓋 `AGENTS.md`；S3 Env self-check 改 `if empty:` 分支補 `chmod +x scripts/hooks/*`、COMPONENT_MAP 句補 `in this dir`；等量縮 Layer Map／表格分隔線／L0 列／`LLM_MEMORY.md` 句抵銷。
+- 驗證方式: r9 實算＋r10 異動字串 byte 差（非整檔重模擬）：Online 16,234 B（CRLF 16,347，餘 37 B）、LOCAL 13,635 B（CRLF 13,739）；每處替換 assert 命中數；`git diff --check`；`workflow_check.py .`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r10；重點驗 r10 `Script-First` 範圍措辭、`--finalize` 契約、等量縮是否保紅線；建議整檔重跑模擬套稿驗 byte）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 本 session 寫 r10，禁自審；基準維持 `2808d93`；未 push。
