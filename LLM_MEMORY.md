@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 21:25 / 當時階段: build
+- 最後更新: 2026-12-18 21:24 / 當時階段: build
 - 交接基準 commit: 6c7d927 [build] 限 --confirm-item 僅單工作流目錄並擴充 Bash 3.2 測試涵蓋範圍
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build 已審過（本倉 v22 實作完成）；下一步待 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22；他倉 user 交雲端 agent；D52 ⑤試行至 12-31。
 - 阻塞點: （無）
-- 已解除: 12-18 21:25 `6ea6e83..6c7d927`（`--confirm-item` 單 dir＋Bash 3.2 test 擴充）new session 複審 Pass；12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
+- 已解除: 12-18 21:24 `6ea6e83..6c7d927`（`--confirm-item` 單 dir＋Bash 3.2 test 擴充）new session 複審 Pass；12-18 21:11 v22／v15 build `3cd9c48..c0dc3bc` new session 複審 Pass；12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -68,7 +68,7 @@
 
 ## F. 交接日誌
 
-### 2026-12-18 21:25 [build] Claude Code (Opus 5.5)
+### 2026-12-18 21:24 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: new session（`/clear`）複審 `6ea6e83..6c7d927`：Pass。`--confirm-item` 限含 `AGENTS.md`＋`LLM_MEMORY.md` 單 dir、workspace rc=2、不遞迴巢狀子工作流；Bash 3.2 test 擴至 `scripts/hooks/*`＋`skills/*/scripts/*.sh`，僅略單引號 heredoc（不展開，正確）；`ARCHIVE.md` 索引已補。基準覆蓋至 `6c7d927`。
 - 驗證方式: macOS `python3 scripts/run_tests.py` 5/5 PASS（sync 31、skills 85、council 58、hooks 87、e2e 14）；`workflow_check.py` 2 dir clean。
@@ -89,30 +89,10 @@
 - 下一個 agent 該做什麼: 待 user 切 `[plan]` 遷移本倉（`workflow_upgrade.py --apply`→②④ `--confirm`→`--finalize --apply`）。suggest（未套用）：① `--confirm-item` 對 workspace 多倉目標會對所有遷移中倉寫同一確認，宜限單一 dir；② Bash 3.2 regression 未涵蓋 `scripts/hooks/*` 與 `skills/*/scripts/*.sh`。
 - 地雷警告: 未 push；根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`COMPONENT_MAP.md` 16,250 B 近 16 KB 門檻。
 
-### 2026-12-18 21:08 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: user「你直接修」→ 修 21:04 審閱 1 blocking＋2 順修：`scripts/sync_skills.sh:117` 與 `tests/run_e2e_playbook_tests.sh:212/228/311` 補 `${VAR}` 防 macOS Bash 3.2 全形標點誤解析；`skills/agent-workflow/SKILL.md:59` 補 `--apply`；`tests/test_skills.py` 補 `test_shell_scripts_brace_vars_before_non_ascii` 固化紅線。
-- 驗證方式: macOS 跑 `python3 scripts/run_tests.py --only sync,skills,hooks,e2e` 全過（sync 31/31＋PENDING 正常印出、skills 84 OK、hooks 87 PASS、e2e 14 PASS）；`workflow_check.py` 0 FAIL／0 WARN（`Model_Council` 未動）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22/v15 build、17:37 修正與本次 macOS 修正＋regression）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
-- 地雷警告: 保留 `3cd9c48` 基準；未 push；根 `AGENTS.md` 仍 v21，他倉暫停升版。
-
-### 2026-12-18 21:04 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 審 `3cd9c48..a39ced1`，Fail（1 blocking＋2 順修）。17:06 四組皆已修妥，但 macOS 實跑揪出 `scripts/sync_skills.sh:117` `v$_tpl_ver（` 違 Bash 3.2 `${VAR}` 接全形標點紅線（`set -u` 爆 unbound variable，sync 與 `test_sync_zero_drift` 雙 FAIL）。順修：`run_e2e_playbook_tests.sh:212/228/311` 同類變數空展開；`skills/agent-workflow/SKILL.md:59` `--confirm-item` 範例漏 `--apply`。
-- 驗證方式: macOS 跑 `python3 scripts/run_tests.py`：hooks 87 PASS、e2e 14 PASS、sync FAIL(`line 117: _tpl_ver（: unbound variable`)、skills 82/83(`test_sync_zero_drift` 同因 FAIL)、council 57/58(既有環境項，未動)；核對 `AGENTS.md.tmpl` Online 16,234 B／LOCAL 13,700 B 符 r11。
-- 下一個 agent 該做什麼: 待 user 裁示修正上列 1 blocking＋2 順修（皆改 `${VAR}`／補 `--apply`），跑過 `run_tests.py` 再交 new session 複審 `3cd9c48..HEAD`。
-- 地雷警告: 保留 `3cd9c48` 基準；未自修；本倉及他倉暫停升版。
-
-### 2026-12-18 17:37 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user「可以開工 修四項嗎 修完直接推」→ 修 17:06 Fail 四組。① 只計目標標題下、佔位＝空、合併「短／中／長期」標題 HOLD；② `--confirm-item` 無 `--apply` 只預覽、壞紀錄 HOLD、先寫 LLM 再 `os.replace` AGENTS（失敗回滾不升版）、收尾列遷移檔＋②④ 依據；③ 提案籃套禁區、空範圍 WARN、glob 實展開判敏感；④ 雙版 Playbook 覆蓋移到遷移第 4 步後。
-- 驗證方式: test_skills 83 OK（新 11 項）；e2e 14/14（新增 Online／LOCAL 未確認必擋 5 項）；hooks 85 PASS／1 SKIP；sync `--check` 只剩 PENDING；council 58 項 1 FAIL 為既有環境項（改前即 FAIL，`Model_Council` 未動）。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22 build＋本次修正），重點複查 17:06 四組。等待 new session（或 /clear，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
-- 地雷警告: 根 `AGENTS.md` 仍 v21；他倉暫停升版；合併目標標題刻意 HOLD 不自動拆。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-18 17:06 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 17:37～21:08：v22 Fail 四組修正、macOS Bash 3.2 審閱 Fail 與修正（已於 21:11 複審 Pass，原文在 `ARCHIVE.md`）。
 > - 12-18 16:52～17:06：v22／v15 build 初版與 Codex 審閱 Fail 四組（已修並於 21:11 複審 Pass，原文在 `ARCHIVE.md`）。
 > - 12-18 13:20～16:17：修憲草案 r3～r11 歷次修訂、會審與 new session 審閱 Pass→定案切 build（原文均在 `ARCHIVE.md`）。
 > - 12-11～12-17：D52 盤點／定案／實作／9 倉同步、`COMPONENT_MAP.md` 分流與分層記憶提案（原文均在 `ARCHIVE.md`）。

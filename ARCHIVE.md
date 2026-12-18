@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #v22 #build #審閱｜錨點：`2026-12-18 封存：12-18 17:37～21:08 v22 修正與 macOS 審閱 Fail 原文`｜Fail 四組修正、Bash 3.2 審閱 Fail＋修正（21:11 複審 Pass）
 - 2026-12-18｜#封存 #v22 #build｜錨點：`2026-12-18 封存：12-18 16:52～17:06 v22／v15 build 初版與 Codex 審閱 Fail 原文`｜v22/v15 build 初版＋Codex 審閱 Fail 四組（已修並於 21:11 複審 Pass）
 - 2026-12-18｜#封存 #修憲草案 #build｜錨點：`2026-12-18 封存：12-18 16:17 修憲草案 r11 定案切 build 原文`｜user 定案 r11＋切 build、覆寫基準 3cd9c48
 - 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 16:12～16:14 修憲草案 r11 覆核原文`｜Claude／Codex 覆核 r11 Pass，byte 複算
@@ -775,3 +776,26 @@
 - 驗證方式: Online 16,234 B（＝草案）／LOCAL 13,700 B；sync `--check` rc=0；e2e 9/9；test_skills 72 OK（3 skip，含遷移 10＋稽核 5 新測項）；hooks 83/85（缺 perl 2 項 Win rc=127 找不到 sh，環境限制，hook 未改）。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`，查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。等待 new session（或 /clear，建議換模型）審閱；審過 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22。
 - 地雷警告: 根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`修憲草案.md` 待升版完成同次 `git rm`。
+
+## 2026-12-18 封存：12-18 17:37～21:08 v22 修正與 macOS 審閱 Fail 原文
+
+#### 2026-12-18 21:08 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: user「你直接修」→ 修 21:04 審閱 1 blocking＋2 順修：`scripts/sync_skills.sh:117` 與 `tests/run_e2e_playbook_tests.sh:212/228/311` 補 `${VAR}` 防 macOS Bash 3.2 全形標點誤解析；`skills/agent-workflow/SKILL.md:59` 補 `--apply`；`tests/test_skills.py` 補 `test_shell_scripts_brace_vars_before_non_ascii` 固化紅線。
+- 驗證方式: macOS 跑 `python3 scripts/run_tests.py --only sync,skills,hooks,e2e` 全過（sync 31/31＋PENDING 正常印出、skills 84 OK、hooks 87 PASS、e2e 14 PASS）；`workflow_check.py` 0 FAIL／0 WARN（`Model_Council` 未動）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22/v15 build、17:37 修正與本次 macOS 修正＋regression）。等待 new session（或 `/clear` 清空 context，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
+- 地雷警告: 保留 `3cd9c48` 基準；未 push；根 `AGENTS.md` 仍 v21，他倉暫停升版。
+
+#### 2026-12-18 21:04 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 審 `3cd9c48..a39ced1`，Fail（1 blocking＋2 順修）。17:06 四組皆已修妥，但 macOS 實跑揪出 `scripts/sync_skills.sh:117` `v$_tpl_ver（` 違 Bash 3.2 `${VAR}` 接全形標點紅線（`set -u` 爆 unbound variable，sync 與 `test_sync_zero_drift` 雙 FAIL）。順修：`run_e2e_playbook_tests.sh:212/228/311` 同類變數空展開；`skills/agent-workflow/SKILL.md:59` `--confirm-item` 範例漏 `--apply`。
+- 驗證方式: macOS 跑 `python3 scripts/run_tests.py`：hooks 87 PASS、e2e 14 PASS、sync FAIL(`line 117: _tpl_ver（: unbound variable`)、skills 82/83(`test_sync_zero_drift` 同因 FAIL)、council 57/58(既有環境項，未動)；核對 `AGENTS.md.tmpl` Online 16,234 B／LOCAL 13,700 B 符 r11。
+- 下一個 agent 該做什麼: 待 user 裁示修正上列 1 blocking＋2 順修（皆改 `${VAR}`／補 `--apply`），跑過 `run_tests.py` 再交 new session 複審 `3cd9c48..HEAD`。
+- 地雷警告: 保留 `3cd9c48` 基準；未自修；本倉及他倉暫停升版。
+
+#### 2026-12-18 17:37 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「可以開工 修四項嗎 修完直接推」→ 修 17:06 Fail 四組。① 只計目標標題下、佔位＝空、合併「短／中／長期」標題 HOLD；② `--confirm-item` 無 `--apply` 只預覽、壞紀錄 HOLD、先寫 LLM 再 `os.replace` AGENTS（失敗回滾不升版）、收尾列遷移檔＋②④ 依據；③ 提案籃套禁區、空範圍 WARN、glob 實展開判敏感；④ 雙版 Playbook 覆蓋移到遷移第 4 步後。
+- 驗證方式: test_skills 83 OK（新 11 項）；e2e 14/14（新增 Online／LOCAL 未確認必擋 5 項）；hooks 85 PASS／1 SKIP；sync `--check` 只剩 PENDING；council 58 項 1 FAIL 為既有環境項（改前即 FAIL，`Model_Council` 未動）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22 build＋本次修正），重點複查 17:06 四組。等待 new session（或 /clear，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
+- 地雷警告: 根 `AGENTS.md` 仍 v21；他倉暫停升版；合併目標標題刻意 HOLD 不自動拆。
