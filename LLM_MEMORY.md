@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 13:17 / 當時階段: plan（[全同步] 前清 A 已解除舊項降至 16 KB 下）
-- 交接基準 commit: 9970522 [build] 記 user 裁 2A：D52 照原時程同步、不綁 v22
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r3 修訂完成待會審（plan）。
-- 阻塞點: 分層記憶修憲草案 r3 待審 `75b923b..HEAD -- 修憲草案.md`；12-17 11:58 `[會審]` 結果 degraded（Claude 側失敗、單側 Gemini 判 Pass 0 blocking／10 suggest，S1：`修憲提案.md` 常設免審 vs 永不免審清單須 user 裁），依 §2.1 degraded 不算 → 須 new session 審閱。
-- 已解除: 2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
+- 最後更新: 2026-12-18 13:20 / 當時階段: plan（new session 審 r3 通過）
+- 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15）r3 審閱通過，待 user 裁 S1 後定案（plan）。
+- 阻塞點: 無（待裁 S1：`修憲提案.md` 常設免審〔user 2025-11-25〕與 r3 Supremacy (3) 永不免審 proposals 衝突，草案須明寫保留或廢止）。
+- 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 13:20 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: /clear 後 new session 審 r3（`git diff 75b923b..HEAD -- 修憲草案.md`）→ **通過**：R3-1 §1.5／§3 `HOLD:NEED_PLAN`／§6-6 解 LOCKED 遷移死鎖；R3-2 Supremacy (3)＋§6-3 補清單＋寬 glob；與 D52 檢2 純勾選排除（R1）相容。suggest：①S1 需 user 裁 ②§0 Anti-Bloat `Stage-independent` 未加「L1 例外」，與新句「非 plan 時 L1 超門檻記阻塞」字面衝突，建議補 1 短語（餘 231 B 內）。覆寫基準。
+- 驗證方式: diff 中 §1 異動行 byte 差 +110，16,043+110=16,153 與宣稱相符；`AGENTS.md` 現 LF（CRLF 數僅 Windows checkout 參考）。
+- 下一個 agent 該做什麼: user 裁 S1（保留 `修憲提案.md` 免審須改 Supremacy (3) 或列例外；廢止則改 `修憲提案.md`〈使用規則〉）＋是否採 suggest②，再 plan 修 r4／定案。
+- 地雷警告: 無。
 
 ### 2026-12-17 11:58 [plan] Claude Code (Opus 5.5)
 
