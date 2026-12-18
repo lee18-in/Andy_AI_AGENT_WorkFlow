@@ -5,12 +5,12 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 17:37 / 當時階段: build
+- 最後更新: 2026-12-18 21:04 / 當時階段: build
 - 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
 - 阻塞點:
-  - 2026-12-18 16:52 需要審閱（`3cd9c48..8e1899f`）：查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。17:06 審閱不通過；17:37 依 user 裁示修四組＋補 regression，待 new session 複審 `3cd9c48..HEAD`。
-- 已解除: 2026-12-18 16:03 new session 審修憲草案 r4～r11＋修憲提案通過 `a062e5d..1b1a140`；2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
+  - 2026-12-18 16:52 需要審閱（`3cd9c48..HEAD`）：17:06 Fail 四組已修；21:04 macOS 複審 Fail（`scripts/sync_skills.sh:117` `$_tpl_ver（` 觸發 Bash 3.2 unbound variable 致 sync／skills 失敗；另附 E2E 3 處同類與 `SKILL.md` `--confirm-item` 漏 `--apply`）。待修後再交 new session 複審。
+- 已解除: 12-18 16:03 r4～r11 草案審過；12-17 D52 實作與 `COMPONENT_MAP.md` 分流審結；更早見 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
 
@@ -69,6 +69,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 21:04 [build] Antigravity (Gemini 4 Neon)
+
+- 完成了什麼: 審 `3cd9c48..a39ced1`，Fail（1 blocking＋2 順修）。17:06 四組皆已修妥，但 macOS 實跑揪出 `scripts/sync_skills.sh:117` `v$_tpl_ver（` 違 Bash 3.2 `${VAR}` 接全形標點紅線（`set -u` 爆 unbound variable，sync 與 `test_sync_zero_drift` 雙 FAIL）。順修：`run_e2e_playbook_tests.sh:212/228/311` 同類變數空展開；`skills/agent-workflow/SKILL.md:59` `--confirm-item` 範例漏 `--apply`。
+- 驗證方式: macOS 跑 `python3 scripts/run_tests.py`：hooks 87 PASS、e2e 14 PASS、sync FAIL(`line 117: _tpl_ver（: unbound variable`)、skills 82/83(`test_sync_zero_drift` 同因 FAIL)、council 57/58(既有環境項，未動)；核對 `AGENTS.md.tmpl` Online 16,234 B／LOCAL 13,700 B 符 r11。
+- 下一個 agent 該做什麼: 待 user 裁示修正上列 1 blocking＋2 順修（皆改 `${VAR}`／補 `--apply`），跑過 `run_tests.py` 再交 new session 複審 `3cd9c48..HEAD`。
+- 地雷警告: 保留 `3cd9c48` 基準；未自修；本倉及他倉暫停升版。
+
 ### 2026-12-18 17:37 [build] Claude Code (Opus 5.5)
 
 - 完成了什麼: user「可以開工 修四項嗎 修完直接推」→ 修 17:06 Fail 四組。① 只計目標標題下、佔位＝空、合併「短／中／長期」標題 HOLD；② `--confirm-item` 無 `--apply` 只預覽、壞紀錄 HOLD、先寫 LLM 再 `os.replace` AGENTS（失敗回滾不升版）、收尾列遷移檔＋②④ 依據；③ 提案籃套禁區、空範圍 WARN、glob 實展開判敏感；④ 雙版 Playbook 覆蓋移到遷移第 4 步後。
@@ -92,32 +99,9 @@
 
 ## G. 已封存結論（唯讀）
 
-> 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
-> - 12-18 16:17：r11 定案切 build 1 筆（原文見 `ARCHIVE.md`）。
-> - 12-18 16:12～16:14：覆核 r11 Pass 2 筆（原文見 `ARCHIVE.md`）。
-> - 12-18 16:00～16:03：r11 修訂＋new session 審 r4～r11 Pass（原文見 `ARCHIVE.md`）。
-> - 12-18 15:56：Codex 審 r10 Fail 1 blocking（②④ 未確認可升版；r11 已修，原文見 `ARCHIVE.md`）。
-> - 12-18 15:52：r10 修訂原文（15:56 Fail→r11 接續，原文見 `ARCHIVE.md`）。
-> - 12-18 15:48：r4～r9 審閱原文（Script-First 阻塞已修，見 `ARCHIVE.md`）。
-> - 12-18 15:45：r9 Script-First 修訂（r10 接續，原文見 `ARCHIVE.md`）。
-> - 12-18 15:33～15:41：r7／r8 修訂 2 筆（r9 接續、15:48 審閱；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-18 15:22：Codex 審 r4～r6 Fail 2 blocking 1 筆（r7 已修；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-18 14:20：r6 修 LOCAL 2 blocking＋8 suggest 1 筆（r7/r8 已接續；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-18 13:55～14:10：r5 補 LOCAL 逐字稿與 r4＋r5 會審 Fail 2 筆（r6 已修；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-18 13:31～13:50：r4 修訂與 r4 會審 Fail 2 筆（r5／r6 已修，待審併〈阻塞點〉；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-17 11:58～12-18 13:20：r3 會審 degraded 與 new session 審 r3 通過 2 筆（2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-17 11:06～11:54：D52 步驟④9 倉同步、修憲草案 r2→r3 修訂與 r2 會審 Fail 共 5 筆（r3 已於 12-18 審過；2026-12-18 搬入 `ARCHIVE.md`）。
-> - 12-17 10:54～10:59：阻塞點會審（①②Fail／③通過）與 D52 會審修正（11:03 user 簽結）2 筆（2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-17 09:29／09:48：分層記憶修憲草案擬定與 D52 對齊（待審點併〈阻塞點〉，2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-12 20:31：D52 步驟①實作日誌（審閱點已併〈阻塞點〉①；2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-17 09:44～09:45：遠端合併（階段取 build）與 `COMPONENT_MAP.md` 分流（10:54 會審通過）2 筆（2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-17 09:21：分層記憶提案寫入 `修憲提案.md`（plan，免審；2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-11 15:02～15:24：D52 盤點→草稿→new session 審過（R1～R4）→user 定案 4 筆（2026-12-17 搬入 `ARCHIVE.md`）。
-> - 12-11 11:44～11:49：D15 單審（0 blocking）與 user 簽結 `f9f744e..e46be56` 兩筆（2026-12-12 搬入 `ARCHIVE.md`）。
-> - 12-11 10:11～11:24：skill Playbook 副本拆檔（主檔＋changelog）會審通過 `5a1435c..c297263`、D15 單審同步 `skills/agent-council/`（11:49 user 簽結 `f9f744e..e46be56`）審結（2026-12-11 搬入 `ARCHIVE.md`）。
-> - 12-10 15:57～20:03：D11～D14 多方盲抽／選單／代號同步與首輪 FAIL→修正→複審 PASS、Grok headless 修復同步與會審 PASS 全數審結（2026-12-11 搬入 `ARCHIVE.md`）。
-> - 12-09 15:30～21:01：Online v21/LOCAL v14（D51）全 9 倉同步與 D50 P1～P4 實作／會審通過全數審結（詳 `ARCHIVE.md`）。
-> - 12-03～12-09 15:25：D49 `config/models.json`＋三級強度＋標記檔反推對照檔＋D50 定案計畫全數審結（詳 `COMPONENT_MAP.md` D49/D50、`ARCHIVE.md`）。
-> - 11-27～12-02：D40～D48（3 支標準 Skills、Online v17～v20／LOCAL v11～v13、MIT 授權）全數審結（詳 `COMPONENT_MAP.md`、`ARCHIVE.md`）。
+> 2026-07-05～12-18 16:17 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 13:20～16:17：修憲草案 r3～r11 歷次修訂、會審與 new session 審閱 Pass→定案切 build（原文均在 `ARCHIVE.md`）。
+> - 12-11～12-17：D52 盤點／定案／實作／9 倉同步、`COMPONENT_MAP.md` 分流與分層記憶提案（原文均在 `ARCHIVE.md`）。
+> - 11-27～12-11：Online v17～v21／LOCAL v11～v14、D40～D51 與 3 支標準 Skills（詳 `COMPONENT_MAP.md`、`ARCHIVE.md`）。
 
 <!-- 專案技術脈絡見同 dir COMPONENT_MAP.md（AGENTS.md §0）。 -->
