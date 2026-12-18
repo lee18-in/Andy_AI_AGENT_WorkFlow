@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #審閱 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:48 修憲草案 r4～r9 審閱原文`｜r9 Script-First 範圍阻塞（r10 已修）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:45 修憲草案 r9 交接原文`｜r9 Script-First＋byte 驗證（r10 接續）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:33～15:41 修憲草案 r7／r8 交接原文`｜r7 提案籃類型＋升版原子綁定、r8 解綁單檔自足 `.tmpl`（r9 接續）
 - 2026-12-18｜#封存 #修憲草案 #審閱｜錨點：`2026-12-18 封存：12-18 15:22 修憲草案 r6 審閱 Fail 交接原文`｜Codex 審 r4～r6 Fail 2 blocking（提案籃漏辨識、升版可拆選；r7 已修）
@@ -684,3 +685,12 @@
 - 驗證方式: 模擬套稿 16 block 逐處唯一命中＋實算：Online 16,227 B（CRLF 16,340，餘 44 B）、LOCAL 13,646 B（CRLF 13,750）；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r9；驗 r9 `Script-First` 條文與精簡是否保紅線、r8 §4B `.tmpl` 契約、r7 兩阻塞）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
 - 地雷警告: 保留原基準 `2808d93`；r7～r9 皆未 push。
+
+## 2026-12-18 封存：12-18 15:48 修憲草案 r4～r9 審閱原文
+
+### 2026-12-18 15:48 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: new session 審 `a062e5d..875ae70 -- 修憲草案.md 修憲提案.md`（r4～r9）→ **Fail 1 blocking**：r9 `Script-First (High Priority…)` 未限 §1 階段權限、「LLM ONLY where code cannot decide」可讀成 test 過免 §2.1 審閱；須補範圍（如 `within §1; NEVER replaces §2.1 review`）並等量縮（CRLF 餘 44 B）。suggest：①§4B 舊 Playbook 大小誤（實測 Online 101,875 B／LOCAL 53,361 B，非 ~45／~20 KB）②`workflow_upgrade.py` 末步覆蓋者未定、重跑須冪等③r9 壓縮 Env self-check `else` 語意變寬、COMPONENT_MAP 句丟 `in this dir`。r7／r8／提案籃 why 通過。§0：15:33／15:41 兩筆移 `ARCHIVE.md`＋索引。
+- 驗證方式: 讀 diff 全文；HEAD `AGENTS.md` 14,602 B（工作樹 CRLF 14,701）與草案基準一致；`pre-commit` L287 `base_name eq 'LLM_MEMORY.md'` 判檢1，`.tmpl` 免疫屬實；未重跑模擬套稿。
+- 下一個 agent 該做什麼: 等 user 裁 blocking 修法（補範圍＋等量縮或其他）；修後 r10 仍須 new session／會審。
+- 地雷警告: 審閱 Fail 未覆蓋基準，維持 `2808d93`。
