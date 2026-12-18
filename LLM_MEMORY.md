@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 13:55 / 當時階段: plan（修憲草案 r5：修 3 blocking＋LOCAL v15 逐字稿）
+- 最後更新: 2026-12-18 14:10 / 當時階段: plan（r4＋r5 會審 Fail 2 blocking，待 user 裁）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
 - 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15 同次升版，user 3C）r5 待審（plan）。
-- 阻塞點: 修憲草案 r4＋r5 待審 `a062e5d..HEAD -- 修憲草案.md`（r4 13:50 會審 Fail 3 blocking → r5 修訂＋LOCAL v15 逐字稿，user 3C 同次升版；詳〈F〉13:55）。
+- 阻塞點: 修憲草案 r4＋r5 待審 `a062e5d..HEAD -- 修憲草案.md`：14:10 會審 Fail 2 blocking（BL1 LOCAL 4.4／4.5 帶 Git 用語、BL2 LOCAL 4.6 §2.1 括號拆壞；舊 B1～B3 已修妥），待 user 裁示後修 r6 再送審（詳〈F〉14:10）。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -67,6 +67,13 @@
 - （目前無）
 
 ## F. 交接日誌
+
+### 2026-12-18 14:10 [plan] Claude Code (Opus 5.5)
+
+- 完成了什麼: `[MC aah cam . cam aah . cam]` 會審 r4＋r5 `a062e5d..HEAD -- 修憲草案.md`：status=converged、2 輪 6 呼叫（抽/審 A=gemini-4-neon-high、C=opus/medium；合 C=opus/medium），**結論 Fail 2 blocking**：BL1 LOCAL §4.4 `cross-repo`、§4.5 `(same commit)` 照搬 Online 進無 Git 之 LOCAL → 拆獨立 block 改 `cross-project`（+3 B）／`(same handover)`（+2 B）；BL2 LOCAL §4.6 §2.1 首條拆 v14 括號致破折號不成對、Branch C 豁免語意反轉 → 補回括號或比照 Online `excluding…`。前次 B1～B3 確認修妥；Online byte 16,236（CRLF 16,348）、LOCAL 13,615（CRLF 13,719）兩方重現。8 suggest 未套用（S1 禁用檔名改不分大小寫詞界比對＋adr／計劃／規格／設計、S4「規則條文」定義、S5 §4.9 快照標籤、S6 模板 2 B1 標題等）。
+- 驗證方式: 會審 `final.md`（已刪）；未改草案，未覆寫基準。
+- 下一個 agent 該做什麼: user 裁 BL2 修法（A 補回括號／B 比照 Online excluding）及是否採 suggest 後，plan 修 r6 再送審；依 §2.1 Fail 禁自修。
+- 地雷警告: Online CRLF 餘量僅 36 B；`.gitattributes` 未鎖 `AGENTS.md` LF。
 
 ### 2026-12-18 13:55 [plan] Claude Code (Opus 5.5)
 
