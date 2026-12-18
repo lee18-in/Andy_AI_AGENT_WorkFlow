@@ -83,15 +83,36 @@ def record_path(git_root: Path, wf_dir: Path) -> Path:
     return base / f"l1-migrate-{key}.json"
 
 
+def _valid_record(rec: object) -> bool:
+    """結構檢查：dict＋sources(long/mid 各含 str body)＋confirm(2/4)。"""
+    if not isinstance(rec, dict):
+        return False
+    srcs, conf = rec.get("sources"), rec.get("confirm")
+    if not isinstance(srcs, dict) or not isinstance(conf, dict):
+        return False
+    for key, _ in SOURCES:
+        s = srcs.get(key)
+        if not isinstance(s, dict) or not isinstance(s.get("body"), str):
+            return False
+    for item in ("2", "4"):
+        c = conf.get(item)
+        if c is not None and not (isinstance(c, dict) and isinstance(c.get("files"), dict)):
+            return False
+    return True
+
+
 def load_record(path: Path) -> dict | None:
+    """無檔→None；他版遷移紀錄→None；壞檔／結構不符→MigrateHold（禁當新紀錄覆寫，亦禁崩潰）。"""
     if not path.is_file():
         return None
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        raise MigrateHold(f"migration record unreadable ({path.name}: {exc.__class__.__name__}); inspect or delete it") from None
+    if isinstance(rec, dict) and (rec.get("from") != MIGRATE_FROM or rec.get("to") != MIGRATE_TO):
         return None
-    if rec.get("from") != MIGRATE_FROM or rec.get("to") != MIGRATE_TO:
-        return None
+    if not _valid_record(rec):
+        raise MigrateHold(f"migration record invalid ({path.name}: not a v{MIGRATE_FROM}->v{MIGRATE_TO} record dict); inspect or delete it")
     return rec
 
 
@@ -122,9 +143,29 @@ def find_source(text: str, title: str) -> list[re.Match[str]]:
     )
 
 
+# 標題提到幾種目標期別（短／中／長）；「短／中／長期目標」「中長期目標」皆 >1＝合併標題。
+_RE_TERM = {k: re.compile(rf"{k}(?=\s*(?:期|[／/、,，&＆及與和]|[短中長]期))") for k in "短中長"}
+
+
+def merged_heading(heading: str) -> bool:
+    return sum(1 for r in _RE_TERM.values() if r.search(heading)) > 1
+
+
+# 佔位行（整段只剩這些＝空內容，不搬也不算 L1 命中）
+_PLACEHOLDER = {"無", "目前無", "暫無", "尚無", "none", "n/a", "na", "tbd", "待補", "待定"}
+
+
+def _is_placeholder_line(ln: str) -> bool:
+    s = re.sub(r"^(?:[-*+][ \t]*)?(?:\[[ xX]?\][ \t]*)?", "", ln.strip())
+    s = s.strip().strip("（）()[]【】「」 \t。.").strip()
+    return s.lower() in _PLACEHOLDER
+
+
 def _norm_body(body: str) -> str:
     lines = [ln.rstrip() for ln in body.strip("\n").splitlines()]
     kept = [ln for ln in lines if ln.strip() not in ("", "- [ ]", "- [ ] ", "<!-- -->")]
+    if kept and all(_is_placeholder_line(ln) for ln in kept):
+        return ""
     return "\n".join(kept).strip()
 
 
@@ -166,9 +207,19 @@ LAYER_LLM = "L3 工作記憶（規則見 AGENTS.md）"
 LAYER_ARCH = "L4 冷封存"
 
 
-def _dst_count(cmap: str, body: str) -> int:
-    sec = _l1_section(cmap) or ""
-    return sec.count(body) if body else 0
+def _target_body(cmap: str, title: str) -> str:
+    """L1 目標標題底下那一段（至下一個標題或 LOCKED:END）。"""
+    tgt = _l1_target(cmap, title)
+    if tgt is None:
+        return ""
+    rest = cmap[tgt.end():]
+    m = re.search(r"^#{1,4}[ \t]|^<!-- LOCKED:END -->", rest, re.M)
+    return rest[: m.start()] if m else rest
+
+
+def _dst_count(cmap: str, body: str, title: str) -> int:
+    """只數該目標標題底下那段（中／長期等值內容不互相誤判已搬）。"""
+    return _target_body(cmap, title).count(body) if body else 0
 
 
 def migrate(wf_dir: Path, git_root: Path, rec_path: Path, apply: bool) -> tuple[str, list[str]]:
@@ -186,6 +237,9 @@ def migrate(wf_dir: Path, git_root: Path, rec_path: Path, apply: bool) -> tuple[
             found = find_source(llm, title)
             if len(found) != 1:
                 raise MigrateHold(f"① source '{title}' matched {len(found)}x in LLM_MEMORY.md (need exactly 1)")
+            head = found[0].group(0).splitlines()[0]
+            if merged_heading(head):
+                raise MigrateHold(f"① source heading merges goal terms ({head.strip()[:40]}); split 短／中／長期 into separate headings first")
             srcs[key] = {"title": title, "heading": found[0].group(0).splitlines()[0],
                          "body": _norm_body(found[0].group(2))}
         rec = {
@@ -210,8 +264,10 @@ def migrate(wf_dir: Path, git_root: Path, rec_path: Path, apply: bool) -> tuple[
         tgt = _l1_target(new_cmap, title)
         if tgt is None:
             raise MigrateHold(f"① L1 target heading '{title}' missing/ambiguous inside LOCKED〈專案根本法〉")
-        body = src["body"]
-        n = _dst_count(new_cmap, body)
+        body = _norm_body(src["body"])  # 舊紀錄之佔位 body 亦視為空
+        if found and merged_heading(found[0].group(0).splitlines()[0]):
+            raise MigrateHold(f"① source heading for '{title}' merges goal terms; split first")
+        n = _dst_count(new_cmap, body, title)
         if body and n > 1:
             raise MigrateHold(f"① '{title}' duplicated in L1 ({n}x)")
         if found and body and _norm_body(found[0].group(2)) != body:
@@ -260,7 +316,8 @@ def migrate(wf_dir: Path, git_root: Path, rec_path: Path, apply: bool) -> tuple[
 
 
 def confirm(wf_dir: Path, git_root: Path, rec_path: Path, item: str, result: str, basis: str,
-            l2_files: list[str]) -> str:
+            l2_files: list[str], apply: bool = True) -> str:
+    """記 ②④ 確認；apply=False 只驗參數並預覽，不寫紀錄。"""
     rec = load_record(rec_path)
     if rec is None:
         raise MigrateHold("no migration record (run --apply first)")
@@ -274,13 +331,15 @@ def confirm(wf_dir: Path, git_root: Path, rec_path: Path, item: str, result: str
         if not p.is_file():
             raise MigrateHold(f"L2 file not found: {f}")
         files[f] = sha(p.read_bytes())
+    if not apply:
+        return f"[dry-run] confirm ②④ item {item}={result} NOT recorded ({len(files)} file hash); add --apply to record"
     rec["confirm"][item] = {"result": result, "basis": basis.strip(), "files": files}
     save_record(rec_path, rec)
     return f"confirm ②④ item {item}={result} recorded ({len(files)} file hash)"
 
 
-def verify_finalize(wf_dir: Path, rec_path: Path) -> str:
-    """--finalize 全驗；不符 raise MigrateHold。"""
+def verify_finalize(wf_dir: Path, rec_path: Path) -> dict:
+    """--finalize 全驗；不符 raise MigrateHold；通過回傳紀錄（供列 ②④ 證據與異動檔）。"""
     rec = load_record(rec_path)
     if rec is None:
         raise MigrateHold("no valid migration record (run --apply then --confirm)")
@@ -299,8 +358,8 @@ def verify_finalize(wf_dir: Path, rec_path: Path) -> str:
             raise MigrateHold(f"① source '{title}' still in LLM_MEMORY.md")
         if _l1_target(cmap, title) is None:
             raise MigrateHold(f"① L1 heading '{title}' missing")
-        body = rec["sources"][key]["body"]
-        if body and _dst_count(cmap, body) != 1:
+        body = _norm_body(rec["sources"][key]["body"])
+        if body and _dst_count(cmap, body, title) != 1:
             raise MigrateHold(f"① '{title}' not exactly once in L1")
     if not re.search(r"^層級: L1\+L2", cmap, re.M) or not re.search(r"^層級: L3", llm, re.M):
         raise MigrateHold("③ layer marks missing")
@@ -309,7 +368,20 @@ def verify_finalize(wf_dir: Path, rec_path: Path) -> str:
         raise MigrateHold("③ ARCHIVE.md layer mark missing")
     if not _has_l2(cmap) or _l1_section(cmap) is None:
         raise MigrateHold("③ L1/L2 skeleton missing")
-    return "②④ confirmed; ①③ verified"
+    return rec
+
+
+def finalize_evidence(rec: dict, wf_rel: str, max_basis: int = 60) -> tuple[str, list[str]]:
+    """回傳 (②④ 結果＋依據摘要, 遷移涉及檔相對路徑 COMPONENT_MAP/L2 子檔)。"""
+    parts, files = [], []
+    pre = "" if wf_rel == "." else wf_rel + "/"
+    for item in ("2", "4"):
+        c = rec["confirm"][item]
+        b = " ".join(c["basis"].split())
+        b = b if len(b) <= max_basis else b[: max_basis - 1] + "…"
+        parts.append(f"{'②' if item == '2' else '④'}{c['result']}（{b}）")
+        files.extend(pre + f for f in c["files"])
+    return "；".join(parts), sorted(set(files))
 
 
 def clear_record(rec_path: Path) -> str:

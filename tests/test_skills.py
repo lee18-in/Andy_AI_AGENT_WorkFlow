@@ -1178,7 +1178,7 @@ class L1MigrationTests(Sandbox):
         git(repo, 'commit', '-qm', 'fixture')
         return repo
 
-    def run_up(self, repo, apply=True, finalize=False, confirm=None):
+    def run_up(self, repo, apply=True, finalize=False, confirm=None):  # confirm＝(item, result, basis, l2)
         template, version, lines = upgrade.extract_online_template(SKILL)
         item, result, basis, l2 = confirm or (None, None, '', '')
         args = argparse.Namespace(apply=apply, force_overwrite_custom=False, allow_bloat=False,
@@ -1278,6 +1278,141 @@ class L1MigrationTests(Sandbox):
         self.assertEqual(self.run_up(repo, finalize=True)[0], 'HOLD:L1_MIGRATE')
         self.assertEqual(self.ver(repo), '21')
 
+    # --- 2026-12-18 Codex 審 Fail 修正回歸（①等值目標、合併標題、②預覽偷寫／壞紀錄／寫入順序／證據）---
+
+    def _finish(self, repo):
+        self.confirm_both(repo)
+        return self.run_up(repo, finalize=True)
+
+    def test_equal_placeholder_goals_treated_empty(self):
+        for ph in ('- [ ] 無', '（目前無）', '- （目前無）'):
+            with self.subTest(ph=ph):
+                self.tearDown(); self.setUp()
+                repo = self.fixture(goals=f'### D. 中期目標\n\n{ph}\n\n### E. 長期目標\n\n{ph}\n\n')
+                result = self.run_up(repo)
+                self.assertEqual(result[0], 'MIGRATING', result)
+                self.assertIn('mid:empty_removed', result[2])
+                self.assertIn('long:empty_removed', result[2])
+                llm = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+                self.assertNotIn('中期目標', llm.split('<!-- 中／長期')[0])
+                self.assertEqual(self._finish(repo)[0], 'UPGRADED')
+
+    def test_equal_real_goals_each_moved_under_own_heading(self):
+        repo = self.fixture(goals='### D. 中期目標\n\n- [ ] 同一件事\n\n### E. 長期目標\n\n- [ ] 同一件事\n\n')
+        result = self.run_up(repo)
+        self.assertIn('mid:moved', result[2])
+        self.assertIn('long:moved', result[2])
+        cmap = (repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8')
+        self.assertEqual(cmap.count('同一件事'), 2)
+        for title in ('長期目標', '中期目標'):
+            self.assertEqual(mig._dst_count(cmap, '- [ ] 同一件事', title), 1)
+        self.assertEqual(self.run_up(repo)[0], 'MIGRATING')  # 重跑冪等
+        self.assertEqual((repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8').count('同一件事'), 2)
+        self.assertEqual(self._finish(repo)[0], 'UPGRADED')
+
+    def test_finalize_holds_when_one_equal_goal_lost(self):
+        repo = self.fixture(goals='### D. 中期目標\n\n- [ ] 同一件事\n\n### E. 長期目標\n\n- [ ] 同一件事\n\n')
+        self.run_up(repo)
+        cmap = (repo / 'COMPONENT_MAP.md').read_text(encoding='utf-8')
+        mid_at = cmap.index('### 中期目標')
+        cmap = cmap[:mid_at] + cmap[mid_at:].replace('- [ ] 同一件事\n', '', 1)
+        (repo / 'COMPONENT_MAP.md').write_text(cmap, encoding='utf-8')
+        self.assertEqual(self.run_up(repo)[0], 'HOLD:L1_MIGRATE')  # 來源已移除且 L1 中期段無 → 停
+        self.assertEqual(self.ver(repo), '21')
+
+    def test_merged_goal_heading_holds(self):
+        for goals in ('### C. 短／中／長期目標\n\n- [ ] 短甲\n\n### 中期目標\n\n- [ ] 中乙\n\n',
+                      '### 中期目標\n\n- a\n\n### 中長期目標\n\n- b\n\n'):
+            with self.subTest(goals=goals[:14]):
+                self.tearDown(); self.setUp()
+                repo = self.fixture(goals=goals)
+                before = (repo / 'LLM_MEMORY.md').read_bytes()
+                result = self.run_up(repo)
+                self.assertEqual(result[0], 'HOLD:L1_MIGRATE', result)
+                self.assertIn('merges goal terms', result[2])
+                self.assertEqual((repo / 'LLM_MEMORY.md').read_bytes(), before)
+                self.assertFalse(mig.record_path(repo, repo).exists())
+        self.assertFalse(mig.merged_heading('### B4. 長期目標'))
+        self.assertFalse(mig.merged_heading('### B3. 中期目標(本月)'))
+        self.assertTrue(mig.merged_heading('## C. 短／中／長期目標'))
+
+    def test_confirm_without_apply_does_not_write_record(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        rp = mig.record_path(repo, repo)
+        before = rp.read_bytes()
+        result = self.run_up(repo, apply=False, confirm=('2', '完成', '§3→L2', ''))
+        self.assertEqual(result[0], 'MIGRATING', result)
+        self.assertIn('[dry-run]', result[2])
+        self.assertEqual(rp.read_bytes(), before)
+        self.assertIsNone(mig.load_record(rp)['confirm']['2'])
+
+    def test_corrupt_record_holds_not_crash(self):
+        for bad in ('[]', '{not json', '{"from": 21, "to": 22}', '"x"'):
+            with self.subTest(bad=bad):
+                self.tearDown(); self.setUp()
+                repo = self.fixture()
+                self.run_up(repo)
+                rp = mig.record_path(repo, repo)
+                rp.write_text(bad, encoding='utf-8')
+                for kw in ({}, {'finalize': True}, {'confirm': ('2', '完成', 'x', '')}):
+                    result = self.run_up(repo, **kw)
+                    self.assertEqual(result[0], 'HOLD:L1_MIGRATE', (kw, result))
+                    self.assertIn('record', result[2])
+                self.assertEqual(rp.read_text(encoding='utf-8'), bad)  # 不覆寫壞紀錄
+                self.assertEqual(self.ver(repo), '21')
+
+    def test_log_write_failure_keeps_version(self):
+        repo = self.fixture()
+        self.run_up(repo)
+        self.confirm_both(repo)
+        llm_before = (repo / 'LLM_MEMORY.md').read_bytes()
+        real = upgrade._atomic_write
+
+        def fail_on(name):
+            def fake(path, data):
+                if path.name == name:
+                    raise OSError('disk full')
+                return real(path, data)
+            return fake
+
+        orig = upgrade._atomic_write
+        try:
+            upgrade._atomic_write = fail_on('LLM_MEMORY.md')
+            result = self.run_up(repo, finalize=True)
+            self.assertEqual(result[0], 'HOLD:WRITE_ERR', result)
+            self.assertEqual(self.ver(repo), '21')
+            self.assertEqual((repo / 'LLM_MEMORY.md').read_bytes(), llm_before)
+            upgrade._atomic_write = fail_on('AGENTS.md')
+            result = self.run_up(repo, finalize=True)
+            self.assertEqual(result[0], 'HOLD:WRITE_ERR', result)
+            self.assertIn('rolled back', result[2])
+            self.assertEqual(self.ver(repo), '21')
+            self.assertEqual((repo / 'LLM_MEMORY.md').read_bytes(), llm_before)
+        finally:
+            upgrade._atomic_write = orig
+        self.assertTrue(mig.record_path(repo, repo).exists())  # 紀錄保留可重跑
+        self.assertEqual(self.run_up(repo, finalize=True)[0], 'UPGRADED')
+        self.assertEqual(list(repo.glob('.*upgrade-tmp')), [])
+
+    def test_finalize_lists_migration_files_and_evidence(self):
+        repo = self.fixture(archive=True)
+        (repo / 'docs').mkdir()
+        (repo / 'docs' / 'l2.md').write_text('# L2\n', encoding='utf-8')
+        self.run_up(repo)
+        self.run_up(repo, confirm=('2', '完成', '§3 坑A→〈專案環境〉', 'docs/l2.md'))
+        self.run_up(repo, confirm=('4', '不適用', '已查 §3：專案綁定', ''))
+        dry = self.run_up(repo, apply=False, finalize=True)
+        self.assertEqual(dry[0], 'DRY-RUN', dry)
+        result = self.run_up(repo, finalize=True)
+        self.assertEqual(result[0], 'UPGRADED', result)
+        for f in ('AGENTS.md', 'LLM_MEMORY.md', 'COMPONENT_MAP.md', 'ARCHIVE.md', 'docs/l2.md'):
+            self.assertIn(f, result[3])
+        self.assertIn('②完成（§3 坑A→〈專案環境〉）', result[2])
+        self.assertIn('④不適用（已查 §3：專案綁定）', result[2])
+        llm = (repo / 'LLM_MEMORY.md').read_text(encoding='utf-8')
+        self.assertIn('②完成（§3 坑A→〈專案環境〉）', llm)
+
     def test_full_flow_upgrades_and_cleans_record(self):
         repo = self.fixture(archive=True)
         self.run_up(repo)
@@ -1337,6 +1472,30 @@ class LayerAuditTests(Sandbox):
                 msgs = self.wf([f'- 常設免審（提案籃）｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
                 self.assertTrue(any('BASKET_SCOPE' in m for m in msgs), msgs)
         self.assertEqual(self.wf(['- 常設免審（提案籃）｜範圍: explanation.md｜依據: Supremacy (3)｜user 2026-12-17 裁「x」']), [])
+
+    def test_basket_obeys_never_exempt_list(self):
+        for scope in ('COMPONENT_MAP.md', 'src/提案.md', 'AGENTS.md'):
+            with self.subTest(scope=scope):
+                msgs = self.wf([f'- 常設免審（提案籃）｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
+                self.assertTrue(any('BASKET_NEVER_SCOPE' in m for m in msgs), msgs)
+        msgs = self.wf(['- 常設免審（提案籃）｜範圍: a.md、b.md｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
+        self.assertTrue(any('BASKET_SCOPE' in m for m in msgs), msgs)
+
+    def test_empty_scope_warns(self):
+        for kind, n in (('常設免審', '3'), ('常設免審（提案籃）', '3'), ('日誌門檻 2x', '1')):
+            with self.subTest(kind=kind):
+                msgs = self.wf([f'- {kind}｜範圍: ｜依據: Supremacy ({n})｜user 2026-12-17 裁「x」'])
+                self.assertTrue(any('EXCEPTION_EMPTY_SCOPE' in m for m in msgs), msgs)
+
+    def test_sensitive_glob_expanded(self):
+        for scope in ('AGENTS*.md', '*MAP.md', '**/*.MD', '*/*', '[Aa]GENTS.md', '*.md', '*/AGENTS.md',
+                      'notes/x.md、AGENTS.md', 'agents.md'):
+            with self.subTest(scope=scope):
+                msgs = self.wf([f'- 常設免審｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」'])
+                self.assertTrue(any('EXEMPT_NEVER_SCOPE' in m for m in msgs), msgs)
+        for scope in ('notes/*.md', 'notes/**/*.md', 'LLM_MEMORY.md', 'journal/2026-*.md'):
+            with self.subTest(clean=scope):
+                self.assertEqual(self.wf([f'- 常設免審｜範圍: {scope}｜依據: Supremacy (3)｜user 2026-12-17 裁「x」']), [])
 
     def test_threshold_over_2x(self):
         msgs = self.wf(['- 日誌門檻 3x｜範圍: LLM_MEMORY.md｜依據: Supremacy (1)｜user 2026-12-17 裁「放寬」'])

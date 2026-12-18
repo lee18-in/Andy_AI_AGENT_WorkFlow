@@ -52,8 +52,73 @@ def _variant_ver(wf_dir: Path) -> tuple[str, int]:
     return (m_var.group(1).lower() if m_var else ""), (int(m_ver.group(1)) if m_ver else 0)
 
 
+# 敏感樣本路徑（小寫）：glob 實際展開比對，命中＝範圍可蓋到永不免審項
+_SENSITIVE_SAMPLES: tuple[tuple[str, str], ...] = tuple(
+    [(n.lower(), n) for n in NEVER_EXEMPT_FILES]
+    + [(f"sub/{n.lower()}", f"nested {n}") for n in NEVER_EXEMPT_FILES[:4]]
+    + [(f"{d}{leaf}", d) for d in NEVER_EXEMPT_DIRS if d.endswith("/") for leaf in ("x.md", "x/y.md", "x.py")]
+    + [("config.json", "config."), ("scripts/hooks/pre-commit", "hooks"), ("hooks/pre-commit", "hooks")]
+    + [(f"x{e}", "code/config ext") for e in CODE_EXT]
+    + [(f"sub/x{e}", "code/config ext") for e in CODE_EXT]
+)
+_LOCAL_SAMPLES = (("_handover/x.md", "_handover/"), ("_handover/snapshots/x/agents.md", "_handover/"))
+
+
+def _glob_re(pat: str) -> re.Pattern[str]:
+    """git 式 glob→regex：`*`/`?` 不跨 `/`，`**` 跨層；大小寫不分（macOS／Win 檔案系統）。"""
+    out, i, n = [], 0, len(pat)
+    while i < n:
+        c = pat[i]
+        if pat.startswith("**/", i):
+            out.append("(?:.*/)?"); i += 3
+        elif pat.startswith("**", i):
+            out.append(".*"); i += 2
+        elif c == "*":
+            out.append("[^/]*"); i += 1
+        elif c == "?":
+            out.append("[^/]"); i += 1
+        elif c == "[":
+            j = pat.find("]", i + 1)
+            if j == -1:
+                out.append(re.escape(c)); i += 1
+            else:
+                body = pat[i + 1:j]
+                if body.startswith("!"):
+                    body = "^" + body[1:]
+                out.append("[" + body.replace("\\", "\\\\") + "]"); i = j + 1
+        else:
+            out.append(re.escape(c)); i += 1
+    return re.compile("".join(out) + r"/?", re.I)
+
+
+def _glob_hits(sc: str, variant: str) -> str:
+    try:
+        rx = _glob_re(sc.lower())
+    except re.error:
+        return "unparsable glob"
+    samples = _SENSITIVE_SAMPLES + (_LOCAL_SAMPLES if variant == "local" else ())
+    for path, why in samples:
+        if rx.fullmatch(path) or (sc.endswith("/") and rx.fullmatch(path.rsplit("/", 1)[0] + "/")):
+            return f"glob covers {why}"
+    return ""
+
+
+def _scope_parts(scope: str) -> list[str]:
+    return [x for x in re.split(r"[、,，;；\s]+", scope.strip()) if x]
+
+
 def _scope_hits_never(scope: str, variant: str) -> str:
-    sc = scope.strip().lstrip("./")
+    for part in _scope_parts(scope) or [scope]:
+        hit = _scope_hits_never_one(part, variant)
+        if hit:
+            return hit
+    return ""
+
+
+def _scope_hits_never_one(scope: str, variant: str) -> str:
+    sc = scope.strip()
+    while sc.startswith("./"):
+        sc = sc[2:]
     low = sc.lower()
     dirs = NEVER_EXEMPT_DIRS + (("_handover/",) if variant == "local" else ())
     for d in dirs:
@@ -66,15 +131,18 @@ def _scope_hits_never(scope: str, variant: str) -> str:
         return "code/config ext"
     if "hooks" in low:
         return "hooks"
-    # 寬 glob 可展開覆蓋永不免審項（如 **/*.md、*、**）
-    if re.fullmatch(r"(\*\*/)?\*(\.md)?|\*\*(/\*)?", sc):
-        return "broad glob"
+    if base.lower() in {f.lower() for f in NEVER_EXEMPT_FILES}:
+        return base
+    # glob（含 AGENTS*.md、*MAP.md、**/*.MD、*/*）實際展開比對敏感樣本
+    if any(ch in sc for ch in "*?["):
+        return _glob_hits(sc, variant)
     return ""
 
 
 def _basket_violation(scope: str) -> str:
     sc = scope.strip()
-    if any(ch in sc for ch in "*?[") or sc.endswith("/") or ".." in sc or not sc:
+    if (any(ch in sc for ch in "*?[") or sc.endswith("/") or ".." in sc or not sc
+            or len(_scope_parts(sc)) != 1):
         return "must be single explicit file path"
     low = sc.lower()
     for d in BASKET_BAD_DIRS:
@@ -118,6 +186,9 @@ def check_layers(wf_dir: Path) -> list[tuple[str, str]]:
             findings.append(("WARN", f"EXCEPTION_FORMAT: {s[:60]}"))
             continue
         kind, scope, n = mm.group("kind").strip(), mm.group("scope"), mm.group("n")
+        if not scope.strip():
+            findings.append(("WARN", f"EXCEPTION_EMPTY_SCOPE: {s[:60]}"))
+            continue
         if n in ("1", "2"):
             for num in re.findall(r"(\d+(?:\.\d+)?)[ \t]*(?:x|×|倍)", s):
                 if float(num) > 2:
@@ -128,6 +199,10 @@ def check_layers(wf_dir: Path) -> list[tuple[str, str]]:
             why = _basket_violation(scope)
             if why:
                 findings.append(("WARN", f"BASKET_SCOPE({why}): {scope[:40]}"))
+            # 提案籃同受「永不免審」清單約束（如 COMPONENT_MAP.md、src/x.md）
+            hit = _scope_hits_never(scope, variant)
+            if hit:
+                findings.append(("WARN", f"BASKET_NEVER_SCOPE({hit}): {scope[:40]}"))
             continue
         hit = _scope_hits_never(scope, variant)
         if hit:

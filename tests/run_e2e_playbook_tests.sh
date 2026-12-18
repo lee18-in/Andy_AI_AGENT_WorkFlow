@@ -1,5 +1,5 @@
 #!/bin/sh
-# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本，目前 Online v19 & LOCAL v13)
+# AI_AGENT_WorkFlow 端對端 Playbook 導入實測腳本 (動態讀取版本；跨 Online v21→v22／LOCAL v14→v15 含未確認必擋)
 # 模擬 Agent 貼入 Playbook 全文後，針對分支 A / B / C 及變體守衛的真實導入流程
 
 set -e
@@ -160,7 +160,9 @@ EOF
   fi
 )
 
-# 【Online - 分支 C】升級既有 Playbook 專案
+# 【Online - 分支 C】升級既有 Playbook 專案（跨 v21→v22：script 執行，未確認必擋）
+UPGRADER="$REPO_ROOT/skills/agent-workflow/scripts/workflow_upgrade.py"
+NEEDS_MIG=$("$PYTHON_BIN" -c "import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode=True; import _l1_migrate as m; print(1 if m.needs_migration(int(sys.argv[2]), int(sys.argv[3])) else 0)" "$REPO_ROOT/skills/agent-workflow/scripts" "$ONLINE_PREV" "$ONLINE_VER")
 target_c="$TMP_BASE/online_branch_c"
 mkdir -p "$target_c"
 (
@@ -170,17 +172,70 @@ mkdir -p "$target_c"
   git config user.name "Test Committer"
   extract_template "$ONLINE_PB" "1" > AGENTS.md
   replace_in_file AGENTS.md "Playbook-Version: $ONLINE_VER" "Playbook-Version: $ONLINE_PREV"
-  echo "old memory" > LLM_MEMORY.md
+  cat > LLM_MEMORY.md << 'EOF2'
+# Memory
+
+> - **Language and Encoding Standards**: x
+
+## A. 目前狀態
+
+- 目前階段: build
+- 最後更新: 2020-01-01 00:00 / 當時階段: build
+- 交接基準 commit: deadbee old
+- 進行中任務: 保留
+- 阻塞點: 無
+
+## B. 規劃
+
+### B3. 中期目標
+
+- [ ] 中期甲
+
+### B4. 長期目標
+
+- [ ] 長期乙
+
+## C. 交接日誌
+
+### 2020-01-01 00:00 [build] Fixture
+
+- 下一個 agent 該做什麼: 無
+EOF2
+  printf '# CM\n\n> - **Language and Encoding Standards**: x\n\n## 0. 六十秒進入狀況\n\n- 定位\n' > COMPONENT_MAP.md
   git add . && git commit -m "[build] v$ONLINE_PREV setup" -q
 
-  # 執行升級至最新版
-  extract_template "$ONLINE_PB" "1" > AGENTS.md
-  strip_template_notice AGENTS.md
+  ver_now() { "$PYTHON_BIN" -c "import re,sys; print(re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md',encoding='utf-8').read()).group(1))"; }
+  up() { "$PYTHON_BIN" "$UPGRADER" . --now "2030-01-01 12:00" --tool E2E "$@" >/dev/null 2>&1 || true; }
 
-  if grep -q "Playbook-Version: $ONLINE_VER" AGENTS.md; then
-    pass "[Online-C] Playbook 升級至 v$ONLINE_VER 成功"
+  if [ "$NEEDS_MIG" = "1" ]; then
+    up --apply
+    [ "$(ver_now)" = "$ONLINE_PREV" ] && pass "[Online-C] 未切 plan 執行升級：版號仍 v$ONLINE_PREV（未確認必擋）" \
+      || fail "[Online-C] 未切 plan 卻升版"
+    replace_in_file LLM_MEMORY.md "- 目前階段: build" "- 目前階段: plan"
+    up --apply
+    up --finalize --apply
+    [ "$(ver_now)" = "$ONLINE_PREV" ] && pass "[Online-C] 未 --confirm 就 --finalize：HOLD 且版號仍 v$ONLINE_PREV" \
+      || fail "[Online-C] 未確認 ②④ 卻升版"
+    up --confirm-item 2 --confirm-result 完成 --confirm-basis "§0→L1"
+    up --confirm-item 4 --confirm-result 不適用 --confirm-basis "已查全檔"
+    up --finalize --apply
+    [ "$(ver_now)" = "$ONLINE_PREV" ] && pass "[Online-C] --confirm 未帶 --apply 僅預覽：finalize 仍擋" \
+      || fail "[Online-C] 預覽 confirm 寫入紀錄致升版"
+    up --confirm-item 2 --confirm-result 完成 --confirm-basis "§0→L1" --apply
+    up --confirm-item 4 --confirm-result 不適用 --confirm-basis "已查全檔" --apply
+    up --finalize --apply
+    if [ "$(ver_now)" = "$ONLINE_VER" ] && grep -q "②完成" LLM_MEMORY.md && grep -q "長期乙" COMPONENT_MAP.md; then
+      pass "[Online-C] ①～④ 確認後收尾才升級至 v$ONLINE_VER（日誌留 ②④ 證據）"
+    else
+      fail "[Online-C] 收尾升級失敗"
+    fi
   else
-    fail "[Online-C] C-Step 升級失敗"
+    up --apply
+    if [ "$(ver_now)" = "$ONLINE_VER" ]; then
+      pass "[Online-C] Playbook 升級至 v$ONLINE_VER 成功"
+    else
+      fail "[Online-C] C-Step 升級失敗"
+    fi
   fi
 )
 
@@ -226,26 +281,46 @@ mkdir -p "$target_local_a"
   fi
 )
 
-# 【LOCAL - 分支 C 升級與變體守衛】
+# 【LOCAL - 分支 C 升級與變體守衛】（跨 v14→v15：模擬 C-Step 3 收尾閘，未確認必擋）
+# local_finalize：Playbook C-Step 3 第 4 步收尾條件——plan、①來源已移除且 L1 有標題、③層級、②④ 已記於日誌「驗證方式」；
+# 全符合才複製模板（覆蓋只能在收尾驗畢後）。
+local_finalize() {
+  grep -q '^- 目前階段: plan' LLM_MEMORY.md || return 1
+  if grep -Eq '^#{2,3} .*(中期目標|長期目標)' LLM_MEMORY.md; then return 1; fi
+  grep -q '^### 長期目標' COMPONENT_MAP.md && grep -q '^### 中期目標' COMPONENT_MAP.md || return 1
+  grep -q '^層級: L1+L2' COMPONENT_MAP.md && grep -q '^層級: L3' LLM_MEMORY.md || return 1
+  grep -q '^- 驗證方式:.*②.*④' LLM_MEMORY.md || return 1
+  extract_template "$LOCAL_PB" "1" > AGENTS.md
+  strip_template_notice AGENTS.md
+}
 target_local_c="$TMP_BASE/local_branch_c"
 mkdir -p "$target_local_c"
 (
   cd "$target_local_c"
   extract_template "$LOCAL_PB" "1" > AGENTS.md
   replace_in_file AGENTS.md "Playbook-Version: $LOCAL_VER" "Playbook-Version: $LOCAL_PREV"
+  printf '# M\n\n- 目前階段: build\n\n### B3. 中期目標\n\n- 中\n\n### B4. 長期目標\n\n- 長\n\n## C. 交接日誌\n\n' > LLM_MEMORY.md
+  printf '# CM\n\n## 0. 六十秒進入狀況\n' > COMPONENT_MAP.md
 
   var=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Variant:\s*(\w+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
-  ver=$("$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')")
-  if [ "$var" = "local" ] && [ "$ver" -lt "$LOCAL_VER" ]; then
+  ver_now() { "$PYTHON_BIN" -c "import re; m=re.search(r'Playbook-Version:\s*(\d+)', open('AGENTS.md', encoding='utf-8').read()); print(m.group(1) if m else '')"; }
+  if [ "$var" != "local" ] || [ "$(ver_now)" -ge "$LOCAL_VER" ]; then
+    fail "[LOCAL-C] 變體或版本判定出錯 (var: $var, ver: $(ver_now))"
+  elif [ "$LOCAL_PREV" -le 14 ] && [ "$LOCAL_VER" -ge 15 ]; then
+    local_finalize || true
+    [ "$(ver_now)" = "$LOCAL_PREV" ] && pass "[LOCAL-C] 未切 plan：版號仍 v$LOCAL_PREV（未確認必擋）" || fail "[LOCAL-C] 未切 plan 卻升版"
+    # 切 plan＋完成 ①③，但 ②④ 未記
+    printf '# M\n層級: L3\n\n- 目前階段: plan\n\n## C. 交接日誌\n\n### 2030-01-01 12:00 [plan] E2E\n\n- 驗證方式: ①③ 已核\n' > LLM_MEMORY.md
+    printf '# CM\n層級: L1+L2\n\n## 0. 六十秒進入狀況\n\n## 專案根本法\n\n### 長期目標\n\n- 長\n\n### 中期目標\n\n- 中\n' > COMPONENT_MAP.md
+    local_finalize || true
+    [ "$(ver_now)" = "$LOCAL_PREV" ] && pass "[LOCAL-C] ②④ 未確認：版號仍 v$LOCAL_PREV" || fail "[LOCAL-C] ②④ 未確認卻升版"
+    replace_in_file LLM_MEMORY.md "- 驗證方式: ①③ 已核" "- 驗證方式: ①③ 已核；②完成（§3→L2）；④不適用（已查全檔）"
+    local_finalize || true
+    [ "$(ver_now)" = "$LOCAL_VER" ] && pass "[LOCAL-C] ①～④ 收尾驗畢才升級至 v$LOCAL_VER" || fail "[LOCAL-C] 收尾升級失敗"
+  else
     extract_template "$LOCAL_PB" "1" > AGENTS.md
     strip_template_notice AGENTS.md
-    if grep -q "Playbook-Version: $LOCAL_VER" AGENTS.md; then
-      pass "[LOCAL-C] LOCAL 成功由 v$LOCAL_PREV 升級至 v$LOCAL_VER"
-    else
-      fail "[LOCAL-C] LOCAL 升級失敗"
-    fi
-  else
-    fail "[LOCAL-C] 變體或版本判定出錯 (var: $var, ver: $ver)"
+    [ "$(ver_now)" = "$LOCAL_VER" ] && pass "[LOCAL-C] LOCAL 成功由 v$LOCAL_PREV 升級至 v$LOCAL_VER" || fail "[LOCAL-C] LOCAL 升級失敗"
   fi
 )
 

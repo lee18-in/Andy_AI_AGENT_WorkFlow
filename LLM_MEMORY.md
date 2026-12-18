@@ -5,11 +5,11 @@
 ## A. 目前狀態
 
 - 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
-- 最後更新: 2026-12-18 17:17 / 當時階段: build
+- 最後更新: 2026-12-18 17:37 / 當時階段: build
 - 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
 - 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
 - 阻塞點:
-  - 2026-12-18 16:52 需要審閱（`3cd9c48..8e1899f`）：查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。17:06 審閱不通過，待 user 裁示。
+  - 2026-12-18 16:52 需要審閱（`3cd9c48..8e1899f`）：查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。17:06 審閱不通過；17:37 依 user 裁示修四組＋補 regression，待 new session 複審 `3cd9c48..HEAD`。
 - 已解除: 2026-12-18 16:03 new session 審修憲草案 r4～r11＋修憲提案通過 `a062e5d..1b1a140`；2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -69,6 +69,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 17:37 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「可以開工 修四項嗎 修完直接推」→ 修 17:06 Fail 四組。① 只計目標標題下、佔位＝空、合併「短／中／長期」標題 HOLD；② `--confirm-item` 無 `--apply` 只預覽、壞紀錄 HOLD、先寫 LLM 再 `os.replace` AGENTS（失敗回滾不升版）、收尾列遷移檔＋②④ 依據；③ 提案籃套禁區、空範圍 WARN、glob 實展開判敏感；④ 雙版 Playbook 覆蓋移到遷移第 4 步後。
+- 驗證方式: test_skills 83 OK（新 11 項）；e2e 14/14（新增 Online／LOCAL 未確認必擋 5 項）；hooks 85 PASS／1 SKIP；sync `--check` 只剩 PENDING；council 58 項 1 FAIL 為既有環境項（改前即 FAIL，`Model_Council` 未動）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`（含 v22 build＋本次修正），重點複查 17:06 四組。等待 new session（或 /clear，建議換模型）審閱；過後 user 切 `[plan]` 遷移本倉。
+- 地雷警告: 根 `AGENTS.md` 仍 v21；他倉暫停升版；合併目標標題刻意 HOLD 不自動拆。
+
 ### 2026-12-18 17:06 [build] Codex
 
 - 完成了什麼: 審 `3cd9c48..8e1899f`，Fail。① 整區計數，等值中長期只搬一處；錯節照過。② dry-run 寫確認；log 寫入失敗版號已升；無效紀錄 `[]` 崩潰，收尾未列遷移檔與②④證據。③ 提案籃禁區、空範圍、敏感 glob 漏 WARN。④ 雙版 C-Step 3 提前列覆蓋；LOCAL E2E 直接覆蓋，缺未確認守衛。
@@ -83,16 +90,10 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 3cd9c48..HEAD`，查遷移冪等／HOLD 邊界、例外條款規則對 §3、Playbook 瘦身漏規則否。等待 new session（或 /clear，建議換模型）審閱；審過 user 切 `[plan]` 遷移本倉＋根 `AGENTS.md` 升 v22。
 - 地雷警告: 根 `AGENTS.md` 仍 v21（sync 標 PENDING 屬預期）；`修憲草案.md` 待升版完成同次 `git rm`。
 
-### 2026-12-18 16:17 [build] Claude Code (Opus 5.5)
-
-- 完成了什麼: user「修憲開工 先修本倉 其他倉叫雲代理慢慢跑」→ 記 `修憲草案.md` r11 定案＋切 build；覆寫基準 `3cd9c48`；16:00／16:03 日誌移 `ARCHIVE.md`＋索引。
-- 驗證方式: 上一手無待審；`core.hooksPath=scripts/hooks` 已設。
-- 下一個 agent 該做什麼: 依草案 §6 步驟 0→4 實作（模板拆 `.tmpl`、Playbook 瘦身、sync／scan／upgrade／check script、test）。
-- 地雷警告: 本倉 L1 遷移與 LOCKED 重包須 `[plan]`（草案 §6-6），build 完成後須 user 切 plan 才能遷移本倉記憶。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 16:17：r11 定案切 build 1 筆（原文見 `ARCHIVE.md`）。
 > - 12-18 16:12～16:14：覆核 r11 Pass 2 筆（原文見 `ARCHIVE.md`）。
 > - 12-18 16:00～16:03：r11 修訂＋new session 審 r4～r11 Pass（原文見 `ARCHIVE.md`）。
 > - 12-18 15:56：Codex 審 r10 Fail 1 blocking（②④ 未確認可升版；r11 已修，原文見 `ARCHIVE.md`）。

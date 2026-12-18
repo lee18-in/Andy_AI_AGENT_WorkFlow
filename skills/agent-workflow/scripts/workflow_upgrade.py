@@ -56,6 +56,24 @@ find_git_root = _wl.find_git_root
 memory_field = _wl.memory_field
 
 
+def _atomic_write(path: Path, data: bytes) -> None:
+    """同 dir 暫存檔寫入→逐 byte 驗→os.replace；失敗清暫存並 raise OSError。"""
+    tmp = path.with_name(f".{path.name}.upgrade-tmp")
+    try:
+        tmp.write_bytes(data)
+        if tmp.read_bytes() != data:
+            raise OSError(f"temp byte-identity failed: {tmp.name}")
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    if path.read_bytes() != data:
+        raise OSError(f"post-replace byte-identity failed: {path.name}")
+
+
 def format_cmd(argv: list[str]) -> str:
     if os.name == "nt":
         return subprocess.list2cmdline(argv)
@@ -315,6 +333,7 @@ def process_dir(
     # v21→v22（修憲草案 r11 §3）：非純憲法同步；須 [plan]、先遷移 ①～④＋確認，--finalize 全驗才覆蓋 AGENTS.md
     migrating = _mig.needs_migration(old_ver, latest_ver)
     mig_cleanup = None
+    mig_evidence, mig_files = "", []
     if migrating:
         stage_now = _wl.parse_stage(llm_path.read_bytes().decode("utf-8", errors="replace").replace("\r\n", "\n"))
         if stage_now != "plan":
@@ -322,13 +341,18 @@ def process_dir(
         try:
             rec_path = _mig.record_path(git_root, wf_dir)
             if getattr(args, "confirm_item", None):
+                # 未帶 --apply＝只預覽，不寫遷移紀錄（防 dry-run 偷寫確認）
                 msg = _mig.confirm(wf_dir, git_root, rec_path, args.confirm_item, args.confirm_result or "",
-                                   args.confirm_basis or "", [f for f in (args.l2_files or "").split(",") if f])
+                                   args.confirm_basis or "", [f for f in (args.l2_files or "").split(",") if f],
+                                   apply=bool(args.apply))
                 return ("MIGRATING", label, msg, [])
             if not getattr(args, "finalize", False):
                 detail, changed = _mig.migrate(wf_dir, git_root, rec_path, args.apply)
                 return ("MIGRATING", label, ("" if args.apply else "[dry-run] ") + detail, changed)
-            _mig.verify_finalize(wf_dir, rec_path)
+            rec = _mig.verify_finalize(wf_dir, rec_path)
+            mig_evidence, mig_files = _mig.finalize_evidence(rec, rel)
+            if (wf_dir / "ARCHIVE.md").is_file():
+                mig_files = sorted(set(mig_files + [("" if rel == "." else rel + "/") + "ARCHIVE.md"]))
             mig_cleanup = rec_path
         except _mig.MigrateHold as exc:
             return ("HOLD:L1_MIGRATE", label, str(exc), [])
@@ -459,10 +483,15 @@ def process_dir(
     has_untracked = any(ln.startswith("?? ") for ln in repo_st.splitlines())
     untracked_warn = "；工作樹既有 untracked 檔未納入" if has_untracked else ""
 
+    verify_txt = (
+        f"`head -n 2 AGENTS.md` 為 `Playbook-Version: {latest_ver}`/`Playbook-Variant: online`，全文 `{len(template_bytes):,} B`/{latest_lines} 行與 bundled 模板逐 byte 一致；日誌 `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`。"
+        if not migrating else
+        f"①③ finalize 已驗；{mig_evidence}；AGENTS.md 與 bundled v{latest_ver} 逐 byte 一致（{len(template_bytes):,} B）。"
+    )
     entry = (
         f"### {now_str} [{stage}] {args.tool}\n\n"
         f"- 完成了什麼: {args.reason}；依 D42 整份覆蓋 Online v{old_ver}→v{latest_ver}（舊版留存 Git hash `{a_hash}`）；補配套 {len(aux_writes)} 檔{push_note}。\n"
-        f"- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: {latest_ver}`/`Playbook-Variant: online`，全文 `{len(template_bytes):,} B`/{latest_lines} 行與 bundled 模板逐 byte 一致；日誌 `<10 KB`、本檔 `<16 KB`、本筆 `<=1200 B`。\n"
+        f"- 驗證方式: {verify_txt}\n"
         f"- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff {diff_base}..HEAD{path_suffix}` 核對 Online v{latest_ver} 條文一致且 A 區進行中任務未改寫。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。\n"
         f"- 地雷警告: 禁自審；未經 user 明示不 push{untracked_warn}；配套警告 {','.join(aux_warnings) or '無'}；hooksPath {'將啟用 scripts/hooks' if enable_hooks else '保留'}。\n"
     )
@@ -518,6 +547,8 @@ def process_dir(
     )
     if has_unresolved:
         detail += ' | PENDING_REVIEW:baseline_preserved'
+    if migrating:
+        detail += f" | MIGRATION: {mig_evidence} | files={','.join(mig_files)}"
     if bloat_issues:
         detail += " | WARN_BLOAT=" + ",".join(bloat_issues)
 
@@ -527,7 +558,7 @@ def process_dir(
     )
     will_use_std_hooks = enable_hooks or (rc_hp == 0 and active_hp == 'scripts/hooks')
 
-    rel_files = [a_rel, llm_rel] + [p.relative_to(git_root).as_posix() for p in aux_writes]
+    rel_files = [a_rel, llm_rel] + mig_files + [p.relative_to(git_root).as_posix() for p in aux_writes]
     if not args.apply:
         if upgraded_hook_repos is not None and wf_dir == git_root and will_have_v19_hook and will_use_std_hooks:
             upgraded_hook_repos.add(git_root)
@@ -542,19 +573,21 @@ def process_dir(
         rc, _ = run_git(git_root, 'config', 'core.hooksPath', 'scripts/hooks')
         if rc:
             return ('HOLD:WRITE_ERR', label, 'could not enable hooksPath; inspect auxiliary files', rel_files)
-    if mig_cleanup is not None:
-        # 原子替換：暫存副本先驗逐 byte 一致再 os.replace
-        tmp = agents_path.with_name(".AGENTS.md.v22tmp")
-        tmp.write_bytes(template_bytes)
-        if tmp.read_bytes() != template_bytes:
-            tmp.unlink(missing_ok=True)
-            return ("HOLD:WRITE_ERR", label, "temp copy byte-identity failed", [])
-        os.replace(tmp, agents_path)
-    else:
-        agents_path.write_bytes(template_bytes)
-    if agents_path.read_bytes() != template_bytes:
-        return ("HOLD:WRITE_ERR", label, "byte-identity verification failed after write", [])
-    llm_path.write_bytes(out_llm_text.encode("utf-8"))
+    # 先寫交接日誌（暫存＋os.replace）成功，才原子替換 AGENTS.md；任一失敗版號不動（LLM 回滾原檔）。
+    llm_out = out_llm_text.encode("utf-8")
+    try:
+        _atomic_write(llm_path, llm_out)
+    except OSError as exc:
+        return ("HOLD:WRITE_ERR", label, f"LLM_MEMORY.md write failed, AGENTS.md untouched ({exc.__class__.__name__})", [])
+    try:
+        _atomic_write(agents_path, template_bytes)
+    except OSError as exc:
+        try:
+            _atomic_write(llm_path, llm_raw_orig)
+            rb = "LLM_MEMORY.md rolled back"
+        except OSError:
+            rb = "LLM_MEMORY.md rollback FAILED (inspect manually)"
+        return ("HOLD:WRITE_ERR", label, f"AGENTS.md replace failed ({exc.__class__.__name__}); version unchanged; {rb}", [])
     if mig_cleanup is not None:
         warn = _mig.clear_record(mig_cleanup)
         if warn:

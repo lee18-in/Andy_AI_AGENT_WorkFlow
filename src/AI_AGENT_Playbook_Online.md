@@ -102,13 +102,13 @@
 
 #### C-Step 3. 套用
 
-- **覆蓋 `AGENTS.md`**：同 B-Step 2「已存在」（含兩件搬遷、確認已 commit、記 `git log -1 --format='%h' -- AGENTS.md`）；細節以 B-Step 2 為準。
 - **v21→v22 記憶遷移（非純憲法同步，D45 免寫記憶不適用）**：
-  1. **階段預檢**：執行與收尾皆須 `[plan]`（L1／LOCKED 重組會刪改鎖定行，非 `[plan]` 由 hook 檢2 擋，禁 `--no-verify`）。非 `plan` → 請 user 切 `plan`（script 回 `HOLD:NEED_PLAN`），停手。① 以「中期目標」「長期目標」標題認區（不依 B3／B4 編號）；缺漏或多重符合 → `HOLD:L1_MIGRATE`，保留原檔與版號。
+  1. **階段預檢**：執行與收尾皆須 `[plan]`（L1／LOCKED 重組會刪改鎖定行，非 `[plan]` 由 hook 檢2 擋，禁 `--no-verify`）。非 `plan` → 請 user 切 `plan`（script 回 `HOLD:NEED_PLAN`），停手。① 以「中期目標」「長期目標」標題認區（不依 B3／B4 編號）；缺漏、多重符合或合併標題（如「短／中／長期目標」，須先拆）→ `HOLD:L1_MIGRATE`，保留原檔與版號；只有佔位（`無`／`（目前無）`）視為空內容。
   2. **四步**：①搬 `LLM_MEMORY.md` 中／長期目標 → `COMPONENT_MAP.md`〈專案根本法〉；②`COMPONENT_MAP.md` 各條歸 L1（目標／架構／定案決策／例外條款／職人主題，LOCKED 包覆）或 L2（工具／指令／契約／地雷／台帳／子檔指路表）；③標 `層級:`（`COMPONENT_MAP.md` L1+L2、`LLM_MEMORY.md` L3；`ARCHIVE.md` 存在才標 L4，無則不建空檔）；④跨倉通用坑標 `#職人候選`。
   3. **②④ 語意確認**：對照遷移前條目範圍逐項記結果及依據，寫入本次交接日誌「驗證方式」（結果＋證據錨點摘要）。②回填原條目／範圍 → L1／L2 目的錨點（原區無條目可填不適用並註範圍）；④記已核查範圍與加 `#職人候選` 之錨點（查無才填不適用並註範圍）。未處理、無法判定或證據不足 → 暫停升版。
   4. **收尾**：以升級前 Git 版本與當前檔案比對，逐項確認 ①～④（①目的完整唯一、來源已移除；③層級與 L1／L2 骨架齊）全部符合，才複製 `AGENTS.md.tmpl` 更新版號。HOLD、失敗或取消皆維持原版號。script 版：遷移紀錄存目標 worktree Git 管理目錄，可中斷重跑；②④ 以 `--confirm` 寫入紀錄（含檔案雜湊），`--finalize` 驗畢才原子替換 `AGENTS.md`；確認後檔案變動須重做確認。
   5. 改 `COMPONENT_MAP.md` 觸發 §2.1 審閱。
+- **覆蓋 `AGENTS.md`**：同 B-Step 2「已存在」（含兩件搬遷、確認已 commit、記 `git log -1 --format='%h' -- AGENTS.md`）；細節以 B-Step 2 為準。**跨 v21→v22 時只能在上列遷移第 4 步收尾驗畢後做**（script＝`--finalize --apply`）；先覆蓋＝版號提前升，禁。
 - **其他選定項**各自套用；涉 hooks 比照 B-Step 6，以新版**整份覆蓋**舊 hook（v2 前舊版只認根目錄 `LLM_MEMORY.md`，子目錄工作流每筆 commit 被擋），**並同時補 `.gitattributes` 那一行**（獨立檔案，覆蓋腳本不會順帶做到）。hooks 依第 3 行 `# hook-rev: N` 獨立升級，與 Playbook 版號無關；帶標準簽名且 rev 落後者自動覆寫，自訂 hook 保留。
 - **純憲法同步免寫記憶（D45）**：僅覆蓋 `AGENTS.md`（或補單行轉接頭）且未動 hooks／`.gitattributes`／其他檔 → 免改 `LLM_MEMORY.md`、免下壓待審、免逐倉重審（`git log -- AGENTS.md` 留歷程；目標倉 hook 尚舊版者首次同步新 hook 仍須寫記憶）。**v21→v22 不適用**。其餘情況只在〈交接日誌〉追加，A 區既有內容禁改寫（唯一例外：舊「最新 commit」欄遷移）。
 - 既有 `ARCHIVE.md > 16 KB` 缺索引 → 依 B-Step 4 一次性補建（驗刪減 `0`）。
