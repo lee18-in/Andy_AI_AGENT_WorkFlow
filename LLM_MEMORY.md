@@ -9,7 +9,7 @@
 - 目前階段: plan（user 於 2026-12-18 21:36「套本倉」＝切 plan 遷移本倉升 v22；前 build 自 2026-12-18 16:15）
 - 最後更新: 2026-12-18 21:43 / 當時階段: plan
 - 交接基準 commit: e32bd15 [build] 封存 12-18 17:37～21:08 舊日誌，LLM_MEMORY.md 降回 16 KB 以下
-- 進行中任務: 本倉 v22 已遷移（待 new session 審閱）→ 試行 2 週至 2027-01-01 → 他倉交 Duet；`Model_Council/` 子工作流仍 v21（HOLD:NEED_PLAN，待 user 裁）；D52 ⑤試行至 12-31。
+- 進行中任務: 本倉 v22 已遷移（待 new session 審閱）→ 試行 2 週至 2027-01-01 → 他倉交 Duet；`Model_Council/` 子工作流維持 v21，試行後隨他倉升（user 2026-12-18 裁 1A）；D52 ⑤試行至 12-31。
 - 阻塞點:
   - 2026-12-18 21:35 需要審閱（基準 `e32bd15..HEAD`）：
     ### 2026-12-18 21:35 [build] Claude Code (Opus 5.5)
@@ -58,7 +58,7 @@
 - 完成了什麼: user「套本倉」→ 切 plan，`workflow_upgrade.py` 遷移本倉 v21→v22（舊 `AGENTS.md` hash `12529c7`）。`COMPONENT_MAP.md` 重組 L1〈專案根本法〉／L2〈專案環境〉，結構樹分流 `docs/structure.md`（16,873→15,294 B）；例外條款照 `修憲草案.md` §6-6；B 區＋C 區 3 項 [x] 移 `ARCHIVE.md`（v22 L3 只留短期目標）。
 - 驗證方式: finalize ①～④ 通過；②④ 依據見 script 紀錄（②原 §0～§4→L1/L2；④地雷 1/2/3 標 `#職人候選`、4/6/8 已收 crafts）；`AGENTS.md`＝v22 模板逐 byte；macOS `run_tests.py` 5/5 PASS（sync 32、skills 85、council 58、hooks 87、e2e 14）；`workflow_check.py` clean。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e32bd15..HEAD`（含〈阻塞點〉21:35 項）：L1/L2 歸類、LOCKED 範圍、`docs/structure.md` 分流、B/C 封存無遺失。等待 new session（或 `/clear`，建議換模型）審閱。
-- 地雷警告: 未 push；L1〈最終目標〉仍「待 user 定案」；`Model_Council/` 未遷移；`修憲草案.md` 未 git rm（§6-7 仍引用）。
+- 地雷警告: 未 push；L1〈最終目標〉user 裁 2A 填定位句；`Model_Council/` 依 user 1A 試行後再升；`修憲草案.md` 未 git rm（§6-7 仍引用）。
 
 ### 2026-12-18 21:35 [build] Claude Code (Opus 5.5)
 

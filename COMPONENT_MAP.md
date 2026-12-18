@@ -19,7 +19,7 @@
 <!-- LOCKED:START -->
 ### 最終目標
 
-- （待 user 定案）
+- 開發維護多 AI agent 交接 Playbook 與標準 Agent Skills，自身 dogfooding（user 2026-12-18 裁 2A）。
 
 ### 長期目標
 
