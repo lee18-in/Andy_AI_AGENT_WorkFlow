@@ -5,10 +5,10 @@
 ## A. 目前狀態
 
 - 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 15:52 / 當時階段: plan（修憲草案 r10 依 15:48 審閱全建議修訂，待審）
+- 最後更新: 2026-12-18 15:56 / 當時階段: plan（r4～r10 複審 Fail）
 - 交接基準 commit: 2808d93 [plan] 清 A 已解除舊項（已封存），LLM_MEMORY.md 降至 16 KB 下
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r10 待審（plan）。
-- 阻塞點: 修憲草案 r4～r10 待審 `a062e5d..HEAD -- 修憲草案.md`（r4～r9 於 12-18 15:48 new session 審 Fail 1 blocking；r10 依 user「依照你全建議修」修訂，詳〈F〉15:52）。
+- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r10 複審 Fail。
+- 阻塞點: 修憲草案 r4～r10 待審 `a062e5d..c557291`。r10 複審 Fail 1 blocking（§3／§6-3：`--finalize` 缺 ②④ 語意完成證據，版號可提前升）；15:52 原待審點保留〈F〉。
 - 已解除: 2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
 ## B. 專案架構（已定案）
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 15:56 [plan] Codex
+
+- 完成了什麼: 審 `a062e5d..c557291` 草案／提案，Fail 1 blocking：§3／§6-3 `--finalize` 查標題、層級、舊區消失，即使 ②未歸類、④未標候選仍可升版。前次 Script-First 阻塞已解。建議同步釐清無 ARCHIVE 倉與已搬後重跑，校正 LOCAL byte。
+- 驗證方式: 整檔套稿 LF／CRLF：Online 16,234／16,347 B（餘 37 B），LOCAL 13,701／13,807 B（與草案數字異；仍低於門檻）；依草案列舉條件模擬 ②④ 未完成反例；`workflow_check.py .`、`git diff --check`。
+- 下一個 agent 該做什麼: 等 user 裁示；草案須明訂 ②④ 逐項確認或不適用，補未完成不得升版的反例驗收，再送 new session 審閱。
+- 地雷警告: Fail 保留原基準；草案未改。
+
 ### 2026-12-18 15:52 [plan] Claude Code (Opus 5.5)
 
 - 完成了什麼: 依 user 15:50「依照你全建議修」修 `修憲草案.md` r10：B1 `Script-First` 補 `Within §1`＋`NEVER replaces §2.1 review`；S1 §4B／§5 舊 Playbook 大小更正；S2 `workflow_upgrade.py` 冪等重跑＋末步 `--finalize` 複驗 ①～④ 才覆蓋 `AGENTS.md`；S3 Env self-check 改 `if empty:` 分支補 `chmod +x scripts/hooks/*`、COMPONENT_MAP 句補 `in this dir`；等量縮 Layer Map／表格分隔線／L0 列／`LLM_MEMORY.md` 句抵銷。
@@ -82,16 +89,10 @@
 - 下一個 agent 該做什麼: 等 user 裁 blocking 修法（補範圍＋等量縮或其他）；修後 r10 仍須 new session／會審。
 - 地雷警告: 審閱 Fail 未覆蓋基準，維持 `2808d93`。
 
-### 2026-12-18 15:45 [plan] Antigravity (Gemini 4 Neon High)
-
-- 完成了什麼: 依 user 15:42～15:43 指示（重複調用功能／測試優先規劃跑程式指令、一次性不寫程式、一切省 token）修 `修憲草案.md` r9：Online §1.0 與 LOCAL §4.0 於 `## 0. Mandatory First Step` 頂端加高優先權 `Script-First (High Priority, Minimize Tokens)`；同步於本草案 §1.1/1.2/1.5/1.6 與 §4.1/4.2/4.5 等量精簡措辭（零刪紅線與門檻），反增 CRLF 餘量至 44 B。§0：15:22 Codex 審閱紀錄移 `ARCHIVE.md`＋索引。
-- 驗證方式: 模擬套稿 16 block 逐處唯一命中＋實算：Online 16,227 B（CRLF 16,340，餘 44 B）、LOCAL 13,646 B（CRLF 13,750）；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r9；驗 r9 `Script-First` 條文與精簡是否保紅線、r8 §4B `.tmpl` 契約、r7 兩阻塞）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
-- 地雷警告: 保留原基準 `2808d93`；r7～r9 皆未 push。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 15:45：r9 Script-First 修訂（r10 接續，原文見 `ARCHIVE.md`）。
 > - 12-18 15:33～15:41：r7／r8 修訂 2 筆（r9 接續、15:48 審閱；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 15:22：Codex 審 r4～r6 Fail 2 blocking 1 筆（r7 已修；2026-12-18 搬入 `ARCHIVE.md`）。
 > - 12-18 14:20：r6 修 LOCAL 2 blocking＋8 suggest 1 筆（r7/r8 已接續；2026-12-18 搬入 `ARCHIVE.md`）。

@@ -12,6 +12,7 @@
 ## 0. 索引總表
 
 <!-- 格式：- YYYY-MM-DD[～MM-DD]｜#標籤1 #標籤2｜錨點：`標題或首句原文`｜極簡摘要(<=40字) -->
+- 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:45 修憲草案 r9 交接原文`｜r9 Script-First＋byte 驗證（r10 接續）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 15:33～15:41 修憲草案 r7／r8 交接原文`｜r7 提案籃類型＋升版原子綁定、r8 解綁單檔自足 `.tmpl`（r9 接續）
 - 2026-12-18｜#封存 #修憲草案 #審閱｜錨點：`2026-12-18 封存：12-18 15:22 修憲草案 r6 審閱 Fail 交接原文`｜Codex 審 r4～r6 Fail 2 blocking（提案籃漏辨識、升版可拆選；r7 已修）
 - 2026-12-18｜#封存 #修憲草案｜錨點：`2026-12-18 封存：12-18 14:20 修憲草案 r6 交接原文`｜r6 修 LOCAL 4.4～4.6 2 blocking＋全採 8 suggest（r7 已接續修妥）
@@ -674,3 +675,12 @@
 - 驗證方式: 套稿 15 block 唯一命中（Online 16,236/CRLF 16,348 B；LOCAL 13,623/CRLF 13,727 B）；提案籃 10 案例全過；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r7；驗提案籃類型與防呆、兩版原子升版與失敗不改版號）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
 - 地雷警告: 保留原基準 `2808d93`；Online CRLF 餘 36 B；未 push。
+
+## 2026-12-18 封存：12-18 15:45 修憲草案 r9 交接原文
+
+### 2026-12-18 15:45 [plan] Antigravity (Gemini 4 Neon High)
+
+- 完成了什麼: 依 user 15:42～15:43 指示（重複調用功能／測試優先規劃跑程式指令、一次性不寫程式、一切省 token）修 `修憲草案.md` r9：Online §1.0 與 LOCAL §4.0 於 `## 0. Mandatory First Step` 頂端加高優先權 `Script-First (High Priority, Minimize Tokens)`；同步於本草案 §1.1/1.2/1.5/1.6 與 §4.1/4.2/4.5 等量精簡措辭（零刪紅線與門檻），反增 CRLF 餘量至 44 B。§0：15:22 Codex 審閱紀錄移 `ARCHIVE.md`＋索引。
+- 驗證方式: 模擬套稿 16 block 逐處唯一命中＋實算：Online 16,227 B（CRLF 16,340，餘 44 B）、LOCAL 13,646 B（CRLF 13,750）；`workflow_check.py .` 0 FAIL/0 WARN；`git diff --check`。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff a062e5d..HEAD -- 修憲草案.md`（r4～r9；驗 r9 `Script-First` 條文與精簡是否保紅線、r8 §4B `.tmpl` 契約、r7 兩阻塞）。等待 new session（或 /clear，建議換模型）或 `[會審]` 審閱。
+- 地雷警告: 保留原基準 `2808d93`；r7～r9 皆未 push。
