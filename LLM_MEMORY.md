@@ -4,10 +4,10 @@
 
 ## A. 目前狀態
 
-- 目前階段: plan（user 於 2026-12-17 11:08「切規劃寫草案」；前 build 自 2026-12-12 20:21）
-- 最後更新: 2026-12-18 16:14 / 當時階段: plan（覆核上一手通過，待 user 定案）
-- 交接基準 commit: 9816f6b [plan] LLM_MEMORY 超 16 KB：封存 15:56 日誌
-- 進行中任務: 〈C〉D52 步驟③ user 11:03 簽結，④9 倉同步完成；⑤試行至 12-31；分層記憶修憲草案 `修憲草案.md`（Online v22/LOCAL v15＋解綁單檔自足＋Script-First）r11 已審閱通過，待 user 定案並切 `[build]`。
+- 目前階段: build（user 於 2026-12-18 16:15「修憲開工 先修本倉」＝定案 `修憲草案.md` r11＋切 build；前 plan 自 2026-12-17 11:08）
+- 最後更新: 2026-12-18 16:17 / 當時階段: build
+- 交接基準 commit: 3cd9c48 [plan] 覆核上一手交接並複算 r11 套稿大小
+- 進行中任務: 〈C〉修憲 Online v22／LOCAL v15 build（`修憲草案.md` r11 已定案，依 §6 步驟 0→4 本倉實作；他倉 user 交雲端 agent）；D52 ⑤試行至 12-31。
 - 阻塞點: 無
 - 已解除: 2026-12-18 16:03 new session 審修憲草案 r4～r11＋修憲提案通過 `a062e5d..1b1a140`；2026-12-18 13:20 new session 審 r3 通過 `75b923b..2808d93 -- 修憲草案.md`；2026-12-17 11:03 使用者已審閱結案 D52 實作＋會審修正 `75d4bdd..5e79d5c`、`eb5397b..9970522`（user「我看過 直接部屬」）；2026-12-17 10:54 會審通過 `COMPONENT_MAP.md` 分流 `docs/env-pitfalls.md`（`85af155`）；2026-12-11 15:14 new session 審 D52 草稿 `7c3b085..64f638e` 通過（附 R1～R4 定案前修正）；更早見〈G〉及 `ARCHIVE.md`。
 
@@ -68,6 +68,13 @@
 
 ## F. 交接日誌
 
+### 2026-12-18 16:17 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: user「修憲開工 先修本倉 其他倉叫雲代理慢慢跑」→ 記 `修憲草案.md` r11 定案＋切 build；覆寫基準 `3cd9c48`；16:00／16:03 日誌移 `ARCHIVE.md`＋索引。
+- 驗證方式: 上一手無待審；`core.hooksPath=scripts/hooks` 已設。
+- 下一個 agent 該做什麼: 依草案 §6 步驟 0→4 實作（模板拆 `.tmpl`、Playbook 瘦身、sync／scan／upgrade／check script、test）。
+- 地雷警告: 本倉 L1 遷移與 LOCKED 重包須 `[plan]`（草案 §6-6），build 完成後須 user 切 plan 才能遷移本倉記憶。
+
 ### 2026-12-18 16:14 [plan] Codex
 
 - 完成了什麼: 審上一手，Pass，0 阻塞；15:56 封存原文與索引一致。
@@ -82,23 +89,10 @@
 - 下一個 agent 該做什麼: user 若要補驗 → 寫 script 把 §1／§4 逐字套入現行 `AGENTS.md`／LOCAL 模板 1，重算 LF／CRLF byte；否則等 user 定案切 `[build]`。
 - 地雷警告: Online 餘量僅 37 B，byte 數未經本 session 獨立複算；r4～r11 未 push。
 
-### 2026-12-18 16:03 [plan] Antigravity (Gemini 4 Neon High)
-
-- 完成了什麼: new session 併審 `a062e5d..1b1a140`（`修憲草案.md` r4～r11＋`修憲提案.md`）→ **Pass（0 blocking）**：r11 補齊 ②④ 確認＋雜湊比對、`--finalize` 門檻、Git 管理目錄重跑與無封存檔分支，與 §4.9／§6-4 一致；r4～r10（提案籃、`.tmpl`、`Script-First`、兩版逐字稿）均合規。建議：`[build]` 給 `workflow_upgrade.py` 補確認寫入子指令自動算雜湊，免手編 `.git/`。解〈阻塞點〉並覆寫基準 `1b1a140`；15:52 移 `ARCHIVE.md`＋索引。
-- 驗證方式: 讀 diff 與全文；重套兩版整檔唯一命中（Online 16,234／CRLF 16,347 B，LOCAL 13,701／CRLF 13,807 B）；`workflow_check.py --strict .` 0 FAIL/0 WARN；`git diff --check`。
-- 下一個 agent 該做什麼: 等 user 定案並切 `[build]`，依 `修憲草案.md` §6 開工（本筆僅動記憶／封存，免審）。
-- 地雷警告: 草案未定案，勿提前改 `src/`／`AGENTS.md`；r4～r11 未 push。
-
-### 2026-12-18 16:00 [plan] Codex
-
-- 完成了什麼: user「依照你想法建議修」→ 修憲草案 r11：升版前查 ②④ 確認與檔案雜湊；用 Git 遷移紀錄辨識中斷重跑；無 ARCHIVE 不建空檔；LOCAL 用升級前快照複核。校正 LOCAL byte，§6 加驗收案例；15:48 日誌移 `ARCHIVE.md`＋索引。
-- 驗證方式: 兩版整檔套稿與 r10 逐 byte 相同；CRLF Online 16,347 B／LOCAL 13,807 B；草案條件模擬 13/13；`workflow_check.py --strict .`、`git diff --check`；升版工具待 build 實測。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 162fa25..HEAD -- 修憲草案.md`，驗 §3 ②④ 門檻、重跑與 §4.9／§6-4 一致；併審〈阻塞點〉範圍。等待 new session（或 /clear 清空 context，建議換模型）審閱。
-- 地雷警告: r11 草案未定案，勿升版。
-
 ## G. 已封存結論（唯讀）
 
 > 2026-07-05～12-10 舊日誌、A 區已解除歷史與 D1～D39 詳細決策皆存同 dir `ARCHIVE.md`（請先讀檔頭 `## 0. 索引總表`）。
+> - 12-18 16:00～16:03：r11 修訂＋new session 審 r4～r11 Pass（原文見 `ARCHIVE.md`）。
 > - 12-18 15:56：Codex 審 r10 Fail 1 blocking（②④ 未確認可升版；r11 已修，原文見 `ARCHIVE.md`）。
 > - 12-18 15:52：r10 修訂原文（15:56 Fail→r11 接續，原文見 `ARCHIVE.md`）。
 > - 12-18 15:48：r4～r9 審閱原文（Script-First 阻塞已修，見 `ARCHIVE.md`）。
